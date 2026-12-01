@@ -62,6 +62,45 @@ func Test_AppDialog_FitsCanvas(t *testing.T) {
 	}
 }
 
+// Test_AppDialog_ButtonsWrap - регресс бага 0005: на планшете строка из
+// пяти кнопок диалога unsafe paste не влезала в ширину диалога, и крайние
+// кнопки («Отмена», «Вставить») обрезались. Кнопки должны переноситься.
+func Test_AppDialog_ButtonsWrap(t *testing.T) {
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+	touchMenu.Store(true)
+	t.Cleanup(func() { touchMenu.Store(false) })
+
+	win := app.NewWindow("dlg")
+	win.Resize(fyne.NewSize(810, 1297))
+	labels := []string{"Отмена", "Не спрашивать 5 минут",
+		"Не спрашивать 15 минут", "Не спрашивать до перезапуска", "Вставить"}
+	var btns []fyne.CanvasObject
+	maxBtnH := float32(0)
+	for _, l := range labels {
+		b := widget.NewButton(l, nil)
+		if h := b.MinSize().Height; h > maxBtnH {
+			maxBtnH = h
+		}
+		btns = append(btns, b)
+	}
+	d := showAppDialog(win, dialogOpts{
+		Title:   "Unsafe paste",
+		Compact: true,
+		Width:   520,
+		Buttons: btns,
+	}, widget.NewLabel("текст"))
+	require.NotNil(t, d)
+	size := d.pop.Size()
+	require.True(t, d.buttons.MinSize().Width <= size.Width+1,
+		"кнопки шире диалога: кнопки %v, диалог %v",
+		d.buttons.MinSize().Width, size.Width)
+	require.True(t, d.buttons.MinSize().Height > maxBtnH+1,
+		"кнопки не перенесены: высота %v, одна кнопка %v",
+		d.buttons.MinSize().Height, maxBtnH)
+	d.Hide()
+}
+
 // Test_AppDialog_AboveOSK - при показанной экранной клавиатуре диалог
 // центрируется по доступной области и не заезжает под неё.
 func Test_AppDialog_AboveOSK(t *testing.T) {

@@ -280,11 +280,20 @@ TODO.txt                                         Дата: 2026.12.01
              Run 46759922555 (c245030): все шаги success (build, vet, arch,
              unit, GUI Xvfb, race, cross-build, windows-gui).
 
-[!] CT-0025  Стендовая GUI-проверка диалога безопасной вставки
-             Заблокировано 2026.12.01: планшет NS220 отключился от USB
-             (RNDIS-интерфейс пропал, 192.168.2.15 недоступен). После
-             подключения: собрать/установить свежий бинарник, проверить
-             диалог unsafe-paste (вставить «sudo reboot\n») и OSC52=ask,
-             снять скриншоты в doc/screenshots/.
-             Скриншот/сценарий по SPEC U8 (осталось от HANDOFF
-             проекта-предшественника): причины, Insert/Cancel, подавление.
+[x] CT-0025  Стендовая GUI-проверка диалогов unsafe paste и OSC 52
+             Сделано 2026.12.02 на NS220 (Aurora 4.0.2, armv7):
+             - собран и установлен свежий бинарник (Go 1.27, патченные
+               GLFW 3.4/Fyne v2.8.2, теги gui wayland gles egl) в
+               /usr/bin/cterm и /usr/local/bin/cterm;
+             - OSC 52 ask: настоящий OSC 52 от программы -> диалог
+               «Скопировать в буфер обмена?»;
+             - unsafe paste: буфер заполнен через OSC 52 allow (текст с
+               \n и \r), затем настоящий Ctrl+Shift+V (виртуальная
+               клавиатура uinput, /home/user/uinkb.py) -> диалог с
+               причинами риска;
+             - найдены и исправлены дефекты планшетной вёрстки (баг 0005):
+               OSC 52 занимал весь экран, кнопки unsafe paste обрезались;
+               регресс Test_AppDialog_ButtonsWrap;
+             - скриншоты: doc/screenshots/aurora-{mobile,desktop,osc52,
+               paste}.png (старые aurora-mobile/desktop пересняты;
+               прежний aurora-mobile показывал пустой экран).

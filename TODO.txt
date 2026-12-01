@@ -232,7 +232,13 @@ TODO.txt                                         Дата: 2026.12.01
              Ждёт: CT-0006, CT-0009; спецификация мобильного режима
              переносится отдельным документом.
 
-[ ] CT-0022  Индекс кода и документов для агентов (аналог tools/csshidx)
+[x] CT-0022  Индекс кода и документов для агентов (аналог tools/csshidx)
+             Сделано 2026.12.01: tools/ctermidx (только stdlib, без
+             sqlite): index/reindex, search, sym, refs, map, docs, stats;
+             кэш ${XDG_CACHE_HOME:-~/.cache}/cterm-idx/index.json (0600,
+             вне git); генерирует doc/ai/index/{PACKAGES,DOCS,README}.txt.
+             make index / index-test (в check и CI); AGENTS.md - навигация
+             через ctermidx; тесты main_test.go.
              Ждёт: CT-0005..CT-0009 (пока навигация - rg/go doc).
 
 [x] CT-0023  Процедура регенерации pkg/confdoc/docs_gen.go

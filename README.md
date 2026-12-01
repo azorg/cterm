@@ -109,12 +109,15 @@ make run            # собрать и запустить
 make demo           # демо-хозяин: терминал + форма журнала
 make test           # go test ./...
 make test-gui       # go test -tags gui ./... (GUI и упаковка)
-make test-race      # конкурентный код под -race
+make test-race      # конкурентный код под -race (не-GUI пакеты)
+make test-race-gui  # GUI-пакеты под -race (нужен Xvfb)
 make cover          # покрытие по пакетам + test-cover.html
 make confdocs       # pkg/confdoc/docs_gen.go из doc-комментариев полей
 make doc            # README пакетов + руководство (TXT/ODT/PDF, RU/EN)
 make manual         # только руководство: doc/manual/dist/*.txt|.odt|.pdf
 make install        # bin/cterm, desktop, иконка, man1/man5 в PREFIX
+                    # (без сборки: сначала make build, затем sudo make install;
+                    #  без root - make install PREFIX=$HOME/.local)
 make aurora         # сборка для Aurora OS (нужен стенд, см. aurora/env.sh)
 make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не реализован)
 

@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"runtime"
 	"testing"
+	"time"
 
 	"github.com/azorg/cterm/pkg/testify/require"
 	"github.com/creack/pty"
@@ -79,7 +80,21 @@ func Test_OfTerminal(t *testing.T) {
 	defer f.Close()
 	defer func() { _ = cmd.Process.Kill(); _ = cmd.Wait() }()
 
-	info, err := OfTerminal(f.Fd())
+	// Дочерний процесс может ещё не успеть стать foreground-группой
+	// (pty.Start отдаёт управление) - ждём, а не падаем: гонка была
+	// плавающим падением в CI (баг 0004).
+	var info Info
+	deadline := time.Now().Add(2 * time.Second)
+	for {
+		info, err = OfTerminal(f.Fd())
+		if err == nil && info.Name == "sleep" {
+			break
+		}
+		if time.Now().After(deadline) {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 	require.NoError(t, err)
 	require.Equal(t, "sleep", info.Name,
 		"имя foreground-процесса, а не оболочки")

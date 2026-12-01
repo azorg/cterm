@@ -1,4 +1,11 @@
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0004): плавающее падение Test_OfTerminal (pkg/proc) в
+   CI GUI-шаге. Причина - гонка pty.Start: тест сразу читал
+   ForegroundPGID, до того как sleep становится foreground-группой.
+   Теперь ожидание до 2 с; регресс: -count=300 на 2 ядрах под нагрузкой.
+ * CI: диагностика падений GUI-тестов в ::error::-аннотациях.
+
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ЗАКРЫТО (CT-0028): CI GitHub Actions ЗЕЛЁНЫЙ. Run 46759922555 (c245030):
    все шаги success - build, vet, arch+ctermidx, unit, GUI (Xvfb), race,
    cross-build, windows GUI (mingw). Причины красного: не хватало

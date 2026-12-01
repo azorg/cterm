@@ -137,6 +137,20 @@ func (l LayoutConfig) TilesMode() bool { return l.Mode == LayoutTiles }
 // DragEnabled сообщает, разрешено ли перетаскивание плиток (nil - да).
 func (l LayoutConfig) DragEnabled() bool { return l.Drag == nil || *l.Drag }
 
+// OSC52Policy возвращает политику OSC 52: deny|ask|allow (SPEC S3).
+// Незаданное значение выводится из устаревшего allow-osc52; всё
+// неизвестное трактуется как deny (fail-closed).
+func (t TerminalConfig) OSC52Policy() string {
+	switch v := strings.ToLower(strings.TrimSpace(t.OSC52)); v {
+	case "allow", "ask", "deny":
+		return v
+	}
+	if boolValue(t.AllowOSC52, false) {
+		return "allow"
+	}
+	return "deny"
+}
+
 // UnsafePasteMode возвращает режим небезопасной вставки (SPEC U8):
 // "" и неизвестные значения трактуются как warn; допустимые значения
 // проверяет Validate.
@@ -1005,8 +1019,16 @@ type TerminalConfig struct {
 	// Выключают для программ, которые bracketed paste не понимают.
 	BracketedPaste *bool `yaml:"bracketed-paste,omitempty" json:"bracketed-paste,omitempty"`
 
-	// AllowOSC52 - разрешить программам записывать в буфер обмена через
-	// OSC 52. По умолчанию ЗАПРЕЩЕНО (SPEC S3: канал утечки данных).
+	// OSC52 - политика записи в буфер обмена по запросу программы
+	// (OSC 52, SPEC S3): "deny" (по умолчанию), "ask" (спросить
+	// пользователя) или "allow" (разрешить без вопроса).
+	// Канал утечки данных, поэтому по умолчанию запрещён.
+	OSC52 string `yaml:"osc52,omitempty" json:"osc52,omitempty"`
+
+	// AllowOSC52 - устаревший синоним OSC52="allow" (оставлен для чтения
+	// старых файлов конфигурации; новое значение - terminal.osc52).
+	//
+	// Deprecated: используйте OSC52.
 	AllowOSC52 *bool `yaml:"allow-osc52,omitempty" json:"allow-osc52,omitempty"`
 }
 
@@ -1246,6 +1268,12 @@ func (c *Config) Validate() error {
 	}
 	if c.Window.Opacity < 0 || c.Window.Opacity > 1 {
 		return fmt.Errorf("%w: opacity %v out of range", ErrBadConfig, c.Window.Opacity)
+	}
+	switch strings.ToLower(strings.TrimSpace(c.Terminal.OSC52)) {
+	case "", "deny", "ask", "allow":
+	default:
+		return fmt.Errorf("%w: terminal.osc52: %q "+
+			"(use deny|ask|allow)", ErrBadConfig, c.Terminal.OSC52)
 	}
 	switch strings.ToLower(strings.TrimSpace(c.Terminal.UnsafePaste)) {
 	case "", "warn", "allow", "block":
@@ -1969,6 +1997,7 @@ func (c *Config) WidgetConfig(term *vt.Terminal) fyneterm.Config {
 			LineSpacing:   c.Font.LineSpacing,
 		},
 		Scrollback:        c.Terminal.ScrollbackLimit(),
+		OSC52Policy:       c.Terminal.OSC52Policy(),
 		AllowOSC52:        boolValue(c.Terminal.AllowOSC52, false),
 		BracketedPasteOff: !boolValue(c.Terminal.BracketedPaste, true),
 		Scrollbar:         scrollbarMode(c.Terminal.Scrollbar),

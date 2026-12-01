@@ -714,6 +714,12 @@ func runGUI(state *cterm.App) error {
 				}
 			})
 		}
+		// OSC 52 (SPEC S3): политика deny|ask|allow; при ask диалог
+		// показывает текст и копирует его только по согласию.
+		wc.OSC52Policy = cfg.Terminal.OSC52Policy()
+		wc.OSC52Ask = func(text string) {
+			showOSC52Confirm(winRef, text, state.Log)
+		}
 		// Гиперссылки OSC 8 (SPEC T15, S4): Ctrl+клик по клетке со
 		// ссылкой - проверка схемы (http/https/file) и подтверждение с
 		// адресом; прочие схемы отвергаются (NOTICE).

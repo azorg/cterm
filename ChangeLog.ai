@@ -1,4 +1,19 @@
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0020, находка аудита 0003, SPEC S3): политика OSC 52
+   terminal.osc52 = deny (по умолчанию) | ask | allow. deny - запрос
+   игнорируется (DEBUG); ask - диалог с фрагментом текста, копирует
+   ПРИЛОЖЕНИЕ (виджет буфер не трогает); allow - сразу в CLIPBOARD.
+   Устаревший allow-osc52 читается как allow (скрытый ключ формы,
+   перенаправляется в osc52). pkg/fyneterm: Config.OSC52Policy/OSC52Ask,
+   SetOSC52Policy (SetAllowOSC52 помечен Deprecated), разбор payload с
+   проверкой base64. cmd/cterm/osc52.go - диалог (общий конструктор
+   dialog.go), настройка «Совместимость» (enum), живое применение.
+   Тесты: config_osc52_test.go (политика/Validate), pkg/fyneterm/
+   osc52_test.go (deny/allow/ask/legacy/битый base64), settings-матрица.
+   Документация: SPEC S3, man cterm.yaml.5, FEATURES; находка 0003
+   закрыта; confdoc перегенерирован.
+
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0019, находка аудита 0002, SPEC T15/S4): гиперссылки
    OSC 8 открываются Ctrl+кликом. cmd/cterm/link.go: Terminal.LinkAt ->
    allowlist схем (http/https/file, регистр не важен), диалог

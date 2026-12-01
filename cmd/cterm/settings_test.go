@@ -518,11 +518,11 @@ func buttonProbes() []buttonProbe {
 			},
 		},
 		{
-			// «Совместимость»: OSC 52 - флаг конфигурации виджета.
-			group: cterm.GroupCompatibility, key: "terminal.allow-osc52",
-			value: "true", want: "true",
+			// «Совместимость»: OSC 52 - политика deny|ask|allow.
+			group: cterm.GroupCompatibility, key: "terminal.osc52",
+			value: "ask", want: "ask",
 			applied: func(_ *cterm.App, w *fyneterm.Terminal) string {
-				return strconv.FormatBool(w.Config().AllowOSC52)
+				return w.Config().OSC52Policy
 			},
 		},
 		{
@@ -1321,8 +1321,8 @@ func Test_SettingsWindow_NoLiveApply(t *testing.T) {
 		{"terminal.backspace", "0x08", func(w *fyneterm.Terminal) any {
 			return w.Config().Backspace
 		}},
-		{"terminal.allow-osc52", "true", func(w *fyneterm.Terminal) any {
-			return w.Config().AllowOSC52
+		{"terminal.osc52", "allow", func(w *fyneterm.Terminal) any {
+			return w.Config().OSC52Policy
 		}},
 		// Курсор по умолчанию НЕ мигает: включаем и проверяем возврат.
 		{"terminal.cursor-blink", "true", func(w *fyneterm.Terminal) any {

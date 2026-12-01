@@ -9,8 +9,8 @@ doc/ai/audit/0003.findings-register.txt           Дата: 2026.12.01
     0002 | cmd/cterm/link.go          | Low  | закрыто  | ссылки OSC 8:
          |                            |      | (CT-0019)| allowlist схем +
          |                            |      |          | подтверждение
-    0003 | config/fyneterm AllowOSC52 | Low  | открыто  | политика "ask"
-         |                            |      |          | не реализована (S3)
+    0003 | terminal.osc52 / fyneterm  | Low  | закрыто  | политика
+         |                            |      | (CT-0020)| deny|ask|allow
     0004 | pkg/vt/parser.go           |  -   | норма    | лимиты CSI/OSC есть
          |                            |      |          | (S1, S2)
 

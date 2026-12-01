@@ -260,9 +260,19 @@ type Config struct {
 	// подложку, если прозрачность включили впервые (SPEC W7).
 	OnOpacityChange func(opacity float64)
 
-	// AllowOSC52 разрешает программам клавиатуру через OSC 52 (запись в
-	// буфер обмена терминала). По умолчанию запрещено: это канал утечки
-	// (SPEC S3), пользователь включает явно в настройках.
+	// OSC52Policy - политика записи в буфер обмена по OSC 52 (SPEC S3):
+	// "deny" (по умолчанию), "ask" (спросить хозяина через OSC52Ask) или
+	// "allow". Пустая строка - совместимость: AllowOSC52=true -> allow.
+	OSC52Policy string
+
+	// OSC52Ask вызывается при политике "ask": хозяин показывает
+	// подтверждение и сам решает, писать ли в буфер обмена
+	// (fyne.App.Clipboard). Виджет в этом случае буфер НЕ трогает.
+	OSC52Ask func(text string)
+
+	// AllowOSC52 - устаревший синоним OSC52Policy="allow".
+	//
+	// Deprecated: используйте OSC52Policy.
 	AllowOSC52 bool
 
 	// Backspace - код клавиши Backspace: 0 (0x7f, как в xterm) или 0x08

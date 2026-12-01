@@ -1406,18 +1406,47 @@ func compatibilitySettings() []Setting {
 			},
 		},
 		{
+			// Устаревший ключ (совместимость чтения старых файлов):
+			// в форме не показывается, перенаправляется в terminal.osc52.
 			Key: "terminal.allow-osc52", Group: GroupCompatibility,
-			Label: lang.L("Allow OSC 52 clipboard writes"), Kind: SettingBool,
-			Help: lang.L("Disabled by default: programs must not fill the clipboard"),
+			Label: lang.L("Allow OSC 52 clipboard writes"), Hidden: true,
+			Help: lang.L("Deprecated: use terminal.osc52"),
+			Kind: SettingBool,
 			Get: func(cfg *Config) string {
-				return fmt.Sprint(boolValue(cfg.Terminal.AllowOSC52, false))
+				return strconv.FormatBool(boolValue(cfg.Terminal.AllowOSC52, false))
 			},
 			Set: func(cfg *Config, v string) error {
 				b, err := strconv.ParseBool(v)
 				if err != nil {
 					return fmt.Errorf("%w: allow-osc52: %v", ErrBadConfig, err)
 				}
-				cfg.Terminal.AllowOSC52 = boolPtr(b)
+				// Только включение: выключение - это terminal.osc52=deny
+				// (иначе этот скрытый ключ затирал бы явную политику при
+				// сохранении формы: он идёт в списке раньше).
+				if b {
+					cfg.Terminal.OSC52 = "allow"
+				}
+				cfg.Terminal.AllowOSC52 = nil
+				return nil
+			},
+		},
+		{
+			// SPEC S3: политика OSC 52 - deny|ask|allow.
+			Key: "terminal.osc52", Group: GroupCompatibility,
+			Label: lang.L("OSC 52 clipboard"), Kind: SettingEnum,
+			Options: []string{"deny", "ask", "allow"},
+			Help:    lang.L("deny: ignore; ask: confirm; allow: always copy"),
+			Get: func(cfg *Config) string {
+				return cfg.Terminal.OSC52Policy()
+			},
+			Set: func(cfg *Config, v string) error {
+				m := strings.ToLower(strings.TrimSpace(v))
+				if m != "deny" && m != "ask" && m != "allow" {
+					return fmt.Errorf("%w: terminal.osc52: %q",
+						ErrBadConfig, v)
+				}
+				cfg.Terminal.OSC52 = m
+				cfg.Terminal.AllowOSC52 = nil
 				return nil
 			},
 		},

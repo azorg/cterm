@@ -41,8 +41,15 @@ jobs:
 
       - name: go build
         run: |
-          go build ./...
-          go build -tags gui ./...
+          set -o pipefail
+          go build ./... 2>&1 | tee /tmp/build.log || {
+            tail -30 /tmp/build.log | sed 's/^/::error::/'
+            exit 1
+          }
+          go build -tags gui ./... 2>&1 | tee /tmp/build-gui.log || {
+            tail -30 /tmp/build-gui.log | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: vet
         run: |

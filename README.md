@@ -100,7 +100,8 @@ cterm подключает его как модуль, локальной коп
 ```sh
 make                # = make build: bin/cterm (тег gui, версия из VERSION.txt)
 make build          # то же явно
-make check          # fmt + simplify + vet + doc
+make check          # fmt + simplify + vet + arch + doc
+make arch           # страж зависимостей (слои, без cssh/cnet)
 make build-patched  # сборка с патченным Fyne (безфокусная экранная клавиатура)
 make run            # собрать и запустить
 make demo           # демо-хозяин: терминал + форма журнала

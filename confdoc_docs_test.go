@@ -1,6 +1,6 @@
 // File: "docs_test.go"
 
-package confdoc_test
+package cterm
 
 // Проверки таблицы комментариев ключей YAML (docs_gen.go, генерируется
 // tools/confdocs в проекте-предшественнике). В этом репозитории таблица
@@ -13,7 +13,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/azorg/cterm"
 	"github.com/azorg/cterm/pkg/confdoc"
 )
 
@@ -77,7 +76,7 @@ func reachable(vals ...any) []string {
 // умолчаний cterm, есть документация: иначе его ключи останутся без
 // комментариев в --genconf молча.
 func TestDocsComplete(t *testing.T) {
-	keys := reachable(cterm.DefaultConfig())
+	keys := reachable(DefaultConfig())
 	if len(keys) == 0 {
 		t.Fatal("no reachable config types")
 	}

@@ -49,15 +49,15 @@ TEST_TIMEOUT ?= 25m
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all check build build-patched run demo install uninstall test \
-	test-gui test-race cover fmt simplify vet confdocs confdocs-check \
+.PHONY: help all check arch build build-patched run demo install uninstall \
+	test test-gui test-race cover fmt simplify vet confdocs confdocs-check \
 	test-confdocs doc manual man aurora clean distclean
 
 help:
 	@echo "cterm $(VERSION) - targets:"
 	@echo "  make               - same as 'make build' (default goal)"
 	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
-	@echo "  make check         - fmt + simplify + vet + doc"
+	@echo "  make check         - fmt + simplify + vet + arch + doc"
 	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
 	@echo "  make run           - build and run"
 	@echo "  make demo          - demo host: terminal + journal (cmd/cterm-demo)"
@@ -68,6 +68,7 @@ help:
 	@echo "  make fmt simplify vet - formatting and static checks"
 	@echo "  make doc           - package READMEs (go doc + gomarkdoc)"
 	@echo "  make man           - check man pages (render if man is installed)"
+	@echo "  make arch          - import guard (self-contained module, layers)"
 	@echo "  make confdocs      - generate YAML key comments (pkg/confdoc)"
 	@echo "  make manual        - manual: txt/odt/pdf from manual/*.md (pandoc)"
 	@echo "  make install       - install into $(DESTDIR)$(PREFIX) (bin, desktop, icon, man, docs)"
@@ -78,8 +79,13 @@ help:
 # all - сборка приложения (цель по умолчанию).
 all: build
 
-# check - статические проверки и генерация документации пакетов.
-check: fmt simplify vet confdocs-check doc
+# arch - страж зависимостей: модуль самодостаточен, слои соблюдены
+# (скрипт scripts/cterm-arch.sh; правила - SPEC 3.2).
+arch:
+	@sh scripts/cterm-arch.sh
+
+# check - статические проверки, страж зависимостей и документация.
+check: fmt simplify vet arch confdocs-check doc
 
 build:
 	@mkdir -p bin

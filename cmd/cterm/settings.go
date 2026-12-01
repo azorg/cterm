@@ -2177,7 +2177,7 @@ func applySettingsWall(term *fyneterm.Terminal, cfg *cterm.Config,
 		term.SetBellMode(mode)
 	}
 	term.SetBackspace(backspaceByte(cfg.Terminal.Backspace))
-	term.SetAllowOSC52(boolValue(cfg.Terminal.AllowOSC52, false))
+	term.SetOSC52Policy(cfg.Terminal.OSC52Policy())
 	term.SetResizeIndicator(boolValue(cfg.Window.ResizeIndicator, true))
 	term.Terminal().SetScrollback(cfg.Terminal.Scrollback)
 	return nil

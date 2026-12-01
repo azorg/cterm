@@ -200,7 +200,13 @@ TODO.txt                                         Дата: 2026.12.01
              fyne.App.OpenURL; прочие схемы - NOTICE и отказ. Тесты:
              link_test.go (allowlist, обрезка адреса, обработчик),
              переводы ru.json. SPEC T15 и man cterm.1 обновлены.
-[ ] CT-0020  OSC 52: политика deny|ask|allow + UI/настройки (0003, S3)
+[x] CT-0020  OSC 52: политика deny|ask|allow + UI/настройки (0003, S3)
+             Сделано 2026.12.01: terminal.osc52 (deny по умолчанию,
+             ask, allow) + устаревший allow-osc52 как совместимость;
+             pkg/fyneterm (OSC52Policy, OSC52Ask, SetOSC52Policy);
+             cmd/cterm/osc52.go - диалог с фрагментом текста (копирует
+             приложение); настройка «Совместимость»; тесты config_osc52,
+             pkg/fyneterm/osc52_test; man cterm.yaml.5 и SPEC S3.
 [ ] CT-0021  Мобильный режим (SPEC-MOBILE)
              Ждёт: CT-0006, CT-0009; спецификация мобильного режима
              переносится отдельным документом.

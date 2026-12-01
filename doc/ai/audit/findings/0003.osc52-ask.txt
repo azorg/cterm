@@ -1,7 +1,7 @@
 Находка 0003: политика OSC 52 "ask" не реализована
 Файл: pkg/fyneterm/config.go (AllowOSC52), config.go (allow-osc52),
       cmd/cterm/settings.go, SPEC S3
-Severity: Low. Статус: открыто (CT-0020).
+Severity: Low. Статус: закрыто 2026.12.01 (CT-0020).
 
 Состояние: OSC 52 по умолчанию запрещён (безопасно), включение - только
 файлом конфигурации (allow-osc52: true). Промежуточного режима "спросить
@@ -9,3 +9,11 @@ Severity: Low. Статус: открыто (CT-0020).
 
 Рекомендация: политика deny|ask|allow, диалог подтверждения при ask,
 переключатель в настройках и man/руководстве.
+
+7.  Реализовано
+
+    terminal.osc52=deny|ask|allow (умолчание deny), устаревший
+    allow-osc52 перенаправляется; pkg/fyneterm: OSC52Policy/OSC52Ask,
+    SetOSC52Policy; cmd/cterm/osc52.go - диалог и копирование
+    приложением; настройка «Совместимость». Тесты: config_osc52_test.go,
+    pkg/fyneterm/osc52_test.go.

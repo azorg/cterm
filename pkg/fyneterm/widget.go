@@ -318,18 +318,43 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 	}
 	cb.Clipboard = func(payload string) {
 		// OSC 52: программа просит положить текст в буфер обмена.
-		// По умолчанию запрещено (SPEC S3): канал утечки данных, поэтому
-		// включается явно (настройка «Совместимость»).
+		// Политика deny (по умолчанию) | ask | allow (SPEC S3):
+		// канал утечки данных, поэтому без явного разрешения молчим.
 		// Читаем t.cfg, а не захваченный cfg: настройка применяется на
 		// ходу из окна настроек (баг 0041).
-		if !t.allowOSC52() {
+		text, err := base64.StdEncoding.DecodeString(payload)
+		if err != nil {
 			if t.log != nil {
-				t.log.Debug("OSC 52 clipboard write ignored")
+				t.log.Debug("OSC 52 clipboard write: bad base64", "err", err)
 			}
 			return
 		}
-		if data, err := base64.StdEncoding.DecodeString(payload); err == nil {
-			setClipboard(string(data))
+		t.mu.Lock()
+		policy := t.cfg.OSC52Policy
+		ask := t.cfg.OSC52Ask
+		legacy := t.cfg.AllowOSC52
+		t.mu.Unlock()
+		if policy == "" {
+			policy = "deny"
+			if legacy {
+				policy = "allow"
+			}
+		}
+		switch policy {
+		case "allow":
+			setClipboard(string(text))
+		case "ask":
+			if ask != nil {
+				ask(string(text))
+				return
+			}
+			if t.log != nil {
+				t.log.Debug("OSC 52 clipboard write: no ask handler")
+			}
+		default: // deny
+			if t.log != nil {
+				t.log.Debug("OSC 52 clipboard write ignored")
+			}
 		}
 	}
 	// Ответы терминала программе (DSR, OSC 10/11/12 - цвет фона/текста):
@@ -1216,11 +1241,32 @@ func (t *Terminal) SetBackspace(code byte) {
 	t.mu.Unlock()
 }
 
+// SetOSC52Policy задаёт политику OSC 52 (deny|ask|allow, SPEC S3);
+// применяется на ходу. Пустое/неизвестное значение - deny.
+func (t *Terminal) SetOSC52Policy(policy string) {
+	switch policy {
+	case "allow", "ask", "deny":
+	default:
+		policy = "deny"
+	}
+	t.mu.Lock()
+	t.cfg.OSC52Policy = policy
+	t.cfg.AllowOSC52 = policy == "allow" // совместимость
+	t.mu.Unlock()
+}
+
 // SetAllowOSC52 разрешает или запрещает запись в буфер обмена через OSC 52
 // (SPEC S3); применяется на ходу.
+//
+// Deprecated: используйте SetOSC52Policy.
 func (t *Terminal) SetAllowOSC52(on bool) {
 	t.mu.Lock()
 	t.cfg.AllowOSC52 = on
+	if on {
+		t.cfg.OSC52Policy = "allow"
+	} else {
+		t.cfg.OSC52Policy = "deny"
+	}
 	t.mu.Unlock()
 }
 

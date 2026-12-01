@@ -168,15 +168,15 @@ func Test_Settings_WallpaperFile(t *testing.T) {
 // (SPEC U2, S3).
 func Test_Settings_Compatibility(t *testing.T) {
 	rows := SettingsByGroup(GroupCompatibility)
-	require.Equal(t, 3, len(rows),
-		"ожидались backspace, bracketed paste и allow-osc52")
+	require.Equal(t, 4, len(rows),
+		"ожидались backspace, bracketed paste, osc52 и скрытый allow-osc52")
 
 	var bs, osc, paste Setting
 	for _, s := range rows {
 		switch s.Key {
 		case "terminal.backspace":
 			bs = s
-		case "terminal.allow-osc52":
+		case "terminal.osc52":
 			osc = s
 		case "terminal.bracketed-paste":
 			paste = s
@@ -184,7 +184,7 @@ func Test_Settings_Compatibility(t *testing.T) {
 	}
 	cfg := DefaultConfig()
 	require.Equal(t, "0x7f", bs.Value(&cfg), "умолчание - xterm")
-	require.Equal(t, "false", osc.Value(&cfg),
+	require.Equal(t, "deny", osc.Value(&cfg),
 		"OSC 52 по умолчанию запрещён (SPEC S3)")
 	require.Equal(t, "true", paste.Value(&cfg),
 		"bracketed paste включён (как просит программа)")
@@ -198,8 +198,10 @@ func Test_Settings_Compatibility(t *testing.T) {
 	require.Equal(t, byte(0x08), backspaceCode(cfg.Terminal.Backspace))
 	require.Error(t, bs.Apply(&cfg, "0x09"))
 
-	require.NoError(t, osc.Apply(&cfg, "true"))
-	require.Equal(t, "true", osc.Value(&cfg))
+	require.NoError(t, osc.Apply(&cfg, "ask"))
+	require.Equal(t, "ask", osc.Value(&cfg))
+	require.NoError(t, osc.Apply(&cfg, "allow"))
+	require.Equal(t, "allow", osc.Value(&cfg))
 	require.Error(t, osc.Apply(&cfg, "maybe"))
 }
 

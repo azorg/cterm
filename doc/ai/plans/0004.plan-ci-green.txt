@@ -4,8 +4,14 @@
 
 1.  Контекст
 
-    Run f4694c8: шаги 1-9 зелёные; шаг 10 «race (non-GUI)» - exit 143
-    (SIGTERM), шаги cross-build и windows-gui не запускались.
+    Run f4694c8 (46755659606): шаги 1-9 зелёные; шаг 10 «race (non-GUI)»
+    - exit 143 за 1 мин 44 с (job шёл 7 мин; таймаут job 45m НЕ наступил,
+    значит не он). Шаги cross-build и windows-gui не запускались.
+
+    ВАЖНО: шаг назван «non-GUI», но `go test -race ./...` включает
+    pkg/fyneterm и pkg/fynelog - это Fyne-пакеты (cgo, GUI-тест-драйвер).
+    Наиболее вероятно - OOM/убийство раннера при параллельном race-прогоне
+    тяжёлых Fyne-тестов (SIGTERM 143) либо их зависание.
     Логи GitHub без admin-токена недоступны; диагностика - через
     ::error::-аннотации (видны в /check-runs/<job>/annotations).
 
@@ -27,6 +33,12 @@
     1) Выяснить длительности шагов run f4694c8 (API jobs: started_at/
        completed_at) и общее время; проверить, не упёрлись ли в
        timeout-minutes: 45.
+    1а) Сразу (первый шаг): ограничить race не-Fyne пакетами и/или
+        последовательностью: `go test -race -p 1 -timeout 15m` с явным
+        списком (все кроме pkg/fyneterm, pkg/fynelog, pkg/fyneosk,
+        pkg/fynelayout, pkg/fynemd, pkg/fynetouch; cmd/cterm и так под
+        тегом gui не входит). Fyne-пакеты под -race - отдельным шагом
+        под Xvfb, если нужно.
     2) Запустить локально `go test -race -timeout 15m ./...` и
        `go test -race -timeout 15m ./pkg/fyneterm/ ./pkg/fynelog/` -
        воспроизвести зависание/падение; при зависании - GODEBUG,

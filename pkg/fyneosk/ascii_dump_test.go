@@ -38,7 +38,10 @@ func dumpASCII() (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("LoadLayouts: %w", err)
 	}
-	chosen, _ := SelectLayouts("", all)
+	// Golden-схемы ОС-независимы: берём ВСЕ раскладки, а не выбранные по
+	// локали (SelectLayouts("") на LANG=C не включает русскую, и дамп
+	// расходился с Приложением A - CI падал, локально проходил).
+	chosen := all
 	var b strings.Builder
 
 	geoName := map[string]string{

@@ -1,0 +1,35 @@
+Баг 0003. Golden-тест схем OSK зависит от локали (CI красный)
+Файл: doc/ai/bugs/0003.osk-appendix-locale.txt
+Дата: 2026.12.02. Автор: AI-ассистент (pi). Статус: исправлен.
+
+1.  Проявление
+
+    В CI (GitHub Actions, LANG=C) падал Test_AppendixA_MatchesDump:
+    «Приложение A расходится со схемами (строка 121)»; локально (ru_RU)
+    тест проходил.
+
+2.  Первопричина и происхождение
+
+    dumpASCII() выбирал раскладки через SelectLayouts("", all) - выбор
+    по ЛОКАЛИ. На LANG=C русская раскладка не выбиралась, и «RU»-схемы
+    печатались английскими (selectLayoutByLang(true) не находил ru).
+    Golden-файл (Приложение A OSK-SPEC) содержит обе раскладки.
+
+3.  Пакеты
+
+    - pkg/fyneosk/ascii_dump_test.go: dumpASCII();
+
+4.  Исправление
+
+    Для golden-дампа берутся ВСЕ раскладки (chosen := all): схемы
+    не должны зависеть от локали прогона.
+
+5.  Регресс/доказательство
+
+    LC_ALL=C LANG=C go test -run Test_AppendixA_MatchesDump ./pkg/fyneosk/
+      до:   FAIL (RU-схемы как EN)
+      после: ok;  локально (ru_RU) - ok.
+
+6.  Статус
+
+    Исправлен 2026.12.02.

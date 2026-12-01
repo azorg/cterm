@@ -1,3 +1,14 @@
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0003): Test_AppendixA_MatchesDump падал в CI (LANG=C):
+   dumpASCII() выбирал раскладки через SelectLayouts("") - по локали, и
+   «RU»-схемы печатались английскими. Для golden-дампа теперь берутся ВСЕ
+   раскладки (chosen := all); проверено LC_ALL=C LANG=C (ok) и ru_RU (ok).
+ * CI: найдена и устранена причина красного go build - не хватало
+   libwayland-dev/wayland-protocols (go-gl/glfw v3.4 требует
+   wayland-client-core.h); добавлен GOFLAGS=-buildvcs=false, actions
+   checkout/setup-go обновлены до v7, ошибки сборки/тестов выводятся
+   аннотациями (диагностика без доступа к логам).
+
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0027, покрытие Q4): тесты слабых пакетов.
    pkg/fynelayout: actions_extra_test.go - MoveActiveTo/MoveActiveTab,

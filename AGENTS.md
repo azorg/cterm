@@ -93,6 +93,10 @@
 
 ## Сборка, проверки, тесты
 
+- `make arch` — страж зависимостей (`scripts/cterm-arch.sh`): модуль
+  самодостаточен (нет импортов `cssh/`, `cnet/`, clear-ssh), `pkg/vt` не
+  зависит от Fyne, библиотеки `pkg/*` не импортируют корневой пакет и
+  `cmd/*`; входит в `make check`.
 - `make` (= `make all` = `make build`) — `bin/cterm`; `make test` —
   `go test ./...`; `make test-gui` — с тегом gui (`-timeout 25m`: полный
   GUI-набор дольше 10 минут); `make vet`,

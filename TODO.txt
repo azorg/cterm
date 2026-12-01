@@ -220,9 +220,12 @@ TODO.txt                                         Дата: 2026.12.01
              test-confdocs; CONFDOC_DIRS=./ (только этот модуль);
              check включает confdocs-check. docs_gen.go регенерирован
              (21 тип, без чужих записей).
-[ ] CT-0024  Страж импортов (аналог scripts/cterm-arch.sh)
-             Запрет импортов вне дерева cterm в .go (кроме stdlib/внешних);
-             цель make arch, включить в make check.
+[x] CT-0024  Страж импортов (аналог scripts/cterm-arch.sh)
+             Сделано 2026.12.01: scripts/cterm-arch.sh - запрет импортов
+             cssh/cnet/clear-ssh, pkg/vt без Fyne, библиотеки pkg/* без
+             корневого пакета и cmd/*; цель make arch, входит в make check.
+             Тест полноты confdoc перенесён в корневой пакет (тест
+             библиотеки больше не зависит от приложения).
 [ ] CT-0025  Стендовая GUI-проверка диалога безопасной вставки
              Скриншот/сценарий по SPEC U8 (осталось от HANDOFF
              проекта-предшественника): причины, Insert/Cancel, подавление.

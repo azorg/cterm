@@ -1,0 +1,39 @@
+cterm                                        БАЗОВЫЕ ЗАМЕРЫ
+doc/ai/quality/BENCH-BASELINE.txt            Дата: 2026.12.01
+Автор: AI-ассистент (pi)                      Статус: действует
+
+Условия: Linux amd64, Go 1.27.3, AMD Ryzen (32 потока), CGO=1.
+Команды и результаты (до/после сравнивать только на этой же машине).
+
+1. Движок (pkg/vt) - SPEC P1..P3
+
+   go test -run xxx -bench 'Terminal_WriteLines' -benchtime=300ms ./pkg/vt/
+
+   Benchmark_Terminal_WriteLines-32   199686   1656 ns/op   72.47 MB/s
+                                                603934 lines/s   (P1 >= 300000)
+   Benchmark_Terminal_HistoryLine-32  14514854   28.88 ns/op  (P3: O(1))
+   Benchmark_Terminal_HistoryAccess-32   33097  10383 ns/op   (снимок 120x40)
+
+   Память истории (SPEC P2):
+   go test -run Test_Memory_PerLine -v ./pkg/vt/
+   история: 100000 строк, 197.9 МБ, 2075 Б/строка (порог 2150)
+
+2. Виджет (pkg/fyneterm) - SPEC P5 (кадр)
+
+   go test -tags gui -run xxx -bench 'FrameFull|FrameIncremental' \
+       -benchtime=10x ./pkg/fyneterm/
+
+   Benchmark_FrameFull-32          10   12751605 ns/op   (~78 кадров/с)
+   Benchmark_FrameIncremental-32   10     106667 ns/op   (x120 к полному)
+
+3. Форма журнала (pkg/fynelog)
+
+   Benchmark_Store_Append-32   3539810    71.54 ns/op   0 B/op  0 allocs/op
+   Benchmark_Filter_Match-32   2992365   103.8  ns/op   0 B/op  0 allocs/op
+   Benchmark_Export_CSV-32          21  10.93 ms/op  (10 000 записей)
+
+4. P4 (флуд 100 000 строк через GUI <= 3 с) - требует GUI-прогона на
+   дисплее (коридорный прогон harness/); в базовой линии не зафиксирован.
+
+Правило: ухудшение > 20 % по ns/op или +1 аллокация на операцию в
+горячем пути - регресс с задачей, а не "шум".

@@ -1,0 +1,29 @@
+2026.11.29 [Сб] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0237, замечание товарища автора проекта 2026.11.29):
+   фокус плиток в РАЗВЁРНУТОМ виде шёл по геометрии СКРЫТОЙ раскладки -
+   Alt+Left/Right «не находили» соседа, Alt+Down уводил на невидимую
+   плитку. В зуме (Tiles.Zoomed() != "") навигация теперь по ПОРЯДКУ
+   depth-first и без круга: Left/Right - соседняя, Up/Down -
+   первая/последняя (focusOrdered, направление - focusDelta). В обычном
+   виде фокус остаётся геометрическим (FocusNeighbor) - прежнее
+   поведение и SPEC L10 сохранены.
+ * ДОБАВЛЕНО (паритет вкладок/плиток): BindFocusToTabs перекрывает все
+   четыре Alt+стрелки - в режиме вкладок Up/Down ведут на первую/
+   последнюю вкладку (раньше этих действий в вкладках не было), Left/
+   Right без круга как раньше.
+ * ТЕСТЫ: focus_test.go - Test_Tiles_FocusOrderedWhenZoomed,
+   Test_Tiles_FocusGeometricWhenVisible, Test_Tabs_FocusFirstLast
+   (на старом actions.go падают). Отчёт
+   doc/ai/bugs/0237.cterm-alt-arrows-zoomed-tiles.txt.
+
+2026.11.26 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕН пакет: общие действия/обработчики вкладок и плиток для
+   cterm и ctty (P0). Вынесены ID, подписи, умолчания и обработчики из
+   cterm/cmd/cterm; cterm использует пакет как потребитель.
+ * ДОБАВЛЕНО: SwitchMode (tabs<->tiles, detach/attach), LockTabActions,
+   BindFocusToTabs, TileMoveEnabled/TileMove, NewPaneOrTab.
+ * ТЕСТЫ: actions_test (метаданные/умолчания), tabs_test (реальные
+   fyneterm.Tabs/Tiles: new/select/move, split/zoom/toggle).
+ * P0 ЗАВЕРШЁН: cterm полностью делегирует метаданные/умолчания и
+   обработчики/политику (SwitchMode, LockTabActions, BindFocusToTabs,
+   TileMove*) в этот пакет; cterm остаётся потребителем.

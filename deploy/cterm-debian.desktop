@@ -1,0 +1,29 @@
+# File: "cterm-debian.desktop"
+# Пункт меню приложений: cterm с сеансом Debian в chroot (запрос
+# пользователя 2026.11.22). Скрипт /usr/local/bin/debian-chroot готовит
+# bind-mount'ы и входит в rootfs (см. debian-chroot.desktop); здесь он
+# запускается ВНУТРИ нашего терминала, поэтому получаем вкладки, плитки,
+# встроенную клавиатуру и настройки cterm.
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=cterm (debian)
+GenericName=Debian chroot in cterm
+Comment=Debian 12 shell in chroot inside cterm
+Comment[ru]=Shell Debian 12 в chroot внутри cterm
+Exec=cterm-launcher --mobile --mobile-fullscreen -e /usr/local/bin/debian-chroot
+TryExec=cterm-launcher
+Icon=cterm
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=debian;chroot;terminal;tabs;tiles;cterm;
+Keywords[ru]=debian;chroot;терминал;вкладки;плитки;cterm;
+StartupNotify=true
+StartupWMClass=cterm
+# Как и основной ярлык: cterm - обычный ELF, не Qt/booster (баг 0131).
+X-Nemo-Application-Type=no-invoker
+X-Nemo-Single-Instance=no
+
+# Песочница sailjail закрывает Wayland-сокет и GPU (B029).
+[X-Sailjail]
+Sandboxing=Disabled

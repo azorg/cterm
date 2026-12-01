@@ -1,0 +1,115 @@
+# en.yaml — английская раскладка fyneosk.
+#
+# ФОРМАТ
+# ------
+# rows.top      — ОБЩИЙ верхний терминальный ряд (инвариант).
+# rows.views.*  — ПОЛНЫЕ содержательные ряды геометрии/слоя, ВКЛЮЧАЯ
+#                 ПОСЛЕДНИЙ (нижний) ряд: он принадлежит раскладке.
+# rows.collapsed — один ряд свёрнутой клавиатуры (инвариант формы).
+#
+# Одна строка = один ряд; токены через пробелы/табы, количество
+# пробелов незначаще. Комментарии — только вне блоков `|`.
+#
+# Токены (имена ignorecase):
+#   q             — символ; Shift автоматически (q→Q, 1→!).
+#   1/!           — явная пара «надпись/Shift».
+#   ^C / ^c       — Ctrl+C; на клавише «Ctrl+C» (^D, ^Z, ^\ и т.п.).
+#   Space         — именованная клавиша: Esc, Tab, Ctrl, Alt, Shift, Fn,
+#                   Del, Ins, Home, End, PgUp, PgDn, BkSp, Hide, Enter,
+#                   Lang, ?123, F10, ▴ и т.п. В rows — ТОЛЬКО английские
+#                   имена; отображение — в блоке `translations:`.
+#   Space:stretch — занять остаток ряда (ровно одна клавиша на ряд).
+#   Enter:1.5     — вес: ширина = base*1.5 (base = L / макс. буквенных).
+#   #             — внутри блока обычная клавиша.
+#
+# views: portrait-full, portrait-compact, landscape-full, landscape-compact;
+# у каждой letters / symbols / fn. Верхний ряд в блоках НЕ дублируется.
+#
+# translations — необязательный блок «каноническое имя: подпись на экране»:
+#   translations:
+#     Space: Пробел
+#     Hide: Скрыть
+#     Enter: Ввод
+
+id: en
+name: English
+locales: [en, en_US, en_GB, C, POSIX]
+priority: 0
+
+rows:
+  top: |
+    Esc Tab Ctrl Alt Del ← ↑ ↓ → BkSp:1.5
+  views:
+    portrait-full:
+      letters: |
+        1     2  3  4  5  6  7  8  9  0
+        q     w  e  r  t  y  u  i  o  p
+        Lang  a  s  d  f  g  h  j  k  l
+        Shift z  x  c  v  b  n  m  ,  .
+        Hide:1.2 ?123 Fn Space:stretch - = Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ # $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        [ ] { } < > ; : ' ?
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2 F3 F4 F5  F6   F7  F8   F9   F10 F11
+        [     ]  {  }  Ins Home End PgUp PgDn ^\  F12
+        ^C    ^D ^Z ^L ^U  ^W   ^A  ^E   ^K   ^R  ^O
+        Shift ~  -  _  /   \    |   <    >    (   )
+        Hide:1.2 ?123 Fn Space:stretch = Enter:1.5
+    portrait-compact:
+      letters: |
+        q     w  e  r  t  y  u  i  o  p
+        Lang  a  s  d  f  g  h  j  k  l
+        Shift z  x  c  v  b  n  m  ,  .
+        Hide:1.2 ?123 Fn Space:stretch - = Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ # $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2 F3 F4 F5  F6   F7  F8   F9   F10 F11
+        [     ]  {  }  Ins Home End PgUp PgDn ^\  F12
+        Shift ^C ~  /  \   <    >   ;    :    '   ?
+        Hide:1.2 ?123 Fn Space:stretch = Enter:1.5
+    landscape-full:
+      letters: |
+        1     2  3  4  5  6  7  8  9  0  -  =
+        q     w  e  r  t  y  u  i  o  p  [  ]
+        Lang  a  s  d  f  g  h  j  k  l  ;  '
+        Shift z  x  c  v  b  n  m  ,  .  /  \
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ # $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        [ ] { } < > ; : ' ?
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2 F3 F4 F5  F6   F7  F8   F9   F10 F11 F12
+        [     ]  {  }  Ins Home End PgUp PgDn ^\  ^X  ^Y
+        ^C    ^D ^Z ^L ^U  ^W   ^A  ^E   ^K   ^R  ^O  ^P
+        Shift ~  -  _  =  /  \  |  <  >  (  )
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+    landscape-compact:
+      letters: |
+        q     w  e  r  t  y  u  i  o  p  [  ]
+        Lang  a  s  d  f  g  h  j  k  l  ;  '
+        Shift z  x  c  v  b  n  m  ,  .  /  \
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ # $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2 F3 F4 F5  F6   F7  F8   F9   F10 F11 F12
+        [     ]  {  }  Ins Home End PgUp PgDn ^\  ^X  ^Y
+        Shift ^C ^D ~  /   \    <   >    ;    :   '   ?
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+  collapsed: |
+    ▴:1.2 Esc Tab Space:stretch ← ↑ ↓ → ^C Enter:1.5
+

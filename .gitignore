@@ -32,3 +32,24 @@ go.work.sum
 # Editor/IDE
 # .idea/
 # .vscode/
+
+# cterm: артефакты сборки и прогонов
+/bin/
+/test-cover.html
+/test-cover.out
+/doc/manual/dist/
+/logs/
+/log/
+*.log
+/build-cterm.mod
+/build-cterm.sum
+
+# Генерируемая документация (PDF/ODT/TXT руководства) - не в git
+/manual/*.odt
+/manual/*.pdf
+/manual/*.txt
+/doc/manual/dist/
+
+# Бинарники только в bin/: случайные сборки в корне не коммитим
+/cterm
+/cterm-demo

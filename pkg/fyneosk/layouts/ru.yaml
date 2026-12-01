@@ -1,0 +1,96 @@
+# ru.yaml — русская раскладка fyneosk.
+# Формат — как в en.yaml (подробная документация там).
+# rows.top — общий верхний ряд; rows.views.* — полные содержательные
+# ряды с нижним рядом; rows.collapsed — свёрнутый ряд.
+# В rows — канонические английские имена (Space/Hide/Enter), их русские
+# подписи — в блоке translations.
+
+id: ru
+name: Русская
+locales: [ru, ru_RU]
+priority: 10
+
+# Подписи на экране. В rows пишем ТОЛЬКО канонические английские имена
+# (Space, Hide, Enter); здесь — их отображение для русского языка.
+translations:
+  Space: Пробел
+  Hide: Скрыть
+  Enter: Ввод
+
+rows:
+  top: |
+    Esc Tab Ctrl Alt Del ← ↑ ↓ → BkSp:1.5
+  views:
+    portrait-full:
+      letters: |
+        ё     1  2  3  4  5  6  7  8  9  0
+        й     ц  у  к  е  н  г  ш  щ  з  х
+        Lang  ф  ы  в  а  п  р  о  л  д  ж
+        Shift я  ч  с  м  и  т  ь  б  ю  .
+        Hide:1.2 ?123 Fn Space:stretch э ъ Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ № $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        [ ] { } < > ; : ' ?
+        Hide:1.2  ?123  Fn  Space:stretch  Enter:1.5
+      fn: |
+        F1    F2 F3  F4 F5  F6   F7  F8   F9   F10 F11
+        [     ]  {   }  Ins Home End PgUp PgDn ^\  F12
+        ^C    ^D ^Z ^L  ^U  ^W   ^A  ^E   ^K   ^R  ^O
+        Shift ~  -  _   /   \    |   <     >   (   )
+        Hide:1.2 ?123 Fn Space:stretch = Enter:1.5
+    portrait-compact:
+      letters: |
+        й     ц  у  к  е  н  г  ш  щ  з  х
+        Lang  ф  ы  в  а  п  р  о  л  д  ж
+        Shift я  ч  с  м  и  т  ь  б  ю  .
+        Hide:1.2 ?123 Fn Space:stretch э ъ Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ № $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2 F3 F4 F5  F6   F7  F8   F9   F10 F11
+        [     ]  {  }  Ins Home End PgUp PgDn ^\  F12
+        Shift ^C ~  /  \   <    >   ;    :    '   ?
+        Hide:1.2 ?123 Fn Space:stretch = Enter:1.5
+    landscape-full:
+      letters: |
+        ё     1  2  3  4  5  6  7  8  9  0  -
+        й     ц  у  к  е  н  г  ш  щ  з  х  ъ
+        Lang  ф  ы  в  а  п  р  о  л  д  ж  э
+        Shift я  ч  с  м  и  т  ь  б  ю  ,  .
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ № $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        [ ] { } < > ; : ' ?
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2 F3 F4 F5  F6   F7  F8   F9   F10 F11 F12
+        [     ]  {  }  Ins Home End PgUp PgDn ^\  ^X  ^Y
+        ^C    ^D ^Z ^L ^U  ^W   ^A  ^E   ^K   ^R  ^O  ^P
+        Shift ~  -  _  =   /    \   |    <    >   (   )
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+    landscape-compact:
+      letters: |
+        й     ц  у  к  е  н  г  ш  щ  з  х  ъ
+        Lang  ф  ы  в  а  п  р  о  л  д  ж  э
+        Shift я  ч  с  м  и  т  ь  б  ю  ,  .
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      symbols: |
+        1 2 3 4 5 6 7 8 9 0
+        ! @ № $ % ^ & * ( )
+        ` ~ " - _ = + / \ |
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+      fn: |
+        F1    F2  F3 F4 F5  F6   F7  F8   F9   F10 F11 F12
+        [     ]  {   }  Ins Home End PgUp PgDn ^\  ^X  ^Y
+        Shift ^C ^D  ~  /   \    <   >    ;    :   '   ?
+        Hide:1.2 ?123 Fn Space:stretch Enter:1.5
+  collapsed: |
+    ▴:1.2 Esc Tab Space:stretch ← ↑ ↓ → ^C Enter:1.5
+

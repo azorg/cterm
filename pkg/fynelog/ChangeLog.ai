@@ -1,0 +1,20 @@
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0010, SPEC E4-E5): пакет fynelog - форма журнала для Fyne
+   для встраивания в чужие приложения (не зависит от пакета cterm).
+   - Entry/Field: время, уровень (log/slog), источник, текст, поля;
+     LevelLabel (FLOOD..FATAL), Entry.String;
+   - Store: кольцевой буфер с ограничением памяти (DEFAULT_CAPACITY),
+     Append (счётчик вытеснения), Snapshot, Len, Clear; потокобезопасен;
+   - Filter: уровень (min/max), источник, подстрока (сообщение/источник/
+     поля, без учёта регистра); FilterEntries;
+   - Export: text / CSV / JSON (io.Writer);
+   - Journal: виджет Fyne (BaseWidget + виртуализованный widget.List):
+     Append из любой горутины (fyne.Do), фильтр, пауза обновления,
+     автопрокрутка, очистка, экспорт видимых записей; цвета уровней
+     задаются Config.Colors (по умолчанию встроенная палитра).
+ * ТЕСТЫ: store (порядок, кольцо, Clear, конкурентная запись/-race),
+   filter (уровни, источник, текст, поля), export (text/CSV/JSON валидность),
+   entry (метки, форматирование, квотирование), journal (append, фильтр,
+   пауза, очистка, follow, экспорт) под test.NewApp.
+ * ПРОВЕРКИ: go test -tags gui ./pkg/fynelog/ - ok; go test -race - ok;
+   go vet - чисто.

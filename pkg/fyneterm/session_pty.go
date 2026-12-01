@@ -1,0 +1,235 @@
+// File: "session_pty.go"
+
+//go:build !windows
+
+package fyneterm
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/azorg/cterm/pkg/proc"
+	"github.com/creack/pty"
+)
+
+// PTYOptions - параметры запуска процесса в псевдотерминале.
+type PTYOptions struct {
+	// Command - путь к программе; пустая строка - использовать Shell.
+	Command string
+
+	// Args - аргументы программы.
+	Args []string
+
+	// Env - окружение; nil - унаследовать текущее (с добавлением TERM).
+	Env []string
+
+	// Dir - рабочий каталог; пустая строка - текущий.
+	Dir string
+
+	// Cols, Rows - начальный размер псевдотерминала в знаках.
+	Cols, Rows int
+
+	// Login - запустить как login-shell (argv[0] с префиксом "-").
+	Login bool
+
+	// Term - значение переменной TERM (по умолчанию xterm-256color).
+	Term string
+}
+
+// ptySession - сеанс процесса в псевдотерминале (Linux/macOS/BSD).
+type ptySession struct {
+	f    *os.File
+	cmd  *exec.Cmd
+	once sync.Once
+	mu   sync.Mutex
+	done bool
+
+	// waitOnce/waitErr кэшируют результат ожидания: Wait вызывают и
+	// приложение (--wait, SPEC C4), и контейнер вкладок (watch). Повторный
+	// cmd.Wait() вернул бы «waitid: no child processes».
+	waitOnce sync.Once
+	waitErr  error
+}
+
+// StartPTY запускает программу в псевдотерминале.
+//
+// Возвращает ErrUnsupportedPlatform на платформах без pty (Windows -
+// см. session_windows.go).
+func StartPTY(opts PTYOptions) (Session, error) {
+	if opts.Cols <= 0 || opts.Rows <= 0 {
+		return nil, fmt.Errorf("%w: %dx%d", ErrBadSize, opts.Cols, opts.Rows)
+	}
+	command := opts.Command
+	if command == "" {
+		command = os.Getenv("SHELL")
+	}
+	if command == "" {
+		command = "/bin/sh"
+	}
+	args := opts.Args
+	name := command
+	if opts.Login {
+		// login-shell: argv[0] начинается с "-" (так делает bash/zsh).
+		name = "-" + baseName(command)
+	}
+	cmd := exec.Command(command, args...)
+	cmd.Args[0] = name
+	cmd.Dir = opts.Dir
+
+	term := opts.Term
+	if term == "" {
+		term = "xterm-256color"
+	}
+	env := opts.Env
+	if env == nil {
+		env = os.Environ()
+	}
+	cmd.Env = append(append([]string{}, env...),
+		"TERM="+term,
+		"COLORTERM=truecolor",
+	)
+
+	f, err := pty.StartWithSize(cmd, &pty.Winsize{
+		Cols: uint16(opts.Cols),
+		Rows: uint16(opts.Rows),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("fyneterm: start pty: %w", err)
+	}
+	return &ptySession{f: f, cmd: cmd}, nil
+}
+
+// baseName возвращает имя файла без каталога.
+func baseName(p string) string {
+	for i := len(p) - 1; i >= 0; i-- {
+		if p[i] == '/' {
+			return p[i+1:]
+		}
+	}
+	return p
+}
+
+// ProcInfo реализует ProcessSession: сведения о foreground-процессе
+// терминала (SPEC U3 п.7). Платформенный слой - pkg/proc.
+func (s *ptySession) ProcInfo() (proc.Info, error) {
+	var info proc.Info
+	err := s.withFile(func(f *os.File) error {
+		var err error
+		info, err = proc.OfTerminal(f.Fd())
+		return err
+	})
+	if errors.Is(err, ErrSessionClosed) {
+		return proc.Info{}, proc.ErrNoProcess
+	}
+	return info, err
+}
+
+// Read читает вывод программы.
+func (s *ptySession) Read(p []byte) (int, error) { return s.f.Read(p) }
+
+// Write отправляет ввод программе.
+func (s *ptySession) Write(p []byte) (int, error) { return s.f.Write(p) }
+
+// withFile выполняет операцию с файлом pty под мьютексом сеанса.
+//
+// Нужно потому, что os.File.Fd() (его вызывают ioctl-функции pty) нельзя
+// использовать одновременно с Close: гонка «ресайз во время закрытия
+// вкладки» найдена стресс-тестом (Test_Stress_ResizeWhileOutput, -race).
+// Закрытие и все операции с дескриптором сериализуются одним мьютексом.
+func (s *ptySession) withFile(fn func(f *os.File) error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.done || s.f == nil {
+		return ErrSessionClosed
+	}
+	return fn(s.f)
+}
+
+// Resize меняет размер псевдотерминала (программа получает SIGWINCH).
+func (s *ptySession) Resize(cols, rows int) error {
+	if cols <= 0 || rows <= 0 {
+		return fmt.Errorf("%w: %dx%d", ErrBadSize, cols, rows)
+	}
+	return s.withFile(func(f *os.File) error {
+		return pty.Setsize(f, &pty.Winsize{
+			Cols: uint16(cols),
+			Rows: uint16(rows),
+		})
+	})
+}
+
+// Wait ожидает завершения программы.
+//
+// Идемпотентен: результат запоминается, поэтому повторный вызов (watch
+// вкладок и приложение с --wait) возвращает ту же ошибку, а не
+// «waitid: no child processes».
+func (s *ptySession) Wait() error {
+	s.waitOnce.Do(func() { s.waitErr = s.wait() })
+	return s.waitErr
+}
+
+// wait выполняет собственно ожидание процесса (один раз).
+func (s *ptySession) wait() error {
+	err := s.cmd.Wait()
+	if err == nil {
+		return nil
+	}
+	var exitErr *exec.ExitError
+	if ok := asExitError(err, &exitErr); ok {
+		if ws, ok := exitErr.Sys().(syscall.WaitStatus); ok && ws.Signaled() {
+			return fmt.Errorf("fyneterm: process terminated by signal %s",
+				ws.Signal().String())
+		}
+	}
+	return err
+}
+
+// Close закрывает псевдотерминал (процесс получает SIGHUP).
+//
+// Файл закрывается под тем же мьютексом, что и Resize/ProcInfo: иначе
+// ioctl мог обратиться к уже освобождённому дескриптору.
+func (s *ptySession) Close() error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.done {
+		return nil
+	}
+	s.done = true
+
+	var err error
+	s.once.Do(func() {
+		if s.f != nil {
+			err = s.f.Close()
+		}
+	})
+	// Закрытие мастера само по себе НЕ гарантирует завершение программы:
+	// на практике интерактивный bash оставался жить сиротой (найдено
+	// e2e 2026.11.19), хотя закрытие вкладки обязано завершать процесс
+	// (SPEC U3 п.4). Явно сигналим группе процессов сеанса (Setsid:
+	// pgid == pid): SIGHUP, через паузу - SIGKILL, если не вышел.
+	if s.cmd != nil && s.cmd.Process != nil {
+		pid := s.cmd.Process.Pid
+		go func() {
+			_ = syscall.Kill(-pid, syscall.SIGHUP)
+			time.Sleep(500 * time.Millisecond)
+			_ = syscall.Kill(-pid, syscall.SIGKILL)
+		}()
+	}
+	return err
+}
+
+// asExitError приводит ошибку к *exec.ExitError без пакета errors.
+func asExitError(err error, dst **exec.ExitError) bool {
+	if e, ok := err.(*exec.ExitError); ok {
+		*dst = e
+		return true
+	}
+	return false
+}
+
+// EOF: "session_pty.go"

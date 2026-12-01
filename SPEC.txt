@@ -389,7 +389,10 @@ SPEC.txt                                 Дата: 2026.12.01
 
     X1   Linux: pty (creack/pty), X11 и Wayland через Fyne/GLFW.
     X2   macOS: тот же pty-код; сборка с cgo (Fyne).
-    X3   Windows: ConPTY (требование; при отсутствии - явная ошибка
+    X3   Windows: GUI собирается кросс-компиляцией (cgo + mingw-w64,
+         make windows-gui); ConPTY пока НЕ реализован - приложение
+         запускается, но сеанс терминала не открывается (требование;
+         при отсутствии - явная ошибка
          "not supported", а не тихое зависание).
     X4   pkg/vt собирается без cgo на всех платформах.
     X5   make all собирает bin/cterm; кросс-сборка - make windows,

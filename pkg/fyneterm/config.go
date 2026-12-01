@@ -25,6 +25,10 @@ var (
 	// ErrUnsupportedPlatform - операция недоступна на этой платформе.
 	ErrUnsupportedPlatform = errors.New("fyneterm: unsupported platform")
 
+	// ErrNoWindow - окно текущего процесса не найдено на X-сервере
+	// (на не-Linux платформах не возникает).
+	ErrNoWindow = errors.New("fyneterm: window not found on display")
+
 	// ErrBadIcon - файл иконки не PNG или неверного размера.
 	ErrBadIcon = errors.New("fyneterm: bad window icon")
 	// ErrNoDesktopWallpaper - обои рабочего стола не найдены: рабочее

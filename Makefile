@@ -49,7 +49,7 @@ TEST_TIMEOUT ?= 25m
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all check ci cross arch index index-test build build-gui build-patched run demo install uninstall \
+.PHONY: help all check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
 	test test-gui test-race cover fmt simplify vet confdocs confdocs-check \
 	test-confdocs doc manual man aurora clean distclean
 
@@ -59,6 +59,7 @@ help:
 	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
 	@echo "  make ci            - build + vet + arch + test + test-gui (как в CI)"
 	@echo "  make cross         - кросс-сборка: windows (nocgo), darwin/linux-armv7 (без Fyne)"
+	@echo "  make windows-gui   - GUI под Windows (cgo + mingw; ConPTY пока нет)"
 	@echo "  make check         - fmt + simplify + vet + arch + doc"
 	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
 	@echo "  make run           - build and run"
@@ -94,6 +95,18 @@ arch:
 CROSS_NOCGO_PKGS = ./pkg/vt ./pkg/version ./pkg/confdoc ./pkg/genconf \
 	./pkg/yconf ./pkg/duration ./pkg/atomicwrite ./pkg/expandhome \
 	./pkg/flagoptional ./pkg/proc ./pkg/tabtitle ./manual
+
+# windows-gui - GUI-сборка под Windows кросс-компиляцией (cgo + mingw).
+# ConPTY пока не реализован (SPEC X3): приложение собирается, но сеанс
+# терминала на Windows не открывается - проверка на стенде.
+windows-gui:
+	@command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1 || { \
+		echo "error: need x86_64-w64-mingw32-gcc (mingw-w64)" >&2; exit 1; }
+	@mkdir -p bin
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=1 \
+		CC=x86_64-w64-mingw32-gcc $(GO) build -tags gui \
+		-ldflags "$(LDFLAGS)" -o bin/cterm.exe ./cmd/cterm
+	@ls -lh bin/cterm.exe | awk '{print ">>> bin/cterm.exe size:", $$5}'
 
 cross:
 	@echo ">>> cross-build: windows (nocgo, all packages)"

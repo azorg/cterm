@@ -60,3 +60,8 @@ jobs:
 
       - name: cross-build (windows nocgo, darwin/linux-armv7 non-Fyne)
         run: make cross
+
+      - name: windows GUI build (mingw)
+        run: |
+          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
+          make windows-gui

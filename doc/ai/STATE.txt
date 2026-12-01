@@ -32,9 +32,12 @@ doc/ai/STATE.txt                            Дата: 2026.12.02
 
 3.  CI: состояние и остаток (главная задача)
 
-    Run на f4694c8: шаги 1-9 ЗЕЛЁНЫЕ (setup, checkout, setup-go,
+    Run 46755659606 (f4694c8): шаги 1-9 ЗЕЛЁНЫЕ (setup, checkout, setup-go,
     GUI-зависимости, go build, vet, arch, unit-тесты, GUI-тесты под Xvfb),
-    шаг 10 (race non-GUI) упал с кодом 143 (SIGTERM), шаги 11-12
+    шаг 10 (race non-GUI) упал с кодом 143 через 1 мин 44 с (job 7 мин;
+    общий таймаут 45m не наступил). ВАЖНО: шаг включает pkg/fyneterm и
+    pkg/fynelog (Fyne, cgo) - вероятен OOM/убийство раннера под -race;
+    шаги 11-12
     (cross-build, windows-gui) не запускались.
 
     Что уже исправлено в CI:

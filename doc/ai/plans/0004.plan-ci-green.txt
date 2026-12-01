@@ -69,5 +69,9 @@
 
 7.  Статус
 
-    Шаги 1-2 в работе (см. STATE). Уже исправлено: libwayland-dev,
-    -buildvcs=false, actions v7, аннотации ошибок.
+    Шаг race исправлен: причина - Fyne-пакеты в `go test -race ./...`
+    (SIGTERM 143 на 7 ГБ раннере). Makefile: test-race (не-GUI, -p 1),
+    test-race-gui (отдельно); CI - make test-race. Далее: cross-build,
+    windows-gui.
+    Ранее исправлено: libwayland-dev, -buildvcs=false, actions v7,
+    аннотации ошибок, локаль в golden-тесте OSK (баг 0003).

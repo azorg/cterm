@@ -49,12 +49,10 @@ doc/ai/STATE.txt                            Дата: 2026.12.02
         /check-runs/<job>/annotations).
 
     Гипотезы по шагу race (143 = внешний SIGTERM; не go test -timeout):
-      а) шаг убит по общему таймауту job (45m) из-за накопленного времени
-         предыдущих шагов (сборка + GUI-тесты ~10 мин, race ещё столько
-         же) - проверить длительности шагов в API;
-      б) OOM раннера (7 ГБ): -race + Fyne-тесты fyneterm/fynelog;
-      в) зависание одного из пакетов под -race (тогда go test -timeout
-         дал бы panic, а не 143).
+      ИСПРАВЛЕНО: шаг "race (non-GUI)" включал pkg/fyneterm, pkg/fynelog,
+      pkg/fyneosk и др. Fyne-пакеты (cgo) - OOM/убийство раннера.
+      Makefile: test-race - только не-GUI пакеты, -p 1 (35 с локально);
+      GUI под -race - test-race-gui. CI вызывает make test-race.
     План действий - doc/ai/plans/0004.plan-ci-green.txt.
 
 4.  Ближайшие шаги (порядок)

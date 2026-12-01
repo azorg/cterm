@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 82a08d0, built: 2026.12.01 23:43
+# commit: 2d03945, built: 2026.12.01 23:47
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       241  AGENTS.md
@@ -8,7 +8,7 @@ README.md                                                       156  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
 SPEC.txt                                                        559  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        258  cterm                                            ПОРЯДОК РАБОТ
+TODO.txt                                                        272  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.1
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -48,7 +48,7 @@ doc/ai/audit/findings/0003.osc52-ask.txt                         20  Наход�
 doc/ai/bugs/0001.flaky-bell-off.txt                              61  Баг 0001. Нестабильный Test_Terminal_BellOff
 doc/ai/bugs/0002.osk-overflow.txt                                64  Баг 0002. Экранная клавиатура выходит за границы экрана (Aurora NS220)
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           114  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           117  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация

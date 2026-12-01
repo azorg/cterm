@@ -2,7 +2,7 @@
 Файл: pkg/vt/parser.go (OSC 8), pkg/fyneterm/config.go (LinkClick),
       cmd/cterm (обработчик не задан), SPEC T15/S4
 Severity: Low (функция отсутствует; риска открытия нет).
-Статус: открыто (CT-0019).
+Статус: закрыто 2026.12.01 (CT-0019).
 
 Состояние: vt разбирает OSC 8 и отдаёт URL через LinkAt/callback;
 fyneterm поддерживает LinkClick (Ctrl+клик), но приложение обработчик не
@@ -11,3 +11,9 @@ fyneterm поддерживает LinkClick (Ctrl+клик), но приложе
 Рекомендация при реализации: allowlist схем (http/https/file), показ
 адреса в строке состояния перед открытием, подтверждение для внешних
 схем, отказ для прочих схем (запись в журнал уровня NOTICE).
+
+7.  Реализовано
+
+    cmd/cterm/link.go: Ctrl+клик -> Terminal.LinkAt, allowlist
+    http/https/file, диалог с адресом, открытие fyne.App.OpenURL;
+    недопустимая схема -> NOTICE и отказ. Тесты - link_test.go.

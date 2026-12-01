@@ -396,6 +396,9 @@ SPEC.txt                                 Дата: 2026.12.01
          make darwin; бинарники только в bin/.
     X6   Платформенные файлы - по суффиксу _linux/_darwin/_windows плюс
          заглушки *_other.go с ErrUnsupportedPlatform.
+    X6a  Кросс-сборка проверяется автоматически: `make cross` (в CI) -
+         Windows без cgo (все пакеты), darwin и linux/armv7 без cgo
+         (пакеты без Fyne). GUI-сборки под Windows/macOS - на стендах.
     X7   Дистрибутив Linux - один бинарник; desktop-файл, иконки и
          man-страница входят в поставку (make install: bin, desktop,
          иконка, man1/man5). Инсталлятор-пакет не требуется (решение

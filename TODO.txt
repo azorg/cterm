@@ -131,10 +131,11 @@ TODO.txt                                         Дата: 2026.12.01
              Замеры движка, истории, флуда, кадра; отчёт в doc/ai/.
 
 [~] CT-0013  Платформы: macOS и Windows (ConPTY)
-             Требования: X2, X3, X6. Сделано 2026.12.01: кросс-сборка
-             пакетов без cgo (windows/darwin/freebsd) - ok; Linux GUI - ok.
-             Windows GUI требует cgo/mingw, ConPTY не реализован; macOS
-             требует cgo+SDK. Нужен стенд (остаток задачи).
+             Требования: X2, X3, X6. Сделано 2026.12.01: цель make cross
+             (входит в CI): Windows без cgo - все пакеты; darwin и
+             linux/armv7 без cgo - пакеты без Fyne. Windows GUI требует
+             cgo/mingw (ConPTY не реализован), macOS - cgo+SDK, Aurora -
+             стенд (CT-0017a). Остаток - проверка GUI на стендах.
 
 
 ЭТАП 4. КАЧЕСТВО И СОПРОВОЖДЕНИЕ

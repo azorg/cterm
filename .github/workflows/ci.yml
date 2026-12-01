@@ -65,7 +65,13 @@ jobs:
           go test ./tools/ctermidx
 
       - name: unit tests
-        run: go test -timeout 15m ./...
+        run: |
+          set -o pipefail
+          go test -timeout 15m ./... 2>&1 | tee /tmp/test.log || {
+            grep -E '^(--- FAIL|FAIL|panic|ok )|_test\.go:[0-9]+:' /tmp/test.log |
+              tail -20 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: GUI tests (Xvfb)
         run: xvfb-run -a -s "-screen 0 1280x1024x24" go test -tags gui -timeout 25m ./...

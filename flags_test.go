@@ -741,3 +741,21 @@ func Test_Flags_ScrollbackUnlimited(t *testing.T) {
 	c := DefaultConfig()
 	require.ErrorIs(t, fl.UpdateConfig(&c), ErrUsage)
 }
+
+// Test_Usage_MobileOSK - мобильные флаги и экранная клавиатура обязаны быть
+// в полной справке (SPEC C7/C8): опция без описания в --help - дефект.
+func Test_Usage_MobileOSK(t *testing.T) {
+	var buf bytes.Buffer
+	Usage(&buf)
+	text := buf.String()
+
+	for _, opt := range []string{
+		"--mobile", "--mobile-fullscreen", "--mobile-orientation",
+		"--mobile-portrait", "--mobile-landscape",
+		"--osk", "--osk-fullscreen", "--osk-portrait", "--osk-landscape",
+		"--osk-mode", "--osk-layout",
+	} {
+		require.Contains(t, text, opt,
+			"в справке нет мобильной опции %s", opt)
+	}
+}

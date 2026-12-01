@@ -228,7 +228,15 @@ TODO.txt                                         Дата: 2026.12.01
              cmd/cterm/osc52.go - диалог с фрагментом текста (копирует
              приложение); настройка «Совместимость»; тесты config_osc52,
              pkg/fyneterm/osc52_test; man cterm.yaml.5 и SPEC S3.
-[ ] CT-0021  Мобильный режим (SPEC-MOBILE)
+[x] CT-0021  Мобильный режим: сверка SPEC-MOBILE/SPEC-TOUCH с реализацией
+             Сделано 2026.12.01: пути и ссылки приведены к новой
+             раскладке (SPEC.txt, harness/, aurora/doc/, doc/CODING-
+             STANDARD); устаревшие флаги --osk-compact/
+             --osk-landscape-compact/--osk-orientation заменены на
+             актуальные (--osk-mode portrait-compact|landscape-compact,
+             --osk-portrait|--osk-landscape); в справку --help добавлен
+             раздел «Mobile and on-screen keyboard» (SPEC C7/C8);
+             регресс Test_Usage_MobileOSK.
              Ждёт: CT-0006, CT-0009; спецификация мобильного режима
              переносится отдельным документом.
 

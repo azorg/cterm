@@ -102,6 +102,19 @@ Startup:
   --wait                    - exit with the command's exit code (scripts)
   -- <cmd...>               - everything after "--" is the command
 
+Mobile and on-screen keyboard (tablet/kiosk):
+  --mobile                         - mobile presentation: full screen, OSK
+  --mobile-fullscreen              - open the mobile window full screen
+  --mobile-orientation <mode>      - auto|portrait|landscape (implies --mobile)
+  --mobile-portrait                - start in portrait (implies --mobile)
+  --mobile-landscape               - start in landscape (implies --mobile)
+  --osk                            - show the on-screen keyboard
+  --osk-fullscreen                 - window full screen, keyboard at the bottom
+  --osk-portrait|--osk-landscape   - force OSK layout orientation
+  --osk-mode <mode>                - portrait-full|portrait-compact|
+                                     landscape-full|landscape-compact
+  --osk-layout <ids>               - OSK layouts by id (CSV; default: locale)
+
 Misc:
   -h, --help          - this help
   -v, -V, --version   - version and build information
@@ -153,7 +166,7 @@ type flagPrinter interface {
 }
 
 // FlagsHelp печатает краткую справку по флагам (стиль пакета flag) -
-// это то, что выводится по -h/--h, как в cssh и csshd.
+// это то, что выводится по -h/--h, как в классических CLI проекта.
 func FlagsHelp(fs flagPrinter, w io.Writer) {
 	fmt.Fprintln(w, "Flags:")
 	fs.SetOutput(w)

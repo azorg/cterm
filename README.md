@@ -5,6 +5,7 @@
 чужие UI.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![CI](https://github.com/azorg/cterm/actions/workflows/ci.yml/badge.svg)](https://github.com/azorg/cterm/actions/workflows/ci.yml)
 
 ## Зачем
 
@@ -100,6 +101,7 @@ cterm подключает его как модуль, локальной коп
 ```sh
 make                # = make build: bin/cterm (тег gui, версия из VERSION.txt)
 make build          # то же явно
+make ci             # build + vet + arch + test + test-gui (как в CI)
 make check          # fmt + simplify + vet + arch + doc
 make arch           # страж зависимостей (слои, без cssh/cnet)
 make build-patched  # сборка с патченным Fyne (безфокусная экранная клавиатура)

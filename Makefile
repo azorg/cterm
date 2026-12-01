@@ -49,7 +49,7 @@ TEST_TIMEOUT ?= 25m
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all check arch build build-patched run demo install uninstall \
+.PHONY: help all check ci arch build build-gui build-patched run demo install uninstall \
 	test test-gui test-race cover fmt simplify vet confdocs confdocs-check \
 	test-confdocs doc manual man aurora clean distclean
 
@@ -57,6 +57,7 @@ help:
 	@echo "cterm $(VERSION) - targets:"
 	@echo "  make               - same as 'make build' (default goal)"
 	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
+	@echo "  make ci            - build + vet + arch + test + test-gui (как в CI)"
 	@echo "  make check         - fmt + simplify + vet + arch + doc"
 	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
 	@echo "  make run           - build and run"
@@ -83,6 +84,14 @@ all: build
 # (скрипт scripts/cterm-arch.sh; правила - SPEC 3.2).
 arch:
 	@sh scripts/cterm-arch.sh
+
+# ci - то, что должен проходить каждый коммит (локально и в CI):
+# сборка, vet, страж зависимостей, тесты и GUI-тесты.
+# GUI-тесты требуют дисплея: в CI - через xvfb-run (см. .github/workflows).
+ci: build build-gui vet arch test test-gui
+
+build-gui:
+	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
 
 # check - статические проверки, страж зависимостей и документация.
 check: fmt simplify vet arch confdocs-check doc

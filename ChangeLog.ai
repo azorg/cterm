@@ -1,4 +1,16 @@
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0022): tools/ctermidx - индекс кода и документации для
+   агентов (аналог tools/csshidx проекта-предшественника, но только на
+   stdlib, без sqlite): команды index/reindex, search (объявления и
+   документы), sym, refs, map, docs, stats; кэш в
+   ${XDG_CACHE_HOME:-~/.cache}/cterm-idx/index.json (0600, вне git);
+   генерирует doc/ai/index/{PACKAGES,DOCS,README}.txt (коммитятся).
+   В индексе 4560 объявлений и 109 документов, 25 пакетов.
+   Makefile: make index / index-test (входит в check и CI); AGENTS.md -
+   навигация по коду через ctermidx (search/sym/refs/map/docs/stats);
+   тесты tools/ctermidx/main_test.go.
+
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0013): цель make cross - кросс-сборка в CI: Windows без
    cgo (все пакеты), darwin и linux/armv7 без cgo (пакеты без Fyne);
    шаг добавлен в .github/workflows/ci.yml. SPEC X6a. Полная GUI-сборка

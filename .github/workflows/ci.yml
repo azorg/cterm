@@ -44,8 +44,10 @@ jobs:
           go vet ./...
           go vet -tags gui ./...
 
-      - name: arch (import guard)
-        run: make arch
+      - name: arch (import guard) and index tool tests
+        run: |
+          make arch
+          go test ./tools/ctermidx
 
       - name: unit tests
         run: go test -timeout 15m ./...

@@ -49,7 +49,7 @@ TEST_TIMEOUT ?= 25m
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all check ci cross arch build build-gui build-patched run demo install uninstall \
+.PHONY: help all check ci cross arch index index-test build build-gui build-patched run demo install uninstall \
 	test test-gui test-race cover fmt simplify vet confdocs confdocs-check \
 	test-confdocs doc manual man aurora clean distclean
 
@@ -71,6 +71,7 @@ help:
 	@echo "  make doc           - package READMEs (go doc + gomarkdoc)"
 	@echo "  make man           - check man pages (render if man is installed)"
 	@echo "  make arch          - import guard (self-contained module, layers)"
+	@echo "  make index         - build code/docs index (tools/ctermidx, doc/ai/index)"
 	@echo "  make confdocs      - generate YAML key comments (pkg/confdoc)"
 	@echo "  make manual        - manual: txt/odt/pdf from manual/*.md (pandoc)"
 	@echo "  make install       - install into $(DESTDIR)$(PREFIX) (bin, desktop, icon, man, docs)"
@@ -111,7 +112,7 @@ build-gui:
 	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
 
 # check - статические проверки, страж зависимостей и документация.
-check: fmt simplify vet arch confdocs-check doc
+check: fmt simplify vet arch index-test confdocs-check doc
 
 build:
 	@mkdir -p bin
@@ -161,6 +162,14 @@ simplify:
 vet:
 	$(GO) vet ./...
 	$(GO) vet -tags "$(TAGS)" ./...
+
+# index - индекс кода и документации для агентов (tools/ctermidx):
+# кэш вне git, карты doc/ai/index/{PACKAGES,DOCS}.txt - в git.
+index:
+	@$(GO) run ./tools/ctermidx index
+
+index-test:
+	@$(GO) test ./tools/ctermidx
 
 # confdocs - генерация комментариев ключей YAML из doc-комментариев полей
 # структур конфигурации (pkg/confdoc/docs_gen.go). Генератор - по образцу

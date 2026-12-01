@@ -1,0 +1,29 @@
+# Карта пакетов cterm (сгенерировано ctermidx, не править руками)
+# commit: 82a08d0, built: 2026.12.01 23:43
+
+PACKAGE                                         FILES  TESTS  LINES
+.                                                  13     20  11879
+manual                                              1      1    203
+pkg/atomicwrite                                     1      1    139
+pkg/confdoc                                         2      0   1197
+pkg/duration                                        5      2    701
+pkg/expandhome                                      2      1    151
+pkg/flagoptional                                    3      1    335
+pkg/fynelayout                                      1      3   1165
+pkg/fynelog                                         6      6   1174
+pkg/fynemd                                          4      2   1468
+pkg/fyneosk                                         4      4   6726
+pkg/fyneterm                                       52     48  34075
+pkg/fynetouch                                       4      3   1226
+pkg/genconf                                         2      3    928
+pkg/proc                                            3      1    326
+pkg/tabtitle                                        1      1    330
+pkg/testify                                         1      0     19
+pkg/testify/assert                                  1      0    221
+pkg/testify/require                                 1      0    141
+pkg/touchscroll                                     4      1    572
+pkg/version                                         1      1     97
+pkg/vt                                             11     21   6818
+pkg/yconf                                          16     11   5428
+tools/ctermidx                                      5      1    893
+tools/yamldocs                                      3      1    886

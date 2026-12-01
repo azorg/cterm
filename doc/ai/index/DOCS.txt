@@ -1,0 +1,116 @@
+# Индекс документов cterm (сгенерировано ctermidx, не править руками)
+# commit: 82a08d0, built: 2026.12.01 23:43
+
+PATH                                                          LINES  TITLE
+AGENTS.md                                                       241  AGENTS.md
+FEATURES.md                                                     217  cterm — эмулятор терминала на Go и Fyne
+README.md                                                       156  cterm
+SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
+SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
+SPEC.txt                                                        559  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        258  cterm                                            ПОРЯДОК РАБОТ
+VERSION.txt                                                       2  0.0.1
+aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
+aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
+aurora/doc/02-GLFW-PATCH.md                                     181  02. Патч GLFW: fallback на wl_shell
+aurora/doc/03-TOOLCHAIN.md                                      144  03. Установка окружения на планшете
+aurora/doc/04-BUILD-RUN.md                                      203  04. Сборка и запуск Fyne-приложения
+aurora/doc/05-TROUBLESHOOTING.md                                 74  05. Диагностика (troubleshooting)
+aurora/doc/06-PACKAGING.md                                      203  06. Упаковка: RPM `aurora-fyne-runtime`
+aurora/doc/07-ROADMAP.md                                        104  07. Дорожная карта: tray, ввод, GPU, автоматизация
+aurora/doc/08-DEVICE-FACTS.md                                   294  08. Факты об устройстве (MVK-2020 / Aurora)
+aurora/doc/09-TOUCH-AND-KEYBOARD.md                             121  09. Тач-ввод и клавиатура (результаты замеров)
+aurora/doc/10-ROOT-AND-IMA.md                                   132  10. Root, отключение проверки подписи, режимы загрузки, восстановление
+aurora/doc/11-DEBIAN-CHROOT.md                                  105  11. Debian chroot на Aurora (полный доступ к пакетам Linux)
+aurora/doc/12-AUDIO.md                                          101  12. Звук на Aurora: как пробросить ввод/вывод в Go (через Qt/Aurora API или напрямую)
+aurora/doc/13-GLFW-V34-AND-WAYLAND119.md                        121  13. GLFW v3.4 + libwayland 1.19 (для Fyne 2.8.x) — три подводных камня
+aurora/doc/14-HARDWARE-ACCELERATION.md                          242  14. Аппаратное ускорение графики на Aurora (MT6735 / Mali-T720)
+aurora/doc/FYNE-ON-AURORA.md                                    673  Fyne.io GUI на Aurora OS (MVK-2020 / NS220) — как это сделано
+aurora/doc/ai/audit/audit-checklist.md                          120  Аудит нового устройства: чек-лист «сможем ли мы здесь разрабатывать»
+aurora/doc/ai/bugs/README.md                                    118  Известные проблемы и их решения (Aurora / Go+Fyne / MTK)
+aurora/doc/ai/bugs/osk-host-bugs.md                             154  OSK: дефекты, найденные на Debian/X11 (прогон 2026-11-21)
+aurora/doc/ai/notes/experiment-log.md                           157  Журнал экспериментов (Aurora / MVK-2020, 19–20.11.2026)
+aurora/doc/ai/plans/roadmap.md                                   62  План работ: cterm на Aurora + переиспользуемый стенд
+cmd/cterm-demo/README.md                                         17  cterm-demo — демонстрационное приложение-хозяин
+cmd/cterm/README.md                                             234  cterm
+cmd/cterm/README.txt                                              1  
+deploy/README.md                                                 60  cterm/deploy - файлы интеграции ClearTERM в рабочий стол
+doc/CODING-STANDARD.md                                          599  КОДИНГ-СТАНДАРТ ПРОЕКТА cterm
+doc/ai/README.txt                                                36  cterm                                            АНАЛИТИЧЕСКАЯ СЕРИЯ
+doc/ai/audit/0001.threat-model.txt                               55  cterm                                             МОДЕЛЬ УГРОЗ
+doc/ai/audit/0002.attack-surface.txt                             31  cterm                                             ПОВЕРХНОСТЬ АТАКИ
+doc/ai/audit/0003.findings-register.txt                          19  cterm                                             РЕЕСТР НАХОДОК
+doc/ai/audit/0004.precommit-audit.txt                            84  cterm                                   АУДИТ ПЕРЕД КОММИТОМ 0.0.1
+doc/ai/audit/README.txt                                          31  cterm                                            АУДИТ
+doc/ai/audit/findings/0001.unsafe-paste.txt                      19  Находка 0001: вставка из буфера не подтверждается
+doc/ai/audit/findings/0002.hyperlink-policy.txt                  20  Находка 0002: ссылки OSC 8 не открываются и не валидируются
+doc/ai/audit/findings/0003.osc52-ask.txt                         20  Находка 0003: политика OSC 52 "ask" не реализована
+doc/ai/bugs/0001.flaky-bell-off.txt                              61  Баг 0001. Нестабильный Test_Terminal_BellOff
+doc/ai/bugs/0002.osk-overflow.txt                                64  Баг 0002. Экранная клавиатура выходит за границы экрана (Aurora NS220)
+doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
+doc/ai/index/DOCS.txt                                           114  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
+doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
+doc/ai/plans/0002.plan-port.txt                                  69  План 0002. Перенос документации, пакетов и приложения
+doc/ai/plans/0003.plan-port-final.txt                            96  План 0003. Перенос финальных правок cterm из проекта-предшественника
+doc/ai/plans/PLANS-STATUS.txt                                    18  cterm                                            СТАТУС ПЛАНОВ
+doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
+doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
+doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
+doc/ai/quality/METRICS-HISTORY.txt                               11  cterm                                        ИСТОРИЯ МЕТРИК
+doc/ai/research/06-cterm-cli.txt                                222  CLI CTERM: ТРАДИЦИОННЫЕ ОПЦИИ (СВОДКА И РЕШЕНИЕ)
+doc/man/cterm.1                                                 899  .\" File: "cterm.1" (man-страница терминала cterm)
+doc/man/cterm.yaml.5                                            646  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
+doc/screenshots/README.md                                        22  Скриншоты
+doc/tiles.txt                                                   203  Раскладка плиток - несоклько идей
+manual/README.md                                                 68  manual
+manual/README.txt                                                32  package manual // import "github.com/azorg/cterm/manual"
+manual/cterm-manual-en.md                                       416  cterm User Manual
+manual/cterm-manual-ru.md                                       441  Руководство пользователя cterm
+pkg/atomicwrite/README.md                                        32  atomicwrite
+pkg/atomicwrite/README.txt                                       14  package atomicwrite // import "github.com/azorg/cterm/pkg/atomicwrite"
+pkg/confdoc/README.md                                          1158  confdoc
+pkg/confdoc/README.txt                                         1149  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
+pkg/duration/README.md                                          278  duration
+pkg/duration/README.txt                                         154  package duration // import "github.com/azorg/cterm/pkg/duration"
+pkg/expandhome/README.md                                         36  expandhome
+pkg/expandhome/README.txt                                        16  package expandhome // import "github.com/azorg/cterm/pkg/expandhome"
+pkg/flagoptional/README.md                                      131  flagoptional
+pkg/flagoptional/README.txt                                      81  package flagoptional // import "github.com/azorg/cterm/pkg/flagoptional"
+pkg/fynelayout/README.md                                        315  fynelayout
+pkg/fynelayout/README.txt                                       175  package fynelayout // import "github.com/azorg/cterm/pkg/fynelayout"
+pkg/fynelog/README.md                                           449  fynelog
+pkg/fynelog/README.txt                                          213  package fynelog // import "github.com/azorg/cterm/pkg/fynelog"
+pkg/fynemd/README.md                                            385  fynemd
+pkg/fynemd/README.txt                                           305  package fynemd // import "github.com/azorg/cterm/pkg/fynemd"
+pkg/fynemd/SPEC.txt                                             179  Проект ClearSSH / cterm                                СПЕЦИФИКАЦИЯ
+pkg/fyneosk/OSK-SPEC.txt                                       1327  OSK-SPEC — экранная клавиатура cterm (Aurora / киоски)
+pkg/fyneosk/README.md                                           827  fyneosk
+pkg/fyneosk/README.txt                                          462  package fyneosk // import "github.com/azorg/cterm/pkg/fyneosk"
+pkg/fyneosk/TODO.txt                                            185  pkg/fyneosk/TODO.txt — остаток работ по экранной клавиатуре cterm.
+pkg/fyneterm/README.md                                         4634  fyneterm
+pkg/fyneterm/README.txt                                        2769  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
+pkg/fynetouch/README.md                                         351  fynetouch
+pkg/fynetouch/README.txt                                        210  package fynetouch // import "github.com/azorg/cterm/pkg/fynetouch"
+pkg/genconf/README.md                                           288  genconf
+pkg/genconf/README.txt                                          180  package genconf // import "github.com/azorg/cterm/pkg/genconf"
+pkg/proc/README.md                                              104  proc
+pkg/proc/README.txt                                              71  package proc // import "github.com/azorg/cterm/pkg/proc"
+pkg/tabtitle/README.md                                          154  tabtitle
+pkg/tabtitle/README.txt                                         112  package tabtitle // import "github.com/azorg/cterm/pkg/tabtitle"
+pkg/testify/README.md                                            27  testify
+pkg/testify/README.txt                                           16  package testify // import "github.com/azorg/cterm/pkg/testify"
+pkg/testify/assert/README.md                                    186  assert
+pkg/testify/assert/README.txt                                    59  package assert // import "github.com/azorg/cterm/pkg/testify/assert"
+pkg/testify/require/README.md                                   156  require
+pkg/testify/require/README.txt                                   51  package require // import "github.com/azorg/cterm/pkg/testify/require"
+pkg/touchscroll/README.md                                       101  touchscroll
+pkg/touchscroll/README.txt                                       70  package touchscroll // import "github.com/azorg/cterm/pkg/touchscroll"
+pkg/version/README.md                                            69  version
+pkg/version/README.txt                                           46  package version // import "github.com/azorg/cterm/pkg/version"
+pkg/vt/README.md                                               1092  vt
+pkg/vt/README.txt                                               666  package vt // import "github.com/azorg/cterm/pkg/vt"
+pkg/yconf/README.md                                             379  yconf
+pkg/yconf/README.txt                                            274  package yconf // import "github.com/azorg/cterm/pkg/yconf"
+tools/yamldocs/USAGE.txt                                         83  yamldocs — комментарии ключей YAML из doc-комментариев Go-структур

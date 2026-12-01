@@ -5,7 +5,6 @@
 package fyneterm
 
 import (
-	"errors"
 	"fmt"
 	"image"
 	"os"
@@ -15,9 +14,6 @@ import (
 
 	"github.com/ebitengine/purego"
 )
-
-// ErrNoWindow - окно текущего процесса не найдено на X-сервере.
-var ErrNoWindow = errors.New("fyneterm: window not found on display")
 
 // x11WindowRect - источник положения окна (подменяется в тестах).
 var x11WindowRect WindowRectFunc = WindowScreenRect

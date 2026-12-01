@@ -116,6 +116,7 @@ make doc            # README пакетов + руководство (TXT/ODT/PD
 make manual         # только руководство: doc/manual/dist/*.txt|.odt|.pdf
 make install        # bin/cterm, desktop, иконка, man1/man5 в PREFIX
 make aurora         # сборка для Aurora OS (нужен стенд, см. aurora/env.sh)
+make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не реализован)
 
 # Проверено на планшете NS220 (Aurora 4.0.2, armv7): сборка в самой Aurora
 # (Go 1.27 из /home/opt/go127, теги "gui wayland gles egl", патченные

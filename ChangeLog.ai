@@ -1,4 +1,17 @@
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0015, этап 2): fuzz-тесты. FuzzConfigRead (root):
+   произвольные байты YAML/JSON -> yconf.Read + Config.Validate, паника
+   запрещена; FuzzPasteRisks (pkg/fyneterm): эвристика безопасной вставки
+   на произвольном тексте; парсер pkg/vt уже покрыт FuzzWrite.
+   Прогоны по 8 с: 151 352 и 121 771 execs - без падений.
+   Примечание: fuzz-цель в cmd/cterm не добавлялась - `go test -fuzz` там
+   зависает на инициализации GUI-тестов без дисплея (allowlist схем
+   покрыт юнит-тестами link_test.go).
+ * ЗАБЛОКИРОВАНО (CT-0025): планшет NS220 отключился от USB (RNDIS
+   пропал, 192.168.2.15 недоступен); стендовая проверка диалогов
+   unsafe-paste/OSC52 остаётся до подключения.
+
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0014): базовый CI GitHub Actions
    (.github/workflows/ci.yml): Go 1.27, X11/GL-заголовки, go build/vet,
    make arch, unit-тесты, GUI-тесты под xvfb-run (-tags gui, -timeout 25m),

@@ -108,6 +108,22 @@ on-screen keyboard or when returning from fullscreen: only the terminal area
   brings it back.
 - **Ctrl+Alt+= / Ctrl+Alt+-** - key height (only while the keyboard is shown), **Ctrl+Alt+0** - reset; same group as Ctrl+Alt+K.
 - `Alt+Backspace` - delete a word (readline `backward-kill-word`, as in xterm/vte).
+- **Safe paste.** Text that looks like commands (multiple lines, control
+  characters, `sudo`/`su`) is not pasted silently: `terminal.unsafe-paste` =
+  `warn` (default: a dialog listing the reasons), `allow` or `block`. The
+  dialog can permit pasting for 5/15 minutes or until restart.
+- **Clipboard requests (OSC 52).** Policy `terminal.osc52`: `deny` (default:
+  ignore), `ask` (show the text the program wants to copy; the application
+  copies on confirmation) or `allow`. The legacy `allow-osc52` key means
+  `allow`. Available in Preferences -> Compatibility.
+- **Hyperlinks (OSC 8).** `Ctrl+click` shows the URL and opens it after
+  confirmation. Only `http`, `https` and `file` schemes are allowed;
+  `mailto:`, `data:`, `javascript:` and others are rejected and logged.
+- **Scrolling and history.** `terminal.scrollback` - history depth in lines
+  (`0` - no history, `-1` - unlimited, grows until memory runs out; default
+  100 000). `terminal.scroll-on-output` (default `false`) jumps to the bottom
+  on program output, `terminal.scroll-on-keystroke` (default `true`) on
+  keyboard input. `--scrollback` sets the depth at startup.
 - font size `Ctrl+plus` / `Ctrl+minus` / `Ctrl+0` is **common to all tabs and
   panes** and is remembered in the window state.
 - opacity `Ctrl+Shift+.` / `Ctrl+Shift+,` / `Ctrl+Shift+;` (also common).
@@ -274,7 +290,11 @@ state > defaults.
 
 Structure: sections `window`, `font`, `theme`, `terminal`, `tabs`, `layout`,
 `keybindings`, `state`, `log`, plus `mobile`/`mobile-orientation` for the
-mobile mode. See `man cterm.yaml.5` for every key. Keyboard shortcuts are
+mobile mode. New keys: `terminal.osc52`, `terminal.unsafe-paste`,
+`terminal.scrollback`, `terminal.scroll-on-output`,
+`terminal.scroll-on-keystroke`, `layout.pane-numbers` (or the
+`--pane-numbers`/`--no-pane-numbers` flags). See `man cterm.yaml.5` for every
+key. Keyboard shortcuts are
 configured in `keybindings` (including `osk-toggle`, `osk-keys-up/down/reset` and `mobile-rotate`).
 
 ## 7. Transparency

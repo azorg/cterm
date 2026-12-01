@@ -1,0 +1,152 @@
+# cterm
+
+**Эмулятор терминала на Go и [fyne.io](https://fyne.io)** — самостоятельное
+приложение и набор библиотек для встраивания терминалов и форм журналов в
+чужие UI.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+## Зачем
+
+Существующие Fyne-терминалы либо являются демонстрацией виджета, либо не
+дают забрать терминал в свой проект. cterm решает обе задачи сразу:
+
+1. **Приложение** — рабочий терминал: вкладки и плитки, темы, шрифты,
+   прозрачность, поиск, настройки, справка, мобильный режим.
+2. **Библиотеки** — `pkg/vt` (движок эмуляции), `pkg/fyneterm` (виджет),
+   `pkg/fynelog` (форма журнала, в разработке), `pkg/fyneosk` (экранная
+   клавиатура) и вспомогательные пакеты. API проектируется как отдельный
+   контракт: без глобального состояния, с абстракцией сеанса и политикой
+   хозяина.
+
+## Возможности (кратко)
+
+- Полная эмуляция ECMA-48/xterm: CSI, SGR (16/256/truecolor), alternate
+  screen, UTF-8 с широкими символами, OSC (заголовок, ссылки, буфер
+  обмена), mouse reporting, bracketed paste.
+- История до 100 000 строк с поиском; инкрементальная перерисовка не чаще
+  кадра; флуд вывода не блокирует ввод.
+- Вкладки и плитки — равноправные режимы с паритетом горячих клавиш;
+  у каждой плитки свой размер pty.
+- Темы (встроенные и внешние YAML), шрифты с зумом, HiDPI,
+  псевдопрозрачность; выделение с гарантированным контрастом (WCAG).
+- Конфигурация YAML/JSON, командная строка и окно настроек равноправны.
+- Мобильное/тач-представление (`--mobile`): полноэкранное окно, встроенные
+  настройки и справка, экранная клавиатура (`SPEC-MOBILE.txt`,
+  `SPEC-TOUCH.txt`).
+- Безопасная вставка: `terminal.unsafe-paste=warn|allow|block` — диалог с
+  причинами при многострочном/управляющем тексте, подавление на время;
+- Прокрутка как в xfce4-terminal: `terminal.scroll-on-output` (выкл) и
+  `terminal.scroll-on-keystroke` (вкл); `terminal.scrollback=-1` — без
+  ограничения (растёт до памяти).
+- Руководство пользователя встроено в бинарь (`manual/`, go:embed) и
+  собирается в TXT/ODT/PDF (`make manual`).
+
+Скриншоты — [`doc/screenshots/`](doc/screenshots/README.md) (коридорные
+прогоны и запуск на планшете Aurora OS).
+
+Подробный список — [`FEATURES.md`](FEATURES.md) (и [PDF](FEATURES.pdf));
+требования — [`SPEC.txt`](SPEC.txt).
+
+## Состав репозитория
+
+```
+.                    пакет cterm: конфигурация, флаги, действия, темы, пути
+cmd/cterm/           приложение: окно, меню, настройки, справка (тег gui)
+cmd/cterm-demo/      демо-хозяин: терминал + форма журнала (тег gui)
+manual/              руководство пользователя (ru/en) + go:embed
+version/             версия сборки (ldflags, баннер)
+pkg/vt/              движок эмуляции (ECMA-48), без Fyne и cgo
+pkg/fyneterm/        виджет терминала для Fyne: отрисовка, ввод, вкладки, плитки
+pkg/fyneosk/         экранная клавиатура
+pkg/fynelayout/      раскладки виджетов и панелей
+pkg/fynelog/         форма журнала: уровни, фильтр, пауза, экспорт text/CSV/JSON
+pkg/confdoc/         комментарии ключей YAML из документации полей
+pkg/genconf/         генерация и миграция файлов конфигурации
+pkg/version/         версия сборки (ldflags)
+pkg/fynemd/          просмотр Markdown (справка)
+pkg/fynetouch/       тач-жесты
+pkg/touchscroll/     прокрутка жестами (evdev, тачпады)
+pkg/yconf/           YAML/JSON с комментариями
+pkg/duration/        YAML/JSON-safe длительности
+pkg/atomicwrite/     атомарная запись файлов
+pkg/expandhome/      раскрытие ~ и переменных в путях
+pkg/flagoptional/    flag-значение «задано/не задано»
+pkg/proc/            сведения о процессе
+pkg/tabtitle/        заголовки вкладок по OSC
+pkg/testify/         локальные assert/require на testing
+doc/                 стандарт кода, man-страницы, каталог раскладок,
+                     эталонный пример doc/configs/cterm.yaml, скриншоты, ai/*
+tools/yamldocs/      генератор комментариев YAML из doc-комментариев полей
+doc/ai/              планы, баг-отчёты, аудит (служебные документы AI)
+scripts/             сборка (патченный Fyne), сборка руководства
+harness/             e2e-скрипты (Xvfb, скриншоты, коридорные прогоны)
+deploy/              desktop-файлы и иконки
+aurora/              сборка RPM для Aurora OS (стенд)
+```
+
+Слои и направления зависимостей описаны в `SPEC.txt` §3: движок не знает
+о Fyne, библиотеки — о приложении, приложение собирает всё вместе.
+
+Журналирование вынесено в отдельный проект Автора —
+[`github.com/azorg/xlog`](https://github.com/azorg/xlog) (структурное
+логирование над `log/slog`: уровни, форматы, ротация, контрольные суммы).
+cterm подключает его как модуль, локальной копии нет.
+
+## Сборка
+
+Требования: Go 1.27+, `gcc`, заголовки X11/OpenGL (зависимости Fyne).
+
+```sh
+make                # = make build: bin/cterm (тег gui, версия из VERSION.txt)
+make build          # то же явно
+make check          # fmt + simplify + vet + doc
+make build-patched  # сборка с патченным Fyne (безфокусная экранная клавиатура)
+make run            # собрать и запустить
+make demo           # демо-хозяин: терминал + форма журнала
+make test           # go test ./...
+make test-gui       # go test -tags gui ./... (GUI и упаковка)
+make test-race      # конкурентный код под -race
+make cover          # покрытие по пакетам + test-cover.html
+make confdocs       # pkg/confdoc/docs_gen.go из doc-комментариев полей
+make doc            # README пакетов + руководство (TXT/ODT/PDF, RU/EN)
+make manual         # только руководство: doc/manual/dist/*.txt|.odt|.pdf
+make install        # bin/cterm, desktop, иконка, man1/man5 в PREFIX
+make aurora         # сборка для Aurora OS (нужен стенд, см. aurora/env.sh)
+
+# Проверено на планшете NS220 (Aurora 4.0.2, armv7): сборка в самой Aurora
+# (Go 1.27 из /home/opt/go127, теги "gui wayland gles egl", патченные
+# GLFW 3.4 и Fyne), установка /usr/local/bin/cterm, запуск на Mali-T720.
+# Debian 12 в chroot: aurora/scripts/debian-chroot (apt/tmux/vim/git).
+```
+
+Бинарники собираются только в `bin/`. Полный список целей — `make help`.
+
+## Документация
+
+| Документ                  | Что внутри                                              |
+|---------------------------|---------------------------------------------------------|
+| [`SPEC.txt`](SPEC.txt)    | спецификация требований, source of truth                |
+| [`SPEC-MOBILE.txt`](SPEC-MOBILE.txt) | мобильное представление                       |
+| [`SPEC-TOUCH.txt`](SPEC-TOUCH.txt)   | работа с сенсорным экраном                    |
+| [`FEATURES.md`](FEATURES.md) | возможности для пользователя (+ PDF)                 |
+| [`TODO.txt`](TODO.txt)    | актуальный порядок работ                                |
+| [`AGENTS.md`](AGENTS.md)  | правила работы AI-агентов                               |
+| [`doc/CODING-STANDARD.md`](doc/CODING-STANDARD.md) | обязательный кодинг-стандарт |
+| `doc/man/`                | man-страницы: `cterm.1`, `cterm.yaml.5`                 |
+| [`manual/`](manual/)      | руководство пользователя (ru/en, встроено в бинарь)     |
+| [`doc/ai/`](doc/ai/README.txt) | планы, баг-отчёты, аудит                           |
+| `ChangeLog`               | дневник Автора проекта (ведётся только Автором)         |
+| `ChangeLog.ai`            | история работ AI-сессий                                 |
+
+## Статус
+
+2026.12.01 — проект создан и собран: спецификация, стандарт кода,
+документация; пакеты и приложение перенесены из проекта-предшественника
+с сохранением истории пакетов; `make build` и `make test-gui` зелёные
+для Linux. История перенесённых пакетов сохраняется:
+`ChangeLog`/`ChangeLog.ai` каждого пакета продолжаются.
+
+## Лицензия
+
+MIT, см. [LICENSE](LICENSE). Copyright (c) 2026 Alex Zorg.

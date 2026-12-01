@@ -1,0 +1,33 @@
+# File: "cterm.desktop"
+# Пункт меню приложений для cterm (SPEC W13). Иконка cterm.svg лежит
+# рядом: это КОПИЯ cmd/cterm/icon.svg (источник истины - там, иконка
+# встроена в бинарник через go:embed); копия обновляется `make cterm-icon`
+# и проверяется тестом (cmd/cterm/icon_test.go).
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=cterm
+GenericName=Terminal Emulator
+Comment=Terminal emulator with tabs and tiled panes
+Comment[ru]=Эмулятор терминала с вкладками и плитками
+Exec=cterm-launcher --mobile --mobile-fullscreen
+TryExec=cterm-launcher
+Icon=cterm
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;console;shell;tabs;tiles;cterm;clearssh;
+Keywords[ru]=терминал;консоль;оболочка;вкладки;плитки;cterm;clearssh;
+StartupNotify=true
+StartupWMClass=cterm
+# lipstick НЕ должен оборачивать запуск в invoker/booster: cterm - не
+# Qt/booster-приложение, а обычный ELF (через скрипт-лаунчер). Без этого
+# ключа lipstick запускает через invoker, и на NS220 запуск либо висит в
+# invoker/booster, либо стартует через десятки секунд - «приложение не
+# стартует» (баг 0131; тот же приём, что в aurora-hello-ns220, B035).
+X-Nemo-Application-Type=no-invoker
+X-Nemo-Single-Instance=no
+
+# Песочница sailjail по умолчанию закрывает /run/display (Wayland-сокет) и
+# /dev/mali0 (GPU): окно не создаётся (B029).
+[X-Sailjail]
+Sandboxing=Disabled

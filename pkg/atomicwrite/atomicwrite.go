@@ -1,0 +1,68 @@
+// File: "atomicwrite.go"
+
+/*
+atomicwrite - это микропакет для атомарного сохранения файла
+*/
+package atomicwrite
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+)
+
+// AtomicWrite производит атомарное сохранение файла
+//
+//	filename - имя файла
+//	data - данные
+//	perm - заданные права доступа
+func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
+
+	// Получаем директорию целевого файла
+	dir := filepath.Dir(filename)
+	base := filepath.Base(filename)
+
+	// Создаем временный файл в ТОЙ ЖЕ директории (это критично для атомарного os.Rename)
+	tmpFile, err := os.CreateTemp(dir, base+"-atomic-*.tmp")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpName := tmpFile.Name()
+
+	// Гарантируем удаление временного файла, если что-то пойдет не так
+	defer func() {
+		if err != nil {
+			_ = tmpFile.Close()
+			_ = os.Remove(tmpName)
+		}
+	}()
+
+	// Записываем данные во временный файл
+	if _, err = tmpFile.Write(data); err != nil {
+		return fmt.Errorf("failed to write to temp file: %w", err)
+	}
+
+	// Выставляем нужные права доступа
+	if err = tmpFile.Chmod(perm); err != nil {
+		return fmt.Errorf("failed to chmod temp file: %w", err)
+	}
+
+	// Сбрасываем кэш ОС на физический диск
+	if err = tmpFile.Sync(); err != nil {
+		return fmt.Errorf("failed to sync temp file: %w", err)
+	}
+
+	// Закрываем файл перед переименованием (особенно важно для Windows)
+	if err = tmpFile.Close(); err != nil {
+		return fmt.Errorf("failed to close temp file: %w", err)
+	}
+
+	// Атомарно заменяем целевой файл временным
+	if err = os.Rename(tmpName, filename); err != nil {
+		return fmt.Errorf("failed to rename temp file to destination: %w", err)
+	}
+
+	return nil
+}
+
+// EOF: "atomicwrite.go"

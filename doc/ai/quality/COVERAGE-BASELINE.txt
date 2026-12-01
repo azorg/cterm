@@ -1,0 +1,31 @@
+cterm                                        БАЗОВОЕ ПОКРЫТИЕ
+doc/ai/quality/COVERAGE-BASELINE.txt         Дата: 2026.12.01
+Автор: AI-ассистент (pi)                      Статус: действует
+
+Команда: make cover  (go test -tags gui -cover -coverprofile ... ./...)
+Итого: 74.1 % (statements), GUI-тесты: 20 пакетов ok.
+
+    cterm (корень)      86.0 %
+    cmd/cterm           55.1 %
+    internal/genconf    82.6 %
+    manual              96.0 %
+    pkg/atomicwrite     66.7 %
+    pkg/duration       100.0 %
+    pkg/expandhome      91.7 %
+    pkg/flagoptional    97.1 %
+    pkg/fynelayout      49.3 %
+    pkg/fynelog         91.1 %
+    pkg/fynemd          83.9 %
+    pkg/fyneosk         77.9 %
+    pkg/fyneterm        80.5 %
+    pkg/fynetouch       78.9 %
+    pkg/proc            94.4 %
+    pkg/tabtitle       100.0 %
+    pkg/touchscroll     60.5 %
+    pkg/vt              78.7 %
+    pkg/yconf           92.0 %
+    version            100.0 %
+
+Порядок дальнейших работ (низкие значения): fynelayout (49 %),
+cmd/cterm (55 %), touchscroll (60 %), atomicwrite (67 %).
+Порог SPEC Q4: vt >= 70 %, cterm >= 60 %, fyneterm >= 45 % - выполнены.

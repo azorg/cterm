@@ -1,0 +1,216 @@
+cterm                                            ПОРЯДОК РАБОТ
+TODO.txt                                         Дата: 2026.12.01
+Автор проекта (приоритеты)                       Редакция: AI-ассистент (pi)
+Статус: действует
+
+Назначение
+
+    Единственный источник порядка задач проекта. Требования - SPEC.txt;
+    подробные планы - doc/ai/plans/ (файл на задачу), здесь - строка
+    статуса и ссылка. Файл - ПОСТОЯННАЯ история: записи только
+    добавляются и помечаются, не удаляются и не чистятся.
+
+    Статусы: [ ] в планах; [~] в работе; [x] сделано; [-] отменено
+    (с причиной); [!] заблокировано (с причиной и условием снятия).
+
+    Правила: задача без раздела "Пакеты" в плане не берётся в работу;
+    задача без тестов не закрывается; найденный дефект останавливает
+    работы (AGENTS.md).
+
+
+ЭТАП 1. ОСНОВА ПРОЕКТА (спецификация и документация)
+
+[x] CT-0001  Создать репозиторий и каркас проекта
+             Сделано 2026.12.01: git, LICENSE (MIT), VERSION.txt,
+             ChangeLog (Автор), .gitignore.
+
+[x] CT-0002  Спецификация требований
+             Сделано 2026.12.01: SPEC.txt v0.1 - назначение, границы,
+             архитектура слоёв, требования T/I/W/U/L/E/C/P/X/Q/S,
+             правила переноса (M), матрица состояния, журнал решений.
+
+[x] CT-0003  Кодинг-стандарт проекта
+             Сделано 2026.12.01: doc/CODING-STANDARD.md (ред. 1) -
+             адаптирован из проекта-предшественника: убраны SSH/ГОСТ-
+             разделы, добавлены безопасность терминального парсера и
+             готовность к встраиванию.
+
+[x] CT-0004  Документация верхнего уровня и аналитическая серия
+             Сделано 2026.12.01: README.md, FEATURES.md, FEATURES.pdf,
+             AGENTS.md, ChangeLog.ai (корень), doc/ai/README.txt,
+             doc/ai/plans/ (README, PLANS-STATUS, 0001.plan-bootstrap),
+             doc/ai/bugs/README.txt, doc/ai/audit/README.txt.
+
+
+ЭТАП 2. ПЕРЕНОС БИБЛИОТЕК (с сохранением истории)
+
+[x] CT-0005  Перенести движок pkg/vt
+             Сделано 2026.12.01: 31 файл (+fuzz/conformance-тесты), импорты
+             адаптированы; go test ./pkg/vt/ и -race зелёные; ChangeLog.ai
+             пакета сохранён.
+             Источник: ClearSSH pkg/vt. Требования: T1-T16, S1, S2.
+             План: doc/ai/plans/0002.plan-port-vt.txt.
+             Приёмка: go build/test ./pkg/vt/, fuzz-прогон, ChangeLog.ai
+             пакета перенесён и продолжен.
+
+[x] CT-0006  Перенести виджет pkg/fyneterm
+             Сделано 2026.12.01: виджет, сеансы pty/pipe, вкладки, плитки;
+             GUI-тесты (go test -tags gui) зелёные.
+             Источник: ClearSSH pkg/fyneterm. Требования: W1-W13, I1-I14.
+             План: doc/ai/plans/0003.plan-port-fyneterm.txt.
+             Приёмка: сборка с Fyne, GUI-тесты, коридорные прогоны.
+
+[x] CT-0007  Перенести вспомогательные пакеты
+             Сделано 2026.12.01: fynelayout, fynemd, fyneosk, fynetouch,
+             touchscroll, yconf, duration, atomicwrite, expandhome,
+             flagoptional, proc, tabtitle, testify, internal/genconf,
+             internal/confdoc. Проверки зелёные.
+             Источник: ClearSSH pkg/{fynelayout,fynemd,fyneosk,fynetouch,
+             touchscroll,yconf,duration,atomicwrite,proc,tabtitle,
+             testify}. Требования: E1-E3, E6-E10.
+             xlog НЕ переносится: внешний модуль (CT-0006a).
+             План: doc/ai/plans/0004.plan-port-support-pkgs.txt.
+
+[x] CT-0006a Подключить xlog как внешний модуль
+             Сделано 2026.12.01: модуль github.com/azorg/xlog v1.5.0
+             (репозиторий azorg/xlog), cterm.NewLogger в log.go, тест.
+             Локальная копия pkg/xlog запрещена (SPEC M9).
+
+[x] CT-0008  Перенести пакет конфигурации cterm
+             Сделано 2026.12.01: конфиг, флаги, действия, темы, пути,
+             состояние, настройки; тесты пакета зелёные.
+             Источник: ClearSSH cterm/. Требования: C1-C12.
+             План: doc/ai/plans/0005.plan-port-cterm-app.txt.
+
+[x] CT-0009  Перенести приложение cmd/cterm, harness, manual, deploy
+             Сделано 2026.12.01: приложение (тег gui), руководство ru/en,
+             man-страницы, harness, deploy, aurora, scripts сборки;
+             make build/test/test-gui зелёные.
+             Источник: ClearSSH cmd/cterm/, cterm/{harness,manual,deploy}/
+             Требования: U1-U12, L1-L7, X1-X7, Q9.
+             План: doc/ai/plans/0005.plan-port-cterm-app.txt (шаг 2).
+
+
+ЭТАП 3. НОВЫЕ ВОЗМОЖНОСТИ
+
+[x] CT-0009a Перенести финальные правки cterm из clear-ssh
+             Сделано 2026.12.01 (план 0003): U-7б (scroll-on-output/
+             keystroke), U-7в (scrollback=-1), U-7г (безопасная вставка),
+             U-8-ДОП (--pane-numbers, doc/configs/cterm.yaml), переводы,
+             man, harness/deploy/aurora; пакеты вынесения - pkg/confdoc,
+             pkg/genconf, pkg/version.
+
+[-] CT-0009b Перенести упаковку/инсталлятор cterm (TD-041)
+             ОТМЕНЕНО решением Автора 2026.12.01: инсталлятор в этом
+             проекте не нужен; достаточно `make install` (бинарник,
+             desktop, иконка, man1/man5).
+
+[x] CT-0010  Форма журнала pkg/fynelog (новый пакет)
+             Сделано 2026.12.01: Entry/Store/Filter/Export/Journal;
+             тесты (store/filter/export/entry/journal) и -race зелёные.
+             Требования E4, E5, Q4 (покрытие пакета - CT-0014).
+             Требования: E4, E5, Q4. План: 0006.plan-fynelog.txt.
+             Приёмка: API, виртуализованная прокрутка, фильтры/поиск,
+             экспорт text/CSV/JSON, покрытие >= 60 %, пример.
+
+[x] CT-0011  Демонстрационное приложение-хозяин
+             Сделано 2026.12.01: cmd/cterm-demo (тег gui) - терминал
+             (pkg/fyneterm на PipeSession) + форма журнала (pkg/fynelog),
+             пауза и фильтр; make demo. Сборка - ok (SPEC E).
+             Окно с терминалом и формой журнала; доказательство
+             встраиваемости (SPEC E, критерий приёмки).
+             План: 0007.plan-demo-host.txt.
+
+[x] CT-0012  Бенчмарки и подтверждение P1-P6 на новом дереве
+             Сделано 2026.12.01: Benchmark_Terminal_WriteLines (604 тыс.
+             строк/с, P1 >= 300 тыс.), Test_Memory_PerLine (2075 Б/строка,
+             P2 порог 2150), HistoryLine 28.9 нс (P3), кадры FrameFull
+             12.8 мс / FrameIncremental 0.11 мс (P5); fynelog: Append
+             72 нс/0 аллокаций. Baseline: doc/ai/quality/.
+             P4 (флуд через GUI <= 3 с) - требует GUI-стенда.
+             Замеры движка, истории, флуда, кадра; отчёт в doc/ai/.
+
+[~] CT-0013  Платформы: macOS и Windows (ConPTY)
+             Требования: X2, X3, X6. Сделано 2026.12.01: кросс-сборка
+             пакетов без cgo (windows/darwin/freebsd) - ok; Linux GUI - ok.
+             Windows GUI требует cgo/mingw, ConPTY не реализован; macOS
+             требует cgo+SDK. Нужен стенд (остаток задачи).
+
+
+ЭТАП 4. КАЧЕСТВО И СОПРОВОЖДЕНИЕ
+
+[ ] CT-0014  Покрытие тестами по Q4 и базовый CI
+             Текущее (2026.12.01): итого 74.1 %, корень 86.0 %,
+             cmd/cterm 55.1 %, pkg/fynelog 91.1 %, pkg/fyneterm 80.5 %,
+             pkg/vt 78.7 %. GUI-тесты: 20 пакетов ok (make test-gui).
+[x] CT-0014a Разобрать флейк Test_Terminal_BellOff (баг 0001)
+             Наблюдался 1 сбой из прогонов; воспроизведение - x10/-shuffle.
+             Цели покрытия, пороги, отчёты в build/.
+
+[x] CT-0015  Аудит безопасности с чистого листа (этап 1)
+             Сделано 2026.12.01: модель угроз, матрица поверхности атаки,
+             реестр находок (doc/ai/audit/0001-0003). Проверено: лимиты
+             парсера (32 CSI / 8192 OSC), OSC 52 запрещён по умолчанию,
+             argv без shell, атомарная запись конфигурации (0700/0600).
+             Открыто: 0001 вставка без подтверждения (CT-0018),
+             0002 ссылки OSC 8 (CT-0019), 0003 политика ask (CT-0020).
+             Модель угроз, матрица поверхности атаки, реестр находок
+             (doc/ai/audit/), fuzz и лимиты (S1-S10).
+
+[ ] CT-0016  Man-страница, руководство пользователя, окно помощи
+             Требования: Q9, U6, C8.
+
+[x] CT-0017  Упаковка: desktop-файл, иконки, RPM/DEB-заготовки
+             Сделано 2026.12.01: deploy/ (desktop, иконки), aurora/ (RPM,
+             launcher, patches), scripts/build-cterm.sh; цель make install.
+             Требование: X7.
+[x] CT-0017a Сборка на стенде Aurora OS и проверка запуска (X1, X7)
+             Сделано 2026.12.01 на NS220 (Aurora 4.0.2, armv7): сборка в
+             самой Aurora (go127, tags "gui wayland gles egl", патченные
+             GLFW 3.4/Fyne) - bin/cterm 27 МБ; установлен
+             /usr/local/bin/cterm + desktop + иконка + man; запуск на
+             Mali-T720 (лог: gpu hw, сеанс открыт). Debian 12 chroot:
+             debian-chroot (apt/tmux/vim) - работает.
+[x] CT-0027 Экранная клавиатура выходила за границы экрана NS220 (баг 0002)
+             Сделано 2026.12.01: clampGridToScreen (сетка окна по экрану с
+             вычетом высоты клавиатуры), SetMinGrid(1,1) до старта сеанса,
+             snap.locked в полноэкранных ветках; новый бинарник установлен
+             в /usr/bin/cterm (цель лаунчера) и /usr/local/bin/cterm.
+             Проверено на устройстве: окно 1200x1920, клавиатура целиком
+             (doc/screenshots/aurora-mobile.png).
+
+[x] CT-0026 Скриншот экрана планшета Aurora
+             Сделано 2026.12.01 после разблокировки: doc/screenshots/
+             aurora-desktop.png (ls --color, uname -a) и aurora-mobile.png
+             (--mobile --osk, экранная клавиатура). Сняты через D-Bus
+             lipstick на Mali-T720.
+
+
+ЗАБЛОКИРОВАНО / ОТЛОЖЕНО
+
+[x] CT-0018  Вставка с подтверждением (находка 0001, SPEC S5)
+             Закрыто переносом U-7г из clear-ssh 2026.12.01:
+             pkg/fyneterm/paste_safety.go (PasteRisks), PasteConfirm,
+             cmd/cterm/paste.go (warn|allow|block, подавление),
+             регресс-тесты paste_safety_test.go/paste_test.go.
+[ ] CT-0019  Гиперссылки OSC 8: открытие с allowlist схем (0002, T15/S4)
+[ ] CT-0020  OSC 52: политика deny|ask|allow + UI/настройки (0003, S3)
+[ ] CT-0021  Мобильный режим (SPEC-MOBILE)
+             Ждёт: CT-0006, CT-0009; спецификация мобильного режима
+             переносится отдельным документом.
+
+[ ] CT-0022  Индекс кода и документов для агентов (аналог tools/csshidx)
+             Ждёт: CT-0005..CT-0009 (пока навигация - rg/go doc).
+
+[x] CT-0023  Процедура регенерации pkg/confdoc/docs_gen.go
+             Сделано 2026.12.01: перенесён tools/yamldocs (по образцу
+             проекта-предшественника); make confdocs / confdocs-check /
+             test-confdocs; CONFDOC_DIRS=./ (только этот модуль);
+             check включает confdocs-check. docs_gen.go регенерирован
+             (21 тип, без чужих записей).
+[ ] CT-0024  Страж импортов (аналог scripts/cterm-arch.sh)
+             Запрет импортов вне дерева cterm в .go (кроме stdlib/внешних);
+             цель make arch, включить в make check.
+[ ] CT-0025  Стендовая GUI-проверка диалога безопасной вставки
+             Скриншот/сценарий по SPEC U8 (осталось от HANDOFF
+             проекта-предшественника): причины, Insert/Cancel, подавление.

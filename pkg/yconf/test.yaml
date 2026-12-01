@@ -1,0 +1,9 @@
+# URL
+url: https://host.name:8443
+port: 6666 # port
+some-value: 0
+log:
+  level: ""
+  pipe: ""
+  file: ""
+  format: "tint"

@@ -1,0 +1,410 @@
+# Конфигурация cterm: окно, шрифт, тема, терминал.
+
+# Источники значений (по убыванию приоритета): флаги командной строки,
+# переменные окружения CTERM_*, файл конфигурации (YAML/JSON), значения
+# по умолчанию (DefaultConfig). Позиция окна в файле конфигурации
+# намеренно отсутствует: она задаётся только флагами (--geometry/--position)
+# или CTERM_POSITION, потому что конфиг переносим между машинами и
+# мониторами, а координаты - нет.
+# Параметры окна.
+window:
+  # Width, Height - размер окна в знаках (не в пикселях).
+  width: 80
+  height: 25
+  # Базовый заголовок окна (имя приложения). По умолчанию -
+  # скромное "cterm" (требование пользователя 2026.11.28: «в заголовке
+  # окна cterm сократить до скромного cterm»).
+  title: cterm
+  # Как формируется заголовок окна (SPEC U9d):
+  #   "app+program" (УМОЛЧАНИЕ) - «cterm - user@host: dir»:
+  #      базовый заголовок + то, что сообщает программа (OSC 0/2) или
+  #      foreground-процесс/каталог;
+  #   "app"     - только базовый заголовок;
+  #   "program" - только то, что сообщает программа.
+  title-mode: app+program
+  # Открыть окно развёрнутым.
+  maximize: false
+  # Открыть во весь экран.
+  fullscreen: false
+  # WM_CLASS/имя окна (по умолчанию "cterm").
+  name: cterm
+  # Источник подложки псевдопрозрачности (SPEC W7):
+  #   "desktop" (УМОЛЧАНИЕ) - обои рабочего стола: в окне видна та
+  #      часть фона, которая ПОД окном (без чужих окон);
+  #   "file" / путь к файлу - заданная картинка, заполняет окно;
+  #   "screen" - снимок экрана (в него попадают все видимые окна).
+  # Псевдопрозрачность показывается только при window.opacity < 1: при
+  # непрозрачном фоне рисуется цвет фона темы, картинка не грузится и
+  # не рисуется. Старые значения совместимы: "" и "auto" - desktop,
+  # "none" - без подложки, "snapshot" - screen.
+  wallpaper: desktop
+# Что сохраняется между запусками в файле состояния окна
+# (SPEC C8).
+
+# Указатели: nil - умолчание (сохранять), явный false - не сохранять.
+# При выключенном признаке соответствующее значение не только не пишется,
+# но и НЕ читается (иначе в файле осталось бы старое значение и
+# «отключённая» настройка продолжала бы действовать).
+state:
+  # Сохранять размер окна в знаках.
+  save-size: true
+  # Сохранять позицию окна (Linux/X11).
+  save-position: true
+  # Сохранять псевдопрозрачность фона.
+  save-opacity: true
+  # Сохранять признак полноэкранного режима.
+  save-fullscreen: true
+# Поведение панели вкладок (SPEC U3 п.2).
+
+# Сами вкладки (создание, закрытие, переключение) настраиваются
+# привязками клавиш (секция keybindings), а здесь - только вид панели:
+# когда она появляется, где стоит и насколько компактна.
+tabs:
+  # Со скольких вкладок показывать панель (1 - показывать
+  # всегда, 2 - умолчание, пока сеанс один, панель не занимает
+  # место).
+  min: 2
+  # Положение панели: "top" (по умолчанию) или "bottom".
+  position: top
+  # Компактная панель вкладок: меньше отступы, иконки и высота
+  # панели; заголовок обрезан до 12 знаков, в ширину влезает больше
+  # вкладок. КЕГЛЬ подписи тот же, что у шрифта терминала (баг 0122), и
+  # кнопки закрытия/«+»/«⋯» остаются (баг 0121).
+  compact: false
+  # Спрашивать подтверждение, если во вкладке ещё
+  # работает процесс (SPEC U3 п.4). Указатель: nil - НЕ спрашивать
+  # (умолчание изменено 2026.11.21: лишний вопрос при закрытии), явный
+  # true - спрашивать.
+  confirm-close: false
+  # Что писать на вкладке/плитке (SPEC U3 п.7):
+  #   "auto"    - по умолчанию: OSC 0/2 > имя foreground-процесса >
+  #               имя рабочего каталога > «Tab N»;
+  #   "osc"     - только заголовок программы (OSC 0/2);
+  #   "program" - только имя foreground-процесса (htop, mc, bash);
+  #   "cwd"     - только имя рабочего каталога (clear-ssh, ~);
+  #   "number"  - только номер вкладки («Tab N»).
+  # Фиксированные режимы нужны планшету: в auto подпись меняется при
+  # каждом cd и запуске программы, а вместе с ней ширина панели.
+  # Переименование вкладки вручную (контекстное меню) важнее режима.
+  # Пустое значение - auto (ключ появился в 2026.11.23).
+  title-mode: auto
+  # Показывать номер вкладки в подписи («2 · htop»):
+  # подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:
+  # nil - не показывать (умолчание: номер не должен отнимать ширину
+  # у подписи).
+  title-number: false
+# Параметры шрифта (см. fyneterm.FontConfig).
+font:
+  family: DejaVu Sans Mono
+  size: 12.0
+  # Синтетическое жирное начертание (SPEC W2a):
+  # auto (умолчание; только если нет настоящего Bold-файла) | on | off.
+  synthetic-bold: auto
+  # Базовое начертание обычного текста (SPEC W2a):
+  # regular (умолчание) | bold | italic | bold-italic. Атрибуты
+  # программы (SGR bold/italic) применяются поверх.
+  style: regular
+  zoom: 1.0
+# Выбор цветовой темы.
+theme:
+  # Имя встроенной темы (dark, light, green-unix, youth,
+  # cyberpunk, dracula, gruvbox, nord, catppuccin, tokyo-night,
+  # one-dark, one-half, gost) или тема из каталога тем по имени файла.
+  name: dark
+# Поведение терминала.
+terminal:
+  # Глубина истории в строках: 0 - без истории,
+  # ScrollbackUnlimited (-1) - без ограничения (растёт до памяти),
+  # иначе - предел.
+  scrollback: 100000
+  # Копировать выделение в X11 PRIMARY (устаревший bool;
+  # при CopyOnSelectTarget != auto он не используется).
+  copy-on-select: true
+  # Куда копировать выделение при отпускании:
+  # auto (по умолчанию; CopyOnSelect=true -> PRIMARY), off, primary,
+  # clipboard, both. План 0061 P2.
+  copy-on-select-target: auto
+  # Разрешить программам включать mouse reporting.
+  mouse-reporting: true
+  # Что делать с «небезопасной» вставкой (SPEC U8,
+  # S3): warn (умолчание - спросить), allow (вставлять без вопросов),
+  # block (не вставлять). Неизвестное значение - ошибка конфигурации
+  # (fail-closed).
+  unsafe-paste: warn
+  # При новом выводе программы возвращаться к низу
+  # («Scroll on output» xfce4-terminal, U-7б). nil - ВЫКЛЮЧЕНО:
+  # прокрученная история не убегает при фоновом выводе.
+  scroll-on-output: false
+  # Любая клавиша возвращает к приглашению
+  # («Scroll on keystroke» xfce4-terminal, U-7б). nil - ВКЛЮЧЕНО.
+  scroll-on-keystroke: true
+  # Вертикальная протяжка при захваченной программой
+  # мыши превращается в КОЛЕСО 64/65 (SPEC I14, план 0063 P2):
+  # fullscreen-TUI (pi, vim, mc, htop) листают содержимое колесом, а
+  # drag используют для выделения; так ведут себя Android-терминалы
+  # (Termux). Значения: auto (по умолчанию; включено в --mobile),
+  # on, off. Неизвестное значение - ошибка конфигурации (fail-closed).
+  drag-to-wheel: auto
+  # Полоса прокрутки истории: "auto" (по умолчанию: видна
+  # при наведении/прокрутке), "off"
+  # (появляется при прокрутке и гаснет) или "always" (SPEC W12). Нужна,
+  # когда у мыши нет колеса: историю тянут бегунком.
+  scrollbar: auto
+  # Мигать курсором. По умолчанию ВЫКЛЮЧЕНО (курсор
+  # постоянный, SPEC W4); включается --cursor-blink on или
+  # terminal.cursor-blink: true.
+  cursor-blink: false
+  # Форма курсора (SPEC W4): negative (инверсия клетки; по
+  # умолчанию, решение пользователя 2026.11.20), block (прямоугольник;
+  # умолчанию), negative
+  # (инверсия клетки, как в xfce4-terminal), underline, bar,
+  # program (уважать DECSCUSR программы; псевдоним auto).
+  cursor-style: negative
+  # Не закрывать окно после выхода команды.
+  hold: false
+  # Дождаться выхода команды и вернуть её код возврата как код
+  # завершения cterm (для скриптов: `cterm --wait -e make && ...`).
+  # Окно всё равно закрывается по выходу команды (если не задан hold).
+  wait: false
+  # Запустить login-shell (argv[0] с "-").
+  login: false
+  # Значение TERM для программы.
+  term: xterm-256color
+  # Поведение при BEL: off|visual|audible|both (SPEC T13).
+  bell: visual
+  # Код клавиши Backspace: "0x7f" (xterm, умолчание) или
+  # "0x08" (VT100) (SPEC U2 «Совместимость»).
+  backspace: "0x7f"
+  # Разрешить программам записывать в буфер обмена через
+  # OSC 52. По умолчанию ЗАПРЕЩЕНО (SPEC S3: канал утечки данных).
+  allow-osc52: false
+# Журнал приложения (SPEC Q8): уровень, файл, формат, ротация.
+log:
+  # Уровень журнала: flood|trace|debug|info|notice|warn|error|
+  # crit|silent (пусто - info). Меняется на ходу из окна настроек.
+  level: info
+  # Права файла журнала в восьмеричной нотации (0640).
+  file-mode: "0640"
+  # Поток: stdout|stderr|null (по умолчанию stderr).
+
+  # null вместе с пустым File полностью отключает журнал.
+  pipe: stderr
+  # Формат: default|std|json|prod|logfmt|text|slog|tint|
+  # tinted|human (пусто - tint).
+  format: tint
+  # Ротация файла журнала (указатель: nil - выключена).
+  rotate: true
+  # Максимальный размер файла до ротации, МБ.
+  rotate-max-size: 10
+  # Сколько старых файлов хранить (0 - все).
+  rotate-max-backups: 100
+  # Сколько дней хранить старые файлы (0 - не удалять).
+  rotate-max-age: 10
+# Горячие клавиши (SPEC I9). Не заданная секция
+# означает значения по умолчанию; явно пустой список отключает
+# действие.
+keybindings:
+  # ZoomIn увеличивает шрифт (по умолчанию Ctrl+plus, Ctrl+equal,
+  # Ctrl+Shift+equal).
+  zoom-in:
+    - Ctrl+Equal
+    - Ctrl+Equal
+    - Ctrl+Shift+Equal
+  # ZoomOut уменьшает шрифт (Ctrl+minus).
+  zoom-out:
+    - Ctrl+-
+  # ZoomReset возвращает размер шрифта из font.size (Ctrl+0).
+  zoom-reset:
+    - Ctrl+0
+  # Переключить полноэкранный режим (F11).
+  fullscreen:
+    - F11
+  # Открыть окно настроек (Ctrl+comma).
+  settings:
+    - Ctrl+comma
+  # Открыть встроенное руководство пользователя (SPEC U11).
+  help:
+    - F1
+  # Включить/выключить экранную клавиатуру (SPEC-MOBILE).
+  # Умолчание Ctrl+Alt+K: аналог Win+Ctrl+O в Windows; Super-сочетания
+  # на Linux часто забирает оконный менеджер, поэтому Ctrl+Alt+K.
+  osk-toggle:
+    - Ctrl+Alt+K
+  # OSKKeysUp/Down/Reset - высота клавиш экранной клавиатуры
+  # (Ctrl+Alt+= / Ctrl+Alt+- / Ctrl+Alt+0 по умолчанию).
+  osk-keys-up:
+    - Ctrl+Alt+plus
+  osk-keys-down:
+    - Ctrl+Alt+minus
+  osk-keys-reset:
+    - Ctrl+Alt+0
+  # Поворот мобильного представления (Ctrl+Shift+R).
+  mobile-rotate:
+    - Ctrl+Shift+R
+  # Новая вкладка (Ctrl+Shift+T).
+  tab-new:
+    - Ctrl+Shift+T
+  # Закрыть вкладку (Ctrl+Shift+W).
+  tab-close:
+    - Ctrl+Shift+W
+  # Следующая вкладка (Ctrl+PageDown; на последней стоп,
+  # переключение НЕ по кругу).
+  tab-next:
+    - Ctrl+PageDown
+  # Предыдущая вкладка (Ctrl+PageUp; на первой стоп,
+  # переключение НЕ по кругу).
+  tab-prev:
+    - Ctrl+PageUp
+  # Последняя вкладка (Alt+0).
+  tab-last:
+    - Alt+0
+  # Передвинуть активную вкладку влево на одну позицию
+  # (Ctrl+Shift+PageUp; Ctrl+Shift+Left занят размером плиток).
+  tab-move-left:
+    - Ctrl+Shift+PageUp
+  # Передвинуть активную вкладку вправо на одну позицию
+  # (Ctrl+Shift+PageDown; Ctrl+Shift+Right занят размером плиток).
+  tab-move-right:
+    - Ctrl+Shift+PageDown
+  # TabMoveFirst/TabMoveLast - в начало/конец
+  # (Ctrl+Shift+Home, Ctrl+Shift+End).
+  tab-move-first:
+    - Ctrl+Shift+Home
+  tab-move-last:
+    - Ctrl+Shift+End
+  # На заданную позицию 1..10: позиция в списке - номер
+  # (10-я - Ctrl+Alt+Shift+0: Ctrl+Alt+0 — сброс высоты клавиш,
+  # Ctrl+Shift+0 — выравнивание плиток).
+  # Одно действие на номер, чтобы каждое сочетание настраивалось в
+  # редакторе клавиш (SPEC U3 п.6).
+  tab-move-to:
+    - Ctrl+Shift+1
+    - Ctrl+Shift+2
+    - Ctrl+Shift+3
+    - Ctrl+Shift+4
+    - Ctrl+Shift+5
+    - Ctrl+Shift+6
+    - Ctrl+Shift+7
+    - Ctrl+Shift+8
+    - Ctrl+Shift+9
+    - Ctrl+Alt+Shift+0
+  # Переключить раскладку tabs<->tiles (Ctrl+Shift+\).
+  layout-tile:
+    - Ctrl+Shift+backslash
+  # Разбить активную плитку вправо (Ctrl+Shift+E).
+  layout-split-h:
+    - Ctrl+Shift+E
+    - Ctrl+Alt+Right
+  # Разбить активную плитку вниз (Ctrl+Shift+O).
+  layout-split-v:
+    - Ctrl+Shift+O
+    - Ctrl+Alt+Down
+  # Переключить раскладку текущего числа плиток (по
+  # кругу; любимая запоминается, SPEC U4/L11).
+  layout-cycle:
+    - Ctrl+Shift+L
+  # LayoutResizeLeft/Right/Up/Down - размер активной плитки на одну
+  # клетку (в режиме вкладок - размер ОКНА на одну клетку), SPEC U4/L12.
+  layout-resize-left:
+    - Ctrl+Shift+Left
+  layout-resize-right:
+    - Ctrl+Shift+Right
+  layout-resize-up:
+    - Ctrl+Shift+Up
+  layout-resize-down:
+    - Ctrl+Shift+Down
+  # Зум активной плитки (Ctrl+Shift+Z): плитка на всё окно.
+  layout-zoom:
+    - Ctrl+Shift+Z
+  # LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Alt+стрелки).
+  layout-focus-left:
+    - Alt+Left
+  layout-focus-right:
+    - Alt+Right
+  layout-focus-up:
+    - Alt+Up
+  layout-focus-down:
+    - Alt+Down
+  # Выровнять доли плиток (Ctrl+Shift+0).
+  layout-equalize:
+    - Ctrl+Shift+0
+  # Сочетания выбора вкладки по номеру: позиция в списке -
+  # номер вкладки (Alt+1..Alt+9).
+  tab-select:
+    - Alt+1
+    - Alt+2
+    - Alt+3
+    - Alt+4
+    - Alt+5
+    - Alt+6
+    - Alt+7
+    - Alt+8
+    - Alt+9
+  # Сделать фон менее прозрачным (Ctrl+Shift+period).
+  opacity-up:
+    - Ctrl+Shift+.
+  # Сделать фон прозрачнее (Ctrl+Shift+comma).
+  opacity-down:
+    - Ctrl+Shift+,
+  # Вернуть прозрачность, с которой терминал запущен
+  # (Ctrl+Shift+; — рядом с Ctrl+Shift+,/.).
+  opacity-reset:
+    - Ctrl+Shift+;
+  # Копировать выделение (Ctrl+Shift+C).
+  copy:
+    - Ctrl+Shift+C
+  # Вставить из CLIPBOARD (Ctrl+Shift+V).
+  paste:
+    - Ctrl+Shift+V
+  # Выделить всё (Ctrl+Shift+A).
+  select-all:
+    - Ctrl+Shift+A
+  # Очистить экран и историю (Ctrl+Shift+K).
+  clear:
+    - Ctrl+Shift+K
+  # История вверх на ОДНУ СТРОКУ (Shift+Up), как в
+  # стандартных эмуляторах терминала.
+  scroll-line-up:
+    - Shift+Up
+  # История вниз на ОДНУ СТРОКУ (Shift+Down).
+  scroll-line-down:
+    - Shift+Down
+  # История вверх СТРАНИЦЕЙ (Shift+PageUp).
+  scroll-up:
+    - Shift+PageUp
+  # История вниз (Shift+PageDown).
+  scroll-down:
+    - Shift+PageDown
+  # Начало истории (Shift+Home).
+  scroll-top:
+    - Shift+Home
+  # К «живому» экрану (Shift+End).
+  scroll-bottom:
+    - Shift+End
+# Раскладка окон: вкладки (по умолчанию) или плитки
+# (SPEC U4/L1-L10, план 0057).
+layout:
+  # tabs (по умолчанию) или tiles.
+  mode: tabs
+  # Сетка по умолчанию для режима плиток (1x1, 2x1, 2x2,
+  # 3x2, ...; пусто - одна плитка).
+  preset: 1x1
+  # MinCols/MinRows - минимум клеток на плитку (SPEC U4/L4).
+  min-cols: 2
+  min-rows: 1
+  # Разрешить перетаскивание плитки за ручку (Q4). nil - да.
+  drag: true
+  # Рисовать порядковые номера плиток в правом нижнем
+  # углу («рукописный» знак, SPEC U9). nil - ВКЛЮЧЕНО (умолчание): в
+  # конфигурации хранится признак ОТКЛЮЧЕНИЯ (false). При одном
+  # терминале номера не рисуются независимо от значения.
+  pane-numbers: true
+# Масштаб всего интерфейса (SPEC W2c): кнопки, меню, подписи,
+# диалоги и экранная клавиатура растут/уменьшаются вместе с
+# терминальным шрифтом. Диапазон 0.1..10, умолчание 1.
+ui:
+  # Масштаб всего UI: 0.1..10, умолчание 1.0.
+  scale: 1.0
+# Ориентация мобильного представления:
+# "auto" (умолчание), "portrait" или "landscape".
+mobile-orientation: auto

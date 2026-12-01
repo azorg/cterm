@@ -1,0 +1,215 @@
+# Makefile для cterm - эмулятора терминала на Go/Fyne.
+#
+# Цели: make help. Сборка бинарника - только в bin/.
+# Версия и git hash попадают в бинарь (пакет version) через -ldflags.
+
+# Вывод make и вспомогательных утилит - английский: сообщения самого make,
+# go tool и pandoc локализуются по LC_MESSAGES, поэтому фиксируем C.
+# Тексты проекта (справка, ошибки) и так английские (CODING-STANDARD §1).
+export LC_ALL = C
+
+# Цель по умолчанию: обычный `make` собирает приложение (bin/cterm).
+.DEFAULT_GOAL := all
+
+PRJ          := github.com/azorg/cterm
+VERSION_FILE := VERSION.txt
+VERSION      := $(shell cat $(VERSION_FILE) 2>/dev/null | tr -d '[:space:]')
+GIT_HASH     := $(shell git rev-parse --short HEAD 2>/dev/null)
+BUILD_TIME   := $(shell date '+%Y.%m.%d-%H:%M')
+
+GO        ?= go
+TAGS      ?= gui
+BIN       ?= bin/cterm
+PREFIX    ?= /usr/local
+DESTDIR   ?=
+GOMARKDOC ?= $(shell command -v gomarkdoc 2>/dev/null || echo $(HOME)/go/bin/gomarkdoc)
+MANUAL_OUT ?= doc/manual/dist
+
+LDFLAGS := -s -w \
+	-X $(PRJ)/pkg/version.Version=$(VERSION)
+ifneq ($(GIT_HASH),)
+LDFLAGS += -X $(PRJ)/pkg/version.GitHash=$(GIT_HASH)
+endif
+ifneq ($(BUILD_TIME),)
+LDFLAGS += -X $(PRJ)/pkg/version.BuildTime=$(BUILD_TIME)
+endif
+
+# Пакеты, для которых генерируются README (go doc/gomarkdoc).
+DOC_PKGS := ./cmd/cterm ./manual ./pkg/version \
+	./pkg/confdoc ./pkg/genconf \
+	./pkg/atomicwrite ./pkg/duration ./pkg/expandhome ./pkg/flagoptional \
+	./pkg/fynelayout ./pkg/fynelog ./pkg/fynemd ./pkg/fyneosk ./pkg/fyneterm \
+	./pkg/fynetouch ./pkg/proc ./pkg/tabtitle ./pkg/testify \
+	./pkg/testify/assert ./pkg/testify/require ./pkg/touchscroll \
+	./pkg/vt ./pkg/yconf
+
+# Таймаут тестов: полный GUI/race-прогон cmd/cterm занимает ~10 минут.
+TEST_TIMEOUT ?= 25m
+
+COVER_FILE := test-cover.out
+COVER_HTML := test-cover.html
+
+.PHONY: help all check build build-patched run demo install uninstall test \
+	test-gui test-race cover fmt simplify vet confdocs confdocs-check \
+	test-confdocs doc manual man aurora clean distclean
+
+help:
+	@echo "cterm $(VERSION) - targets:"
+	@echo "  make               - same as 'make build' (default goal)"
+	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
+	@echo "  make check         - fmt + simplify + vet + doc"
+	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
+	@echo "  make run           - build and run"
+	@echo "  make demo          - demo host: terminal + journal (cmd/cterm-demo)"
+	@echo "  make test          - go test ./... (without GUI tests)"
+	@echo "  make test-gui      - go test -tags $(TAGS) ./... (GUI and packaging)"
+	@echo "  make test-race     - tests under -race"
+	@echo "  make cover         - per-package and total coverage + $(COVER_HTML)"
+	@echo "  make fmt simplify vet - formatting and static checks"
+	@echo "  make doc           - package READMEs (go doc + gomarkdoc)"
+	@echo "  make man           - check man pages (render if man is installed)"
+	@echo "  make confdocs      - generate YAML key comments (pkg/confdoc)"
+	@echo "  make manual        - manual: txt/odt/pdf from manual/*.md (pandoc)"
+	@echo "  make install       - install into $(DESTDIR)$(PREFIX) (bin, desktop, icon, man, docs)"
+	@echo "  make uninstall     - remove installed files"
+	@echo "  make aurora        - build for Aurora OS (requires the stand: aurora/env.sh)"
+	@echo "  make clean         - build and coverage artifacts"
+
+# all - сборка приложения (цель по умолчанию).
+all: build
+
+# check - статические проверки и генерация документации пакетов.
+check: fmt simplify vet confdocs-check doc
+
+build:
+	@mkdir -p bin
+	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" -mod=mod \
+		-ldflags "$(LDFLAGS)" -o $(BIN) ./cmd/cterm
+	@ls -lh $(BIN) | awk '{print ">>> $(BIN) size:", $$5}'
+	@echo ">>> built: $(BIN) ($(VERSION))"
+
+build-patched:
+	@mkdir -p bin
+	sh scripts/build-cterm.sh -o $(BIN)
+	@ls -lh $(BIN) | awk '{print ">>> $(BIN) size:", $$5}'
+	@echo ">>> built with patched Fyne: $(BIN)"
+
+run: build
+	./$(BIN)
+
+demo:
+	$(GO) run -tags "$(TAGS)" ./cmd/cterm-demo
+
+test:
+	$(GO) test ./...
+
+test-gui:
+	$(GO) test -tags "$(TAGS)" -timeout $(TEST_TIMEOUT) ./...
+
+# test-race - гонки; полный GUI-набор под -race идёт >10 минут, поэтому
+# таймаут задаётся явно (TEST_TIMEOUT), а не стандартными 10m.
+test-race:
+	$(GO) test -race -count=1 -timeout $(TEST_TIMEOUT) ./...
+	$(GO) test -race -count=1 -timeout $(TEST_TIMEOUT) -tags "$(TAGS)" \
+		./cmd/cterm/ ./pkg/fyneterm/ ./pkg/fyneosk/
+
+cover:
+	$(GO) test -tags "$(TAGS)" -count=1 -cover -coverprofile=$(COVER_FILE) ./...
+	@echo ">>> TOTAL coverage:"
+	@$(GO) tool cover -func=$(COVER_FILE) | tail -n 1
+	@$(GO) tool cover -html=$(COVER_FILE) -o $(COVER_HTML)
+	@echo ">>> $(COVER_HTML)"
+
+fmt:
+	$(GO) fmt ./...
+
+simplify:
+	gofmt -l -w -s .
+
+vet:
+	$(GO) vet ./...
+	$(GO) vet -tags "$(TAGS)" ./...
+
+# confdocs - генерация комментариев ключей YAML из doc-комментариев полей
+# структур конфигурации (pkg/confdoc/docs_gen.go). Генератор - по образцу
+# проекта-предшественника (tools/yamldocs).
+CONFDOC_DIRS = ./
+CONFDOC_OUT  = pkg/confdoc/docs_gen.go
+
+confdocs:
+	@echo ">>> generate YAML key comments ($(CONFDOC_OUT))"
+	@$(GO) run ./tools/yamldocs -out $(CONFDOC_OUT) -var Docs \
+		$(CONFDOC_DIRS) > $(CONFDOC_OUT).tmp && mv $(CONFDOC_OUT).tmp $(CONFDOC_OUT)
+
+confdocs-check:
+	@echo ">>> check generated YAML key comments"
+	@$(GO) run ./tools/yamldocs -out $(CONFDOC_OUT) -var Docs -check \
+		$(CONFDOC_DIRS)
+
+test-confdocs:
+	$(GO) test ./tools/yamldocs ./pkg/confdoc
+
+# doc - README пакетов + руководство (TXT/ODT/PDF, RU/EN).
+# Генерируемые PDF/ODT/TXT лежат в doc/manual/dist/ и в git не попадают.
+doc:
+	@sh scripts/build-docs.sh $(DOC_PKGS)
+
+man:
+	@echo ">>> man pages: doc/man/*"
+	@for f in doc/man/*.1 doc/man/*.5 doc/man/*.8; do \
+		[ -f "$$f" ] || continue; \
+		if command -v mandoc >/dev/null 2>&1; then \
+			mandoc -T lint "$$f" || exit 1; \
+		elif command -v man >/dev/null 2>&1; then \
+			MANWIDTH=78 man --warnings -l "$$f" >/dev/null 2>&1 || true; \
+		fi; \
+		echo "ok $$f"; \
+	done
+
+# manual - только руководство (TXT/ODT/PDF, RU/EN) без README пакетов.
+manual:
+	@sh scripts/build-manual.sh --out $(MANUAL_OUT)
+
+# install - минимальная установка: бинарник, desktop-пункт, иконка и
+# man-страницы. Руководство и прочие документы ставятся отдельно (make manual
+# / make doc), чтобы установка не зависела от pandoc/LaTeX.
+install: build
+	@echo ">>> install: $(DESTDIR)$(PREFIX)"
+	install -d $(DESTDIR)$(PREFIX)/bin
+	install -m 0755 $(BIN) $(DESTDIR)$(PREFIX)/bin/cterm
+	install -d $(DESTDIR)$(PREFIX)/share/applications
+	install -m 0644 deploy/cterm.desktop $(DESTDIR)$(PREFIX)/share/applications/
+	install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps
+	install -m 0644 deploy/cterm.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/cterm.svg
+	install -d $(DESTDIR)$(PREFIX)/share/man/man1 $(DESTDIR)$(PREFIX)/share/man/man5
+	install -m 0644 doc/man/cterm.1 $(DESTDIR)$(PREFIX)/share/man/man1/
+	install -m 0644 doc/man/cterm.yaml.5 $(DESTDIR)$(PREFIX)/share/man/man5/
+	@echo ">>> done"
+
+uninstall:
+	rm -f $(DESTDIR)$(PREFIX)/bin/cterm
+	rm -f $(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
+	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/cterm.svg
+	rm -f $(DESTDIR)$(PREFIX)/share/man/man1/cterm.1
+	rm -f $(DESTDIR)$(PREFIX)/share/man/man5/cterm.yaml.5
+
+aurora:
+	@if [ ! -x aurora/build.sh ]; then \
+		echo "error: aurora/build.sh not found" >&2; exit 1; \
+	fi
+	@if [ ! -d "$${AURORA_ROOT:-/home/opt}" ]; then \
+		echo "error: Aurora OS stand not found ($${AURORA_ROOT:-/home/opt})" >&2; \
+		echo "       set AURORA_ROOT and AURORA_GO, see aurora/env.sh;" >&2; \
+		echo "       RPM build: aurora/rpm/build-rpm.sh" >&2; \
+		exit 1; \
+	fi
+	cd aurora && ./build.sh -o "$(CURDIR)/$(BIN)" "$(CURDIR)/cmd/cterm"
+
+clean:
+	rm -rf bin $(MANUAL_OUT)
+	rm -f $(COVER_FILE) $(COVER_HTML) test-cover.html
+	rm -rf logs log
+
+distclean: clean
+	rm -f README.txt README.md
+	$(GO) clean -cache -testcache 2>/dev/null || true

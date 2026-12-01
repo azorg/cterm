@@ -1,0 +1,129 @@
+#!/bin/sh
+# Тест сборочно-установочного скрипта RPM для Aurora БЕЗ планшета
+# (цели make aurora-rpm / aurora-rpm-install): ssh/scp/rsync подменяются
+# заглушками, проверяется КОНТРАКТ вызовов.
+#
+# Проверяется:
+#   1. build: rsync исходников; на планшете — замена GLFW v3.4 на патченный
+#      модуль стенда, теги gui,wayland,gles,egl (без gui файлы cmd/cterm не
+#      собираются), сборка build-cterm.sh + build-rpm.sh; готовый RPM
+#      забирается в дистрибутив (dist/);
+#   2. install: RPM передаётся на планшет, установка через
+#      `rpm -U --force --nodeps --define '__transaction_validation %{nil}'`
+#      (без --force rpm -U не заменит пакет с той же NEVRA), проверяются
+#      rpm -q, лаунчер и .desktop; перезапуск — ВСЕГДА с --mobile;
+#   3. AURORA_SYNC=0 — исходники не передаются.
+#
+# Использование: aurora/rpm/aurora-rpm_test.sh
+# Код возврата: 0 — контракт соблюдён, 1 — дефект.
+set -u
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+SCRIPT="$HERE/aurora-rpm.sh"
+[ -f "$SCRIPT" ] || {
+	echo "skip: нет $SCRIPT"
+	exit 0
+}
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/bin" "$tmp/calls" "$tmp/dist"
+
+# Заглушки: журналируют вызовы; scp «забирает» RPM, ssh выполняет stdin-скрипт
+# не выполняя его (только сохраняет текст для проверок).
+cat >"$tmp/bin/ssh" <<'STUB'
+#!/bin/sh
+n=$(ls "$CALLS" | grep -c '^ssh\.' || true)
+f="$CALLS/ssh.$n"
+printf '%s\n' "$*" >"$f.args"
+cat >"$f.stdin"
+exit 0
+STUB
+cat >"$tmp/bin/scp" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$*" >>"$CALLS/scp.args"
+src=""
+for a in "$@"; do
+	case "$a" in
+	*:*) src=${a#*:} ;;
+	esac
+done
+for last; do :; done
+case "$last" in
+*/)
+	mkdir -p "$last" 2>/dev/null
+	[ -n "$src" ] && printf 'fake rpm %s\n' "$src" \
+		>"$last/$(basename "$src")"
+	;;
+*)
+	mkdir -p "$(dirname "$last")" 2>/dev/null
+	printf 'fake rpm %s\n' "$src" >"$last"
+	;;
+esac
+exit 0
+STUB
+cat >"$tmp/bin/rsync" <<'STUB'
+#!/bin/sh
+printf '%s\n' "$*" >>"$CALLS/rsync.args"
+exit 0
+STUB
+chmod +x "$tmp/bin/ssh" "$tmp/bin/scp" "$tmp/bin/rsync"
+
+rc=0
+fail() {
+	echo "FAIL: $*"
+	rc=1
+}
+
+run() { # run <команда...> — с подменёнными ssh/scp/rsync и окружением
+	PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" \
+		AURORA_HOST=fake@tablet AURORA_PASS= AURORA_DIR=/remote \
+		AURORA_VER=9.9.9 AURORA_DIST="$tmp/dist" "$@"
+}
+
+echo "== build: контракт сборки на планшете и доставка в dist/"
+run sh "$SCRIPT" build 9.9.9 >/dev/null 2>&1
+r=$?
+[ "$r" -eq 0 ] || fail "build вернул $r"
+[ -s "$tmp/calls/rsync.args" ] || fail "исходники не переданы (rsync)"
+[ -s "$tmp/dist/cterm-9.9.9-1.armv7hl.rpm" ] ||
+	fail "RPM не попал в dist/ (нет cterm-9.9.9-1.armv7hl.rpm)"
+
+# Текст удалённого скрипта: параметры сборки.
+remote=$(cat "$tmp"/calls/ssh.*.stdin 2>/dev/null)
+echo "$remote" | grep -q 'build-cterm.sh' ||
+	fail "сборка идёт не через scripts/build-cterm.sh (нет патча Fyne)"
+echo "$remote" | grep -q 'build-rpm.sh' || fail "RPM не собирается"
+# Теги приходят одним аргументом через запятую (ssh склеивает пробелы).
+args=$(cat "$tmp"/calls/ssh.*.args 2>/dev/null)
+echo "$args" | grep -q '/home/opt/go127' ||
+	fail "не используется тулчейн стенда (go127): $args"
+echo "$args" | grep -q '/home/opt/aurora-fyne/go-glfw34' ||
+	fail "нет замены GLFW v3.4 на патченный модуль стенда: $args"
+echo "$args" | grep -q 'gui,wayland,gles,egl' ||
+	fail "нет тегов gui,wayland,gles,egl в вызове планшета: $args"
+
+echo "== install: rpm -U --force, проверки, перезапуск с --mobile"
+rm -f "$tmp"/calls/*
+run env AURORA_RESTART=1 sh "$SCRIPT" install \
+	"$tmp/dist/cterm-9.9.9-1.armv7hl.rpm" >/dev/null 2>&1
+r=$?
+[ "$r" -eq 0 ] || fail "install вернул $r"
+remote=$(cat "$tmp"/calls/ssh.*.stdin 2>/dev/null)
+echo "$remote" | grep -q 'rpm -U --force --nodeps' ||
+	fail "нет rpm -U --force --nodeps (пакет с той же NEVRA не заменится)"
+echo "$remote" | grep -q "__transaction_validation" ||
+	fail "нет отключения __transaction_validation (BusyBox rpm)"
+echo "$remote" | grep -q 'rpm -q cterm' || fail "нет проверки rpm -q"
+echo "$remote" | grep -q 'cterm-launcher --mobile' ||
+	fail "перезапуск без --mobile (на планшете откроются окна ОС)"
+grep -q ':/tmp/' "$tmp/calls/scp.args" ||
+	fail "RPM не передан на планшет"
+
+echo "== AURORA_SYNC=0: без передачи исходников"
+rm -f "$tmp"/calls/*
+run AURORA_SYNC=0 sh "$SCRIPT" build 9.9.9 >/dev/null 2>&1
+[ -s "$tmp/calls/rsync.args" ] && fail "rsync вызван при AURORA_SYNC=0"
+
+[ "$rc" = 0 ] && echo "OK: цели aurora-rpm/aurora-rpm-install соблюдают контракт"
+exit "$rc"

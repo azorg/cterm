@@ -1,0 +1,28 @@
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ПЕРЕМЕЩЕНО: internal/confdoc -> pkg/confdoc (TD-064, вынос cterm
+   в отдельный репозиторий): пакет стал общим для приложений; импорты,
+   Makefile (CONFDOC_DIRS/confdocs/confdocs-check), README и документация
+   обновлены. Логика и данные не менялись.
+
+2026.11.26 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (грамотность YAML-комментариев): tools/yamldocs после
+   снятия префикса "<Поле> - " делает первую строчную КИРИЛЛИЧЕСКУЮ
+   букву заглавной. Латинские начала ("auto", "nil", "ssh_config",
+   "key=value") не меняются - это значения/имена/код. docs_gen.go,
+   README.md и README.txt перегенерированы; тест TestSentenceCase.
+
+2026.11.19 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕН пакет: таблица комментариев ключей YAML
+   (yconf.DocComments) из doc-комментариев полей структур
+   конфигурации. docs_gen.go ГЕНЕРИРУЕТСЯ tools/confdocs
+   (`make confdocs`), руками не правится; исходники - каталоги
+   CONFDOC_DIRS в Makefile (./internal/client ./csshd ./cterm
+   ./pkg/xlog).
+ * ЗАЧЕМ отдельный пакет: таблица нужна и genconf, и cterm, а
+   импортировать их друг в друга нельзя (цикл); здесь только данные,
+   зависимость - pkg/yconf.
+ * ТЕСТЫ: docs_test.go (внешний пакет confdoc_test, иначе цикл
+   импорта) - TestDocsComplete (каждый тип конфигурации, достижимый от
+   DefaultConfig/Default, описан: новый пакет без CONFDOC_DIRS падает
+   явно), TestDocsContent.
+

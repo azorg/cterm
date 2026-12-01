@@ -1,0 +1,68 @@
+План 0002. Перенос документации, пакетов и приложения
+Файл: doc/ai/plans/0002.plan-port.txt
+Дата: 2026.12.01. Автор: AI-ассистент (pi). Статус: выполнен.
+
+1.  Контекст
+
+    Код и документация cterm жили внутри проекта-предшественника
+    (ClearSSH, каталоги cterm/, cmd/cterm/, pkg/*). Нужен независимый
+    репозиторий github.com/azorg/cterm с чистой историей; в родительском
+    проекте ничего не правится и не удаляется (SPEC M1).
+
+2.  Цель и критерий приёмки
+
+    Чистая сборка для Linux: `make build` (GUI), `go build ./...`,
+    `go test ./...` и `go test -tags gui ./...` зелёные; документация
+    (SPEC-MOBILE/TOUCH, man, руководство) на месте; `make manual`
+    собирает TXT/ODT/PDF; `make install` раскладывает файлы.
+
+3.  Пакеты
+
+    - корень: go.mod (module github.com/azorg/cterm), конфиг/флаги/
+      действия/темы/пути; зависимость github.com/azorg/xlog (внешний);
+    - pkg/vt, pkg/fyneterm, pkg/{fynelayout,fynemd,fyneosk,fynetouch,
+      touchscroll,yconf,duration,atomicwrite,expandhome,flagoptional,proc,
+      tabtitle,testify}: копия + адаптация импортов; ChangeLog.ai сохранён;
+    - internal/{genconf,confdoc}: адаптированы (убраны зависимости от
+      серверных конфигураций родителя); internal/config заменён локальным
+      поиском файла в genconf (один потребитель);
+    - version: упрощён (только Version/GitHash/BuildTime/BuildInfo;
+      удалены Unpack/Pack/Protocol/init с logx);
+    - cmd/cterm, manual, harness, deploy, aurora, scripts: перенесены;
+    - документация: SPEC-MOBILE.txt, SPEC-TOUCH.txt, doc/man/*,
+      manual/*.md, doc/tiles.txt, doc/ai/research/06-cterm-cli.txt.
+
+4.  Шаги
+
+    1) Перенос документации и адаптация ссылок (проект-предшественник
+       упоминается только как история).
+    2) Перенос пакетов в порядке зависимостей; адаптация импортов
+       (cssh/... -> github.com/azorg/cterm/...; xlog -> github.com/azorg/xlog).
+    3) Перенос приложения, руководства, man, harness, deploy, aurora.
+    4) Корневой Makefile: build/build-patched/run/test/test-gui/test-race/
+       cover/doc/man/manual/install/uninstall/aurora/clean.
+    5) Сборка руководства: scripts/build-manual.sh (pandoc; PDF -
+       weasyprint/lualatex или LibreOffice).
+    6) Чистка: gofmt -s по дереву, маркеры // File:/EOF только в Go,
+       упоминания проекта-предшественника в коде заменены.
+
+5.  Тесты и доказательства
+
+    - go build ./... и go build -tags gui ./... - ок;
+    - go test ./... - 18 пакетов ok; go test -tags gui ./... - ok;
+    - make manual -> doc/manual/dist/*.txt|.odt|.pdf (ru/en) с кириллицей;
+    - make install DESTDIR=... - раскладка bin/desktop/icon/man/doc;
+    - gofmt -l - пусто.
+
+6.  Риски и совместимость
+
+    - Перенос не меняет поведение (кроме адаптации импортов/путей).
+    - GUI-тесты зависят от Fyne и требуют -tags gui; в общий прогон не
+      входят (отдельная цель test-gui).
+    - Aurora требует стенда (/home/opt, aurora/env.sh) - отдельная задача
+      CT-0017a.
+
+7.  Статус
+
+    Выполнен 2026.12.01. Открыто: CT-0010 (форма журнала), CT-0012
+    (бенчмарки), CT-0013 (macOS/Windows), CT-0015 (аудит).

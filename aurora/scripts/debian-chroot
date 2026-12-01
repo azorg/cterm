@@ -1,0 +1,140 @@
+#!/bin/sh
+# debian-chroot — вход в Debian (bookworm, armhf) на Aurora.
+#
+#   debian-chroot                  интерактивный shell
+#   debian-chroot apt update       выполнить команду в chroot
+#   debian-chroot -c 'uname -a'    выполнить команду через sh -c
+#
+# Требует root (mount --bind). /home в Aurora смонтирован noexec — скрипт
+# сам делает remount с exec (флаги /home меняются только на время сессии?
+# нет: remount остаётся, это осознанно для dev-стенда).
+#
+# Домашний каталог пользователя Aurora виден внутри chroot:
+#   /home/user            -> $R/home/aurora   (bind, доступ по /home/aurora)
+#   /run/media/user (SD)  -> $R/media/aurora  (bind, если есть)
+#   внутри chroot: /root/aurora -> /home/aurora (симлинк для удобства)
+#
+# Если стенд сервисов поднят (ns220-svc, флаг /run/ns220-svc.active),
+# монтирования уже сделаны — скрипт их не трогает и не размонтирует.
+set -eu
+
+R=${DEBIAN_ROOT:-/home/chroot/debian}
+FLAG=/run/ns220-svc.active
+AURORA_HOME=${AURORA_HOME:-/home/user}
+AURORA_MEDIA=${AURORA_MEDIA:-/run/media/user}
+
+[ -d "$R" ] || { echo "нет rootfs: $R" >&2; exit 1; }
+
+# Не root — повторно запускаем себя через sudo без пароля (есть на стенде),
+# иначе через devel-su с паролем 1234.
+if [ "$(id -u)" != "0" ]; then
+    if sudo -n true 2>/dev/null; then
+        exec sudo -n -- "$0" "$@"
+    fi
+    DEB_SU_PASS=${DEB_SU_PASS:-1234}
+    export DEB_SU_PASS
+    exec sh -c 'printf "%s\n" "$DEB_SU_PASS" | devel-su "$@"' _ "$0" "$@"
+fi
+
+# /home обычно noexec — иначе внутри ничего не запустится
+mount -o remount,exec /home 2>/dev/null || true
+# ВНИМАНИЕ: bind rootfs на себя ради suid делать нельзя — ядро перестаёт
+# разрешать /proc/self/exe, и csshd не запускает privsep-worker. /home в
+# Aurora смонтирован nosuid, поэтому sudo/passwd внутри chroot не работают;
+# root в chroot — отдельный вход cssh/ssh на порт 2222.
+
+# Что примонтировали мы (чтобы снять только это).
+OURS=
+remember() { OURS="$OURS $1"; }
+
+umount_all() {
+    for d in $OURS; do
+        while mountpoint -q "$d" 2>/dev/null; do
+            umount "$d" 2>/dev/null || umount -l "$d" 2>/dev/null || break
+        done
+    done
+}
+
+mount_one() {  # $1 = путь внутри системы (proc, sys, dev, dev/pts)
+    [ -d "$R/$1" ] || mkdir -p "$R/$1"
+    if mountpoint -q "$R/$1" 2>/dev/null; then
+        return
+    fi
+    # proc/sys/devpts — СВОИМИ ФС, а не bind: bind-точка может «отвалиться»
+    # (на Aurora /home на autofs), тогда внутри chroot /proc ПУСТ и
+    # privsep-монитор csshd не перезапускает себя (/proc/self/exe).
+    case "$1" in
+        proc)    mount -t proc proc "$R/$1" 2>/dev/null || mount --bind /proc "$R/$1" ;;
+        sys)     mount -t sysfs sysfs "$R/$1" 2>/dev/null || mount --bind /sys "$R/$1" ;;
+        dev/pts) mount -t devpts devpts "$R/$1" 2>/dev/null || mount --bind /dev/pts "$R/$1" ;;
+        *)       mount --bind "/$1" "$R/$1" ;;
+    esac && remember "$R/$1"
+}
+
+# bind каталога хоста внутрь chroot (идемпотентно)
+mount_dir() {  # $1 = источник на хосте, $2 = цель внутри chroot
+    [ -d "$1" ] || return 0
+    mkdir -p "$2"
+    if ! mountpoint -q "$2" 2>/dev/null; then
+        mount --bind "$1" "$2" && remember "$2"
+    fi
+}
+
+rmdir_if_empty() {  # не оставлять пустые каталоги после себя
+    [ -d "$1" ] && rmdir "$1" 2>/dev/null || true
+}
+
+mount_home() {
+    mount_dir "$AURORA_HOME" "$R/home/aurora"
+    # медиа: SD-карта и точки монтирования пользователя
+    mount_dir "$AURORA_MEDIA" "$R/media/aurora"
+    # удобный симлинк внутри chroot: /root/aurora -> /home/aurora
+    [ -L "$R/root/aurora" ] || ln -sfn /home/aurora "$R/root/aurora" 2>/dev/null || true
+    # и короткий путь /aurora -> /home/aurora
+    [ -L "$R/aurora" ] || ln -sfn /home/aurora "$R/aurora" 2>/dev/null || true
+}
+
+mount_one proc
+mount_one sys
+mount_one dev
+mount_one dev/pts
+# Без /proc/self внутри chroot не работает privsep csshd: перемонтировать.
+if [ ! -e "$R/proc/self" ]; then
+    umount "$R/proc" 2>/dev/null || true
+    mount -t proc proc "$R/proc" 2>/dev/null && remember "$R/proc"
+fi
+if [ -d "$R/tmp" ] && ! mountpoint -q "$R/tmp" 2>/dev/null; then
+    mount -t tmpfs tmpfs "$R/tmp" 2>/dev/null && remember "$R/tmp"
+fi
+mount_home
+
+# DNS/hosts
+cp /etc/resolv.conf "$R/etc/resolv.conf" 2>/dev/null || true
+grep -q "127.0.0.1" "$R/etc/hosts" 2>/dev/null || echo "127.0.0.1 localhost" > "$R/etc/hosts"
+
+# Если стенд сервисов держит монтирования — их не снимаем.
+if [ -f "$FLAG" ]; then
+    OURS=
+fi
+
+if [ $# -eq 0 ]; then
+    # Login-shell сам по себе читает /etc/profile и ~/.bash_profile/
+    # ~/.profile, но НЕ ~/.bashrc. Поэтому сначала запускаем login-shell
+    # (профиль/переменные окружения), затем exec интерактивного non-login
+    # bash: он читает ~/.bashrc. Так cterm (ярлык debian) получает
+    # те же настройки, что и ручной `bash` в терминале (баг 0190).
+    set +e
+    chroot "$R" /bin/bash -l -c 'exec /bin/bash -i'
+    rc=$?
+    set -e
+else
+    set +e
+    chroot "$R" "$@"
+    rc=$?
+    set -e
+fi
+
+umount_all
+rmdir_if_empty "$R/home/aurora"
+rmdir_if_empty "$R/media/aurora"
+exit $rc

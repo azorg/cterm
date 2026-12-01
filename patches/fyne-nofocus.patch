@@ -1,0 +1,25 @@
+--- a/internal/driver/glfw/window.go
++++ b/internal/driver/glfw/window.go
+@@ -535,12 +535,20 @@
+ 
+ 	focused := w.canvas.Focused()
+ 	if wid, ok := co.(fyne.Focusable); !ok || wid != focused {
+-		ignore := false
++		// ClearSSH patch: объекты могут запретить снятие фокуса при тапе
++		// (экранная клавиатура не должна отнимать фокус у поля ввода).
++		keep := false
++		if kf, ok := co.(interface{ KeepFocusOnTap() bool }); ok && kf.KeepFocusOnTap() {
++			keep = true
++		}
++		ignore := keep
+ 		if focusedObj, ok := focused.(fyne.CanvasObject); ok {
+ 			found, _, _ := w.findObjectAtPositionMatching(w.canvas, mousePos, func(object fyne.CanvasObject) bool {
+ 				return object == focusedObj
+ 			})
+-			ignore = found != nil
++			// ClearSSH: не затирать решение KeepFocusOnTap (иначе патч
++			// бесполезен — ERRORS E-0036).
++			ignore = ignore || found != nil
+ 		}
+ 
+ 		if !ignore { // if the currently focused widget is under the mouse then ignore this tap unfocus

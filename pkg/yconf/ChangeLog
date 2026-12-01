@@ -1,0 +1,36 @@
+2026.11.16:
+ * попытка сделать функцию Migrate (уже не первый раз, но ранее бросал
+ эту неблагодарную работу)
+
+2026.10.15:
+ * перенос пакета в проект ClearSSH, мелкий рефакторинг
+
+2025.11.29:
+ * миграция на gopkg.in/yaml.v3 (а зря, в нем ошибки с JSON тегами)
+ * переход на github.com/goccy/go-yaml
+ * небольшой рефакторинг
+
+2025.05.22:
+ * найдены уязвимости в:
+  golang/github.com/itchyny/json2yaml@0.1.4 - HIGH
+  golang/sigs.k8s.io/yaml@1.4.0 - HIGH
+  javascript/jquery@1.10.2.min - MEDIUM
+ * ищем решение...
+
+2025.01.18:
+ * rename jconf to yconf, change xlog to slog/clog
+
+2025.01.04:
+ * genetrate doc.txt/doc.md
+ * switch to go1.22 again
+
+2024.10.07:
+ * build for go1.20
+
+2024.08.23:
+ * add YAML support (based on "sigs.k8s.io/yaml")
+ * add "github.com/itchyny/json2yaml" for preserves the
+ order of mapping keys into YAML
+
+2024.02.03:
+ * initial commit

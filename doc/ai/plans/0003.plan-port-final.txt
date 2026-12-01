@@ -1,0 +1,95 @@
+План 0003. Перенос финальных правок cterm из проекта-предшественника
+Файл: doc/ai/plans/0003.plan-port-final.txt
+Дата: 2026.12.01. Автор: AI-ассистент (pi). Статус: выполнен
+(кроме блока E - упаковка, CT-0009b).
+
+1.  Контекст
+
+    В проекте-предшественнике (clear-ssh) продолжаются финальные работы
+    над cterm (TD-064: сначала довести cterm, затем вынос в отдельный
+    репозиторий - это наш проект). Наш перенос (план 0002) сделан с
+    состояния ~15:50 2026.12.01; после него в clear-ssh добавлены
+    U-7б, U-7в, U-7г, U-8-ДОП и упаковка. Их нужно перенести сюда
+    (clear-ssh при переносе не правится). Точка фиксации состояния -
+    agents/HANDOFF-cterm-2026-12-01.txt (clear-ssh).
+
+2.  Уже есть у нас (перенесено ранее)
+
+    - U-103 (запрет печатных привязок), U-104 (лог неизвестного
+      shortcut), U-105 (TabClose), U-106/баг 0241 (обои при maximize),
+      Shift+колесо (SPEC I7), баг 0240 (выделение за текстом);
+    - U-11b (Copy All в окне справки) - ОТМЕНЕНО Автором 2026.12.01:
+      кнопка удалена, «копировать всё» - контекстное меню/панель.
+
+3.  Не перенесено (наши расхождения с parent)
+
+    Блок A. U-7б (scroll-on-output/scroll-on-keystroke), commit d80fd6fc:
+      - pkg/fyneterm: config.go (+ScrollOnOutput/ScrollOnKeystrokeOff),
+        input.go, render.go, widget.go, новый scroll_follow_test.go;
+      - cterm: config.go, settings.go (вкладка «Соведение»/прокрутка),
+        translations/ru.json, man cterm.yaml.5, doc/configs/cterm.yaml.
+      - поведение: по умолчанию scroll-on-keystroke ВКЛ,
+        scroll-on-output ВЫКЛ (паритет xfce4-terminal).
+
+    Блок B. U-7в (terminal.scrollback=-1 «без ограничения»), commit 2817f82f:
+      - cterm/config.go: ScrollbackUnlimited=-1, ScrollbackLimit()
+        (-1 -> 1<<30), валидация; flags.go: --scrollback (0/-1),
+        env SCROLLBACK; settings.go; config_test/flags_test; man;
+        translations.
+      - pkg/vt НЕ меняется (предел переводит cterm).
+
+    Блок C. U-7г (диалог небезопасной вставки), commit 0fe19a88:
+      - pkg/fyneterm: paste_safety.go (PasteRisks, PasteRiskReason),
+        config.go (PasteConfirm), widget.go (hook в pasteText),
+        paste_safety_test.go;
+      - cterm: config.go (terminal.unsafe-paste=warn|allow|block),
+        settings.go, config_test; translations (+17 ключей);
+      - cmd/cterm: paste.go (диалог, подавление 5/15 мин/до
+        перезапуска), paste_test.go, main.go (wiring);
+      - man cterm.yaml.5, doc/configs/cterm.yaml, internal/confdoc
+        docs_gen.go (описания новых полей), SPEC U8.
+      - Закрывает нашу находку аудита 0001 (CT-0018).
+
+    Блок D. U-8-ДОП (флаги --pane-numbers/--no-pane-numbers):
+      - cterm/flags.go, flags_test.go, config_test.go, usage.go, man;
+      - эталонный пример конфигурации doc/configs/cterm.yaml
+        (в новом проекте отсутствует целиком - перенести).
+      Примечание: Config.PaneNumbers у нас уже есть (флаги - нет).
+
+    Блок E. TD-041 (инсталлятор ставит .desktop и иконку cterm):
+      - packaging/clear-ssh; переносится вместе с упаковкой (CT-0009b).
+
+4.  Порядок переноса
+
+    1) A (U-7б) - самостоятельный, тесты pkg/fyneterm+cterm;
+    2) B (U-7в) - cterm/flags/settings + man;
+    3) C (U-7г) - сначала pkg/fyneterm (+ -race), затем cmd/cterm,
+       затем confdoc/доки/переводы; закрыть находку 0001;
+    4) D (U-8-ДОП) + doc/configs/cterm.yaml;
+    5) E (упаковка) - отдельной задачей.
+
+5.  Проверки
+
+    Для каждого блока: go build ./...; go vet ./... (и -tags gui);
+    go test ./pkg/... ./   и go test -tags gui ./cmd/cterm/;
+    gofmt -l - пусто; переводы: полный набор ключей ru.json;
+    man: make man; пример конфигурации: make doc/--genconf сверка.
+
+6.  Риски
+
+    - internal/confdoc/docs_gen.go - сгенерирован из doc-комментариев
+      clear-ssh; новые поля нужно добавить в нашу копию (или
+      перегенерировать) - иначе --genconf не даст комментарии.
+    - pkg/fyneterm - общий с cnet: правки переносить целым пакетом.
+    - SPEC/README/переводы у нас свои (проект переименован) - не
+      копировать текстом, а переносить смысл.
+
+7.  Статус
+
+    Выполнен 2026.12.01: перенесены U-7б, U-7в, U-7г, U-8-ДОП,
+    переводы, man-страницы, doc/configs/cterm.yaml, harness/deploy/aurora;
+    пакеты вынесения переехали в pkg/ (confdoc, genconf, version).
+    Находка аудита 0001 (вставка без подтверждения) закрыта.
+    Остаток: блок E (упаковка/инсталлятор, TD-041) - CT-0009b; U-6 (меню)
+    и далее - по HANDOFF проекта-предшественника, переносятся по мере
+    готовности.

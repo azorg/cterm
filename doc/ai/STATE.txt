@@ -30,39 +30,34 @@ doc/ai/STATE.txt                            Дата: 2026.12.02
     CT-0027   покрытие: fynelayout 49->64 %, ctermidx 24->56 %
     баг 0003  golden-тест схем OSK больше не зависит от локали (CI)
 
-3.  CI: состояние и остаток (главная задача)
+3.  CI: ЗЕЛЁНЫЙ
 
-    Run 46755659606 (f4694c8): шаги 1-9 ЗЕЛЁНЫЕ (setup, checkout, setup-go,
-    GUI-зависимости, go build, vet, arch, unit-тесты, GUI-тесты под Xvfb),
-    шаг 10 (race non-GUI) упал с кодом 143 через 1 мин 44 с (job 7 мин;
-    общий таймаут 45m не наступил). ВАЖНО: шаг включает pkg/fyneterm и
-    pkg/fynelog (Fyne, cgo) - вероятен OOM/убийство раннера под -race;
-    шаги 11-12
-    (cross-build, windows-gui) не запускались.
+    Run 46759922555 (c245030): все шаги success - setup, checkout, setup-go,
+    GUI-зависимости, go build, vet, arch+ctermidx, unit, GUI (Xvfb), race,
+    cross-build, windows GUI (mingw).
 
-    Что уже исправлено в CI:
-      - libwayland-dev + wayland-protocols (без них glfw 3.4 не собирался);
+    Что исправлено в CI:
+      - libwayland-dev + wayland-protocols (без них glfw 3.4 не собирался:
+        wayland-client-core.h);
       - GOFLAGS=-buildvcs=false (штамп VCS не нужен);
       - actions/checkout@v7, setup-go@v7 (Node 24);
       - ошибки go build/тестов выводятся ::error::-аннотациями (логи
         GitHub без admin-токена недоступны; диагностика через
-        /check-runs/<job>/annotations).
-
-    Гипотезы по шагу race (143 = внешний SIGTERM; не go test -timeout):
-      ИСПРАВЛЕНО: шаг "race (non-GUI)" включал pkg/fyneterm, pkg/fynelog,
-      pkg/fyneosk и др. Fyne-пакеты (cgo) - OOM/убийство раннера.
-      Makefile: test-race - только не-GUI пакеты, -p 1 (35 с локально);
-      GUI под -race - test-race-gui. CI вызывает make test-race.
-    План действий - doc/ai/plans/0004.plan-ci-green.txt.
+        /check-runs/<job>/annotations);
+      - баг 0003: golden-тест схем OSK брал раскладки по локали, на
+        LANG=C RU-схемы печатались как EN - для дампа берутся все;
+      - race: `go test -race ./...` включал Fyne-пакеты (cgo) -> SIGTERM
+        143 на раннере 7 ГБ через 1m44s. Makefile: test-race - только
+        не-GUI пакеты, последовательно (-p 1, 35 с); GUI под -race -
+        test-race-gui. CI зовёт make test-race.
 
 4.  Ближайшие шаги (порядок)
 
-    1) довести CI до зелёного (план 0004):
-       - разбить race на пакеты (цикл с per-package timeout и логом),
-         либо ограничить race не-GUI пакетами без Fyne;
-       - проверить cross-build и windows-gui шаги;
-       - убрать/оставить диагностические аннотации.
-    2) CT-0025: стендовые диалоги (unsafe-paste, OSC 52=ask) и скриншоты -
+    1) CT-0025: стендовые диалоги (unsafe-paste, OSC 52=ask) и скриншоты -
+       после подключения планшета; собрать/установить свежий бинарник
+       в /usr/bin/cterm и /usr/local/bin/cterm (цель лаунчера).
+    2) CT-0013 остаток: запуск GUI под Windows (ConPTY) и macOS - стенды.
+    3) CT-0025: стендовые диалоги (unsafe-paste, OSC 52=ask) и скриншоты -
        после подключения планшета (собрать/установить свежий бинарник
        в /usr/bin/cterm и /usr/local/bin/cterm);
     3) CT-0013 остаток: запуск GUI под Windows (ConPTY) и macOS - стенды.

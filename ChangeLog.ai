@@ -1,4 +1,12 @@
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ЗАКРЫТО (CT-0028): CI GitHub Actions ЗЕЛЁНЫЙ. Run 46759922555 (c245030):
+   все шаги success - build, vet, arch+ctermidx, unit, GUI (Xvfb), race,
+   cross-build, windows GUI (mingw). Причины красного: не хватало
+   libwayland-dev/wayland-protocols; VCS-штамп; Fyne-пакеты в -race
+   (SIGTERM 143); golden-тест OSK зависел от локали (баг 0003).
+   CI-диагностика: ошибки выводятся ::error::-аннотациями.
+
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ИЗМЕНЕНО (make install): цель больше не зависит от build и не собирает
    проект. install только копирует готовый bin/cterm (иначе `sudo make
    install` собирал от root: root-овые bin/, кэш go, файлы репозитория).

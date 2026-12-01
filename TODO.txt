@@ -267,14 +267,18 @@ TODO.txt                                         Дата: 2026.12.01
              корневого пакета и cmd/*; цель make arch, входит в make check.
              Тест полноты confdoc перенесён в корневой пакет (тест
              библиотеки больше не зависит от приложения).
-[~] CT-0028  Довести CI GitHub Actions до зелёного (план 0004)
-             Сделано 2026.12.02: исправлены GUI-зависимости (libwayland-dev,
-             wayland-protocols), GOFLAGS=-buildvcs=false, actions v7,
-             ошибки в аннотациях; шаги build/vet/arch/unit/GUI - зелёные.
-             Осталось: шаг race (exit 143 - SIGTERM; гипотезы: таймаут
-             job 45m, OOM, зависание под -race), затем cross-build и
-             windows-gui. Подробности - doc/ai/STATE.txt, план 0004.
-             БАГ 0003 исправлен (golden-тест fyneosk зависел от локали).
+[x] CT-0028  Довести CI GitHub Actions до зелёного (план 0004)
+             Сделано 2026.12.02. Причины и правки:
+             - go build: не хватало libwayland-dev/wayland-protocols
+               (glfw 3.4 требует wayland-client-core.h);
+             - GOFLAGS=-buildvcs=false, actions checkout/setup-go v7;
+             - ошибки сборки/тестов выводятся ::error::-аннотациями;
+             - баг 0003: golden-тест OSK зависел от локали (LANG=C);
+             - race: в go test -race ./... попадали Fyne-пакеты (cgo) ->
+               SIGTERM 143 на раннере 7 ГБ; Makefile: test-race - не-GUI
+               пакеты, -p 1; GUI под -race - test-race-gui.
+             Run 46759922555 (c245030): все шаги success (build, vet, arch,
+             unit, GUI Xvfb, race, cross-build, windows-gui).
 
 [!] CT-0025  Стендовая GUI-проверка диалога безопасной вставки
              Заблокировано 2026.12.01: планшет NS220 отключился от USB

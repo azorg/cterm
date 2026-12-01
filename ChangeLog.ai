@@ -1,4 +1,18 @@
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0021): мобильные спецификации сверены с реализацией.
+   SPEC-MOBILE.txt/SPEC-TOUCH.txt: пути приведены к новой раскладке
+   (SPEC.txt, SPEC-TOUCH.txt, harness/, aurora/doc/,
+   doc/CODING-STANDARD.md); устаревшие флаги заменены фактическими:
+   --osk-compact/-landscape-compact -> --osk-mode portrait-compact|
+   landscape-compact, --osk-orientation -> --osk-portrait|--osk-landscape.
+ * ДОБАВЛЕНО (usage.go): в полную справку --help - раздел «Mobile and
+   on-screen keyboard» (все мобильные/OSK-флаги: mobile, mobile-fullscreen,
+   mobile-orientation/portrait/landscape, osk, osk-fullscreen,
+   osk-portrait/landscape, osk-mode, osk-layout). Раньше флаги работали,
+   но в справке отсутствовали (нарушение SPEC C7/C8). Регресс
+   Test_Usage_MobileOSK.
+
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0022): tools/ctermidx - индекс кода и документации для
    агентов (аналог tools/csshidx проекта-предшественника, но только на
    stdlib, без sqlite): команды index/reindex, search (объявления и

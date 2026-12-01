@@ -1,14 +1,14 @@
 Проект cterm                                СПЕЦИФИКАЦИЯ
-cterm/SPEC-TOUCH.txt                                  Дата: 2026.11.25
+SPEC-TOUCH.txt                                  Дата: 2026.11.25
 Автор: AI-ассистент (pi)                     Статус: действует (P1-P3 в работе)
 Тема: Работа с сенсорным экраном в мобильном представлении cterm
       (--mobile): прокрутка пальцем с инерцией, режим выделения с двумя
       ручками, меню «Копировать/Вставить», безопасность и приёмка
 
-Связано: cterm/SPEC.txt I5/I14, cterm/SPEC-MOBILE.txt M10.2a/M11/M11a,
+Связано: SPEC.txt I5/I14, SPEC-MOBILE.txt M10.2a/M11/M11a,
          план 0062 (прокрутка пальцем), U-95/U-96, план 0061 (копирование/
          вставка), план 0059 (выделение на планшете), баг 0172 (Ctrl+C),
-         cterm/doc/ai/UI-STYLE.txt (тап-цели ≥ 44 px).
+         doc/CODING-STANDARD.md (тап-цели ≥ 44 px).
 
 --------------------------------------------------------------------------------
 1. НАЗНАЧЕНИЕ И ГРАНИЦЫ
@@ -230,7 +230,7 @@ TX-12 Ручки/меню не перекрывают строку под пал
 
 Регресс (автотесты): pkg/fynetouch (инерция, Pane/Layer), pkg/fyneterm
 (Test_Terminal_Touch*: long-press, handles, menu, fling), cmd/cterm
-(меню выделения, спец-меню в --mobile), e2e cterm/harness/touch-scroll.sh
+(меню выделения, спец-меню в --mobile), e2e harness/touch-scroll.sh
 (прокрутка) + новый сценарий выделения (снимки, ручки/меню).
 
 --------------------------------------------------------------------------------
@@ -275,5 +275,5 @@ P3 cmd/cterm — menu.go (компактное меню выделения дл�
 P4 cterm — SPEC-TOUCH.txt (этот документ), SPEC.txt I14 (ссылка на
    SPEC-TOUCH), SPEC-MOBILE M11a/T (ссылка), TODO U-95/U-96/U-97,
    manual RU+EN, doc/man/cterm.1, ChangeLog-и.
-P5 cterm/harness — touch-scroll.sh (прокрутка/инерция), touch-select.sh
+P5 harness — touch-scroll.sh (прокрутка/инерция), touch-select.sh
    (выделение: снимки ручек/меню, копирование через xclip в своём Xvfb).

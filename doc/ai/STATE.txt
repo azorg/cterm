@@ -1,0 +1,90 @@
+cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/STATE.txt                            Дата: 2026.12.02
+Автор: AI-ассистент (pi)                    Статус: действует
+
+1.  Где остановились
+
+    Репозиторий github.com/azorg/cterm, ветка main, релиз 0.0.1 (5508d93).
+    После релиза выполнено 15 коммитов (CT-0013..CT-0027, баг 0003):
+    гиперссылки OSC 8, политика OSC 52, страж импортов, CI, fuzz,
+    руководство RU/EN, кросс-сборка + Windows GUI (mingw), индекс
+    ctermidx, сверка мобильных спецификаций, тесты покрытия, CI-диагностика.
+
+    Рабочее дерево ЧИСТОЕ; всё запушено. Устройство Aurora NS220 сейчас
+    отключено от USB (RNDIS-интерфейс пропал) - стендовые проверки
+    недоступны.
+
+2.  Что сделано (после 0.0.1)
+
+    CT-0019   ссылки OSC 8: Ctrl+клик, allowlist http/https/file, диалог
+    CT-0020   OSC 52 deny|ask|allow (+ диалог, настройка, man)
+    CT-0021   SPEC-MOBILE/SPEC-TOUCH сверены; в --help добавлены mobile/OSK
+    CT-0022   tools/ctermidx (search/sym/refs/map/docs/stats) + doc/ai/index
+    CT-0024   scripts/cterm-arch.sh + make arch (в check)
+    CT-0014   GitHub Actions CI + make ci (badge)
+    CT-0015-2 fuzz: FuzzConfigRead, FuzzPasteRisks (vt уже был)
+    CT-0016   руководство RU/EN: новые возможности; make manual ок
+    CT-0013   make cross; GUI под Windows кросс-сборкой (mingw), 53 МБ;
+              fyneterm стал платформенно-нейтральным (ErrNoWindow в
+              config.go, SetPrimaryLogger-заглушка)
+    CT-0027   покрытие: fynelayout 49->64 %, ctermidx 24->56 %
+    баг 0003  golden-тест схем OSK больше не зависит от локали (CI)
+
+3.  CI: состояние и остаток (главная задача)
+
+    Run на f4694c8: шаги 1-9 ЗЕЛЁНЫЕ (setup, checkout, setup-go,
+    GUI-зависимости, go build, vet, arch, unit-тесты, GUI-тесты под Xvfb),
+    шаг 10 (race non-GUI) упал с кодом 143 (SIGTERM), шаги 11-12
+    (cross-build, windows-gui) не запускались.
+
+    Что уже исправлено в CI:
+      - libwayland-dev + wayland-protocols (без них glfw 3.4 не собирался);
+      - GOFLAGS=-buildvcs=false (штамп VCS не нужен);
+      - actions/checkout@v7, setup-go@v7 (Node 24);
+      - ошибки go build/тестов выводятся ::error::-аннотациями (логи
+        GitHub без admin-токена недоступны; диагностика через
+        /check-runs/<job>/annotations).
+
+    Гипотезы по шагу race (143 = внешний SIGTERM; не go test -timeout):
+      а) шаг убит по общему таймауту job (45m) из-за накопленного времени
+         предыдущих шагов (сборка + GUI-тесты ~10 мин, race ещё столько
+         же) - проверить длительности шагов в API;
+      б) OOM раннера (7 ГБ): -race + Fyne-тесты fyneterm/fynelog;
+      в) зависание одного из пакетов под -race (тогда go test -timeout
+         дал бы panic, а не 143).
+    План действий - doc/ai/plans/0004.plan-ci-green.txt.
+
+4.  Ближайшие шаги (порядок)
+
+    1) довести CI до зелёного (план 0004):
+       - разбить race на пакеты (цикл с per-package timeout и логом),
+         либо ограничить race не-GUI пакетами без Fyne;
+       - проверить cross-build и windows-gui шаги;
+       - убрать/оставить диагностические аннотации.
+    2) CT-0025: стендовые диалоги (unsafe-paste, OSC 52=ask) и скриншоты -
+       после подключения планшета (собрать/установить свежий бинарник
+       в /usr/bin/cterm и /usr/local/bin/cterm);
+    3) CT-0013 остаток: запуск GUI под Windows (ConPTY) и macOS - стенды.
+
+5.  Полезные команды
+
+    make ci                 # локальный аналог CI (build+vet+arch+test+gui)
+    make index              # индекс + doc/ai/index
+    make arch               # страж зависимостей
+    go test -race -timeout 15m ./...   # проблемный шаг CI
+    Виджет Aurora: CTERM_BIN=/usr/local/bin/cterm CTERM_GPU=auto \
+      sh aurora/scripts/run-cterm-hw.sh --mobile --mobile-fullscreen --osk
+    Скриншот планшета: aurora/scripts/screenshot.sh /home/user/shot.png
+      (после req_display_state_on/req_tklock_mode_change unlocked).
+
+6.  Ключевые факты
+
+    - Модуль github.com/azorg/cterm (без /vN), Go 1.27, журналирование -
+      внешний github.com/azorg/xlog v1.5.0.
+    - Aurora: сборка НА устройстве (go127, tags "gui wayland gles egl",
+      патченные GLFW 3.4 и Fyne); экранная клавиатура вписана в экран
+      (баг 0002), но вариант --osk без --mobile-fullscreen требует
+      перепроверки.
+    - CI без admin-токена: логи недоступны, только аннотации check-runs.
+    - Docker на хосте доступен только через sudo; podman rootless не
+      работает (нет newuidmap).

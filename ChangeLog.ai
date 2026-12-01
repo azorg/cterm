@@ -1,4 +1,12 @@
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0014): базовый CI GitHub Actions
+   (.github/workflows/ci.yml): Go 1.27, X11/GL-заголовки, go build/vet,
+   make arch, unit-тесты, GUI-тесты под xvfb-run (-tags gui, -timeout 25m),
+   -race для не-GUI пакетов; запуск на push в main и pull request.
+   Локальный эквивалент - цель make ci (build+build-gui+vet+arch+test+
+   test-gui), бейдж CI в README. SPEC Q10, TODO (CT-0014 закрыт).
+
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0024): страж зависимостей scripts/cterm-arch.sh
    (аналог проекта-предшественника): запрет импортов cssh/*, cnet/*,
    github.com/azorg/clear-ssh|cnet (включая тестовые импорты); pkg/vt не

@@ -37,7 +37,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             gcc libc6-dev pkg-config \
             libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev \
-            xorg-dev libxkbcommon-dev xvfb
+            xorg-dev libxkbcommon-dev libxkbcommon-x11-dev \
+            libwayland-dev wayland-protocols xvfb
 
       - name: go build
         run: |

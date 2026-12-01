@@ -74,7 +74,14 @@ jobs:
           }
 
       - name: GUI tests (Xvfb)
-        run: xvfb-run -a -s "-screen 0 1280x1024x24" go test -tags gui -timeout 25m ./...
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1280x1024x24" \
+            go test -tags gui -timeout 25m ./... 2>&1 | tee /tmp/test-gui.log || {
+            grep -E '^(--- FAIL|FAIL|panic|ok )|_test\.go:[0-9]+:' /tmp/test-gui.log |
+              tail -20 | sed 's/^/::error::/'
+            exit 1
+          }
 
       - name: race (non-GUI)
         run: make test-race

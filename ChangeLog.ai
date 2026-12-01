@@ -1,4 +1,11 @@
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0013): цель make cross - кросс-сборка в CI: Windows без
+   cgo (все пакеты), darwin и linux/armv7 без cgo (пакеты без Fyne);
+   шаг добавлен в .github/workflows/ci.yml. SPEC X6a. Полная GUI-сборка
+   под Windows (cgo/mingw, ConPTY) и macOS (cgo+SDK) остаётся стендовой
+   задачей - TODO CT-0013 в работе.
+
+2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ОБНОВЛЕНО (CT-0016): руководство пользователя RU/EN - добавлены
    разделы о новых возможностях: безопасная вставка
    (terminal.unsafe-paste=warn|allow|block, диалог с причинами,

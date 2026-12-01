@@ -49,7 +49,7 @@ TEST_TIMEOUT ?= 25m
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all check ci arch build build-gui build-patched run demo install uninstall \
+.PHONY: help all check ci cross arch build build-gui build-patched run demo install uninstall \
 	test test-gui test-race cover fmt simplify vet confdocs confdocs-check \
 	test-confdocs doc manual man aurora clean distclean
 
@@ -58,6 +58,7 @@ help:
 	@echo "  make               - same as 'make build' (default goal)"
 	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
 	@echo "  make ci            - build + vet + arch + test + test-gui (как в CI)"
+	@echo "  make cross         - кросс-сборка: windows (nocgo), darwin/linux-armv7 (без Fyne)"
 	@echo "  make check         - fmt + simplify + vet + arch + doc"
 	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
 	@echo "  make run           - build and run"
@@ -84,6 +85,22 @@ all: build
 # (скрипт scripts/cterm-arch.sh; правила - SPEC 3.2).
 arch:
 	@sh scripts/cterm-arch.sh
+
+# cross - кросс-сборка (SPEC X): Windows без cgo собирается целиком;
+# darwin без cgo - только пакеты без Fyne (GUI на macOS требует cgo+SDK).
+# Полноценная GUI-сборка под Windows требует cgo/mingw (+ConPTY), под
+# macOS - SDK; это проверяется на стендах (CT-0013).
+CROSS_NOCGO_PKGS = ./pkg/vt ./pkg/version ./pkg/confdoc ./pkg/genconf \
+	./pkg/yconf ./pkg/duration ./pkg/atomicwrite ./pkg/expandhome \
+	./pkg/flagoptional ./pkg/proc ./pkg/tabtitle ./manual
+
+cross:
+	@echo ">>> cross-build: windows (nocgo, all packages)"
+	GOOS=windows GOARCH=amd64 CGO_ENABLED=0 $(GO) build ./...
+	@echo ">>> cross-build: darwin (nocgo, non-Fyne packages)"
+	GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 $(GO) build $(CROSS_NOCGO_PKGS)
+	@echo ">>> cross-build: linux armv7 (nocgo, non-Fyne packages)"
+	GOOS=linux GOARCH=arm GOARM=7 CGO_ENABLED=0 $(GO) build $(CROSS_NOCGO_PKGS)
 
 # ci - то, что должен проходить каждый коммит (локально и в CI):
 # сборка, vet, страж зависимостей, тесты и GUI-тесты.

@@ -55,3 +55,6 @@ jobs:
 
       - name: race (non-GUI)
         run: go test -race -timeout 15m ./...
+
+      - name: cross-build (windows nocgo, darwin/linux-armv7 non-Fyne)
+        run: make cross

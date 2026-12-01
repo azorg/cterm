@@ -70,6 +70,7 @@ func showOSC52Confirm(win fyne.Window, text string, log *xlog.Logger) {
 	body.Wrapping = fyne.TextWrapWord
 	d = showAppDialog(win, dialogOpts{
 		Title:   lang.L("Copy to clipboard?"),
+		Compact: true,
 		Buttons: []fyne.CanvasObject{denyBtn, copyBtn},
 		Width:   520,
 	}, body)

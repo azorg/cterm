@@ -32,6 +32,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/layout"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -153,6 +154,37 @@ func dialogSize(avail, content fyne.Size, o dialogOpts,
 	return fyne.NewSize(w, h), bodyH
 }
 
+// dialogButtons раскладывает кнопки в строки не шире maxW, прижимая
+// каждую строку вправо. Одна строка из пяти кнопок на планшете не влезала
+// в диалог и обрезалась (баг 0005): «Отмена» и «Вставить» уходили за края.
+func dialogButtons(maxW float32, buttons []fyne.CanvasObject) (*fyne.Container, float32) {
+	pad := theme.Padding()
+	row := func(list []fyne.CanvasObject) fyne.CanvasObject {
+		return container.NewHBox(append([]fyne.CanvasObject{
+			layout.NewSpacer()}, list...)...)
+	}
+	var rows []fyne.CanvasObject
+	var cur []fyne.CanvasObject
+	var w float32
+	for _, b := range buttons {
+		bw := b.MinSize().Width
+		if len(cur) > 0 && w+pad+bw > maxW {
+			rows = append(rows, row(cur))
+			cur, w = nil, 0
+		}
+		if len(cur) > 0 {
+			w += pad
+		}
+		w += bw
+		cur = append(cur, b)
+	}
+	if len(cur) > 0 {
+		rows = append(rows, row(cur))
+	}
+	c := container.NewVBox(rows...)
+	return c, c.MinSize().Height
+}
+
 // showAppDialog показывает модальный диалог по общим правилам (см.
 // комментарий к файлу). parent используется только для канвы.
 func showAppDialog(win fyne.Window, o dialogOpts,
@@ -164,10 +196,13 @@ func showAppDialog(win fyne.Window, o dialogOpts,
 	canvasSize := win.Canvas().Size()
 	avail := dialogAvailable(canvasSize, oskExtraHeight)
 
-	// Нижняя строка: прижимаем кнопки вправо.
-	btns := container.NewHBox(append([]fyne.CanvasObject{layout.NewSpacer()},
-		o.Buttons...)...)
-	buttonsH := btns.MinSize().Height
+	// Нижняя строка: кнопки прижаты вправо и переносятся по строкам, если
+	// не влезают в желаемую ширину диалога (иначе на планшете обрезались).
+	btnW := avail.Width
+	if o.Width > 0 && o.Width < btnW {
+		btnW = o.Width
+	}
+	btns, buttonsH := dialogButtons(btnW, o.Buttons)
 	bottom := container.NewVBox(widget.NewSeparator(), btns)
 
 	// Заголовок (если есть) - тоже вне прокрутки.

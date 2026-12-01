@@ -84,7 +84,7 @@ help:
 	@echo "  make index         - build code/docs index (tools/ctermidx, doc/ai/index)"
 	@echo "  make confdocs      - generate YAML key comments (pkg/confdoc)"
 	@echo "  make manual        - manual: txt/odt/pdf from manual/*.md (pandoc)"
-	@echo "  make install       - install into $(DESTDIR)$(PREFIX) (bin, desktop, icon, man, docs)"
+	@echo "  make install       - install $(BIN) into $(DESTDIR)$(PREFIX) (build first; sudo only for the install)"
 	@echo "  make uninstall     - remove installed files"
 	@echo "  make aurora        - build for Aurora OS (requires the stand: aurora/env.sh)"
 	@echo "  make clean         - build and coverage artifacts"
@@ -239,7 +239,15 @@ manual:
 # install - минимальная установка: бинарник, desktop-пункт, иконка и
 # man-страницы. Руководство и прочие документы ставятся отдельно (make manual
 # / make doc), чтобы установка не зависела от pandoc/LaTeX.
-install: build
+#
+# Сборки здесь НЕТ намеренно: install только копирует уже собранный $(BIN).
+# Так `sudo make install` не собирает проект от root (root-овые bin/,
+# кэш go и файлы репозитория). Сначала - `make build` от пользователя,
+# затем `sudo make install`; без root: `make install PREFIX=$HOME/.local`.
+install:
+	@test -x $(BIN) || { \
+		echo "error: $(BIN) not found - run 'make build' first" >&2; \
+		exit 1; }
 	@echo ">>> install: $(DESTDIR)$(PREFIX)"
 	install -d $(DESTDIR)$(PREFIX)/bin
 	install -m 0755 $(BIN) $(DESTDIR)$(PREFIX)/bin/cterm

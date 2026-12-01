@@ -146,6 +146,12 @@ TODO.txt                                         Дата: 2026.12.01
              GUI-тесты под xvfb-run, -race без GUI); цель make ci
              (build+build-gui+vet+arch+test+test-gui), бейдж в README.
              Пороги покрытия Q4 - в doc/ai/quality/COVERAGE-BASELINE.txt.
+[x] CT-0027 Добавить тесты для слабых пакетов (CT-0014, Q4)
+             Сделано 2026.12.01: pkg/fynelayout 49.3% -> 63.7%
+             (actions_extra_test.go: MoveActiveTo/MoveActiveTab, TabMovePos,
+             LockTabActions, TileMoveEnabled/TileMove, SwitchMode-ошибки);
+             tools/ctermidx 24.1% -> 56.0% (index_test.go: buildIndex,
+             save/load, search/refs, skipDir/skipFile).
              Текущее (2026.12.01): итого 74.1 %, корень 86.0 %,
              cmd/cterm 55.1 %, pkg/fynelog 91.1 %, pkg/fyneterm 80.5 %,
              pkg/vt 78.7 %. GUI-тесты: 20 пакетов ok (make test-gui).

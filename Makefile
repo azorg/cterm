@@ -46,11 +46,19 @@ DOC_PKGS := ./cmd/cterm ./manual ./pkg/version \
 # Таймаут тестов: полный GUI/race-прогон cmd/cterm занимает ~10 минут.
 TEST_TIMEOUT ?= 25m
 
+# Пакеты, зависящие от Fyne (cgo + GUI): под -race они тяжёлые, в CI
+# прогоняются отдельно/не прогоняются (раннер 7 ГБ падал с SIGTERM 143).
+# Список получен: go list -deps ./... | grep fyne.io/fyne/v2.
+FYNE_PKGS := $(PRJ) $(PRJ)/cmd/cterm \
+	$(PRJ)/pkg/fynelayout $(PRJ)/pkg/fynelog $(PRJ)/pkg/fyneosk \
+	$(PRJ)/pkg/fyneterm $(PRJ)/pkg/fynetouch
+RACE_PKGS := $(filter-out $(FYNE_PKGS),$(shell $(GO) list ./...))
+
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
 .PHONY: help all check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
-	test test-gui test-race cover fmt simplify vet confdocs confdocs-check \
+	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
 	test-confdocs doc manual man aurora clean distclean
 
 help:
@@ -66,7 +74,8 @@ help:
 	@echo "  make demo          - demo host: terminal + journal (cmd/cterm-demo)"
 	@echo "  make test          - go test ./... (without GUI tests)"
 	@echo "  make test-gui      - go test -tags $(TAGS) ./... (GUI and packaging)"
-	@echo "  make test-race     - tests under -race"
+	@echo "  make test-race     - tests under -race (non-GUI packages)"
+	@echo "  make test-race-gui - GUI packages under -race (needs Xvfb)"
 	@echo "  make cover         - per-package and total coverage + $(COVER_HTML)"
 	@echo "  make fmt simplify vet - formatting and static checks"
 	@echo "  make doc           - package READMEs (go doc + gomarkdoc)"
@@ -152,12 +161,15 @@ test:
 test-gui:
 	$(GO) test -tags "$(TAGS)" -timeout $(TEST_TIMEOUT) ./...
 
-# test-race - гонки; полный GUI-набор под -race идёт >10 минут, поэтому
-# таймаут задаётся явно (TEST_TIMEOUT), а не стандартными 10m.
+# test-race - гонки в НЕ-GUI пакетах; последовательно (-p 1), чтобы не
+# упираться в память, и с явным таймаутом (TEST_TIMEOUT).
+# GUI-пакеты под -race - отдельной целью test-race-gui (нужен Xvfb).
 test-race:
-	$(GO) test -race -count=1 -timeout $(TEST_TIMEOUT) ./...
-	$(GO) test -race -count=1 -timeout $(TEST_TIMEOUT) -tags "$(TAGS)" \
-		./cmd/cterm/ ./pkg/fyneterm/ ./pkg/fyneosk/
+	$(GO) test -race -count=1 -p 1 -timeout $(TEST_TIMEOUT) $(RACE_PKGS)
+
+test-race-gui:
+	$(GO) test -race -count=1 -p 1 -timeout $(TEST_TIMEOUT) -tags "$(TAGS)" \
+		$(FYNE_PKGS)
 
 cover:
 	$(GO) test -tags "$(TAGS)" -count=1 -cover -coverprofile=$(COVER_FILE) ./...

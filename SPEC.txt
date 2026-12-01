@@ -424,6 +424,9 @@ SPEC.txt                                 Дата: 2026.12.01
     Q9   Документация: SPEC.txt (требования), FEATURES.md/.pdf
          (возможности), README.md (обзор), man-страница, руководство
          пользователя в окне помощи.
+    Q10  CI: каждый коммит в main проходит сборку, go vet, страж
+         зависимостей (make arch), unit- и GUI-тесты (Xvfb, -tags gui) и
+         -race без GUI (.github/workflows/ci.yml, make ci).
 
 13. Безопасность (S)
 

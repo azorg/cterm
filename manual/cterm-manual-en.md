@@ -1,6 +1,6 @@
 # cterm User Manual
 
-cterm (`cterm`) is a terminal emulator with classic tabs and tiled panes
+cterm is a terminal emulator with classic tabs and tiled panes
 in one window, a built-in on-screen keyboard and a mobile ("tablet")
 presentation. This manual covers everyday use: starting, tabs and panes,
 keyboard (including the on-screen one), appearance, configuration,

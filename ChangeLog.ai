@@ -1,3 +1,13 @@
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (замечание Автора): дубль «cterm (cterm)» в
+   руководстве пользователя: открывающие строки manual/cterm-manual-ru.md и
+   cterm-manual-en.md (текст встраивается в бинарь для справки F1 и
+   служит исходником txt/odt/pdf) и %description в
+   aurora/rpm/cterm.spec -> «cterm ...». Исторические записи, где
+   строка цитируется (ChangeLog.ai, audit 0004), не переписаны.
+   Руководство перегенерировано (make manual), бинарь пересобран,
+   индексы doc/ai/index перегенерированы (make index).
+
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (CI): шаг `windows GUI build (mingw)` в run 46892910256 был
    красным - Windows-заглушка cmd/cterm/signals_other.go не обновлена под

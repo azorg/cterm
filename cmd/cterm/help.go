@@ -108,7 +108,7 @@ const (
 // при сборке). Строка собирается при КАЖДОМ открытии справки, поэтому
 // устаревшего номера там быть не может (SPEC U11).
 func helpBuildLine() string {
-	return fmt.Sprintf("%s (cterm) %s", cterm.ProgName, version.BuildInfo())
+	return fmt.Sprintf("%s %s", cterm.ProgName, version.BuildInfo())
 }
 
 // helpMarkdown возвращает руководство для текущей локали с АКТУАЛЬНОЙ

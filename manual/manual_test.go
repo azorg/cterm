@@ -68,7 +68,7 @@ func Test_Manual_ForEnv(t *testing.T) {
 // именно её видит пользователь, открыв справку по F1, и именно она идёт в
 // скопированный текст. Исходные md-файлы номера версии НЕ содержат.
 func Test_Manual_WithBuildLine(t *testing.T) {
-	const line = "cterm (cterm) 9.9.9+testhash (build 2026.11.26-00:00)"
+	const line = "cterm 9.9.9+testhash (build 2026.11.26-00:00)"
 
 	for _, md := range []string{English(), Russian()} {
 		got := WithBuildLine(md, line)

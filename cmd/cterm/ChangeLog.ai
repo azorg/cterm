@@ -1,4 +1,10 @@
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CI): красный шаг `windows GUI build (mingw)` после бага 0006 -
+   signals_other.go не был приведён к новой сигнатуре installExitSignals
+   (mark, save, done) и импортировал fyne. Заглушка обновлена; проверено
+   `make windows-gui` (bin/cterm.exe 29 МБ) и кросс-сборкой с mingw.
+
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0006): паника `NotInitialized: The GLFW library is not
    initialized` при завершении по сигналу. Fyne разрушает драйвер ДО
    возврата из ShowAndRun (glfw.Terminate, затем drained), а драйвер сам

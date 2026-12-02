@@ -4,11 +4,11 @@
 
 package main
 
-import "fyne.io/fyne/v2"
-
-// installExitSignals на Windows: SIGTERM/SIGHUP нет, закрытие окна —
-// штатный путь (см. signals.go).
-func installExitSignals(win fyne.Window, before func()) func() {
+// installExitSignals на Windows: SIGTERM/SIGHUP/SIGQUIT нет, закрытие окна —
+// штатный путь (см. signals.go). Сигнатура повторяет unix-версию: точка
+// сохранения состояния, признак выхода и канал «приложение вышло» здесь не
+// нужны, поэтому заглушка ничего не делает.
+func installExitSignals(mark, save func(), done <-chan struct{}) func() {
 	return func() {}
 }
 

@@ -297,3 +297,14 @@ TODO.txt                                         Дата: 2026.12.01
              - скриншоты: doc/screenshots/aurora-{mobile,desktop,osc52,
                paste}.png (старые aurora-mobile/desktop пересняты;
                прежний aurora-mobile показывал пустой экран).
+
+[x] CT-0029  Паника NotInitialized при завершении cterm по сигналу (баг 0006)
+             Сделано 2026.12.02: обработчик сигналов не закрывает окно и не
+             вызывает App.Quit (драйвер Fyne останавливает цикл по
+             SIGTERM/SIGINT сам, glfw.Terminate - до возврата из ShowAndRun);
+             сохраняет состояние в главном потоке и ждёт штатного выхода,
+             SIGHUP/SIGQUIT завершают процесс по exitSignalGrace. OnEmpty
+             вкладок/плиток закрывают окно только пока windowClosed не поднят.
+             Стенд NS220: 3 паники из 18 до, 0 из 66 после (три режима).
+             Отчёт: doc/ai/bugs/0006.glfw-notinitialized.txt; регресс -
+             cmd/cterm/signals_test.go.

@@ -1,4 +1,15 @@
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0006, замечание Автора): cterm завершался паникой
+   `NotInitialized: The GLFW library is not initialized` вместо чистого
+   выхода. Причина: драйвер Fyne сам останавливает цикл по SIGTERM/SIGINT
+   (glfw.Terminate до возврата из ShowAndRun), а наш обработчик сигналов
+   закрывал окно через fyne.Do уже после уничтожения GLFW. Обработчик
+   больше не трогает окно и App.Quit: сохраняет состояние и ждёт штатного
+   выхода; SIGHUP/SIGQUIT завершают процесс по exitSignalGrace.
+   Отчёт: doc/ai/bugs/0006.glfw-notinitialized.txt. Стенд NS220:
+   3 паники из 18 до, 0 из 66 после; бинарник установлен в /usr/bin/cterm.
+
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (замечание Автора): `cterm --version` и строка сборки в
    справке F1 дублировали имя: `cterm (cterm) 0.0.1` -> `cterm 0.0.1`.
    Убрано `(cterm)` в setup.PrintVersion и helpBuildLine; тесты

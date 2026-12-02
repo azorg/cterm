@@ -16,6 +16,7 @@ import (
 
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/testify/require"
+	"github.com/azorg/cterm/pkg/version"
 	"github.com/azorg/cterm/pkg/vt"
 )
 
@@ -564,6 +565,10 @@ func captureStdout(t *testing.T, f func()) string {
 // как и остальные тексты CLI, - английские (ASCII).
 func Test_PrintVersionEnglish(t *testing.T) {
 	out := captureStdout(t, PrintVersion)
+	require.True(t, strings.HasPrefix(out, ProgName+" "+version.Version+"\n"),
+		"первая строка должна быть \"%s %s\": %q", ProgName, version.Version, out)
+	require.NotContains(t, out, "("+ProgName+")",
+		"лишнее имя в скобках: %q", out)
 	require.True(t, strings.Contains(out, "engine: pkg/vt"),
 		"в выводе нет строки engine: %q", out)
 	require.True(t, strings.Contains(out, "gui:"),

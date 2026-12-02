@@ -1,4 +1,16 @@
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (замечание Автора): `cterm --version` и строка сборки в
+   справке F1 дублировали имя: `cterm (cterm) 0.0.1` -> `cterm 0.0.1`.
+   Убрано `(cterm)` в setup.PrintVersion и helpBuildLine; тесты
+   Test_PrintVersionEnglish, Test_HelpVersionActual и
+   Test_Manual_WithBuildLine приведены к новому формату.
+ * ДОКУМЕНТИРОВАНО (скриншоты): кадры A1-A4/B10, меню и Aurora обрезаны
+   по значимой области (без пустых полей и прозрачного низа). Добавлены
+   tiles-pi-mc-bash.png и tabs-pi-mc-bash.png — pi, mc и bash(date) в
+   плитках и вкладках; окно с рамкой xfwm4, вокруг рамки прозрачное поле.
+   doc/screenshots/README.md обновлён.
+
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ВЫПОЛНЕНО (CT-0025): стендовая проверка на NS220 (Aurora 4.0.2).
    Собран/установлен свежий бинарник (Go 1.27, патченные GLFW 3.4 и
    Fyne v2.8.2). OSC 52=ask проверен настоящим OSC 52 от программы;

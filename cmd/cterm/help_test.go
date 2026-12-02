@@ -603,7 +603,7 @@ func Test_HelpVersionActual(t *testing.T) {
 	t.Cleanup(func() { version.Version, version.BuildTime = oldVersion, oldBuild })
 
 	version.Version, version.BuildTime = "9.9.9+testhash", "2026.11.26-00:00"
-	want := "cterm (cterm) 9.9.9+testhash (build 2026.11.26-00:00)"
+	want := "cterm 9.9.9+testhash (build 2026.11.26-00:00)"
 
 	md := helpMarkdown()
 	require.Contains(t, md, want, "в руководстве есть актуальная строка сборки")
@@ -617,7 +617,7 @@ func Test_HelpVersionActual(t *testing.T) {
 	// Смена версии (новый бинарь) сразу видна в справке — «залипания»
 	// старого текста нет (руководство не кешируется между вызовами).
 	version.Version, version.BuildTime = "1.0.1+nexthash", ""
-	require.Contains(t, helpMarkdown(), "cterm (cterm) 1.0.1+nexthash")
+	require.Contains(t, helpMarkdown(), "cterm 1.0.1+nexthash")
 
 	// Встроенные исходники руководства версии не содержат: устаревший
 	// номер не может попасть в справку из текста.

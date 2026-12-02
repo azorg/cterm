@@ -370,7 +370,7 @@ func Setup(args []string) (*App, error) {
 // PrintVersion печатает сведения о сборке (как у xfce4-terminal и kitty:
 // имя, версия, GUI-тулкит, движок, ревизия сборки).
 func PrintVersion() {
-	fmt.Printf("%s (cterm) %s\n", ProgName, version.Version)
+	fmt.Printf("%s %s\n", ProgName, version.Version)
 	fmt.Printf("  gui:    fyne.io/fyne/v2\n")
 	fmt.Printf("  engine: pkg/vt (ECMA-48, 256 colors, truecolor, SGR/urxvt mouse)\n")
 	if version.GitHash != "" || version.BuildTime != "" {

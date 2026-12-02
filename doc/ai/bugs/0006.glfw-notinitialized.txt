@@ -1,0 +1,119 @@
+Баг 0006. panic: NotInitialized: The GLFW library is not initialized
+Файл: doc/ai/bugs/0006.glfw-notinitialized.txt
+Дата: 2026.12.02. Автор: AI-ассистент (pi). Статус: исправлен.
+
+1.  Проявление
+
+    cterm завершается паникой вместо штатного выхода:
+
+        panic: NotInitialized: The GLFW library is not initialized
+        ... glfw.(*Window).SetShouldClose
+        ... fyne.io/fyne/v2/internal/driver/glfw.(*window).Close
+        ... main.installExitSignals.func3.1 (signals.go)
+
+    До исправления паника воспроизводилась на NS220 (Aurora 4.0.2,
+    armv7) в 3 запусках из 18 при завершении по сигналу:
+
+        BIN=/usr/bin/cterm; 3 x запуск (--mobile --osk-fullscreen,
+        --mobile --mobile-fullscreen, десктопный) -> kill -TERM ->
+        1 с -> kill -TERM; паника в 3 прогонах из 18.
+
+    Тот же след есть в launcher.log планшета от 2026-11-22 (сборка
+    проекта-предшественника): сеанс завершился -> Tabs.watch ->
+    CloseTab -> window.Close -> та же паника.
+
+2.  Первопричина и происхождение
+
+    Fyne разрушает драйвер ДО возврата из ShowAndRun:
+    internal/driver/glfw/loop.go на команду выхода сначала вызывает
+    d.Terminate() (glfw.Terminate), и только потом выставляет drained.
+    После этого runOnMainWithWait (loop.go:39-45) выполняет
+    переданную функцию прямо в вызвавшей горутине. Поэтому любой
+    window.Close() (и fyne.App.Quit(), который закрывает окна первым
+    делом: app/app.go:88-92) после остановки цикла дергает
+    viewport.SetShouldClose у уничтоженного GLFW и паникует.
+
+    Кто доводит до этого: драйвер Fyne сам подписан на SIGINT/SIGTERM
+    (internal/driver/glfw/driver_desktop.go:278 catchTerm ->
+    fyne.Do(d.Quit)) и останавливает цикл, не закрывая окно. Наш
+    обработчик (cmd/cterm/signals.go) получает тот же сигнал
+    (os/signal рассылает его всем подписчикам) и срабатывает уже после
+    glfw.Terminate — а он закрывал окно через fyne.Do.
+
+    Именно так выглядит «cterm не запускается / падает при старте»:
+    лаунчер Aurora (cterm-launcher) при неудачном старте присылает
+    процессу SIGTERM, Fyne останавливает цикл, наш обработчик закрывает
+    окно — и приложение падает с паникой вместо чистого выхода.
+
+    Происхождение: механика перенесена из проекта-предшественника
+    (исправление бага 0179 там закрывало только путь OnActiveChange),
+    пути сигналов и OnEmpty не были защищены; вызов App.Quit вместо
+    Close — моя первая, недостаточная попытка (она падает так же, потому
+    что fyneApp.Quit закрывает окна).
+
+3.  Пакеты
+
+    - cmd/cterm — signals.go: обработчик сигналов больше не закрывает
+      окно и не вызывает App.Quit; он поднимает признак «приложение
+      выходит», сохраняет состояние в главном потоке (fyne.DoAndWait) и
+      ждёт штатного выхода; если сигнал драйвер не обрабатывает
+      (SIGHUP/SIGQUIT) — по истечении exitSignalGrace завершает процесс
+      сам, не обращаясь к Fyne. Добавлены exitOptions (точки подмены для
+      тестов).
+    - cmd/cterm — main.go: appDone (закрывается сразу после
+      ShowAndRun), windowClosed поднимается до остальной уборки;
+      OnEmpty вкладок и плиток проверяют windowClosed и не вызывают
+      win.Close() после остановки драйвера; в уборку после ShowAndRun
+      добавлено сохранение состояния OSK (путь SIGTERM больше не идёт
+      через CloseIntercept).
+    - cmd/cterm — signals_test.go: регресс-тесты порядка и кратности
+      реакции на сигнал.
+    - pkg/fyneterm, pkg/vt, cterm — не менялись.
+
+4.  Исправление
+
+    Из горутин (обработчик сигналов, наблюдатель последней вкладки/
+    плитки) окно и приложение через Fyne не трогаем вообще:
+
+    - по сигналу сохраняем состояние в главном потоке, пока цикл жив,
+      и ждём закрытия appDone (штатный выход);
+    - SIGHUP/SIGQUIT драйвер не обрабатывает — через exitSignalGrace
+      выходим сами (os.Exit(0)), состояние уже сохранено;
+    - OnEmpty закрывает окно только если windowClosed ещё не поднят.
+
+5.  Регресс-тест
+
+    cmd/cterm/signals_test.go:
+    - Test_HandleExitSignals_SavesThenWaits — «признак выхода -> сохранение»,
+      при штатном выходе процесс сами не завершаем;
+    - Test_HandleExitSignals_ExitsWhenDriverIgnores — драйвер сигнал
+      проигнорировал: выходим по grace, без обращения к Fyne;
+    - Test_HandleExitSignals_NilDone, Test_StopSignals_NoReaction,
+      Test_InstallExitSignals_Quit (настоящий SIGQUIT процессу);
+    - Test_ExitSignals_ContainsQuit (баг 0209) сохранён.
+
+    Тесты падают, если вернуть прежнее поведение (handler трогает
+    окно/приложение): проверено подменой «выйти через Fyne» на
+    заглушку окна, паникующую как GLFW после Terminate.
+
+6.  Проверки
+
+    - go vet ./... и go vet -tags gui ./... — чисто;
+    - go test ./... — зелено; DISPLAY=Xvfb go test -tags gui ./... —
+      зелено (в т.ч. cmd/cterm 76 с);
+    - make test-race — зелено;
+    - стенд NS220: сборка в устройстве (gui wayland gles egl), затем
+      серия «запуск -> SIGTERM -> SIGTERM» в трёх режимах:
+        старый бинарник: 3 паники из 18;
+        новый бинарник:  0 паник из 66 (18 + 24 + 24 прогона).
+      Установлено в /usr/bin/cterm и /usr/local/bin/cterm (cterm 0.0.1),
+      проверен запуск через cterm-launcher: окно, терминал и экранная
+      клавиатура на месте, паники в журнале нет.
+
+7.  Замечание
+
+    Регресс «в жизни» (panic NotInitialized) юнит-тестом не
+    воспроизводится: нужен настоящий GLFW, уничтоженный после
+    ShowAndRun. Поэтому в тестах проверяется правило («из горутин окно и
+    приложение через Fyne не трогаются, состояния сохраняются»), а сам
+    дефект фиксируется стендовым A/B-прогоном выше.

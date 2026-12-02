@@ -1,4 +1,21 @@
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0006): паника `NotInitialized: The GLFW library is not
+   initialized` при завершении по сигналу. Fyne разрушает драйвер ДО
+   возврата из ShowAndRun (glfw.Terminate, затем drained), а драйвер сам
+   обрабатывает SIGINT/SIGTERM (driver_desktop.go catchTerm) и
+   останавливает цикл, не закрывая окно; наш обработчик получал тот же
+   сигнал уже после Terminate и закрывал окно через fyne.Do -> паника.
+   Теперь signals.go окно и App.Quit не трогает вовсе: поднимает
+   windowClosed, сохраняет состояние в главном потоке и ждёт штатного
+   выхода (appDone); SIGHUP/SIGQUIT драйвер не обрабатывает - по
+   exitSignalGrace выходим сами, без обращения к Fyne. main.go: OnEmpty
+   вкладок и плиток закрывают окно только пока windowClosed не поднят;
+   OSK сохраняется в уборке после ShowAndRun. Регресс:
+   Test_HandleExitSignals_* , Test_StopSignals_NoReaction,
+   Test_InstallExitSignals_Quit. Стенд NS220: до 3 паник из 18, после -
+   0 из 66; установлено в /usr/bin/cterm.
+
+2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (замечание Автора): строка сборки в справке дублировала имя
    программы (`cterm (cterm) ...`); теперь `cterm <версия> ...`.
    Test_HelpVersionActual обновлён.

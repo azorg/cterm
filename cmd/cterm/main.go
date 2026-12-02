@@ -512,9 +512,19 @@ func runGUI(state *cterm.App) error {
 	var fullScreenOn atomic.Bool
 	fullScreenOn.Store(cfg.Window.FullScreen)
 
-	// windowClosed - окно закрыто: отложенное восстановление геометрии
-	// не должно обращаться к уничтоженному окну (баг 0045).
+	// windowClosed - окно закрыто/приложение выходит: отложенное
+	// восстановление геометрии и обработчики не должны обращаться к
+	// уничтоженному окну (баг 0045). Поднимается раньше всего в цепочке
+	// завершения (обработчик сигналов), в CloseIntercept/OnClosed и сразу
+	// после ShowAndRun — чтобы после остановки драйвера Fyne не паниковать
+	// NotInitialized (баг 0006).
 	var windowClosed atomic.Bool
+
+	// appDone закрывается сразу после возврата из ShowAndRun: обработчик
+	// сигналов ждёт его, чтобы отличить штатное завершение (цикл
+	// остановил драйвер Fyne) от сигнала, который драйвер не обрабатывает
+	// (баг 0006).
+	appDone := make(chan struct{})
 
 	// rememberNormalGeometry запоминает текущую геометрию обычного окна.
 	rememberNormalGeometry := func() {
@@ -1613,6 +1623,12 @@ func runGUI(state *cterm.App) error {
 				if cfg.Terminal.Hold {
 					return
 				}
+				// Приложение уже выходит (сигнал, закрытие окна):
+				// window.Close() после остановки драйвера Fyne паникует
+				// NotInitialized (баг 0006).
+				if windowClosed.Load() {
+					return
+				}
 				win.Close()
 			})
 		},
@@ -1672,6 +1688,11 @@ func runGUI(state *cterm.App) error {
 					saveState()
 				}
 				if cfg.Terminal.Hold {
+					return
+				}
+				// См. вкладки выше: после остановки драйвера Fyne окно
+				// не трогаем (баг 0006).
+				if windowClosed.Load() {
 					return
 				}
 				win.Close()
@@ -2757,14 +2778,18 @@ func runGUI(state *cterm.App) error {
 		saveWindowState(state, st)
 	}
 	// Сигналы завершения (планшет закрывает приложение системой):
-	// сохраняем состояние и выходим штатно (баг 0143).
+	// сохраняем состояние и выходим штатно (баг 0143). Окно и приложение
+	// обработчик не трогает — цикл останавливает драйвер Fyne, а любой
+	// Close после этого паникует NotInitialized (баг 0006).
 	signalState = state.Log
 	var saveNow func()
-	stopSignals := installExitSignals(win, func() {
-		if saveNow != nil {
-			saveNow()
-		}
-	})
+	stopSignals := installExitSignals(
+		func() { windowClosed.Store(true) },
+		func() {
+			if saveNow != nil {
+				saveNow()
+			}
+		}, appDone)
 	defer stopSignals()
 	saveNow = saveState
 	win.SetCloseIntercept(func() {
@@ -2784,6 +2809,10 @@ func runGUI(state *cterm.App) error {
 	defer func() {
 		windowClosed.Store(true)
 		tabs.Shutdown()
+		// OSK сохраняется и здесь: по сигналу (SIGTERM/SIGINT) окно не
+		// закрывается через CloseIntercept, а состояние клавиатуры надо
+		// сохранить до разрушения окна (баг 0183).
+		saveOSKState(oskPanelRef, oskShown)
 		saveState()
 	}()
 
@@ -2962,6 +2991,12 @@ func runGUI(state *cterm.App) error {
 		}()
 	}
 	win.ShowAndRun()
+	// Главный цикл Fyne вернул управление: драйвер разрушен, GLFW
+	// уничтожен. С этого момента окно трогать нельзя — поднимаем признак
+	// ДО остальной уборки, иначе наблюдатель сеанса/сигнал успеет вызвать
+	// Close и получить панику NotInitialized (баг 0006).
+	windowClosed.Store(true)
+	close(appDone)
 	close(stopPreload)
 	close(stopTrack)
 	_ = sess.Close()

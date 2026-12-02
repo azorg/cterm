@@ -436,6 +436,10 @@ var (
 	// ErrUnsupportedPlatform - операция недоступна на этой платформе.
 	ErrUnsupportedPlatform = errors.New("fyneterm: unsupported platform")
 
+	// ErrNoWindow - окно текущего процесса не найдено на X-сервере
+	// (на не-Linux платформах не возникает).
+	ErrNoWindow = errors.New("fyneterm: window not found on display")
+
 	// ErrBadIcon - файл иконки не PNG или неверного размера.
 	ErrBadIcon = errors.New("fyneterm: bad window icon")
 	// ErrNoDesktopWallpaper - обои рабочего стола не найдены: рабочее
@@ -472,9 +476,6 @@ var (
 
 var ErrBadBinding = fmt.Errorf("fyneterm: bad key binding")
     ErrBadBinding - строка сочетания не разбирается.
-
-var ErrNoWindow = errors.New("fyneterm: window not found on display")
-    ErrNoWindow - окно текущего процесса не найдено на X-сервере.
 
 
 FUNCTIONS
@@ -868,9 +869,19 @@ type Config struct {
 	// подложку, если прозрачность включили впервые (SPEC W7).
 	OnOpacityChange func(opacity float64)
 
-	// AllowOSC52 разрешает программам клавиатуру через OSC 52 (запись в
-	// буфер обмена терминала). По умолчанию запрещено: это канал утечки
-	// (SPEC S3), пользователь включает явно в настройках.
+	// OSC52Policy - политика записи в буфер обмена по OSC 52 (SPEC S3):
+	// "deny" (по умолчанию), "ask" (спросить хозяина через OSC52Ask) или
+	// "allow". Пустая строка - совместимость: AllowOSC52=true -> allow.
+	OSC52Policy string
+
+	// OSC52Ask вызывается при политике "ask": хозяин показывает
+	// подтверждение и сам решает, писать ли в буфер обмена
+	// (fyne.App.Clipboard). Виджет в этом случае буфер НЕ трогает.
+	OSC52Ask func(text string)
+
+	// AllowOSC52 - устаревший синоним OSC52Policy="allow".
+	//
+	// Deprecated: используйте OSC52Policy.
 	AllowOSC52 bool
 
 	// Backspace - код клавиши Backspace: 0 (0x7f, как в xterm) или 0x08
@@ -2249,6 +2260,8 @@ func (t *Terminal) SetAllowOSC52(on bool)
     SetAllowOSC52 разрешает или запрещает запись в буфер обмена через OSC 52
     (SPEC S3); применяется на ходу.
 
+    Deprecated: используйте SetOSC52Policy.
+
 func (t *Terminal) SetAlternateScroll(on bool)
     SetAlternateScroll включает/выключает alternate scroll: колесо в alternate
     screen без отчёта мыши отправляет стрелки ↑/↓ (SPEC I7).
@@ -2313,6 +2326,10 @@ func (t *Terminal) SetMinGrid(cols, rows int)
 func (t *Terminal) SetMouseReporting(on bool)
     SetMouseReporting разрешает/запрещает программам включать отчёт мыши (SPEC
     I7).
+
+func (t *Terminal) SetOSC52Policy(policy string)
+    SetOSC52Policy задаёт политику OSC 52 (deny|ask|allow, SPEC S3); применяется
+    на ходу. Пустое/неизвестное значение - deny.
 
 func (t *Terminal) SetOnBell(fn func())
     SetOnBell задаёт уведомление «программа подала BEL» (SPEC U3 п.7).

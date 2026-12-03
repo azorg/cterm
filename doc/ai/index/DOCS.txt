@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: f31b840, built: 2026.12.03 16:38
+# commit: fc9d7d6, built: 2026.12.03 17:00
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -8,7 +8,7 @@ README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
 SPEC.txt                                                        609  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        419  cterm                                            ПОРЯДОК РАБОТ
+TODO.txt                                                        440  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.2
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -42,7 +42,8 @@ doc/ai/audit/0001.threat-model.txt                               55  cterm      
 doc/ai/audit/0002.attack-surface.txt                             31  cterm                                             ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.txt                          19  cterm                                             РЕЕСТР НАХОДОК
 doc/ai/audit/0004.precommit-audit.txt                            84  cterm                                   АУДИТ ПЕРЕД КОММИТОМ 0.0.1
-doc/ai/audit/README.txt                                          31  cterm                                            АУДИТ
+doc/ai/audit/0005.startup-size.txt                              136  Находка 0005. Размер бинарника и задержка старта cterm
+doc/ai/audit/README.txt                                          33  cterm                                            АУДИТ
 doc/ai/audit/findings/0001.unsafe-paste.txt                      19  Находка 0001: вставка из буфера не подтверждается
 doc/ai/audit/findings/0002.hyperlink-policy.txt                  20  Находка 0002: ссылки OSC 8 не открываются и не валидируются
 doc/ai/audit/findings/0003.osc52-ask.txt                         20  Находка 0003: политика OSC 52 "ask" не реализована
@@ -66,7 +67,8 @@ doc/ai/plans/0003.plan-port-final.txt                            96  План 00
 doc/ai/plans/0004.plan-ci-green.txt                              79  План 0004. Довести CI GitHub Actions до зелёного
 doc/ai/plans/0005.plan-pane-focus-pointer.txt                   230  План 0005. Фокус плитки по указателю: настраиваемое поведение
 doc/ai/plans/0006.plan-version-to-root.txt                      126  План 0006. Перенос пакета pkg/version в корень: version
-doc/ai/plans/PLANS-STATUS.txt                                    24  cterm                                            СТАТУС ПЛАНОВ
+doc/ai/plans/0007.plan-startup-size.txt                         128  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
+doc/ai/plans/PLANS-STATUS.txt                                    25  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ

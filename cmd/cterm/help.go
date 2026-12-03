@@ -28,7 +28,7 @@ import (
 	"github.com/azorg/cterm/manual"
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/fynetouch"
-	"github.com/azorg/cterm/pkg/version"
+	"github.com/azorg/cterm/version"
 	"github.com/azorg/xlog"
 
 	"fyne.io/fyne/v2"

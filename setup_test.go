@@ -16,8 +16,8 @@ import (
 
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/testify/require"
-	"github.com/azorg/cterm/pkg/version"
 	"github.com/azorg/cterm/pkg/vt"
+	"github.com/azorg/cterm/version"
 )
 
 // setupEnv изолирует файлы конфигурации и состояния для тестов Setup.

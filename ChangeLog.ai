@@ -1,4 +1,21 @@
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ПЕРЕНЕСЕНО (CT-0036, план 0006): пакет версии сборки - корневой
+   `version` (github.com/azorg/cterm/version) вместо pkg/version.
+   Причина: версия - часть сборки приложения, а не библиотека pkg/*
+   (SPEC E1-E8); SPEC §1.3 и aurora/rpm/aurora-rpm.sh описывали именно
+   корневой каталог, README перечислял оба пути. Код и API не менялись.
+   Обновлено: импорты (setup.go, setup_test.go, cmd/cterm/help.go и
+   help_test.go), Makefile (LDFLAGS -X, DOC_PKGS, CROSS_NOCGO_PKGS),
+   scripts/build-cterm.sh, scripts/build-docs.sh, README.md (убран дубль),
+   SPEC §1.3 (заодно устаревшие internal/genconf|confdoc -> pkg/*) и
+   решение 16.15, AGENTS.md (раздел выпуска), README пакета и индекс
+   (make doc, make index).
+ * ПРОВЕРЕНО: go build ./... и -tags gui, go vet, make cross (windows/
+   darwin/armv7), make check, make test, make test-gui (cmd/cterm),
+   `bin/cterm --version` = 0.0.2 + hash + время (линкер бьёт по новому
+   пути).
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0010, красный CI на main): флейки pkg/fyneterm -
    Test_FrameCheck_UsesCapturedOverlays (пересборка кадра горутиной таймера
    плашки параллельно проверке: в тестовом драйвере Fyne fyne.Do идёт в

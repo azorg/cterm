@@ -64,7 +64,6 @@ pkg/fynelayout/      раскладки виджетов и панелей
 pkg/fynelog/         форма журнала: уровни, фильтр, пауза, экспорт text/CSV/JSON
 pkg/confdoc/         комментарии ключей YAML из документации полей
 pkg/genconf/         генерация и миграция файлов конфигурации
-pkg/version/         версия сборки (ldflags)
 pkg/fynemd/          просмотр Markdown (справка)
 pkg/fynetouch/       тач-жесты
 pkg/touchscroll/     прокрутка жестами (evdev, тачпады)

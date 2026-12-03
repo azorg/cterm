@@ -19,7 +19,7 @@ import (
 	"github.com/azorg/cterm/pkg/fyneosk"
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/testify/require"
-	"github.com/azorg/cterm/pkg/version"
+	"github.com/azorg/cterm/version"
 )
 
 // helpScrollOf достаёт прокрутку руководства из контента окна:

@@ -1,0 +1,126 @@
+cterm                                            БАГ-ОТЧЁТ 0014
+doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt  Дата: 2026.12.03
+Автор: AI-ассистент (pi)                          Статус: ОТКРЫТ
+                                                 (перенесён из clear-ssh 0160)
+
+Тема: Aurora/Wayland: в свотчере плитка cterm показывает иконку БЕЗ «$_»:
+      окно не сообщает Wayland app_id (wl_shell_surface.set_class),
+      поэтому lipstick не связывает окно с cterm.desktop.
+
+1.  Проявление
+
+    1.1. На планшете NS220 (Aurora 4.0) запустить cterm из меню приложений
+         (`cterm-launcher --mobile --mobile-fullscreen`), открыть свотчер
+         (список запущенных, свайп снизу). Плитка cterm показывает общую
+         подстановку lipstick, без приглашения «$_».
+    1.2. В сетке ярлыков (меню приложений) иконка та же и правильная: файлы
+         иконок ни при чём (`/usr/share/icons/hicolor/scalable/apps/cterm.svg`
+         = deploy/cterm.svg, md5 845785cb…; PNG 256x256 = deploy/cterm.png,
+         md5 78a2dc73…) — расходится не файл, а привязка ОКНА к .desktop.
+    1.3. Тот же симптом на X11 (XFCE4) — баг clear-ssh 0161 (пустой
+         `_NET_WM_ICON`), он исправлен; ЭТОТ отчёт — только Wayland/Aurora.
+
+2.  Первопричина
+
+    2.1. Окно не сообщает композитору app_id/class. Патченный для Aurora
+        GLFW собирает окно через `wl_shell` (патч
+        `aurora/patches/glfw-wl-shell.patch`: wayland-client в Aurora 4.0
+        старше, чем требует апстрим GLFW 3.4 с xdg-shell/libdecor). В ветке
+        `createWlShellSurface` (go-glfw34 `glfw/src/wl_window.c:1048-1063`)
+        выставляется только `wl_shell_surface_set_title`, а
+        `wl_shell_surface_set_class` нет. app_id, который GLFW знает
+        (`window->wl.appId`, подсказка `glfw.WaylandAppID`), применяется
+        ТОЛЬКО в ветках xdg/libdecor (wl_window.c:948-950, 827-828), а в
+        Aurora они не выполняются.
+    2.2. Второй дефект: даже с set_class значение было бы мусорным. Fyne
+        передаёт `glfw.WaylandAppID = fyne.CurrentApp().UniqueID()`
+        (fyne v2.8 `internal/driver/glfw/window_desktop.go:828`), а
+        `cmd/cterm/main.go:1517` создаёт приложение как `app.New()`:
+        без `FyneApp.toml` это `NewWithID("")`, после чего `UniqueID()`
+        подставляет заглушку `missing-id-<unix-время>` (и кеширует её).
+        Значение не совпадает ни с именем `cterm.desktop`, ни с
+        `StartupWMClass=cterm`, и меняется от запуска к запуску.
+    2.3. lipstick ищет элемент лаунчера для ОКНА по app_id
+        (`SwitcherItem.qml:30/217`, `Switcher.qml:233-243`): пустой
+        className -> привязки к `cterm.desktop` нет -> иконку берут из
+        подстановки. В сетке ярлыков привязка не нужна, поэтому там иконка
+        правильная.
+
+    Итог: два независимых дефекта на одном пути — (а) патченный GLFW не
+    применяет app_id в ветке wl_shell; (б) cterm не задаёт осмысленный
+    app_id (`app.New()` вместо `app.NewWithID`).
+
+3.  Пакеты
+
+    - `aurora/patches/glfw-wl-shell.patch` (и копия стенда
+      `/home/opt/aurora-fyne/go-glfw34`) — `wl_shell_surface_set_class` в
+      `createWlShellSurface`;
+    - `cmd/cterm` — `main.go` (`app.New()` -> `app.NewWithID("cterm")`);
+    - `aurora/rpm/*` — пересборка RPM (цели `make aurora-rpm`,
+      `make aurora-rpm-install`);
+    - `deploy/cterm.desktop` — источник значений (`Icon=cterm`,
+      `StartupWMClass=cterm`), правок не требует;
+    - Go-код `pkg/fyneterm` — без изменений.
+
+4.  Измерения (с планшета NS220, 2026.11.23, перенесены из clear-ssh 0160)
+
+    4.1. Fyne-окно на Aurora app_id не шлёт: `WAYLAND_DEBUG=1` для
+         `/usr/bin/aurora-hello-ns220` (тот же стек Fyne + патченный GLFW):
+         `wl_shell.get_shell_surface`, `set_title(...)`, строк
+         `set_class`/`set_app_id` нет.
+    4.2. Qt-приложения Aurora класс шлют:
+         `wl_shell_surface.set_class("jolla-calculator")` — значит, app_id в
+         Aurora передаётся именно `wl_shell_surface.set_class`, и
+         композитор его принимает.
+    4.3. Протокол реального окна cterm не снят: в ssh-сеансе cterm падал на
+         `start pty: open /dev/pts/12` (сломанный devpts в ssh-сеансах —
+         отдельное наблюдение), поэтому снимали с hello-приложения того же
+         стека.
+
+5.  Исправление (план)
+
+    5.1. Патч GLFW: в `createWlShellSurface` после `set_title` добавить
+
+             if (window->wl.appId)
+                 wl_shell_surface_set_class(window->wl.shellSurface,
+                                            window->wl.appId);
+
+    5.2. `cmd/cterm/main.go`: `app.NewWithID(appID)`, `const appID = "cterm"`
+         (значение обязано совпадать с именем `cterm.desktop` без
+         расширения и с `StartupWMClass`).
+    5.3. Пересобрать cterm и RPM (`make aurora-rpm`,
+         `make aurora-rpm-install`), проверить свотчер до/после.
+    5.4. Проверить и `cterm-debian.desktop` (тот же Icon=cterm, отдельная
+         запись .desktop — возможен приоритет одного из ярлыков).
+
+6.  Регресс-тест (план)
+
+    6.1. `Test_Desktop_AppId` в `cmd/cterm` (тег gui, рядом с
+         `Test_Desktop_ExecLauncher`): прочитать `deploy/cterm.desktop`,
+         взять `StartupWMClass` и имя файла без `.desktop`, потребовать
+         совпадения с константой `appID` — ловит рассинхрон «переименовали
+         ярлык/класс — забыли app id».
+    6.2. Смоук на стенде:
+         `WAYLAND_DEBUG=1 cterm --mobile-fullscreen 2>&1 |
+          grep -c 'wl_shell_surface@.*set_class("cterm")'` == 1.
+    6.3. Глазами: снимок свотчера — плитка cterm с «$_».
+
+7.  Происхождение
+
+    7.1. Патч wl_shell — наш; введён при переносе Fyne на Aurora
+         (обоснование — `aurora/doc/02-GLFW-PATCH.md`,
+         `FYNE-ON-AURORA.md`), в апстрим GLFW не входит.
+    7.2. `app.New()` — с первых версий главного окна (clear-ssh 0160 §7.2:
+         git blame main.go, коммит 2026-11-16); app_id не заводили, иконку
+         «в панели задач» на X11 решали через `_NET_WM_ICON`, а на
+         Wayland/Aurora этот путь не работает: у wl_shell нет `_NET_WM_ICON`.
+    7.3. Найден при разборе жалобы Автора 2026.11.23 на иконку в панели
+         задач XFCE4 (тогда же исправлен X11-случай — clear-ssh 0161).
+
+8.  Статус
+
+    ОТКРЫТ. Перенесён из clear-ssh (баг 0160) 2026.12.03: код cterm
+    (`cmd/cterm`, патч GLFW) — здесь, в clear-ssh остаётся только запись о
+    передаче. Работы: п.5 (патч + app id), регресс п.6.
+
+EOF: "0014.wayland-appid-taskbar-icon.txt"

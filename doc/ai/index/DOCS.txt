@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: dc80a2f, built: 2026.12.03 23:05
+# commit: 2041195, built: 2026.12.03 23:26
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -8,7 +8,7 @@ README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
 SPEC.txt                                                        624  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        483  cterm                                            ПОРЯДОК РАБОТ
+TODO.txt                                                        505  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.3
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -59,9 +59,12 @@ doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009
 doc/ai/bugs/0010.flaky-frame-scroll.txt                         107  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
 doc/ai/bugs/0011.settings-resets-ui-scale.txt                    69  Баг 0011. Смена типа звонка сбрасывает масштаб UI и кегль шрифта
 doc/ai/bugs/0012.startup-notify-busy-cursor.txt                 124  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
-doc/ai/bugs/0013.aurora-rpm-root.txt                            139  cterm                                            БАГ-ОТЧЁТ 0013
+doc/ai/bugs/0013.aurora-rpm-root.txt                            140  cterm                                            БАГ-ОТЧЁТ 0013
+doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt                 127  cterm                                            БАГ-ОТЧЁТ 0014
+doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt                  90  cterm                                            БАГ-ОТЧЁТ 0015
+doc/ai/bugs/0016.builtin-theme-name-shadowed.txt                 78  cterm                                            БАГ-ОТЧЁТ 0016
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           133  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           135  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
@@ -73,6 +76,8 @@ doc/ai/plans/0006.plan-version-to-root.txt                      126  План 00
 doc/ai/plans/0007.plan-startup-size.txt                         132  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
 doc/ai/plans/PLANS-STATUS.txt                                    25  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
+doc/ai/qa/BUGS-journal-2026-11-27.txt                           121  Короткий список найденных ошибок, требующий разбора
+doc/ai/qa/CONFIRM-2026-12-03.txt                                 69  cterm                                            СПИСОК ПОДТВЕРЖДЕНИЯ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
 doc/ai/quality/METRICS-HISTORY.txt                               11  cterm                                        ИСТОРИЯ МЕТРИК

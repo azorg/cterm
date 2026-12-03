@@ -435,7 +435,10 @@ SPEC.txt                                 Дата: 2026.12.01
          window.name (по умолчанию ProgName - "cterm") и совпадают с
          StartupWMClass в .desktop.
          Wayland (Aurora) использует другой протокол (xdg_activation);
-         завершение запуска там пока не отправляется.
+         завершение запуска там пока не отправляется. app_id окна на
+         Wayland (Aurora, wl_shell) равен "cterm" (app.NewWithID) и
+         совпадает с именем .desktop/StartupWMClass: по нему lipstick
+         находит ярлык и берёт иконку "$_".
 
 12. Качество, тесты и документация (Q)
 
@@ -542,8 +545,8 @@ SPEC.txt                                 Дата: 2026.12.01
     X      | X1..X9     | Linux: build+GUI+тесты; Windows: пакеты без
            |            | cgo собираются, GUI нужен cgo/mingw и ConPTY;
            |            | macOS: нужен cgo+SDK (стенд); Aurora - стенд
-           |            | (CT-0017a); X9 - Linux/X11 (баг 0012), Wayland -
-           |            | в планах
+           |            | (CT-0017a); X9 - Linux/X11 (баг 0012) и
+           |            | Wayland app_id (баг 0014), xdg_activation - в планах
     Q      | Q1..Q9     | тесты зелёные; покрытие 74.1 % (корень 86.0 %), CT-0014
     S      | S1..S10    | аудит заново (CT-0015)
     M      | M1..M9     | выполнено 2026.12.01 (копия + адаптация импортов)

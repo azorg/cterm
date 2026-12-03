@@ -174,4 +174,35 @@ func Test_Desktop_StartupNotifyClass(t *testing.T) {
 	}
 }
 
+// Test_Desktop_AppID - регресс бага 0014: app_id окна обязан совпадать с
+// именем пункта меню и StartupWMClass. Fyne передаёт UniqueID приложения в
+// glfw.WaylandAppID, патченный GLFW (wl_shell, Aurora) - в
+// wl_shell_surface.set_class, а lipstick по app_id находит .desktop и берёт
+// из него иконку. app.New() даёт пустой id, Fyne подставляет
+// "missing-id-<время>", и в свотчере рисуется подстановка вместо "$_".
+func Test_Desktop_AppID(t *testing.T) {
+	require.NotEqual(t, "", appID, "app id must not be empty")
+	require.Equal(t, "cterm", appID,
+		"app id must match deploy/cterm.desktop without extension")
+	for _, rel := range []string{
+		"deploy/cterm.desktop",
+		"deploy/cterm-debian.desktop",
+	} {
+		text := readRepoFile(t, rel)
+		require.Contains(t, text, "StartupWMClass="+appID,
+			rel+": StartupWMClass must match the app id")
+	}
+	// app_id в приложении задаётся через app.NewWithID, а не app.New.
+	main := readRepoFile(t, "cmd/cterm/main.go")
+	require.Contains(t, main, "app.NewWithID(appID)",
+		"Fyne app id must be set explicitly")
+	// На Aurora окно создаётся через wl_shell, app_id применяется только
+	// этим вызовом (xdg-shell в прошивке нет).
+	patch := readRepoFile(t, "aurora/patches/glfw-wl-shell.patch")
+	require.Contains(t,
+		patch,
+		"wl_shell_surface_set_class(window->wl.shellSurface, window->wl.appId)",
+		"patched GLFW must call set_class for wl_shell windows")
+}
+
 // EOF: "deploy_test.go"

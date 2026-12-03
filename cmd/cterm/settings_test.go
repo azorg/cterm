@@ -2383,3 +2383,49 @@ func Test_Settings_PreviewPerWordColors(t *testing.T) {
 }
 
 // EOF: "settings_test.go"
+
+// Test_SettingsWindow_KeepsUIScale - регресс: масштаб UI, изменённый
+// Ctrl+колесом/клавишами, живёт в состоянии окна (window.yaml), а окно
+// настроек показывало значение из cterm.yaml (1.0). «Применить» после
+// любой правки (например, смены типа звонка) «сбрасывал» масштаб к 1.0,
+// и кегль терминала менялся (жалоба Автора 2026.12.03).
+func Test_SettingsWindow_KeepsUIScale(t *testing.T) {
+	st, w, _ := testSettingsApp(t)
+	// Действующий масштаб - из состояния; в файле конфигурации 1.0.
+	st.Config.UI.Scale = 1.25
+	baseFont := st.FileConfig.Font.Size
+	st.Config.Font.Size = baseFont * 1.25
+
+	var applied *cterm.Config
+	apply := func(c *cterm.Config, _ *vt.Theme) error {
+		cc := *c
+		cc.Font.Size = c.Font.Size * c.UI.Scale
+		applied = &cc
+		return applySettings(w, &cc, nil)
+	}
+	win := showSettingsWindow(st, w, apply)
+	t.Cleanup(func() {
+		if openSettings != nil {
+			win.Close()
+		}
+		openSettings = nil
+	})
+	sw := openSettings
+	require.NotNil(t, sw)
+
+	// Ровно сценарий Автора: меняем только тип звонка.
+	selectGroup(t, sw, cterm.GroupGeneral)
+	sw.rows["terminal.bell"].obj.(*widget.Select).SetSelected("audible")
+	sw.save(false)
+
+	require.NotNil(t, applied)
+	// applied - копия, которую приложение применяет к листам:
+	// базовый кегль * действующий масштаб.
+	require.Equal(t, 1.25, applied.UI.Scale,
+		"окно настроек не должно сбрасывать действующий масштаб")
+	require.Equal(t, baseFont*1.25, applied.Font.Size,
+		"кегль листа = базовый * действующий масштаб")
+	require.Equal(t, baseFont*1.25, w.Config().Font.Size,
+		"кегль терминала не изменился после смены звонка")
+	require.Equal(t, fyneterm.BellAudible, w.Config().BellMode)
+}

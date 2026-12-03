@@ -387,4 +387,74 @@ func Test_Parser_OSCColorQuery(t *testing.T) {
 	require.Equal(t, uint8(0), bg.B)
 }
 
+// Test_Parser_UTF8ChunkSplit - разбор не зависит от разбиения потока на
+// порции (регресс бага 0008).
+//
+// Вывод программы приходит из pty порциями произвольного размера
+// (widget.pump: Read -> Terminal.Write), и граница порции может попасть
+// ВНУТРЬ многобайтовой UTF-8 последовательности. До исправления
+// накопленная часть последовательности затиралась при следующем Write:
+// ведущие байты терялись, а байты продолжения давали по символу замены
+// (U+FFFD, рисуется вопросиком) на каждый. Для кириллицы (2 байта) это
+// один «?» вместо буквы, для псевдографики и эмодзи (3-4 байта) - «??» и
+// «???».
+func Test_Parser_UTF8ChunkSplit(t *testing.T) {
+	// Корпус: ASCII, кириллица, псевдографика, эмодзи, комбинирующие
+	// знаки, битые байты и escape-последовательности вперемешку.
+	corpus := []string{
+		"привет мир",
+		"a─b│c┌d",
+		"x😀y👍z",
+		"й\xcc\x81e", // «й» + комбинирующий акут
+		"a\xffb",
+		"текст\x1b[31mкрасный\x1b[0m",
+		"\x1b[1;31mрамка─┬─┐\x1b[0m",
+		"файл: /home/user/пример.txt (100%)",
+		// Обрезанный символ перед управляющим байтом и перед ASCII:
+		// накопленный хвост не должен «прилипать» к следующему символу.
+		"\xe2\x94\x1b[31mb",
+		"a\xe2\x94b",
+		// Обрезанный символ в самом конце (сброс - Flush).
+		"хвост\xe2\x94",
+	}
+	for _, src := range corpus {
+		want := utf8Screen(t, src, nil)
+		b := []byte(src)
+		// Одна граница порции в любом месте.
+		for at := 0; at <= len(b); at++ {
+			got := utf8Screen(t, src, []int{at})
+			require.Equal(t, want, got,
+				"%q split at %d", src, at)
+		}
+		// Две границы: все пары (в т.ч. порции по одному байту).
+		for a := 0; a <= len(b); a++ {
+			for c := a; c <= len(b); c++ {
+				got := utf8Screen(t, src, []int{a, c})
+				require.Equal(t, want, got,
+					"%q split at %d,%d", src, a, c)
+			}
+		}
+	}
+}
+
+// utf8Screen разбирает src порциями, разрезанными в точках splits, и
+// возвращает текст экрана; nil - одной порцией.
+func utf8Screen(t *testing.T, src string, splits []int) string {
+	t.Helper()
+	term, err := New(40, 4)
+	require.NoError(t, err)
+	b := []byte(src)
+	prev := 0
+	for _, at := range splits {
+		if at < prev || at > len(b) {
+			t.Fatalf("bad split %d for %q", at, src)
+		}
+		term.Write(b[prev:at])
+		prev = at
+	}
+	term.Write(b[prev:])
+	term.Flush()
+	return term.ScreenText()
+}
+
 // EOF: "parser_test.go"

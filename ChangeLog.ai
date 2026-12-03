@@ -1,3 +1,14 @@
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ЗАКРЫТО (баг 0014, стенд NS220): app_id окна на Aurora/Wayland.
+   В стендовый GLFW (/home/opt/aurora-fyne/go-glfw34) добавлен
+   wl_shell_surface_set_class; RPM 0.0.3 собран и установлен,
+   WAYLAND_DEBUG=1 cterm --mobile --mobile-fullscreen даёт ровно одну
+   строку set_class("cterm"). Грабли: Go-кеш не увидел правку C-файла
+   ЗАМЕНЁННОГО модуля — make aurora-rpm собрал старый объект; после
+   go clean -cache на планшете вызов появился. Отмечено в
+   aurora/rpm/aurora-rpm.sh и aurora/doc/02-GLFW-PATCH.md. 0015/0016
+   не трогались (код не менялся).
+
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * СНЯТО (баг 0015, перенесён из журнала замечаний): «панель XFCE4 иногда
    рисует иконку cterm прямоугольником без $_» — не воспроизводится на

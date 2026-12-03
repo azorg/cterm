@@ -119,6 +119,10 @@ go version
 # GLFW v3.4: только патченный модуль стенда (апстримный требует более
 # новый wayland-client: WL_MARSHAL_FLAG_DESTROY).
 go mod edit -replace "github.com/go-gl/glfw/v3.4/glfw=$GLFW_DIR"
+# ВАЖНО: после правки C-файлов ЭТОГО модуля Go-кеш может не увидеть
+# изменение (модуль заменён «на месте»), и сборка останется старой.
+# Лечение: go clean -cache (проверено 2026.12.04, баг 0014: без чистки
+# wl_shell_surface_set_class в бинарник не попадал).
 
 mkdir -p bin
 sh scripts/build-cterm.sh -o bin/cterm -tags "$TAGS"

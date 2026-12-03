@@ -343,6 +343,7 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Terminal\) SetCursorBlink\(on bool\)](<#Terminal.SetCursorBlink>)
   - [func \(t \*Terminal\) SetCursorStyle\(style CursorStyle\)](<#Terminal.SetCursorStyle>)
   - [func \(t \*Terminal\) SetDragToWheel\(on bool\)](<#Terminal.SetDragToWheel>)
+  - [func \(t \*Terminal\) SetFocusOnPointer\(on bool\)](<#Terminal.SetFocusOnPointer>)
   - [func \(t \*Terminal\) SetFont\(cfg FontConfig\) error](<#Terminal.SetFont>)
   - [func \(t \*Terminal\) SetFontSize\(size float64, hint bool\) error](<#Terminal.SetFontSize>)
   - [func \(t \*Terminal\) SetMinGrid\(cols, rows int\)](<#Terminal.SetMinGrid>)
@@ -950,7 +951,7 @@ func ParsePreset(name string) (cols, rows int, err error)
 ParsePreset разбирает имя сетки "КолxСтр" \(регистр не важен\), например 2x2, 3x2, 1x2. Границы: 1..8 в каждом измерении и не более 16 плиток.
 
 <a name="ParseSyntheticBold"></a>
-## func [ParseSyntheticBold](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L672>)
+## func [ParseSyntheticBold](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L684>)
 
 ```go
 func ParseSyntheticBold(v string) (string, error)
@@ -1182,7 +1183,7 @@ type BaseWidget = widget.BaseWidget
 ```
 
 <a name="BellMode"></a>
-## type [BellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L451>)
+## type [BellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L463>)
 
 BellMode \- поведение терминала при получении символа BEL \(0x07\).
 
@@ -1208,7 +1209,7 @@ const (
 ```
 
 <a name="ParseBellMode"></a>
-### func [ParseBellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L481>)
+### func [ParseBellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L493>)
 
 ```go
 func ParseBellMode(s string) (BellMode, error)
@@ -1217,7 +1218,7 @@ func ParseBellMode(s string) (BellMode, error)
 ParseBellMode разбирает значение конфигурации \(off|visual|audible|both\).
 
 <a name="BellMode.String"></a>
-### func \(BellMode\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L468>)
+### func \(BellMode\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L480>)
 
 ```go
 func (m BellMode) String() string
@@ -1309,7 +1310,7 @@ type BindingConflict struct {
 ```
 
 <a name="Config"></a>
-## type [Config](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L209-L448>)
+## type [Config](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L209-L460>)
 
 
 
@@ -1444,6 +1445,18 @@ type Config struct {
     // MouseReporting - разрешить программам включать mouse reporting.
     MouseReporting bool
 
+    // FocusOnPointer - плитка становится активной от действия указателя:
+    // нажатие ЛКМ (в т.ч. когда жест стал выделением протяжкой) и колесо
+    // над ней (SPEC U4). Так работают GNOME Terminal и Windows Terminal.
+    //
+    // false - фокус ставит только клик (Tapped), как в tmux (mouse=on) и
+    // Terminator. Ctrl+колесо (масштаб UI) фокус не меняет ни в одном
+    // режиме.
+    //
+    // Нулевое значение - false: библиотека не навязывает политику
+    // хозяину, приложение выставляет умолчание явно (cterm включает).
+    FocusOnPointer bool
+
     // DragToWheel - вертикальная ПРОТЯЖКА при включённом программой
     // отчёте мыши превращается в КОЛЕСО 64/65 (SPEC I14, SPEC-TOUCH T3):
     // полноэкранные TUI (pi, vim, mc, htop) листают содержимое именно
@@ -1557,7 +1570,7 @@ type Config struct {
 ```
 
 <a name="DefaultConfig"></a>
-### func [DefaultConfig](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L504>)
+### func [DefaultConfig](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L516>)
 
 ```go
 func DefaultConfig() Config
@@ -1566,7 +1579,7 @@ func DefaultConfig() Config
 
 
 <a name="CursorStyle"></a>
-## type [CursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L578>)
+## type [CursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L590>)
 
 CursorStyle \- форма курсора терминала \(SPEC W4\).
 
@@ -1595,7 +1608,7 @@ const (
 ```
 
 <a name="ParseCursorStyle"></a>
-### func [ParseCursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L689>)
+### func [ParseCursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L701>)
 
 ```go
 func ParseCursorStyle(v string) (CursorStyle, error)
@@ -1604,7 +1617,7 @@ func ParseCursorStyle(v string) (CursorStyle, error)
 ParseCursorStyle разбирает форму курсора \("" \- negative, "program"/ "auto", "block", "negative", "underline", "bar"; регистр не важен\). Пустая строка \- block \(умолчание терминала \- прямоугольник, как в SPEC W4\).
 
 <a name="CursorStyle.String"></a>
-### func \(CursorStyle\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L598>)
+### func \(CursorStyle\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L610>)
 
 ```go
 func (s CursorStyle) String() string
@@ -1764,7 +1777,7 @@ DefaultFontConfig возвращает настройки шрифта по ум
 14 pt \- как в типовом xfce4\-terminal; при системном моноширинном шрифте это клетка 11x22 px, при Terminus \(TTF\) \- 9x20 px \(высота клетки \- ascent\+descent шрифта без межстрочного зазора, чтобы псевдографика не рвалась между строками\).
 
 <a name="FontStyle"></a>
-## type [FontStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L613>)
+## type [FontStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L625>)
 
 FontStyle \- базовое начертание терминала \(SPEC W2a\).
 
@@ -1784,7 +1797,7 @@ const (
 ```
 
 <a name="ParseFontStyle"></a>
-### func [ParseFontStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L645>)
+### func [ParseFontStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L657>)
 
 ```go
 func ParseFontStyle(v string) (FontStyle, error)
@@ -1793,7 +1806,7 @@ func ParseFontStyle(v string) (FontStyle, error)
 ParseFontStyle разбирает начертание шрифта \("regular"/"", "bold", "italic", "bold\-italic"; псевдонимы normal/oblique/bolditalic/bi\). Неизвестное значение \- ошибка \(fail\-closed\).
 
 <a name="FontStyle.Bold"></a>
-### func \(FontStyle\) [Bold](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L637>)
+### func \(FontStyle\) [Bold](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L649>)
 
 ```go
 func (s FontStyle) Bold() bool
@@ -1802,7 +1815,7 @@ func (s FontStyle) Bold() bool
 Bold сообщает, что начертание жирное \(или жирный курсив\).
 
 <a name="FontStyle.Italic"></a>
-### func \(FontStyle\) [Italic](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L640>)
+### func \(FontStyle\) [Italic](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L652>)
 
 ```go
 func (s FontStyle) Italic() bool
@@ -1811,7 +1824,7 @@ func (s FontStyle) Italic() bool
 Italic сообщает, что начертание курсивное \(или жирный курсив\).
 
 <a name="FontStyle.String"></a>
-### func \(FontStyle\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L624>)
+### func \(FontStyle\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L636>)
 
 ```go
 func (s FontStyle) String() string
@@ -3258,7 +3271,7 @@ func (t *Terminal) CellSize() (w, h float64)
 CellSize возвращает размер клетки в пикселях.
 
 <a name="Terminal.Clear"></a>
-### func \(\*Terminal\) [Clear](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1421>)
+### func \(\*Terminal\) [Clear](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1430>)
 
 ```go
 func (t *Terminal) Clear()
@@ -3276,7 +3289,7 @@ func (t *Terminal) ClearFind()
 ClearFind снимает выделение, поставленное поиском.
 
 <a name="Terminal.ClearSelection"></a>
-### func \(\*Terminal\) [ClearSelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1413>)
+### func \(\*Terminal\) [ClearSelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1422>)
 
 ```go
 func (t *Terminal) ClearSelection()
@@ -3294,7 +3307,7 @@ func (t *Terminal) Config() Config
 Config возвращает действующую конфигурацию виджета.
 
 <a name="Terminal.CopySelection"></a>
-### func \(\*Terminal\) [CopySelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1210>)
+### func \(\*Terminal\) [CopySelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1219>)
 
 ```go
 func (t *Terminal) CopySelection() bool
@@ -3312,7 +3325,7 @@ func (t *Terminal) CreateRenderer() fyne.WidgetRenderer
 CreateRenderer реализует fyne.Widget.
 
 <a name="Terminal.CursorBlinkEnabled"></a>
-### func \(\*Terminal\) [CursorBlinkEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1667>)
+### func \(\*Terminal\) [CursorBlinkEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1676>)
 
 ```go
 func (t *Terminal) CursorBlinkEnabled() bool
@@ -3321,7 +3334,7 @@ func (t *Terminal) CursorBlinkEnabled() bool
 CursorBlinkEnabled сообщает, включено ли мигание курсора.
 
 <a name="Terminal.CursorStyleSetting"></a>
-### func \(\*Terminal\) [CursorStyleSetting](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1660>)
+### func \(\*Terminal\) [CursorStyleSetting](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1669>)
 
 ```go
 func (t *Terminal) CursorStyleSetting() CursorStyle
@@ -3330,7 +3343,7 @@ func (t *Terminal) CursorStyleSetting() CursorStyle
 CursorStyleSetting возвращает действующую форму курсора.
 
 <a name="Terminal.DragEnd"></a>
-### func \(\*Terminal\) [DragEnd](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1060>)
+### func \(\*Terminal\) [DragEnd](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1075>)
 
 ```go
 func (t *Terminal) DragEnd()
@@ -3339,7 +3352,7 @@ func (t *Terminal) DragEnd()
 DragEnd реализует fyne.Draggable.
 
 <a name="Terminal.Dragged"></a>
-### func \(\*Terminal\) [Dragged](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1008>)
+### func \(\*Terminal\) [Dragged](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1023>)
 
 ```go
 func (t *Terminal) Dragged(ev *fyne.DragEvent)
@@ -3404,7 +3417,7 @@ func (t *Terminal) GridSize() (cols, rows int)
 GridSize возвращает текущий размер сетки в знаках.
 
 <a name="Terminal.HasWallpaper"></a>
-### func \(\*Terminal\) [HasWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L966>)
+### func \(\*Terminal\) [HasWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L975>)
 
 ```go
 func (t *Terminal) HasWallpaper() bool
@@ -3451,7 +3464,7 @@ func (t *Terminal) LastOSCTitle() string
 LastOSCTitle возвращает последний заголовок, присланный программой \(OSC 0/2\); "" \- программа его не задавала.
 
 <a name="Terminal.LinkAt"></a>
-### func \(\*Terminal\) [LinkAt](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1891>)
+### func \(\*Terminal\) [LinkAt](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1900>)
 
 ```go
 func (t *Terminal) LinkAt(x, y int) string
@@ -3462,7 +3475,7 @@ LinkAt возвращает гиперссылку \(OSC 8\) клетки \(x, y
 История сохраняет только клетки \(без ссылок\), поэтому для строк прокрученной истории возвращается пустая строка.
 
 <a name="Terminal.MinSize"></a>
-### func \(\*Terminal\) [MinSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1786>)
+### func \(\*Terminal\) [MinSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1795>)
 
 ```go
 func (t *Terminal) MinSize() fyne.Size
@@ -3471,7 +3484,7 @@ func (t *Terminal) MinSize() fyne.Size
 MinSize реализует fyne.Widget: минимальный размер \- исходная сетка. Сериализуется с перерисовкой, т.к. Fyne кэширует рендерер.
 
 <a name="Terminal.MouseDown"></a>
-### func \(\*Terminal\) [MouseDown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L817>)
+### func \(\*Terminal\) [MouseDown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L825>)
 
 ```go
 func (t *Terminal) MouseDown(ev *desktop.MouseEvent)
@@ -3480,7 +3493,7 @@ func (t *Terminal) MouseDown(ev *desktop.MouseEvent)
 MouseDown реализует desktop.Mouseable.
 
 <a name="Terminal.MouseIn"></a>
-### func \(\*Terminal\) [MouseIn](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1000>)
+### func \(\*Terminal\) [MouseIn](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1015>)
 
 ```go
 func (t *Terminal) MouseIn(*desktop.MouseEvent)
@@ -3489,7 +3502,7 @@ func (t *Terminal) MouseIn(*desktop.MouseEvent)
 MouseIn реализует desktop.Hoverable.
 
 <a name="Terminal.MouseMoved"></a>
-### func \(\*Terminal\) [MouseMoved](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L983>)
+### func \(\*Terminal\) [MouseMoved](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L998>)
 
 ```go
 func (t *Terminal) MouseMoved(ev *desktop.MouseEvent)
@@ -3498,7 +3511,7 @@ func (t *Terminal) MouseMoved(ev *desktop.MouseEvent)
 MouseMoved реализует desktop.Hoverable: движение мыши без нажатия.
 
 <a name="Terminal.MouseOut"></a>
-### func \(\*Terminal\) [MouseOut](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1003>)
+### func \(\*Terminal\) [MouseOut](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1018>)
 
 ```go
 func (t *Terminal) MouseOut()
@@ -3507,7 +3520,7 @@ func (t *Terminal) MouseOut()
 MouseOut реализует desktop.Hoverable.
 
 <a name="Terminal.MouseUp"></a>
-### func \(\*Terminal\) [MouseUp](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L930>)
+### func \(\*Terminal\) [MouseUp](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L945>)
 
 ```go
 func (t *Terminal) MouseUp(ev *desktop.MouseEvent)
@@ -3561,7 +3574,7 @@ func (t *Terminal) PaneNumber() int
 PaneNumber возвращает порядковый номер плитки \(0 \- не рисуется\).
 
 <a name="Terminal.Paste"></a>
-### func \(\*Terminal\) [Paste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1223>)
+### func \(\*Terminal\) [Paste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1232>)
 
 ```go
 func (t *Terminal) Paste() bool
@@ -3570,7 +3583,7 @@ func (t *Terminal) Paste() bool
 Paste вставляет содержимое CLIPBOARD в программу. Если программа включила bracketed paste \(режим 2004\), текст оборачивается в ESC\[200\~ .. ESC\[201\~, чтобы редакторы не воспринимали его как команды.
 
 <a name="Terminal.PasteConfirmed"></a>
-### func \(\*Terminal\) [PasteConfirmed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1333>)
+### func \(\*Terminal\) [PasteConfirmed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1342>)
 
 ```go
 func (t *Terminal) PasteConfirmed(text string) bool
@@ -3579,7 +3592,7 @@ func (t *Terminal) PasteConfirmed(text string) bool
 PasteConfirmed вставляет текст после подтверждения пользователем \(SPEC U8\): проверка безопасности уже пройдена, диалог не повторяется.
 
 <a name="Terminal.PrewarmWallpaper"></a>
-### func \(\*Terminal\) [PrewarmWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L864>)
+### func \(\*Terminal\) [PrewarmWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L873>)
 
 ```go
 func (t *Terminal) PrewarmWallpaper()
@@ -3603,7 +3616,7 @@ ProcInfo возвращает сведения о foreground\-процессе �
 Если сеанс не умеет этого \(PipeSession, платформа без слоя\) \- proc.ErrUnsupportedPlatform.
 
 <a name="Terminal.Resize"></a>
-### func \(\*Terminal\) [Resize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1772>)
+### func \(\*Terminal\) [Resize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1781>)
 
 ```go
 func (t *Terminal) Resize(size fyne.Size)
@@ -3612,7 +3625,7 @@ func (t *Terminal) Resize(size fyne.Size)
 Resize реализует fyne.CanvasObject: сериализуется с перерисовкой, потому что Fyne кэширует рендерер при изменении размера.
 
 <a name="Terminal.ScrollBy"></a>
-### func \(\*Terminal\) [ScrollBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1429>)
+### func \(\*Terminal\) [ScrollBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1438>)
 
 ```go
 func (t *Terminal) ScrollBy(lines int)
@@ -3621,7 +3634,7 @@ func (t *Terminal) ScrollBy(lines int)
 ScrollBy прокручивает историю на lines строк \(положительное \- вверх\).
 
 <a name="Terminal.ScrollOffset"></a>
-### func \(\*Terminal\) [ScrollOffset](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1446>)
+### func \(\*Terminal\) [ScrollOffset](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1455>)
 
 ```go
 func (t *Terminal) ScrollOffset() int
@@ -3630,7 +3643,7 @@ func (t *Terminal) ScrollOffset() int
 ScrollOffset возвращает текущее смещение прокрутки в строках.
 
 <a name="Terminal.ScrollTo"></a>
-### func \(\*Terminal\) [ScrollTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1438>)
+### func \(\*Terminal\) [ScrollTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1447>)
 
 ```go
 func (t *Terminal) ScrollTo(off int)
@@ -3661,7 +3674,7 @@ Scrolled реализует fyne.Scrollable.
 Дельта колеса приходит в «пиксельных» единицах Fyne \(щелчок = WheelNotch\), а не в строках, поэтому она переводится в строки функцией WheelLines: один щелчок \- WheelScrollLines строк, как в VTE. До бага 0215 дельта трактовалась как строки и ещё умножалась на 3 \- одно деление колеса улетало на 75 строк истории.
 
 <a name="Terminal.SelectAll"></a>
-### func \(\*Terminal\) [SelectAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1404>)
+### func \(\*Terminal\) [SelectAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1413>)
 
 ```go
 func (t *Terminal) SelectAll()
@@ -3670,7 +3683,7 @@ func (t *Terminal) SelectAll()
 SelectAll выделяет весь экран и историю.
 
 <a name="Terminal.SelectionText"></a>
-### func \(\*Terminal\) [SelectionText](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1353>)
+### func \(\*Terminal\) [SelectionText](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1362>)
 
 ```go
 func (t *Terminal) SelectionText() string
@@ -3699,7 +3712,7 @@ func (t *Terminal) Session() Session
 Session возвращает текущий сеанс \(может быть nil\).
 
 <a name="Terminal.SetAllowOSC52"></a>
-### func \(\*Terminal\) [SetAllowOSC52](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1262>)
+### func \(\*Terminal\) [SetAllowOSC52](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1271>)
 
 ```go
 func (t *Terminal) SetAllowOSC52(on bool)
@@ -3710,7 +3723,7 @@ SetAllowOSC52 разрешает или запрещает запись в бу�
 Deprecated: используйте SetOSC52Policy.
 
 <a name="Terminal.SetAlternateScroll"></a>
-### func \(\*Terminal\) [SetAlternateScroll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L817>)
+### func \(\*Terminal\) [SetAlternateScroll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L826>)
 
 ```go
 func (t *Terminal) SetAlternateScroll(on bool)
@@ -3719,7 +3732,7 @@ func (t *Terminal) SetAlternateScroll(on bool)
 SetAlternateScroll включает/выключает alternate scroll: колесо в alternate screen без отчёта мыши отправляет стрелки ↑/↓ \(SPEC I7\).
 
 <a name="Terminal.SetBackspace"></a>
-### func \(\*Terminal\) [SetBackspace](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1238>)
+### func \(\*Terminal\) [SetBackspace](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1247>)
 
 ```go
 func (t *Terminal) SetBackspace(code byte)
@@ -3728,7 +3741,7 @@ func (t *Terminal) SetBackspace(code byte)
 SetBackspace задаёт код клавиши Backspace \(0x7f \- xterm, 0x08 \- VT100\); применяется на ходу \(SPEC U2 «Совместимость»\).
 
 <a name="Terminal.SetBellMode"></a>
-### func \(\*Terminal\) [SetBellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1230>)
+### func \(\*Terminal\) [SetBellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1239>)
 
 ```go
 func (t *Terminal) SetBellMode(mode BellMode)
@@ -3737,7 +3750,7 @@ func (t *Terminal) SetBellMode(mode BellMode)
 SetBellMode задаёт поведение при BEL \(SPEC T13\); применяется на ходу из окна настроек.
 
 <a name="Terminal.SetBracketedPaste"></a>
-### func \(\*Terminal\) [SetBracketedPaste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1284>)
+### func \(\*Terminal\) [SetBracketedPaste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1293>)
 
 ```go
 func (t *Terminal) SetBracketedPaste(on bool)
@@ -3764,7 +3777,7 @@ func (t *Terminal) SetCopyOnSelectTarget(target string)
 SetCopyOnSelectTarget задаёт режим copy\-on\-select: off|primary|clipboard| both \("" \- legacy CopyOnSelect\). Применяется на ходу из настроек.
 
 <a name="Terminal.SetCursorBlink"></a>
-### func \(\*Terminal\) [SetCursorBlink](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1639>)
+### func \(\*Terminal\) [SetCursorBlink](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1648>)
 
 ```go
 func (t *Terminal) SetCursorBlink(on bool)
@@ -3773,7 +3786,7 @@ func (t *Terminal) SetCursorBlink(on bool)
 SetCursorBlink включает или выключает мигание курсора \(SPEC W4\). При выключении курсор рисуется постоянно; перерисовка не нужна \- кадр с постоянным курсором рисуется при любом blinkOn.
 
 <a name="Terminal.SetCursorStyle"></a>
-### func \(\*Terminal\) [SetCursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1652>)
+### func \(\*Terminal\) [SetCursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1661>)
 
 ```go
 func (t *Terminal) SetCursorStyle(style CursorStyle)
@@ -3782,13 +3795,22 @@ func (t *Terminal) SetCursorStyle(style CursorStyle)
 SetCursorStyle задаёт форму курсора \(auto/block/negative/underline/bar, SPEC W4\) и перерисовывает виджет.
 
 <a name="Terminal.SetDragToWheel"></a>
-### func \(\*Terminal\) [SetDragToWheel](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L809>)
+### func \(\*Terminal\) [SetDragToWheel](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L818>)
 
 ```go
 func (t *Terminal) SetDragToWheel(on bool)
 ```
 
 SetDragToWheel включает/выключает преобразование вертикальной протяжки в колесо 64/65 при захваченной программой мыши \(SPEC I14\).
+
+<a name="Terminal.SetFocusOnPointer"></a>
+### func \(\*Terminal\) [SetFocusOnPointer](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L810>)
+
+```go
+func (t *Terminal) SetFocusOnPointer(on bool)
+```
+
+SetFocusOnPointer задаёт фокус плитки от действия указателя: нажатие ЛКМ и колесо делают её активной \(SPEC U4\). false \- фокус ставит только клик \(tmux/Terminator\). Применяется на ходу из настроек.
 
 <a name="Terminal.SetFont"></a>
 ### func \(\*Terminal\) [SetFont](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L604>)
@@ -3833,7 +3855,7 @@ func (t *Terminal) SetMouseReporting(on bool)
 SetMouseReporting разрешает/запрещает программам включать отчёт мыши \(SPEC I7\).
 
 <a name="Terminal.SetOSC52Policy"></a>
-### func \(\*Terminal\) [SetOSC52Policy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1246>)
+### func \(\*Terminal\) [SetOSC52Policy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1255>)
 
 ```go
 func (t *Terminal) SetOSC52Policy(policy string)
@@ -3875,7 +3897,7 @@ SetOnOutput задаёт уведомление «пришёл вывод про
 Нужно контейнеру вкладок: активность неактивной вкладки показывается на её кнопке. Вызывается из горутины чтения pty, поэтому обработчик обязан быть дешёвым и потокобезопасным. nil \- отключить.
 
 <a name="Terminal.SetOpacity"></a>
-### func \(\*Terminal\) [SetOpacity](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L834>)
+### func \(\*Terminal\) [SetOpacity](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L843>)
 
 ```go
 func (t *Terminal) SetOpacity(v float64)
@@ -3913,7 +3935,7 @@ func (t *Terminal) SetResizeHintSuppressed(on bool)
 SetResizeHintSuppressed включает/выключает плашку размера. Контейнеры плиток вызывают его на время ПРОГРАММНЫХ перестроек раскладки \(перенос, перестановка, смена раскладки\): размер плитки тогда меняется не по желанию пользователя, и плашка не нужна \(баг 2026.11.20\).
 
 <a name="Terminal.SetResizeIndicator"></a>
-### func \(\*Terminal\) [SetResizeIndicator](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L825>)
+### func \(\*Terminal\) [SetResizeIndicator](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L834>)
 
 ```go
 func (t *Terminal) SetResizeIndicator(on bool)
@@ -3962,7 +3984,7 @@ func (t *Terminal) SetTheme(th vt.Theme)
 SetTheme применяет новую цветовую тему.
 
 <a name="Terminal.SetWallpaper"></a>
-### func \(\*Terminal\) [SetWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L846>)
+### func \(\*Terminal\) [SetWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L855>)
 
 ```go
 func (t *Terminal) SetWallpaper(img image.Image, blur int)
@@ -3973,7 +3995,7 @@ SetWallpaper задаёт подложку псевдопрозрачности 
 Картинка масштабируется «заполнить окно» \(WallpaperFill\): так ведёт себя произвольный файл, не связанный с фоном рабочего стола.
 
 <a name="Terminal.SetWallpaperDarken"></a>
-### func \(\*Terminal\) [SetWallpaperDarken](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L898>)
+### func \(\*Terminal\) [SetWallpaperDarken](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L907>)
 
 ```go
 func (t *Terminal) SetWallpaperDarken(v float64)
@@ -3984,7 +4006,7 @@ SetWallpaperDarken задаёт затемнение подложки \(0..1\) �
 Кэш подготовленного фона сбрасывается: иначе затемнение применялось бы только после перезапуска \(баг 0146\).
 
 <a name="Terminal.SetWallpaperMode"></a>
-### func \(\*Terminal\) [SetWallpaperMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L934-L935>)
+### func \(\*Terminal\) [SetWallpaperMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L943-L944>)
 
 ```go
 func (t *Terminal) SetWallpaperMode(img image.Image, mode WallpaperMode, style DesktopStyle, blur int)
@@ -4006,7 +4028,7 @@ ShowTransparencyHint показывает плашку с действующей
 Приложение меняет псевдопрозрачность сразу у ВСЕХ листов \(фон окна общий\), поэтому плашку показывает только активный лист \- так же, как у глобального размера шрифта. Без этого вызова плашка прозрачности исчезла при переходе на общий обработчик \(регресс 2026.11.20\).
 
 <a name="Terminal.Tapped"></a>
-### func \(\*Terminal\) [Tapped](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1250>)
+### func \(\*Terminal\) [Tapped](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1265>)
 
 ```go
 func (t *Terminal) Tapped(ev *fyne.PointEvent)
@@ -4057,7 +4079,7 @@ TypedShortcut реализует fyne.Shortcutable: сочетания клав�
 Терминал забирает себе только «свои» сочетания; остальные, которые Fyne считает стандартными \(Ctrl\+C и т.п.\), передаются программе как управляющие символы \- иначе нельзя было бы прервать процесс по Ctrl\+C.
 
 <a name="Terminal.Write"></a>
-### func \(\*Terminal\) [Write](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1198>)
+### func \(\*Terminal\) [Write](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1207>)
 
 ```go
 func (t *Terminal) Write(p []byte) (int, error)
@@ -4066,7 +4088,7 @@ func (t *Terminal) Write(p []byte) (int, error)
 Write отправляет данные в программу \(как если бы их ввёл пользователь\).
 
 <a name="Terminal.WriteString"></a>
-### func \(\*Terminal\) [WriteString](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1207>)
+### func \(\*Terminal\) [WriteString](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1216>)
 
 ```go
 func (t *Terminal) WriteString(s string) (int, error)

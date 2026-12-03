@@ -941,6 +941,18 @@ type Config struct {
 	// MouseReporting - разрешить программам включать mouse reporting.
 	MouseReporting bool
 
+	// FocusOnPointer - плитка становится активной от действия указателя:
+	// нажатие ЛКМ (в т.ч. когда жест стал выделением протяжкой) и колесо
+	// над ней (SPEC U4). Так работают GNOME Terminal и Windows Terminal.
+	//
+	// false - фокус ставит только клик (Tapped), как в tmux (mouse=on) и
+	// Terminator. Ctrl+колесо (масштаб UI) фокус не меняет ни в одном
+	// режиме.
+	//
+	// Нулевое значение - false: библиотека не навязывает политику
+	// хозяину, приложение выставляет умолчание явно (cterm включает).
+	FocusOnPointer bool
+
 	// DragToWheel - вертикальная ПРОТЯЖКА при включённом программой
 	// отчёте мыши превращается в КОЛЕСО 64/65 (SPEC I14, SPEC-TOUCH T3):
 	// полноэкранные TUI (pi, vim, mc, htop) листают содержимое именно
@@ -2299,6 +2311,11 @@ func (t *Terminal) SetCursorStyle(style CursorStyle)
 func (t *Terminal) SetDragToWheel(on bool)
     SetDragToWheel включает/выключает преобразование вертикальной протяжки в
     колесо 64/65 при захваченной программой мыши (SPEC I14).
+
+func (t *Terminal) SetFocusOnPointer(on bool)
+    SetFocusOnPointer задаёт фокус плитки от действия указателя: нажатие ЛКМ
+    и колесо делают её активной (SPEC U4). false - фокус ставит только клик
+    (tmux/Terminator). Применяется на ходу из настроек.
 
 func (t *Terminal) SetFont(cfg FontConfig) error
     SetFont меняет шрифт терминала (размер, семейство, файл).

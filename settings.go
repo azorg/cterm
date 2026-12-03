@@ -443,6 +443,23 @@ func layoutSettings() []Setting {
 			},
 		},
 		{
+			Key: "layout.focus-on-pointer", Group: GroupLayout,
+			Label: lang.L("Focus panes on press and scroll"), Kind: SettingBool,
+			Help: lang.L("on - mouse press, selection and wheel activate the pane; off - only a click"),
+			Get: func(cfg *Config) string {
+				return strconv.FormatBool(cfg.Layout.FocusOnPointerEnabled())
+			},
+			Set: func(cfg *Config, v string) error {
+				b, err := strconv.ParseBool(v)
+				if err != nil {
+					return fmt.Errorf("%w: layout.focus-on-pointer: %v",
+						ErrBadConfig, err)
+				}
+				cfg.Layout.FocusOnPointer = &b
+				return nil
+			},
+		},
+		{
 			Key: "layout.pane-numbers", Group: GroupLayout,
 			Label: lang.L("Pane numbers"), Kind: SettingBool,
 			Help: lang.L("Ordinal in the bottom-right corner (hidden for one pane)"),

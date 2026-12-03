@@ -9,6 +9,8 @@ import (
 
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/testify/require"
+	"github.com/azorg/cterm/pkg/vt"
+	"github.com/azorg/cterm/pkg/yconf"
 )
 
 // Test_Layout_Defaults - умолчания секции layout: вкладки, сетка 1x1,
@@ -21,6 +23,8 @@ func Test_Layout_Defaults(t *testing.T) {
 	require.Equal(t, fyneterm.MinTileCols, cfg.Layout.MinCols)
 	require.Equal(t, fyneterm.MinTileRows, cfg.Layout.MinRows)
 	require.True(t, cfg.Layout.DragEnabled())
+	require.True(t, cfg.Layout.FocusOnPointerEnabled(),
+		"фокус от указателя включён по умолчанию")
 
 	// SetDefaults заполняет пустую/нулевую секцию.
 	var empty Config
@@ -33,6 +37,12 @@ func Test_Layout_Defaults(t *testing.T) {
 	off := false
 	cfg.Layout.Drag = &off
 	require.False(t, cfg.Layout.DragEnabled())
+
+	// Явно выключенный фокус от указателя тоже сохраняется; nil - включено.
+	cfg.Layout.FocusOnPointer = &off
+	require.False(t, cfg.Layout.FocusOnPointerEnabled())
+	cfg.Layout.FocusOnPointer = nil
+	require.True(t, cfg.Layout.FocusOnPointerEnabled())
 
 	cfg.Layout.Mode = LayoutTiles
 	require.True(t, cfg.Layout.TilesMode())
@@ -159,14 +169,14 @@ func Test_Layout_ApplyBindings(t *testing.T) {
 // конфигурацию через форму (SPEC U2/U4).
 func Test_Layout_Settings(t *testing.T) {
 	rows := SettingsByGroup(GroupLayout)
-	require.Equal(t, 6, len(rows))
+	require.Equal(t, 7, len(rows))
 	keys := make(map[string]Setting)
 	for _, s := range rows {
 		keys[s.Key] = s
 	}
 	for _, key := range []string{"layout.mode", "layout.preset",
 		"layout.min-cols", "layout.min-rows", "layout.drag",
-		"layout.pane-numbers"} {
+		"layout.pane-numbers", "layout.focus-on-pointer"} {
 		require.True(t, keys[key].Key == key, "нет строки %q", key)
 	}
 
@@ -188,6 +198,15 @@ func Test_Layout_Settings(t *testing.T) {
 	require.NoError(t, rows2["layout.drag"].Apply(&cfg, "false"))
 	require.False(t, cfg.Layout.DragEnabled())
 	require.Equal(t, "false", rows2["layout.drag"].Value(&cfg))
+
+	// SPEC U4: фокус плитки от нажатия/колеса; умолчание - включено,
+	// выключение возвращает «фокус только по клику».
+	require.Equal(t, "true", rows2["layout.focus-on-pointer"].Value(&cfg))
+	require.NoError(t, rows2["layout.focus-on-pointer"].Apply(&cfg, "false"))
+	require.False(t, cfg.Layout.FocusOnPointerEnabled())
+	require.Equal(t, "false", rows2["layout.focus-on-pointer"].Value(&cfg))
+	require.Error(t, rows2["layout.focus-on-pointer"].Apply(&cfg, "maybe"))
+	require.False(t, cfg.Layout.FocusOnPointerEnabled(), "значение не изменено")
 
 	// Некорректные значения отвергаются без изменения конфигурации.
 	require.Error(t, rows2["layout.mode"].Apply(&cfg, "grid"))
@@ -256,3 +275,47 @@ func Test_Layout_StateFavorites(t *testing.T) {
 }
 
 // EOF: "layout_test.go"
+
+// Test_Layout_FocusOnPointerWidget - SPEC U4, план 0005: ключ
+// layout.focus-on-pointer доходит до виджета терминала (умолчание
+// включено, false - «фокус только по клику»).
+func Test_Layout_FocusOnPointerWidget(t *testing.T) {
+	term, err := vt.New(20, 5)
+	require.NoError(t, err)
+
+	cfg := DefaultConfig()
+	require.True(t, cfg.WidgetConfig(term).FocusOnPointer,
+		"умолчание - фокус от указателя")
+
+	off := false
+	cfg.Layout.FocusOnPointer = &off
+	require.False(t, cfg.WidgetConfig(term).FocusOnPointer,
+		"выключенный ключ доходит до виджета")
+}
+
+// Test_Layout_FocusOnPointerYAML - ключ layout.focus-on-pointer читается
+// и пишется в cterm.yaml: отсутствие ключа - умолчание (включено),
+// false - «фокус только по клику» (SPEC U4, план 0005).
+func Test_Layout_FocusOnPointerYAML(t *testing.T) {
+	dir := t.TempDir()
+
+	// Нет ключа: nil -> включено.
+	c := DefaultConfig()
+	c.Layout.FocusOnPointer = nil
+	path := dir + "/no-key.yaml"
+	require.NoError(t, yconf.Write(&c, path))
+	var got Config
+	require.NoError(t, yconf.Read(&got, path))
+	require.True(t, got.Layout.FocusOnPointerEnabled(),
+		"без ключа - фокус от указателя")
+
+	// Явное false сохраняется и читается.
+	off := false
+	c.Layout.FocusOnPointer = &off
+	path = dir + "/off.yaml"
+	require.NoError(t, yconf.Write(&c, path))
+	got = Config{}
+	require.NoError(t, yconf.Read(&got, path))
+	require.False(t, got.Layout.FocusOnPointerEnabled(),
+		"false сохранён")
+}

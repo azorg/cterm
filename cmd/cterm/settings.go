@@ -2167,6 +2167,9 @@ func applySettingsWall(term *fyneterm.Terminal, cfg *cterm.Config,
 	term.SetCopyOnSelect(cfg.Terminal.CopyOnSelect)
 	term.SetCopyOnSelectTarget(cfg.Terminal.CopyOnSelectTarget)
 	term.SetMouseReporting(cfg.Terminal.MouseReporting)
+	// SPEC U4: фокус плитки от нажатия ЛКМ и колеса (layout.focus-on-pointer).
+	// На ходу: иначе галочка действовала бы только на НОВЫЕ плитки.
+	term.SetFocusOnPointer(cfg.Layout.FocusOnPointerEnabled())
 	term.SetBracketedPaste(boolValue(cfg.Terminal.BracketedPaste, true))
 	if mode, err := fyneterm.ParseScrollbarMode(cfg.Terminal.Scrollbar); err == nil {
 		term.SetScrollbar(mode)

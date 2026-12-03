@@ -1,4 +1,40 @@
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0033, план 0005, SPEC U4/16.14): фокус плитки от
+   указателя. pkg/fyneterm: Config.FocusOnPointer и SetFocusOnPointer
+   (аддитивно, E6), requestFocus вынесен из Tapped и вызывается из
+   MouseDown для ЛКМ и из Scrolled (кроме Ctrl+колеса). Пакет cterm:
+   LayoutConfig.FocusOnPointer (nil - включено), WidgetConfig,
+   настройка layout.focus-on-pointer, применение к открытым плиткам на
+   «Применить». Умолчание - как GNOME Terminal/Windows Terminal
+   (нажатие, выделение протяжкой и колесо активируют плитку); false -
+   прежнее поведение «только клик» (tmux/Terminator). Документация:
+   SPEC U4 и решения 16.12-16.14, doc/configs/cterm.yaml,
+   man cterm.yaml.5, FEATURES.md, ru.json, confdocs.
+ * ТЕСТЫ: pkg/fyneterm - нажатие, протяжка, колесо, Ctrl+колесо, mouse
+   reporting, две плитки в контейнере (до правки падали); cterm -
+   умолчание/аксессор, WidgetConfig, YAML round-trip, строка настроек.
+   go test ./pkg/fyneterm/ (111 c), ./ (1.4 c), -tags gui ./cmd/cterm/
+   (94 c) - зелено.
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОКУМЕНТИРОВАНО И ЗАПЛАНИРОВАНО (замечание Автора): фокус плиток в
+   режиме tiles. Сейчас активной плитку делает только клик (Tapped), а
+   выделение мышью протяжкой и колесо над неактивной плиткой фокус не
+   переводят: Fyne вызывает Tapped только при чистом клике (press+release
+   без перемещения), на протяжке идут MouseDown/MouseDragged/MouseUp, а
+   фокус ставится в Terminal.Tapped (FocusGained -> Tiles.Select);
+   Scrolled (input.go:556) фокус не трогает вовсе. Так же ведут себя tmux
+   (mouse=on) и Terminator; GNOME Terminal/Windows Terminal фокусируют
+   плитку от действия указателя. Это не дефект.
+   Решение Автора: поведение НАСТРАИВАЕМОЕ одним ключом
+   layout.focus-on-pointer (умолчание true - фокус от нажатия ЛКМ,
+   протяжки и колеса; false - прежний режим «только клик»; Ctrl+колесо
+   фокус не меняет). Записано: SPEC U4 и решения 16.12-16.14; задача
+   TODO CT-0032 закрыта решением, реализация - CT-0033; план
+   doc/ai/plans/0005.plan-pane-focus-pointer.txt, PLANS-STATUS. Код не
+   менялся.
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0008, найдено Автором): в терминале иногда вместо верного
    символа появлялись «?» / «??», исчезавшие, когда программа перерисовывала
    строку. Первопричина - pkg/vt/parser.go: на границе порции вывода

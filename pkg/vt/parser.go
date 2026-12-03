@@ -103,6 +103,13 @@ func (t *Terminal) parse(in []byte) {
 		b := in[i]
 		switch p.state {
 		case stGround:
+			if len(p.utf8buf) > 0 && (b < 0x80 || b >= 0xc0) {
+				// Накопленный хвост продолжать нечем (пришёл ASCII,
+				// управляющий байт или начало новой последовательности):
+				// сбрасываем его ДО обработки байта, иначе хвост «прилип»
+				// бы к следующему символу из другой порции.
+				t.flushUTF8Bytes()
+			}
 			switch {
 			case b == 0x1b:
 				p.state = stEscape
@@ -121,25 +128,43 @@ func (t *Terminal) parse(in []byte) {
 				continue
 			default:
 				// UTF-8: собираем многобайтовую последовательность.
-				p.utf8buf = append(p.utf8buf[:0], b)
+				//
+				// Хвост мог остаться с прошлой порции: вывод из pty
+				// приходит кусками произвольного размера, и граница порции
+				// попадает внутрь символа. Тогда дописываем байт в ТОТ ЖЕ
+				// буфер: `utf8buf[:0]` здесь терял накопленное начало, а
+				// байты продолжения давали по U+FFFD («?») на каждый - для
+				// кириллицы один «?» вместо буквы, для псевдографики и
+				// эмодзи «??» (баг 0008).
+				p.utf8buf = append(p.utf8buf, b)
 				for len(p.utf8buf) < utf8.UTFMax && !utf8.FullRune(p.utf8buf) {
 					if i+1 >= len(in) {
 						// Неполная последовательность: сохраняем и ждём
-						// следующую порцию (см. writeUTF8Tail).
+						// следующую порцию (см. utf8buf, flushUTF8).
 						return
+					}
+					if nb := in[i+1]; nb < 0x80 || nb >= 0xc0 {
+						// Продолжение не пришло (ASCII, ESC, управляющий
+						// байт или начало новой последовательности):
+						// разбираем хвост, а этот байт оставляем
+						// основному циклу - иначе ESC «съедался» буфером.
+						t.flushUTF8Bytes()
+						break
 					}
 					i++
 					p.utf8buf = append(p.utf8buf, in[i])
 				}
-				r, size := utf8.DecodeRune(p.utf8buf)
-				if r == utf8.RuneError && size <= 1 {
-					// Битый байт: рисуем символ замены, чтобы поток не рвался.
-					t.putRune(utf8.RuneError)
+				if len(p.utf8buf) > 0 {
+					r, size := utf8.DecodeRune(p.utf8buf)
+					if r == utf8.RuneError && size <= 1 {
+						// Битый байт: рисуем символ замены, чтобы поток
+						// не рвался.
+						t.putRune(utf8.RuneError)
+					} else {
+						t.putRune(r)
+					}
 					p.utf8buf = p.utf8buf[:0]
-					continue
 				}
-				t.putRune(r)
-				p.utf8buf = p.utf8buf[:0]
 				continue
 			}
 
@@ -328,13 +353,30 @@ func (t *Terminal) flushUTF8() {
 	if len(t.p.utf8buf) == 0 {
 		return
 	}
-	r, size := utf8.DecodeRune(t.p.utf8buf)
-	if r == utf8.RuneError && size <= 1 {
-		t.putRune(utf8.RuneError)
-	} else {
+	t.flushUTF8Bytes()
+}
+
+// flushUTF8Bytes разбирает накопленный хвост UTF-8 последовательности.
+//
+// Каждый недопустимый байт даёт свой U+FFFD (как и в основном цикле):
+// хвост - это всегда незавершённое начало последовательности, а её
+// ведущие и служебные байты по отдельности недопустимы.
+func (t *Terminal) flushUTF8Bytes() {
+	p := &t.p
+	buf := p.utf8buf
+	for len(buf) > 0 {
+		r, size := utf8.DecodeRune(buf)
+		if r == utf8.RuneError && size <= 1 {
+			t.putRune(utf8.RuneError)
+			buf = buf[1:]
+			continue
+		}
 		t.putRune(r)
+		buf = buf[size:]
 	}
-	t.p.utf8buf = t.p.utf8buf[:0]
+	// Срез сдвигался - длину сбрасываем у исходного, чтобы не терять
+	// ёмкость буфера (иначе append снова аллоцировал бы).
+	p.utf8buf = p.utf8buf[:0]
 }
 
 // executeC0 выполняет управляющий символ C0.

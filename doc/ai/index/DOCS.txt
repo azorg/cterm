@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 5ea1f08, built: 2026.12.03 01:21
+# commit: 1b809ff, built: 2026.12.03 10:55
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -7,8 +7,8 @@ FEATURES.md                                                     217  cterm — �
 README.md                                                       160  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        562  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        311  cterm                                            ПОРЯДОК РАБОТ
+SPEC.txt                                                        565  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        334  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.2
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -52,8 +52,10 @@ doc/ai/bugs/0003.osk-appendix-locale.txt                         36  Баг 0003
 doc/ai/bugs/0004.proc-ofterminal-flake.txt                       39  Баг 0004. Test_OfTerminal плавающе падал (гонка pty.Start)
 doc/ai/bugs/0005.tablet-dialogs.txt                              49  Баг 0005. Диалоги на планшете: OSC 52 во весь экран, кнопки обрезаны
 doc/ai/bugs/0006.glfw-notinitialized.txt                        120  Баг 0006. panic: NotInitialized: The GLFW library is not initialized
+doc/ai/bugs/0007.journal-row-overlap.txt                        110  Баг 0007. Строки формы журнала налезают друг на друга (cterm-demo)
+doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  141  Баг 0008. В терминале вместо символов появляются «?» / «??»
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           123  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           124  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация

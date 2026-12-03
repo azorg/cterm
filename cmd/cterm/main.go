@@ -2964,6 +2964,13 @@ func runGUI(state *cterm.App) error {
 					state.Log.Debug("wallpaper preload skipped",
 						"setting", setting, "err", err)
 				}
+				// Предупреждение о недоступной подложке раньше выдавал
+				// Setup (синхронная загрузка); теперь поиск идёт здесь,
+				// в фоне (CT-0037), - сообщаем тем же текстом.
+				if msg := cterm.WallpaperWarnMessage(err,
+					state.Config.Window.Opacity); msg != "" {
+					fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, msg)
+				}
 				return
 			}
 			select {
@@ -2977,6 +2984,10 @@ func runGUI(state *cterm.App) error {
 				}
 				state.Wallpaper, state.WallpaperMode = img, mode
 				state.WallpaperStyle, state.WallpaperSource = style, src
+				if state.Log != nil {
+					state.Log.Debug("wallpaper preloaded",
+						"source", src, "mode", mode.String())
+				}
 				aw := activeWidget()
 				for _, w := range sheetTargets(inTiles(), tiles, tabs, termWidget) {
 					if w == nil || w.HasWallpaper() {

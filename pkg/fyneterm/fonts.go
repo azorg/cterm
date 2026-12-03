@@ -215,6 +215,34 @@ type fontSet struct {
 // панели вкладок к шрифту терминала (баг 0122).
 const FontDPI = 96.0
 
+// resolveMainFontPaths возвращает файлы четырёх начертаний основного
+// шрифта. Поиск каждого начертания независим, поэтому идёт параллельно.
+//
+// Семантика прежняя: для regular основной файл из конфигурации важнее
+// поиска; для bold/italic файл из конфигурации - резерв, если отдельного
+// начертания не нашлось (текст будет без жирности, но читаемым).
+func resolveMainFontPaths(cfg FontConfig) [numFaces]string {
+	var paths [numFaces]string
+	var wg sync.WaitGroup
+	for i := 0; i < numFaces; i++ {
+		if i == faceRegular && cfg.File != "" {
+			paths[faceRegular] = cfg.File
+			continue
+		}
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			if p := findFontFile(cfg.Family, i); p != "" {
+				paths[i] = p
+				return
+			}
+			paths[i] = cfg.File
+		}(i)
+	}
+	wg.Wait()
+	return paths
+}
+
 func loadFontSet(cfg FontConfig, scale float64) (*fontSet, error) {
 	if scale <= 0 {
 		scale = 1
@@ -223,22 +251,18 @@ func loadFontSet(cfg FontConfig, scale float64) (*fontSet, error) {
 	const dpi = FontDPI
 
 	fs := &fontSet{cache: make(map[rune]int)}
-	regularPath := ""
 	if st, err := ParseFontStyle(cfg.Style); err == nil {
 		fs.boldBase, fs.italicBase = st.Bold(), st.Italic()
 	}
+	// Пути начертаний разрешаются ПАРАЛЛЕЛЬНО: fc-match - отдельный
+	// процесс (~30 мс), и четыре последовательных вызова задерживали
+	// старт и каждую новую вкладку на ~130 мс (CT-0037). Каждый вызов
+	// ищет только своё начертание, поэтому порядок на результат не влияет.
+	paths := resolveMainFontPaths(cfg)
+	regularPath := paths[faceRegular]
 	for i := 0; i < numFaces; i++ {
-		path := cfg.File
-		if path == "" || i != faceRegular {
-			// Для начертаний (bold/italic) ищем отдельные файлы, даже
-			// если задан основной файл.
-			if p := findFontFile(cfg.Family, i); p != "" {
-				path = p
-			}
-		}
-		if i == faceRegular {
-			regularPath = path
-		} else if i == faceBold && path != "" && path == regularPath {
+		path := paths[i]
+		if i == faceBold && path != "" && path == regularPath {
 			fs.syntheticBold = true
 		}
 		lf, err := loadFace(path, size, cfg.pt(), dpi)
@@ -269,8 +293,20 @@ func loadFontSet(cfg FontConfig, scale float64) (*fontSet, error) {
 		}
 	}
 
-	for _, name := range fallbackCandidates {
-		path := findFontFileExact(name)
+	// Заглушки ищутся параллельно (обход каталогов шрифтов), а
+	// загружаются в исходном порядке fallbackCandidates: порядок важен -
+	// им задаётся приоритет шрифта для символа.
+	fallbackPaths := make([]string, len(fallbackCandidates))
+	var fwg sync.WaitGroup
+	for i, name := range fallbackCandidates {
+		fwg.Add(1)
+		go func(i int, name string) {
+			defer fwg.Done()
+			fallbackPaths[i] = findFontFileExact(name)
+		}(i, name)
+	}
+	fwg.Wait()
+	for _, path := range fallbackPaths {
 		if path == "" {
 			continue
 		}
@@ -564,9 +600,35 @@ func findFontFile(family string, variant int) string {
 	return ""
 }
 
-// fcMatch спрашивает fontconfig о файле шрифта.
+// fcMatchBin - программа fontconfig; переменная, а не константа, чтобы
+// тесты подставляли свой скрипт и считали запуски.
+var fcMatchBin = "fc-match"
+
+// Кэш результатов поиска шрифтов.
+//
+// Первый вызов обходит каталоги и запускает fc-match (внешний процесс,
+// ~30 мс); повторять это для каждой новой вкладки/плитки бессмысленно -
+// ответ в пределах сеанса не меняется (новый установленный шрифт
+// подхватится после перезапуска, как у большинства терминалов).
+// CT-0037: раньше каждый NewTerminal стоил ~200 мс.
+var (
+	fcMatchCache  sync.Map // pattern -> path ("" - не найден)
+	fontFileCache sync.Map // имя файла -> path ("" - не найден)
+)
+
+// fcMatch спрашивает fontconfig о файле шрифта (с кэшем по шаблону).
 func fcMatch(pattern string) string {
-	path, err := exec.LookPath("fc-match")
+	if v, ok := fcMatchCache.Load(pattern); ok {
+		return v.(string)
+	}
+	p := fcMatchRun(pattern)
+	fcMatchCache.Store(pattern, p)
+	return p
+}
+
+// fcMatchRun - один запрос к fontconfig без кэша.
+func fcMatchRun(pattern string) string {
+	path, err := exec.LookPath(fcMatchBin)
 	if err != nil {
 		return ""
 	}
@@ -585,7 +647,19 @@ func fcMatch(pattern string) string {
 }
 
 // findFontFileExact ищет файл по имени в системных каталогах шрифтов.
+// Результат (в том числе «не найден») кэшируется: обход каталогов на
+// каждый запрос был заметной частью старта и открытия вкладки (CT-0037).
 func findFontFileExact(name string) string {
+	if v, ok := fontFileCache.Load(name); ok {
+		return v.(string)
+	}
+	p := findFontFileWalk(name)
+	fontFileCache.Store(name, p)
+	return p
+}
+
+// findFontFileWalk - поиск файла шрифта обходом каталогов без кэша.
+func findFontFileWalk(name string) string {
 	for _, dir := range systemFontDirs {
 		dir = expandHome(dir)
 		found := ""

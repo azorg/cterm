@@ -6,8 +6,12 @@ import (
 	"bytes"
 	"log/slog"
 	"testing"
+	"time"
 
+	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/test"
+	"fyne.io/fyne/v2/theme"
+	"fyne.io/fyne/v2/widget"
 	"github.com/azorg/cterm/pkg/testify/require"
 )
 
@@ -106,6 +110,67 @@ func Test_Journal_Export(t *testing.T) {
 	require.NoError(t, j.Export(&b, FormatText))
 	require.Contains(t, b.String(), "shown")
 	require.NotContains(t, b.String(), "hidden")
+}
+
+// Test_Journal_RowLayout - строки списка не накладываются друг на друга:
+// после заполнения переиспользованного шаблона строки раскладка
+// пересчитывается, поэтому время, источник и сообщение стоят
+// последовательно, а не в одной точке.
+func Test_Journal_RowLayout(t *testing.T) {
+	j := newTestJournal(t, Config{Capacity: 10})
+	j.Append(Entry{
+		Time:    time.Date(2026, 12, 2, 12, 0, 0, 0, time.UTC),
+		Level:   slog.LevelInfo,
+		Source:  "demo",
+		Message: "событие",
+	})
+
+	// Так же, как widget.List: шаблон строки получает размер ДО того,
+	// как UpdateItem заполнит его текстом.
+	box, ok := j.createItem().(*fyne.Container)
+	require.True(t, ok)
+	box.Resize(fyne.NewSize(400, 30))
+	j.updateItem(0, box)
+
+	const fields = 4 // уровень, время, источник, сообщение
+
+	// Ширина, которую занимает текст поля: canvas.Text сообщает её в
+	// MinSize, у widget.Label с Truncation=Clip MinSize - только отступы.
+	textWidth := func(o fyne.CanvasObject) float32 {
+		if l, ok := o.(*widget.Label); ok {
+			return fyne.MeasureText(l.Text,
+				theme.Current().Size(theme.SizeNameText),
+				fyne.TextStyle{Monospace: true}).Width
+		}
+		return o.MinSize().Width
+	}
+
+	prevRight := float32(0)
+	for i, o := range box.Objects {
+		left := o.Position().X
+		require.True(t, left >= prevRight,
+			"field %d starts at %.1f, previous field ends at %.1f",
+			i, left, prevRight)
+		if i < fields-1 { // сообщение обрезается по остатку строки
+			require.True(t, o.Size().Width >= textWidth(o),
+				"field %d width %.1f is less than its text width %.1f",
+				i, o.Size().Width, textWidth(o))
+		}
+		prevRight = left + o.Size().Width
+	}
+
+	// Колонка времени выровнена: у разных уровней время начинается в
+	// одной точке, а не сдвигается вслед за шириной метки уровня.
+	j.Append(Entry{
+		Time:    time.Date(2026, 12, 2, 12, 0, 1, 0, time.UTC),
+		Level:   slog.LevelError,
+		Message: "ошибка",
+	})
+	second, ok := j.createItem().(*fyne.Container)
+	require.True(t, ok)
+	second.Resize(fyne.NewSize(400, 30))
+	j.updateItem(1, second)
+	require.Equal(t, box.Objects[1].Position().X, second.Objects[1].Position().X)
 }
 
 // EOF: "journal_test.go"

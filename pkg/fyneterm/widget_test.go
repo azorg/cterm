@@ -137,10 +137,14 @@ func Test_Terminal_FeedAndSelect(t *testing.T) {
 // Test_Terminal_Scroll проверяет прокрутку истории.
 func Test_Terminal_Scroll(t *testing.T) {
 	w, sess := newTestTerminal(t, 20, 5, DefaultConfig())
+	// Строки РАЗНЫЕ, и ждём последнюю: с одинаковыми «line» waitOutput
+	// возвращался после первой, и пока разбирался остаток вывода, тест
+	// успевал снять ScrollbackLen - клампинг и проверка видели разные
+	// значения (флейк CI, баг 0010).
 	for i := 0; i < 50; i++ {
-		sess.Feed([]byte("line\r\n"))
+		sess.Feed([]byte("line-" + itoa(i) + "\r\n"))
 	}
-	waitOutput(t, w, "line")
+	waitOutput(t, w, "line-49")
 
 	require.Equal(t, 0, w.ScrollOffset())
 	require.True(t, w.Terminal().ScrollbackLen() > 0)

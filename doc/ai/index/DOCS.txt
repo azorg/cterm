@@ -1,14 +1,14 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 1b809ff, built: 2026.12.03 10:55
+# commit: b4f3cfb, built: 2026.12.03 16:08
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
-FEATURES.md                                                     217  cterm — эмулятор терминала на Go и Fyne
+FEATURES.md                                                     222  cterm — эмулятор терминала на Go и Fyne
 README.md                                                       160  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        565  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        334  cterm                                            ПОРЯДОК РАБОТ
+SPEC.txt                                                        603  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        393  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.2
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -34,7 +34,7 @@ aurora/doc/ai/plans/roadmap.md                                   62  План р
 cmd/cterm-demo/README.md                                         17  cterm-demo — демонстрационное приложение-хозяин
 cmd/cterm/README.md                                             240  cterm
 cmd/cterm/README.txt                                              1  
-deploy/README.md                                                 60  cterm/deploy - файлы интеграции ClearTERM в рабочий стол
+deploy/README.md                                                 60  cterm/deploy - файлы интеграции cterm в рабочий стол
 doc/CODING-STANDARD.md                                          599  КОДИНГ-СТАНДАРТ ПРОЕКТА cterm
 doc/ai/README.txt                                                36  cterm                                            АНАЛИТИЧЕСКАЯ СЕРИЯ
 doc/ai/STATE.txt                                                 93  cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
@@ -53,23 +53,25 @@ doc/ai/bugs/0004.proc-ofterminal-flake.txt                       39  Баг 0004
 doc/ai/bugs/0005.tablet-dialogs.txt                              49  Баг 0005. Диалоги на планшете: OSC 52 во весь экран, кнопки обрезаны
 doc/ai/bugs/0006.glfw-notinitialized.txt                        120  Баг 0006. panic: NotInitialized: The GLFW library is not initialized
 doc/ai/bugs/0007.journal-row-overlap.txt                        110  Баг 0007. Строки формы журнала налезают друг на друга (cterm-demo)
-doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  141  Баг 0008. В терминале вместо символов появляются «?» / «??»
+doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  160  Баг 0008. В терминале вместо символов появляются «?» / «??»
+doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009. Флейк TestKey_AutoRepeat (автоповтор OSK)
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           124  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           125  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
 doc/ai/plans/0002.plan-port.txt                                  69  План 0002. Перенос документации, пакетов и приложения
 doc/ai/plans/0003.plan-port-final.txt                            96  План 0003. Перенос финальных правок cterm из проекта-предшественника
 doc/ai/plans/0004.plan-ci-green.txt                              79  План 0004. Довести CI GitHub Actions до зелёного
-doc/ai/plans/PLANS-STATUS.txt                                    21  cterm                                            СТАТУС ПЛАНОВ
+doc/ai/plans/0005.plan-pane-focus-pointer.txt                   230  План 0005. Фокус плитки по указателю: настраиваемое поведение
+doc/ai/plans/PLANS-STATUS.txt                                    23  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
 doc/ai/quality/METRICS-HISTORY.txt                               11  cterm                                        ИСТОРИЯ МЕТРИК
 doc/ai/research/06-cterm-cli.txt                                222  CLI CTERM: ТРАДИЦИОННЫЕ ОПЦИИ (СВОДКА И РЕШЕНИЕ)
 doc/man/cterm.1                                                 899  .\" File: "cterm.1" (man-страница терминала cterm)
-doc/man/cterm.yaml.5                                            646  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
+doc/man/cterm.yaml.5                                            657  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
 doc/screenshots/README.md                                        39  Скриншоты
 doc/tiles.txt                                                   203  Раскладка плиток - несоклько идей
 manual/README.md                                                 68  manual
@@ -78,8 +80,8 @@ manual/cterm-manual-en.md                                       416  cterm User 
 manual/cterm-manual-ru.md                                       441  Руководство пользователя cterm
 pkg/atomicwrite/README.md                                        32  atomicwrite
 pkg/atomicwrite/README.txt                                       14  package atomicwrite // import "github.com/azorg/cterm/pkg/atomicwrite"
-pkg/confdoc/README.md                                          1166  confdoc
-pkg/confdoc/README.txt                                         1157  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
+pkg/confdoc/README.md                                          1174  confdoc
+pkg/confdoc/README.txt                                         1165  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
 pkg/duration/README.md                                          278  duration
 pkg/duration/README.txt                                         154  package duration // import "github.com/azorg/cterm/pkg/duration"
 pkg/expandhome/README.md                                         36  expandhome
@@ -97,8 +99,8 @@ pkg/fyneosk/OSK-SPEC.txt                                       1327  OSK-SPEC �
 pkg/fyneosk/README.md                                           827  fyneosk
 pkg/fyneosk/README.txt                                          462  package fyneosk // import "github.com/azorg/cterm/pkg/fyneosk"
 pkg/fyneosk/TODO.txt                                            185  pkg/fyneosk/TODO.txt — остаток работ по экранной клавиатуре cterm.
-pkg/fyneterm/README.md                                         4654  fyneterm
-pkg/fyneterm/README.txt                                        2786  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
+pkg/fyneterm/README.md                                         4676  fyneterm
+pkg/fyneterm/README.txt                                        2803  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
 pkg/fynetouch/README.md                                         351  fynetouch
 pkg/fynetouch/README.txt                                        210  package fynetouch // import "github.com/azorg/cterm/pkg/fynetouch"
 pkg/genconf/README.md                                           288  genconf

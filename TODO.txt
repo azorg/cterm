@@ -390,3 +390,14 @@ TODO.txt                                         Дата: 2026.12.01
              Отчёт: doc/ai/bugs/0009.flaky-osk-autorepeat.txt.
              Пакеты: pkg/fyneosk - panel_test.go (правка только теста).
 
+[x] CT-0035  Красный CI: флейки pkg/fyneterm (баг 0010)
+             Заведено и сделано 2026.12.03: CI падал на main в run 32/34/35
+             на Test_FrameCheck_UsesCapturedOverlays (unit и GUI шаги) и
+             Test_Terminal_Scroll. Причина в тестах: горутина таймера плашки
+             через fyne.Do пересобирала кадр параллельно проверке (тестовый
+             драйвер Fyne исполняет Do в горутине вызывающего), а ожидание
+             первой из 50 одинаковых строк оставляло ScrollbackLen плавающим.
+             Тесты детерминированы; поведение не менялось.
+             Отчёт: doc/ai/bugs/0010.flaky-frame-scroll.txt.
+             Пакеты: pkg/fyneterm - frame_test.go, widget_test.go.
+

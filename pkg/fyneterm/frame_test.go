@@ -418,6 +418,15 @@ func Test_FrameCheck_UsesCapturedOverlays(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.ResizeIndicator = true
 	w, _ := newTestTerminal(t, 20, 6, cfg)
+	// Таймер плашки отключаем (признак «уже идёт» выставляем ДО показа):
+	// горутина истечения зовёт fyne.Do(Refresh), а тестовый драйвер Fyne
+	// исполняет замыкание в ВЫЗЫВАЮЩЕЙ горутине (test/driver.go), то есть
+	// пересборка кадра шла параллельно проверке и могла переиспользовать
+	// буфер кадра - «НЕВЕРНЫЙ КАДР» на ровном месте (флейк CI, баг 0010).
+	// Плашку гасим вручную ниже - ровно тот сценарий, что проверяется.
+	w.mu.Lock()
+	w.hintTimer = true
+	w.mu.Unlock()
 	w.showResizeHint()
 	fw, fh := frameSize(t, w)
 	img := renderFrame(t, w) // кадр с плашкой

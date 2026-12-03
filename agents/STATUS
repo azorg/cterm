@@ -1,1 +1,1 @@
-DONE pi 2026-12-03T15:35Z CT-0033 и баг 0009 закоммичены (bf07a6b) и запушены в origin/main
+DONE pi 2026-12-03T15:55Z баг 0010 (флейки CI) исправлен, baf50ca запушен, CI run 36 зелёный; ClearTERM -> cterm в deploy/иконках

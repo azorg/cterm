@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/azorg/cterm"
 	"github.com/azorg/cterm/pkg/testify/require"
 )
 
@@ -151,6 +152,26 @@ func Test_BuildScript_UsesPatchedFyne(t *testing.T) {
 	require.Contains(t, patch, "ignore = ignore || found",
 		"патч не затирает ignore результатом поиска фокуса (иначе "+
 			"KeepFocusOnTap игнорируется)")
+}
+
+// Test_Desktop_StartupNotifyClass - регресс бага 0012: WM_CLASS окна
+// задаётся из window.name (setX11WindowClass, SPEC X9), поэтому
+// StartupWMClass в .desktop обязан совпадать с умолчанием window.name.
+// Иначе WM не связывает окно с пунктом меню, а startup-последовательность
+// (StartupNotify=true) не закрывается по классу окна.
+func Test_Desktop_StartupNotifyClass(t *testing.T) {
+	name := cterm.DefaultConfig().Window.Name
+	require.NotEqual(t, "", name, "default window.name must be set")
+	for _, rel := range []string{
+		"deploy/cterm.desktop",
+		"deploy/cterm-debian.desktop",
+	} {
+		text := readRepoFile(t, rel)
+		require.Contains(t, text, "StartupWMClass="+name,
+			rel+": класс окна должен совпадать с window.name")
+		require.Contains(t, text, "StartupNotify=true",
+			rel+": лаунчер создаёт startup-последовательность")
+	}
 }
 
 // EOF: "deploy_test.go"

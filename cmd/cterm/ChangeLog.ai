@@ -1,4 +1,39 @@
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0012, CT-0040): запуск из меню/панели оставлял
+   курсор «занято» на ~10 с (таймаут xfwm4), хотя окно уже было готово:
+   cterm не закрывал startup-последовательность libsn (StartupNotify=true
+   в .desktop), а WM_CLASS окна GLFW брал из заголовка, поэтому
+   StartupWMClass=cterm не совпадал.
+   - startup.go: startupChunk, startupRemoveMessage ("remove: ID=..." без
+     перевода строки - libsn берёт значение поля до пробела),
+     startupInfoChunks (порции по 20 байт, первая
+     _NET_STARTUP_INFO_BEGIN, нулевое завершение) и
+     finishStartupNotification (DESKTOP_STARTUP_ID -> сообщение);
+   - startup_x11.go: отправка порций в корневое окно X11
+     (cgo/libX11, XSendEvent с маской libsn; подключение своё, на одно
+     сообщение - без зависимости от ресурсов GLFW/Fyne);
+     setX11WindowClass - X11InstanceName/X11ClassName из window.name;
+   - startup_other.go: заглушки для Wayland/не-Linux (xdg_activation не
+     реализован - SPEC X9);
+   - main.go: setX11WindowClass(cfg.Window.Name) до Show и
+     finishStartupNotification() после Show; const.go:
+     startupInfoEnv/startupInfoChunk.
+   Заодно window.name и флаги --name/--class, описанные как
+   "WM_CLASS/имя окна", начали действовать (раньше значение нигде не
+   использовалось).
+ * ТЕСТЫ: Test_Startup_RemoveMessage (формат без "\n"),
+   Test_Startup_Chunks (20-байтные порции, BEGIN/продолжение, нулевое
+   завершение и дополнение) и Test_Desktop_StartupNotifyClass
+   (StartupWMClass == ProgName, StartupNotify=true в обоих .desktop).
+   e2e Xvfb+xfwm4+libsn: до - busy 0.30 -> 10.23 с; после - 0.30 ->
+   0.70 с (класс совпал) и 0.30 -> 0.81 с при WMCLASS=other-app
+   (сработало именно "remove"); WM_CLASS было "cterm - user@midipc: ~",
+   стало "cterm","cterm".
+ * ПРОВЕРКИ: go build -tags gui ./..., go vet (с тегом и без), gofmt -s
+   чисто; go test ./..., go test -tags gui ./cmd/cterm (98 c),
+   make test-gui (все пакеты, exit 0), make check - зелёные.
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0011, найдено Автором): смена типа звонка в настройках
    («Применить»/«ОК») меняла размер шрифта. Первопричина: действующий
    масштаб UI живёт в состоянии окна (window.yaml), а settingsBase() брал

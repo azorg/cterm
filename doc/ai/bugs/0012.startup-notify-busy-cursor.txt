@@ -1,0 +1,123 @@
+Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
+Файл: doc/ai/bugs/0012.startup-notify-busy-cursor.txt
+Дата: 2026.12.03. Автор: AI-ассистент (pi). Статус: исправлен 2026.12.03.
+
+1.  Проявление
+
+    Запуск cterm из меню/панели Xfce (xfce4-panel). Окно терминала уже
+    открыто и готово к работе, но при наведении указателя на заголовок
+    окна курсор на ~10 с становится «часиками» (busy). Наблюдение Автора
+    2026.12.03; воспроизводится стабильно.
+
+    Способ запуска подтверждён средой процесса: у всех окон cterm в
+    /proc/<pid>/environ есть DESKTOP_STARTUP_ID=xfce4-panel/cterm/...,
+    то есть панель создала startup-последовательность libsn
+    (deploy/cterm.desktop: StartupNotify=true).
+
+    Второй дефект, найденный при разборе: WM_CLASS окна равен ЗАГОЛОВКУ
+    окна ("cterm - user@host: ~"), а не "cterm"; StartupWMClass=cterm в
+    .desktop не совпадает, панель не связывает окно с пунктом меню, и
+    WM не может закрыть последовательность по классу окна.
+
+2.  Первопричина и происхождение
+
+    Курсор рисует оконный менеджер (xfwm4), а не cterm: пока жива
+    startup-последовательность, WM показывает busy-курсор на рамке
+    (заголовке) окна. Последовательность закрывается сообщением
+    "remove: ID=<id>" протокола startup notification (libsn) или её
+    таймаутом; у xfwm4 4.20 таймаут ~10 с - он и наблюдался.
+
+    cterm (как и Fyne/GLFW) это сообщение не отправлял, хотя .desktop
+    объявляет StartupNotify=true. Происхождение - базовый код: обработки
+    DESKTOP_STARTUP_ID в проекте не было.
+
+    WM_CLASS: Fyne не задаёт X11 instance/class, и GLFW при создании окна
+    берёт class из заголовка (glfw/src/x11_window.c:762-763). Поэтому
+    StartupWMClass=cterm (deploy/cterm.desktop:21) не совпадал ни с чем,
+    а WM_CLASS менялся вместе с заголовком - группировка окон в панели
+    задач неустойчива.
+
+    Механизм проверен на изолированном Xvfb :99 + xfwm4 4.20 + libsn:
+    запуск через libsn-лаунчер (как панель), указатель вне окна,
+    XFixesGetCursorImage:
+      - без startup-уведомления - busy-курсора нет;
+      - с уведомлением - 32x32 busy на 0.30 с, снят на 10.23 с (таймаут);
+      - при совпадении WM_CLASS окна с WMCLASS уведомления - снят сразу;
+      - после отправки "remove: ID=<id>" (без перевода строки) - снят
+        сразу (2.81 с, через 0.3 с после отправки);
+      - с завершающим "\n" в сообщении ID не совпадал - busy оставался
+        до таймаута (libsn берёт значение поля до пробела, "\n" попадал
+        в ID).
+
+3.  Пакеты
+
+    - deploy/cterm.desktop:20-21, deploy/cterm-debian.desktop:21-22 -
+      StartupNotify=true / StartupWMClass=cterm (без изменений, теперь
+      соответствуют поведению); deploy/README.md - пояснение.
+    - cmd/cterm - startup.go: startupChunk/startupRemoveMessage/
+      startupInfoChunks/finishStartupNotification; startup_x11.go:
+      отправка сообщения в X11 (cgo, libX11) и setX11WindowClass;
+      startup_other.go: заглушки для Wayland/не-Linux; const.go:
+      startupInfoEnv, startupInfoChunk; main.go: setX11WindowClass до
+      Show (значение - window.name), finishStartupNotification после
+      Show; startup_test.go:
+      Test_Startup_RemoveMessage, Test_Startup_Chunks; deploy_test.go (+
+      cterm): Test_Desktop_StartupNotifyClass.
+    - SPEC.txt - X9; TODO.txt - CT-0040; ChangeLog.ai (корень и
+      cmd/cterm); doc/ai/STATE.txt.
+    - Не меняются: pkg/* (библиотеки к X11 и WM не относятся), .desktop
+      (файлы уже описывали протокол верно).
+
+4.  Исправление
+
+    Причина устранена, а не симптом:
+    (1) после появления окна (main.go, сразу после win.Show) cterm
+        отправляет в корневое окно X11 сообщение протокола libsn
+        "remove: ID=<DESKTOP_STARTUP_ID>" - двумя-тремя client message
+        (_NET_STARTUP_INFO_BEGIN + продолжения, по 20 байт, с завершающим
+        нулём), как sn_internal_broadcast_xmessage. Оконный менеджер
+        закрывает последовательность и снимает busy-курсор; таймаут
+        больше не участвует.
+    (2) до создания окна задаются X11-подсказки GLFW X11InstanceName/
+        X11ClassName = window.name (по умолчанию "cterm"): WM_CLASS/
+        instance совпадают со StartupWMClass, WM может связать окно с
+        запуском, группировка в панели задач устойчива. Заодно ключ
+        window.name и флаги --name/--class, которые были описаны как
+        "WM_CLASS/имя окна", но нигде не использовались, теперь
+        действуют по описанию.
+
+    Границы: отправка работает в Linux-сборке с X11 (cgo, libX11 -
+    библиотека уже требуется GLFW/Fyne). Wayland (Aurora, тег wayland)
+    использует другой протокол (xdg_activation) - там отправки нет,
+    курсор гасит композитор/таймаут; это зафиксировано в SPEC X9.
+    Без DESKTOP_STARTUP_ID (запуск из терминала) ничего не делается.
+
+5.  Регресс-тест
+
+    - Test_Startup_RemoveMessage - формат "remove: ID=<id>" без "\n".
+    - Test_Startup_Chunks - порции по 20 байт, первая
+      _NET_STARTUP_INFO_BEGIN, остальные продолжение, нулевое завершение
+      и дополнение, граница ровно 20 байт.
+    - Test_Desktop_StartupNotifyClass - StartupWMClass в обоих .desktop
+      равен cterm.ProgName, StartupNotify=true на месте (иначе пункт (2)
+      молча рассинхронизируется).
+    До исправления тестов не было (поведения не существовало); e2e-
+    проверка - п.6.
+
+6.  Проверки
+
+    - go build -tags gui ./...; make build - bin/cterm.
+    - go test -tags gui ./cmd/cterm -run 'Test_Startup|Test_Desktop_Startup'
+      - зелёные.
+    - e2e, Xvfb :99 + xfwm4 4.20, запуск через libsn-лаунчер, указатель
+      на root (5,5), XFixesGetCursorImage:
+        до:   0.30 с busy -> 10.23 с normal (таймаут);
+        после: 0.30 с busy -> 0.70 с normal (класс совпал);
+        после с WMCLASS=other-app (WM не может закрыть по классу):
+               0.30 с busy -> 0.81 с normal - сработало именно "remove";
+        WM_CLASS: было "cterm - user@midipc: ~", стало "cterm","cterm".
+    - make check, make test, make test-gui - см. ChangeLog.ai.
+
+7.  Статус
+
+    Исправлен 2026.12.03 (CT-0040). Затронуты cmd/cterm и документы.

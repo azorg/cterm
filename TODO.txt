@@ -463,3 +463,20 @@ TODO.txt                                         Дата: 2026.12.01
              Отчёт: doc/ai/bugs/0011.settings-resets-ui-scale.txt.
              Пакеты: cmd/cterm - settings.go, settings_test.go.
 
+[x] CT-0040  Курсор «занято» ~10 с после запуска и WM_CLASS=заголовок (баг 0012)
+             Заведено и сделано 2026.12.03 по вопросу Автора: при
+             запуске из xfce4-panel (StartupNotify=true) курсор «занято»
+             висел на заголовке окна ~10 с, хотя терминал уже работал.
+             Первопричина: cterm не закрывал startup-последовательность
+             libsn, а WM_CLASS окна GLFW брал из заголовка, поэтому
+             StartupWMClass=cterm не совпадал. Исправление: после Show
+             отправляется "remove: ID=$DESKTOP_STARTUP_ID" в X11 (cgo,
+             libX11; Linux/X11), до создания окна задаются
+             X11InstanceName/X11ClassName = window.name (умолчание cterm).
+             Регресс-тесты:
+             Test_Startup_RemoveMessage, Test_Startup_Chunks,
+             Test_Desktop_StartupNotifyClass; e2e Xvfb+xfwm4: 10.2 -> 0.8 с.
+             Отчёт: doc/ai/bugs/0012.startup-notify-busy-cursor.txt.
+             Пакеты: cmd/cterm - startup.go, startup_x11.go,
+             startup_other.go, startup_test.go, const.go, main.go,
+             deploy_test.go; deploy/README.md; SPEC X9, TODO, ChangeLog.

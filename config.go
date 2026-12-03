@@ -129,6 +129,14 @@ type LayoutConfig struct {
 	// конфигурации хранится признак ОТКЛЮЧЕНИЯ (false). При одном
 	// терминале номера не рисуются независимо от значения.
 	PaneNumbers *bool `yaml:"pane-numbers,omitempty" json:"pane-numbers,omitempty"`
+
+	// FocusOnPointer - плитка становится активной от действия указателя:
+	// нажатие ЛКМ (в т.ч. выделение протяжкой) и колесо над ней (SPEC
+	// U4). nil - ВКЛЮЧЕНО (умолчание, как GNOME Terminal/Windows
+	// Terminal): в конфигурации хранится признак ОТКЛЮЧЕНИЯ (false).
+	// false - прежнее поведение: фокус ставит только клик (как tmux
+	// mouse=on и Terminator). Ctrl+колесо (масштаб UI) фокус не меняет.
+	FocusOnPointer *bool `yaml:"focus-on-pointer,omitempty" json:"focus-on-pointer,omitempty"`
 }
 
 // TilesMode сообщает, включён ли режим плиток.
@@ -178,6 +186,13 @@ func (t TerminalConfig) ScrollOnKeystrokeEnabled() bool {
 // nil/true - да (умолчание), false - отключено пользователем.
 func (l LayoutConfig) PaneNumbersEnabled() bool {
 	return l.PaneNumbers == nil || *l.PaneNumbers
+}
+
+// FocusOnPointerEnabled сообщает, делает ли действие указателя плитку
+// активной (SPEC U4): nil/true - да (умолчание: нажатие ЛКМ и колесо),
+// false - только клик (tmux/Terminator).
+func (l LayoutConfig) FocusOnPointerEnabled() bool {
+	return l.FocusOnPointer == nil || *l.FocusOnPointer
 }
 
 // PresetName возвращает пресет для режима плиток ("" - 1x1).
@@ -1066,12 +1081,13 @@ func DefaultConfig() Config {
 			TitleNumber:  boolPtr(false),
 		},
 		Layout: LayoutConfig{
-			Mode:        LayoutTabs,
-			Preset:      "1x1",
-			MinCols:     fyneterm.MinTileCols,
-			MinRows:     fyneterm.MinTileRows,
-			Drag:        boolPtr(true),
-			PaneNumbers: boolPtr(true),
+			Mode:           LayoutTabs,
+			Preset:         "1x1",
+			MinCols:        fyneterm.MinTileCols,
+			MinRows:        fyneterm.MinTileRows,
+			Drag:           boolPtr(true),
+			PaneNumbers:    boolPtr(true),
+			FocusOnPointer: boolPtr(true),
 		},
 		Window: WindowConfig{
 			// Размер по умолчанию - 80x25 (классический терминал);
@@ -2013,7 +2029,10 @@ func (c *Config) WidgetConfig(term *vt.Terminal) fyneterm.Config {
 		CopyOnSelect:       c.Terminal.CopyOnSelect,
 		CopyOnSelectTarget: c.Terminal.CopyOnSelectTarget,
 		MouseReporting:     c.Terminal.MouseReporting,
-		ScrollOnOutput:     c.Terminal.ScrollOnOutputEnabled(),
+		// SPEC U4: плитка становится активной от нажатия ЛКМ и колеса
+		// (умолчание; layout.focus-on-pointer: false - только по клику).
+		FocusOnPointer: c.Layout.FocusOnPointerEnabled(),
+		ScrollOnOutput: c.Terminal.ScrollOnOutputEnabled(),
 		// Инверсия ради умолчания «включено» (как BracketedPasteOff).
 		ScrollOnKeystrokeOff: !c.Terminal.ScrollOnKeystrokeEnabled(),
 		// План 0063: в мобильном представлении вертикальная протяжка при

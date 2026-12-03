@@ -804,6 +804,15 @@ func (t *Terminal) SetMouseReporting(on bool) {
 	t.mu.Unlock()
 }
 
+// SetFocusOnPointer задаёт фокус плитки от действия указателя: нажатие ЛКМ
+// и колесо делают её активной (SPEC U4). false - фокус ставит только клик
+// (tmux/Terminator). Применяется на ходу из настроек.
+func (t *Terminal) SetFocusOnPointer(on bool) {
+	t.mu.Lock()
+	t.cfg.FocusOnPointer = on
+	t.mu.Unlock()
+}
+
 // SetDragToWheel включает/выключает преобразование вертикальной протяжки
 // в колесо 64/65 при захваченной программой мыши (SPEC I14).
 func (t *Terminal) SetDragToWheel(on bool) {

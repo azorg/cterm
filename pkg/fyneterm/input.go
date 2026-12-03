@@ -593,6 +593,14 @@ func (t *Terminal) Scrolled(ev *fyne.ScrollEvent) {
 	// Shift+колесо - «перекрытие» отчёта мыши, как Shift при нажатиях
 	// (баг 0146): локальная прокрутка истории, программа колеса не
 	// получает (xterm/VTE, SPEC I7; U-11 остаток).
+	//
+	// Фокус ставится до ветвлений прокрутки (SPEC U4,
+	// Config.FocusOnPointer): колесо над неактивной плиткой делает её
+	// активной. Ctrl+колесо сюда не доходит - это масштаб всего UI,
+	// а не действие над плиткой.
+	if t.cfg.FocusOnPointer {
+		t.requestFocus()
+	}
 	if t.mods.Shift {
 		t.ScrollBy(WheelLines(dy, &t.wheelAcc))
 		return
@@ -815,6 +823,13 @@ func (t *Terminal) wantsContextMenu(ev *desktop.MouseEvent) bool {
 
 // MouseDown реализует desktop.Mouseable.
 func (t *Terminal) MouseDown(ev *desktop.MouseEvent) {
+	// Фокус от нажатия ЛКМ (SPEC U4, Config.FocusOnPointer): плитка
+	// становится активной сразу, даже если жест станет выделением
+	// протяжкой - так работают GNOME Terminal и Windows Terminal. Для
+	// бегунка полосы прокрутки это тоже верно: жест относится к плите.
+	if ev.Button == desktop.MouseButtonPrimary && t.cfg.FocusOnPointer {
+		t.requestFocus()
+	}
 	// Полоса прокрутки (SPEC W12): нажатие на неё начинает перетаскивание
 	// бегунка, а не выделение и не событие программе.
 	if ev.Button == desktop.MouseButtonPrimary && t.scrollbarHit(ev.Position) {
@@ -1280,6 +1295,17 @@ func (t *Terminal) Tapped(ev *fyne.PointEvent) {
 		}
 	}
 	// Фокус ставится и при двойном клике: плитка должна стать активной.
+	t.requestFocus()
+}
+
+// requestFocus просит у канваса фокус клавиатуры для терминала.
+//
+// Fyne НЕ фокусирует Focusable-виджет по клику автоматически, поэтому
+// фокус запрашивается явно: из Tapped (клик), а при Config.FocusOnPointer -
+// ещё из MouseDown и Scrolled (SPEC U4): плитка становится активной от
+// нажатия ЛКМ, выделения протяжкой и колеса, как в GNOME/Windows Terminal.
+// Для уже сфокусированного терминала вызов ничего не делает.
+func (t *Terminal) requestFocus() {
 	app := fyne.CurrentApp()
 	if app == nil {
 		return

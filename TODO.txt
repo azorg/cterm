@@ -334,3 +334,59 @@ TODO.txt                                         Дата: 2026.12.01
              doc/ai/bugs/0008.utf8-chunk-question-marks.txt; регресс -
              Test_Parser_UTF8ChunkSplit (pkg/vt),
              Test_PTY_UTF8ChunkSplit (pkg/fyneterm, реальный pty).
+
+[x] CT-0032  Решить: фокус плитки по нажатию, а не по чистому клику
+             Заведено 2026.12.03 по замечанию Автора: в режиме плиток
+             выделение текста мышью на неактивной плитке её активной не
+             делает (фокус ставит Terminal.Tapped, а Fyne зовёт Tapped
+             только при клике без протяжки). Сейчас это зафиксировано как
+             нормальное поведение (SPEC U4, решение 16.12). Возможное
+             решение - ставить фокус в Terminal.MouseDown, как GNOME
+             Terminal и Windows Terminal. Цена: пройтись по mouse reporting
+             (vim/mc), тач-жестам и двойному клику (баг 0146), плюс
+             регресс-тест; документация - SPEC U4/16.12, FEATURES.md.
+             Пакеты: pkg/fyneterm - input.go (MouseDown/MouseDragged),
+             tiles.go (Select); cmd/cterm - справка/подсказки, если
+             поведение меняется.
+             Решено 2026.12.03 (Автор): дефекта нет - поведение делаем
+             НАСТРАИВАЕМЫМ (SPEC U4, решения 16.13/16.14): умолчание -
+             фокус по нажатию (GNOME/Windows Terminal), прежний режим -
+             галочкой в настройках. Реализация - CT-0033, план 0005.
+
+[x] CT-0033  Фокус плитки от указателя: опция layout.focus-on-pointer
+             Заведено 2026.12.03 (план 0005). Умолчание - плитка
+             становится активной от нажатия ЛКМ (и клик, и выделение
+             протяжкой) и от колеса над ней (SPEC U4/16.14);
+             layout.focus-on-pointer=false возвращает прежний режим
+             «только клик» (tmux/Terminator). Одна галочка «Фокус при
+             нажатии и прокрутке» на вкладке «Раскладка» и ключ
+             focus-on-pointer в cterm.yaml - равноправные способы.
+             Ctrl+колесо (масштаб UI) фокус не меняет. Условия:
+             регресс-тесты на оба режима (нажатие, колесо, mouse
+             reporting, тач, двойной клик), confdocs, FEATURES/man/
+             справка, ChangeLog затронутых пакетов.
+             Пакеты: pkg/fyneterm - input.go (MouseDown, Scrolled ->
+             фокус), config.go (Config.FocusOnPointer + Set-аксессор),
+             widget.go; cmd/cterm - config.go (LayoutConfig,
+             WidgetConfig), settings.go (SettingBool),
+             translations/ru.json; документация -
+             doc/configs/cterm.yaml, doc/man/cterm.yaml.5, FEATURES.md.
+             Сделано 2026.12.03: Config.FocusOnPointer + SetFocusOnPointer
+             (pkg/fyneterm), requestFocus вынесен из Tapped и вызывается из
+             MouseDown (ЛКМ) и Scrolled (кроме Ctrl+колеса); в приложении -
+             LayoutConfig.FocusOnPointer (nil - включено), WidgetConfig,
+             галочка layout.focus-on-pointer и применение к открытым
+             плиткам при «Применить». Тесты: 6 новых в pkg/fyneterm (до
+             правки падали), layout/settings/YAML в корне; make confdocs,
+             man и FEATURES обновлены.
+
+[x] CT-0034  Флейк TestKey_AutoRepeat в pkg/fyneosk (баг 0009)
+             Сделано 2026.12.03: падение полного make test «после
+             отпускания повторы продолжились: 4 -> 5». Первопричина в
+             тесте: тик автоповтора идёт через fyne.Do, а MouseUp тест
+             зовёт из горутины теста (в приложении оба - главный поток);
+             тик в полёте успевал добавить символ после отпускания.
+             Тест получил барьер fyne.DoAndWait, поведение не менялось.
+             Отчёт: doc/ai/bugs/0009.flaky-osk-autorepeat.txt.
+             Пакеты: pkg/fyneosk - panel_test.go (правка только теста).
+

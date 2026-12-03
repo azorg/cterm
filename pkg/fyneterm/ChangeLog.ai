@@ -1,3 +1,15 @@
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (SPEC U4, план 0005, CT-0033): Config.FocusOnPointer и
+   SetFocusOnPointer - плитка становится активной от действия указателя:
+   нажатие ЛКМ (в т.ч. когда жест стал выделением протяжкой) и колесо над
+   ней. Так работают GNOME Terminal и Windows Terminal; false - прежнее
+   поведение, фокус ставит только клик (tmux mouse=on, Terminator).
+   requestFocus() вынесен из Tapped и вызывается ещё из MouseDown (ЛКМ) и
+   Scrolled; Ctrl+колесо (масштаб UI) фокус не меняет.
+ * ТЕСТЫ: Test_Terminal_FocusOnPointer_Press/DragKeepsFocus/Wheel/
+   CtrlWheelNoFocus/MouseReporting, Test_Tiles_FocusOnPointerSelectsPane.
+   До правки падали (нажатие, протяжка, колесо фокус не ставили).
+
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (SPEC U8): PasteRisks(text) - эвристика небезопасной
    вставки (многострочность, трейлинг-\n, sudo/su/doas/pkexec,

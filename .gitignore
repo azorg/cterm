@@ -53,3 +53,6 @@ go.work.sum
 # Бинарники только в bin/: случайные сборки в корне не коммитим
 /cterm
 /cterm-demo
+
+# По-файловые лочки координации агентов (agents/README.md)
+/agents/locks/

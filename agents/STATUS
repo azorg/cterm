@@ -1,1 +1,1 @@
-DONE pi 2026-12-03T20:07Z баг 0013: сборка/раскатка Aurora (ROOT, rsync-список, GLFW v3.4, цели Makefile) исправлена; make test-aurora OK; E2E RPM 0.0.3 на планшете
+DONE pi 2026-12-03T20:11Z баг 0013 закоммичен и запушен: e2bd209 (fix(aurora): сборка и раскатка RPM из корня репозитория); make test-aurora OK, E2E RPM 0.0.3 на планшете

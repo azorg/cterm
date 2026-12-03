@@ -1,0 +1,85 @@
+Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0009
+cterm/doc/ai/bugs/0009.themes-not-applied.txt                   Дата: 2026.11.16
+Автор: AI-ассистент (pi)                     Статус: исправлен 2026.11.16
+Тема: темы не применяются: --theme/theme.name/--theme-list работают,
+      но терминал всегда рисуется темой по умолчанию ("dark")
+
+1. Симптом
+
+    1.1. `bin/cterm --theme light`, `bin/cterm --theme green-unix`,
+         `CSSH_...`/`CTERM_THEME=cyberpunk` и `theme.name: gost` в файле
+         конфигурации - фон, текст и палитра ANSI одинаковые во всех
+         случаях: как у "dark".
+    1.2. `--theme-list` перечисляет шесть тем и `--verbose` печатает
+         `theme="light"`, то есть выбор разбирается и доходит до App.Theme;
+         `--theme no-such-theme` корректно падает с ошибкой
+         «unknown theme». Настройка выглядит рабочей, но экран не меняется.
+    1.3. Внешняя тема (`--theme file.yaml`) тоже не показывает своих
+         цветов: любой YAML-файл рисуется палитрой "dark".
+
+2. Причина
+
+    2.1. Тема едет по цепочке: cterm.Setup -> resolveTheme -> App.Theme ->
+         cmd/cterm: term.SetTheme(state.Theme) (тема ставится движку
+         pkg/vt) -> cterm.Config.WidgetConfig(term) -> fyneterm.NewTerminal.
+    2.2. Config.WidgetConfig (cterm/config.go) забывал поле Theme: у
+         fyneterm.Config тема оставалась нулевой.
+    2.3. В pkg/fyneterm normalize() нулевая тема означала «тема по
+         умолчанию» и подставляла vt.DefaultTheme() ("dark"), а
+         NewTerminal затем вызывал term.SetTheme(cfg.Theme) - и затирал
+         тему, которую приложение только что поставило движку. Отрисовка
+         же берёт цвета исключительно из t.cfg.Theme (drawBackground,
+         cellColors, drawScrollIndicator), поэтому экран всегда получал
+         палитру "dark".
+    2.4. Смена темы на ходу через виджет (Terminal.SetTheme) работала,
+         поэтому дефект не ловился юнит-тестами на SetTheme - проверялся
+         только сам сеттер, а не цепочка «приложение -> виджет».
+
+3. Исправление
+
+    3.1. cterm/config.go: в Config.WidgetConfig добавлено
+         `Theme: term.Theme()` - виджет получает тему, уже
+         установленную движку (единственный источник истины - движок;
+         ThemeConfig.name/file/dir остаются настройками приложения).
+    3.2. pkg/fyneterm/config.go: нулевая Config.Theme больше не означает
+         жёстко "dark" - берётся тема движка
+         (`c.Terminal.Theme()`, у нового терминала это по-прежнему "dark").
+         Так виджет не затирает тему, заданную через Terminal.SetTheme,
+         даже если приложение забудет её передать.
+    3.3. Комментарии (fyneterm.Config.Theme, Config.WidgetConfig) и
+         документация пакетов перегенерированы (`make doc` в cterm и
+         pkg/vt).
+
+4. Регресс
+
+    4.1. pkg/fyneterm/widget_test.go Test_Terminal_KeepsEngineTheme:
+         движок с темой "light", у виджета Config.Theme не задана ->
+         виджет должен остаться на "light" (на старом коде - "dark",
+         тест падает).
+    4.2. cterm/setup_test.go Test_Setup_ThemeAppliedToWidget: полная
+         цепочка `Setup --theme light` -> `term.SetTheme` ->
+         `Config.WidgetConfig` даёт виджету "light" и светлый фон
+         (на старом коде - "dark", тест падает).
+    4.3. Живая проверка (свой Xvfb :97, снимок корневого окна
+         `import -window root`, процессы завершались по PID): центр окна
+         40x10 для `--theme <имя>` даёт цвет фона темы -
+             dark        srgb(7,11,15)     (0x070B0F)
+             light       srgb(246,239,227) (0xF6EFE3)
+             green-unix  srgb(0,0,0)       (0x000000)
+             gost        srgb(239,227,207) (0xEFE3CF)
+         на старом коде во всех случаях было dark. Старое имя
+         `--theme green_unix` даёт тот же srgb(0,0,0) - псевдоним работает.
+
+5. Остаточные ограничения
+
+    5.1. Заголовок окна, полоса прокрутки истории и плашки-индикаторы
+         берут цвета из темы автоматически (общий путь отрисовки), но
+         отдельного регресса на каждый из них нет - покрыто цветом фона
+         и палитрой клеток.
+    5.2. Переименование темы green_unix -> green-unix сделано отдельно
+         (не в рамках этого бага); старое имя оставлено совместимым
+         псевдонимом в pkg/vt (themeAliases) и в Android
+         (TerminalThemes.byId), чтобы сохранённые конфигурации не
+         откатывались к "dark".
+
+// EOF: "0009.themes-not-applied.txt"

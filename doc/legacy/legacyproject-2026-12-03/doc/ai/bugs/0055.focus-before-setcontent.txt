@@ -1,0 +1,55 @@
+Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0055
+cterm/doc/ai/bugs/0055.focus-before-setcontent.txt              Дата: 2026.11.18
+Автор: AI-ассистент (pi)                     Статус: исправлен 2026.11.18
+Тема: фокус терминала ставился до того, как вкладка попала в канву -
+      ошибка Fyne при каждом старте
+
+1.  Симптом
+
+    1.1. При каждом запуске cterm в журнал писалось:
+           «Fyne error: Failed to focus object which is not part of the
+            canvas' content, menu or overlays» (canvas.go:174).
+    1.2. Ошибка появлялась ДО сообщения «terminal session started», то
+         есть на этапе сборки окна. Функционально фокус затем
+         выставлялся, но журнал был зашумлён, а реальная причина
+         (порядок вызовов) не видна.
+    1.3. Обнаружено при разборе меню (баги 0053/0054): cterm-fixed.log
+         содержал эту строку при старте.
+
+2.  Причина
+
+    2.1. cmd/cterm/main.go: после win.SetContent(...) вызывался
+         win.Canvas().Focus(termWidget), а вкладка добавлялась НИЖЕ -
+         tabs.AttachTab(...). На момент вызова виджет терминала ещё не
+         входит в дерево содержимого канвы (content.Objects пуст),
+         поэтому FocusManager не находит объект и Fyne сообщает ошибку.
+    2.2. Дополнительно: Tabs.OnActiveChange вызывает
+         win.Canvas().Focus(w) и срабатывает ВО ВРЕМЯ сборки контейнера
+         вкладок (внутри NewTabs), то есть тоже до SetContent.
+
+3.  Исправление
+
+    3.1. cmd/cterm/focus.go: helper focusTab(win, w) ставит фокус только
+         если канва уже имеет содержимое (c.Content() != nil), иначе
+         возвращает false («поставит вызывающий позже»).
+    3.2. cmd/cterm/main.go: OnActiveChange использует focusTab; вызов
+         Focus(termWidget) сразу после SetContent удалён - фокус ставит
+         OnActiveChange при AttachTab, когда вкладка уже в дереве.
+
+4.  Регресс
+
+    4.1. cmd/cterm Test_FocusTab_OnlyWhenInCanvas (тег gui): при пустой
+         канве focusTab возвращает false (и фокус не выставляется);
+         после SetContent - true и канва сообщает, что фокусирован
+         именно терминал; nil-аргументы не паникуют.
+    4.2. Проверено под Xvfb: при старте cterm в журнале больше нет
+         «Failed to focus» (0 вхождений в cterm-fixed4.log), ввод в
+         терминал работает.
+
+5.  Остаточные ограничения
+
+    5.1. Проверяется возврат helper'а, а не отсутствие записи в журнале
+         Fyne: перехват журнала в тестах не настроен. Косвенное
+         подтверждение - e2e-прогон под Xvfb.
+
+// EOF: "0055.focus-before-setcontent.txt"

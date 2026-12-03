@@ -1,0 +1,56 @@
+0131. ClearTERM «не стартует» из меню ОС: запуск уходит в invoker/booster
+
+Дата находки: 2026-11-22
+Статус: исправлен 2026-11-22 (ждёт подтверждения на устройстве)
+Источник: BUGS.txt: «почему ClearTERM не стартует на планшете NS220»
+Тесты: cmd/cterm Test_DeployDesktop (ключи no-invoker/sailjail),
+e2e на устройстве (запуск из меню ОС, журнал лаунчера).
+
+Симптом
+-------
+Нажатие значка ClearTERM в меню приложений NS220: окно не появляется
+(«не стартует»). Иногда — появляется через 30-60 с. В `ps` копятся
+`/usr/bin/invoker ... /usr/bin/cterm-launcher --mobile --mobile-fullscreen`
+в состоянии `poll`, окно не создаётся. Запуск из ssh (тот же
+`/usr/bin/cterm-launcher`, в т.ч. с `env -i`) работает за ~1 с.
+
+Причина
+-------
+В `cterm/deploy/cterm.desktop` не было ключа
+`X-Nemo-Application-Type=no-invoker`. Lipstick на Aurora по умолчанию
+оборачивает запуск в `invoker` (mapplauncherd/booster) — это протокол для
+Qt/Silica-приложений. ClearTERM — обычный ELF (через скрипт-лаунчер), в
+booster-протоколе не участвует, поэтому invoker ждёт подтверждения от
+booster, которого не будет: запуск висит, а каждый значок-тап оставляет
+ещё один висящий invoker. Тот же дефект уже был у демо-приложения проекта
+(`aurora-hello-ns220`, B035) и решён именно этим ключом.
+
+Второй фактор: sailjail по умолчанию закрывает `/run/display`
+(Wayland-сокет) и `/dev/mali0` (GPU) — окно не создаётся (B029).
+
+Исправление
+-----------
+`cterm/deploy/cterm.desktop`:
+- `X-Nemo-Application-Type=no-invoker` — lipstick запускает лаунчер
+  напрямую, без invoker/booster;
+- `X-Nemo-Single-Instance=no` — несколько окон cterm допустимы;
+- `[X-Sailjail] Sandboxing=Disabled` — Wayland-сокет и GPU доступны.
+
+Регресс
+-------
+`Test_DeployDesktop` (cmd/cterm/deploy_test.go): .desktop обязан содержать
+`X-Nemo-Application-Type=no-invoker`, `X-Nemo-Single-Instance=no`,
+`[X-Sailjail]` и `Sandboxing=Disabled` (до фикса падал). Проверка на
+устройстве: после переустановки RPM значок из меню ОС запускает окно без
+висящих invoker (журнал `~/.local/state/cterm/launcher.log`: `start:` и
+`mobile window` в одну секунду).
+
+Происхождение
+-------------
+Ключ отсутствовал с момента появления `cterm/deploy/cterm.desktop`
+(задача упаковки Aurora, CORE-0131/план 07-AURORA) — дефект не регресс
+последних правок: лаунчер и .desktop добавлены в этой же серии, а
+проверка на устройстве запускалась из ssh, минуя lipstick/invoker.
+Проверено: `git log --follow -- cterm/deploy/cterm.desktop`.
+
+// EOF: "0131.start-from-icon-hangs-invoker.txt"

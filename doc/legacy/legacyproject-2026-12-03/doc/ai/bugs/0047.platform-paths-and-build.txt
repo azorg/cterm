@@ -1,0 +1,65 @@
+Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0047
+cterm/doc/ai/bugs/0047.platform-paths-and-build.txt             Дата: 2026.11.18
+Автор: AI-ассистент (pi)                     Статус: исправлен 2026.11.18
+Тема: пути конфигурации/состояния были только XDG, а pkg/fyneterm не
+      собирался под Windows/macOS
+
+1. Симптом
+
+    1.1. Пользователь: «начнём модифицировать код для работы в
+         Windows/MacOS. В Windows точно другие пути для сохранения
+         конфига/состояния».
+    1.2. Проверка: `GOOS=windows go build ./pkg/fyneterm/` падал с
+         «undefined: WindowState»; пути конфигурации, состояния и тем
+         всегда строились от ~/.config и ~/.local/state.
+
+2. Причина
+
+    2.1. Тип `WindowState` был объявлен в `x11_linux.go`, а заглушка
+         `x11_other.go` (сборка для !linux) его использует - вне Linux
+         пакет не компилировался.
+    2.2. `DefaultConfigPath`, `ConfigDirs`, `StatePath` и `defaultThemeDir`
+         знали только XDG и /etc/cterm: на Windows это давало
+         `C:\Users\...\.config\cterm`, на macOS - `~/.config` вместо
+         `~/Library/Application Support`.
+    2.3. `cterm/state_test.go` использовал `syscall.Mkfifo`, которого нет
+         на Windows (`GOOS=windows go vet ./cterm` ломался).
+
+3. Исправление
+
+    3.1. `pkg/fyneterm/window_state.go`: тип `WindowState` вынесен в
+         нейтральный файл; пакет снова собирается под Windows/FreeBSD.
+    3.2. `cterm/paths.go`: каталоги по платформе -
+           Linux/BSD: $XDG_CONFIG_HOME/cterm (иначе ~/.config/cterm),
+                      $XDG_STATE_HOME/cterm (иначе ~/.local/state/cterm),
+                      каталоги поиска: XDG_CONFIG_DIRS и /etc/cterm;
+           Windows:   %APPDATA%\cterm (os.UserConfigDir) для конфигурации
+                      и тем, %LOCALAPPDATA%\cterm (os.UserCacheDir) для
+                      состояния окна;
+           macOS:     ~/Library/Application Support/cterm (конфигурация,
+                      темы и состояние).
+         Явные CTERM_CONFIG/CTERM_STATE и XDG_* остаются высшим
+         приоритетом (скрипты и тесты работают как раньше).
+    3.3. FIFO-тест состояния перенесён в `state_fifo_linux_test.go`
+         (//go:build linux).
+
+4. Регресс
+
+    4.1. `cterm Test_Paths_Platform`: переменные окружения важнее платформы;
+         каталог конфигурации заканчивается именем приложения, темы - в
+         <config>/themes; на Linux - /etc/cterm в поиске, состояние в
+         ~/.local/state (или XDG_STATE_HOME), на macOS - Application
+         Support, на Windows - AppData.
+    4.2. Кросс-сборка: `GOOS=windows CGO_ENABLED=0 go build ./cterm/
+         ./pkg/fyneterm/ ./pkg/vt/ ./pkg/proc/` и `GOOS=freebsd ...` -
+         OK; `GOOS=windows go vet ./cterm/` - чисто.
+
+5. Остаточные ограничения
+
+    5.1. GUI-приложение (`cmd/cterm -tags gui`) на Windows/macOS требует
+         cgo и OpenGL (Fyne): кросс-сборка с этой машины невозможна,
+         нужна сборка на целевой ОС (см. doc/BUILD-COMPAT.md).
+    5.2. ConPTY (Windows) не реализован - сеанс не открывается (SPEC X3).
+    5.3. Позиция окна, подложка, PRIMARY - Linux/X11 (заглушки).
+
+// EOF: "0047.platform-paths-and-build.txt"

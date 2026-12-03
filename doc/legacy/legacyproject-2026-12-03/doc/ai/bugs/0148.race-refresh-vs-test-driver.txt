@@ -1,0 +1,82 @@
+Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0148
+cterm/doc/ai/bugs/0148.race-refresh-vs-test-driver.txt        Дата: 2026.11.23
+Автор: AI-ассистент (pi)                             Статус: открыт
+Тема: `go test -race ./pkg/fyneterm/` красный: гонка между отложенным
+      Refresh терминала (fyne.Do из горутины) и Refresh из тестового
+      драйвера Fyne (Test_Tabs_BarMenuButton, Test_Tiles_AddPane)
+
+1. Симптом
+
+    1.1. Найден при прогоне гонок после бага 0146:
+         `GODEBUG=asyncpreemptoff=1 go test -race -count=1 ./pkg/fyneterm/`
+         стабильно (3 прогона из 3) падает на двух тестах:
+             --- FAIL: Test_Tabs_BarMenuButton
+             --- FAIL: Test_Tiles_AddPane
+         с `WARNING: DATA RACE` (несколько предупреждений на тест).
+    1.2. Воспроизводимость НЕ связана с правками бага 0146: тот же прогон
+         в worktree на коммите 557eff6b (до изменений 0146/0147) даёт те
+         же падения. Это существовавший дефект, а не регресс.
+
+1.3. Тот же класс дефекта (иная пара тестов) зафиксирован в общем
+     реестре: doc/ai/bugs/0191.fyneterm-tabs-test-race.txt (2026.11.25,
+     Test_ModeSwitch_NoFalseHistory). Первопричина ОДНА — тестовый
+     драйвер Fyne выполняет fyne.Do на вызывающей горутине; отчёты
+     закрывать вместе.
+
+2. Причина
+
+    2.1. Гонка идёт по полям `widget.BaseWidget` (fyne/widget/widget.go:125,
+         `Refresh`):
+         - горутина 35: `Terminal.scheduleRefreshIn.func1` →
+           `fyne.Do(func(){ ... t.refreshMu.Lock(); t.Refresh() ... })`
+           (pkg/fyneterm/widget.go:1330-1338), запущена из
+           `NewTerminal.func1` → `vt.Terminal.drain` → `Resize`;
+         - горутина 25 (тест): `Test_Tabs_BarMenuButton` →
+           `Tabs.NewTab` → `Tabs.Select` → `fyne.Container.Refresh`
+           (pkg/fyneterm/tabs.go:557).
+    2.2. В РЕАЛЬНОМ драйвере Fyne `fyne.Do` ставит функцию в очередь
+         главного цикла, и запись в BaseWidget сериализуется. В ТЕСТОВОМ
+         драйвере (`fyne.io/fyne/v2/test/driver.go:55`,
+         `DoFromGoroutine`) функция выполняется ПРЯМО В ВЫЗЫВАЮЩЕЙ
+         горутине, поэтому `t.Refresh()` идёт параллельно с Refresh из
+         тела теста и race detector видит гонку. То есть под продовым
+         драйвером это, скорее всего, не проявляется, но нормативный
+         прогон `-race` для пакета красный и перестаёт что-либо ловить.
+    2.3. Происхождение: отложенный Refresh введён для устранения
+         самодедлока (баг 0004: scheduleRefresh вызывался из Resize,
+         держащего refreshMu); коммит 967c634a (`scheduleRefreshIn`).
+         Правки багов 0146/0147 к этой гонке отношения не имеют (проверено
+         worktree на 557eff6b и `git blame`).
+
+3. Исправление
+
+    Не внесено (нужно решение по подходу, см. 5).
+
+4. Регресс
+
+    После исправления обязателен зелёный прогон
+    `GODEBUG=asyncpreemptoff=1 go test -race -count=1 ./pkg/fyneterm/`
+    (тесты Test_Tabs_BarMenuButton, Test_Tiles_AddPane как минимум).
+
+5. Остаточные ограничения / варианты
+
+    5.1. Вариант A (тесты): дождаться завершения отложенного refresh перед
+         вызовом Refresh/Select в тестах (хелпер waitRefresh на
+         `t.pending`), тогда гонки нет, продовый код не меняется.
+    5.2. Вариант B (код): не вызывать `t.Refresh()` из горутины вовсе -
+         планировать refresh через драйвер (`fyne.Do` уже есть) и не
+         обновлять BaseWidget из фоновых путей; проверить, что баг 0004
+         (самодедлок) не возвращается.
+    5.3. Вариант C (стратегический): миграция на модель потоков fyne.Do
+         целиком (Fyne 2.8 уже предупреждает в журнале «application has not
+         been migrated to the fyne.Do threading model»); см. общий аудит
+         Fyne-потоков.
+
+Пакеты
+------
+    pkg/fyneterm - widget.go (scheduleRefreshIn/refreshMu), tabs.go
+        (Tabs.Select - потребитель Refresh); правок нет.
+    cmd/cterm - без правок (гонка не воспроизводится в GUI-прогоне).
+    Тесты: pkg/fyneterm/tabs_test.go:394, tiles_test.go.
+
+// EOF: "0148.race-refresh-vs-test-driver.txt"

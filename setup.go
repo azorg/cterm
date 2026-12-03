@@ -13,9 +13,9 @@ import (
 
 	"github.com/azorg/cterm/pkg/flagoptional"
 	"github.com/azorg/cterm/pkg/fyneterm"
-	"github.com/azorg/cterm/pkg/version"
 	"github.com/azorg/cterm/pkg/vt"
 	"github.com/azorg/cterm/pkg/yconf"
+	"github.com/azorg/cterm/version"
 	"github.com/azorg/xlog"
 )
 

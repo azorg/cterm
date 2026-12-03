@@ -124,11 +124,11 @@
 
 Единственный источник номера версии — `VERSION.txt` (одна строка вида
 `0.0.2`). В коде номер НЕ дублируется: Makefile читает файл и подставляет
-его линкером (`-X github.com/azorg/cterm/pkg/version.Version`), тот же
+его линкером (`-X github.com/azorg/cterm/version.Version`), тот же
 файл берут `scripts/build-cterm.sh`, `aurora/rpm/*`, упаковка и стенды.
 Печатают версию `cterm --version` и строка сборки в справке F1
-(`pkg/version`); при сборке в обход make/скриптов (`go build`) номер —
-`pkg/version.DEFAULT_VERSION` (0.0.0), это нормально.
+(`version`); при сборке в обход make/скриптов (`go build`) номер —
+`version.DEFAULT_VERSION` (0.0.0), это нормально.
 
 Порядок выпуска (тег ставится только по явному запросу Автора):
 

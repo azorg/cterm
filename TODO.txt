@@ -401,3 +401,15 @@ TODO.txt                                         Дата: 2026.12.01
              Отчёт: doc/ai/bugs/0010.flaky-frame-scroll.txt.
              Пакеты: pkg/fyneterm - frame_test.go, widget_test.go.
 
+[x] CT-0036  Перенести pkg/version в корневой пакет version
+             Сделано 2026.12.03 (план 0006, SPEC 16.15): каталог
+             pkg/version -> version, импорт github.com/azorg/cterm/version
+             (setup.go, setup_test.go, cmd/cterm/help.go, help_test.go);
+             Makefile (LDFLAGS -X, DOC_PKGS, CROSS_NOCGO_PKGS),
+             scripts/build-cterm.sh, scripts/build-docs.sh; README.md
+             (удалён дубль pkg/version), SPEC 1.3 (заодно internal/genconf|
+             confdoc -> pkg/*), AGENTS.md; README пакета и индекс
+             пересобраны. Код и API не менялись.
+             Пакеты: version (бывший pkg/version), cterm, cmd/cterm;
+             документация - README.md, SPEC.txt, AGENTS.md, doc/ai/plans.
+

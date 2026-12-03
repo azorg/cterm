@@ -1,7 +1,7 @@
 # Makefile для cterm - эмулятора терминала на Go/Fyne.
 #
 # Цели: make help. Сборка бинарника - только в bin/.
-# Версия и git hash попадают в бинарь (пакет version) через -ldflags.
+# Версия и git hash попадают в бинарь (корневой пакет version) через -ldflags.
 
 # Вывод make и вспомогательных утилит - английский: сообщения самого make,
 # go tool и pandoc локализуются по LC_MESSAGES, поэтому фиксируем C.
@@ -26,16 +26,16 @@ GOMARKDOC ?= $(shell command -v gomarkdoc 2>/dev/null || echo $(HOME)/go/bin/gom
 MANUAL_OUT ?= doc/manual/dist
 
 LDFLAGS := -s -w \
-	-X $(PRJ)/pkg/version.Version=$(VERSION)
+	-X $(PRJ)/version.Version=$(VERSION)
 ifneq ($(GIT_HASH),)
-LDFLAGS += -X $(PRJ)/pkg/version.GitHash=$(GIT_HASH)
+LDFLAGS += -X $(PRJ)/version.GitHash=$(GIT_HASH)
 endif
 ifneq ($(BUILD_TIME),)
-LDFLAGS += -X $(PRJ)/pkg/version.BuildTime=$(BUILD_TIME)
+LDFLAGS += -X $(PRJ)/version.BuildTime=$(BUILD_TIME)
 endif
 
 # Пакеты, для которых генерируются README (go doc/gomarkdoc).
-DOC_PKGS := ./cmd/cterm ./manual ./pkg/version \
+DOC_PKGS := ./cmd/cterm ./manual ./version \
 	./pkg/confdoc ./pkg/genconf \
 	./pkg/atomicwrite ./pkg/duration ./pkg/expandhome ./pkg/flagoptional \
 	./pkg/fynelayout ./pkg/fynelog ./pkg/fynemd ./pkg/fyneosk ./pkg/fyneterm \
@@ -101,7 +101,7 @@ arch:
 # darwin без cgo - только пакеты без Fyne (GUI на macOS требует cgo+SDK).
 # Полноценная GUI-сборка под Windows требует cgo/mingw (+ConPTY), под
 # macOS - SDK; это проверяется на стендах (CT-0013).
-CROSS_NOCGO_PKGS = ./pkg/vt ./pkg/version ./pkg/confdoc ./pkg/genconf \
+CROSS_NOCGO_PKGS = ./pkg/vt ./version ./pkg/confdoc ./pkg/genconf \
 	./pkg/yconf ./pkg/duration ./pkg/atomicwrite ./pkg/expandhome \
 	./pkg/flagoptional ./pkg/proc ./pkg/tabtitle ./manual
 

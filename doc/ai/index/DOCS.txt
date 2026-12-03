@@ -1,14 +1,14 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: b4f3cfb, built: 2026.12.03 16:08
+# commit: 13b79ab, built: 2026.12.03 16:25
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
 FEATURES.md                                                     222  cterm — эмулятор терминала на Go и Fyne
-README.md                                                       160  cterm
+README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        603  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        393  cterm                                            ПОРЯДОК РАБОТ
+SPEC.txt                                                        609  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        416  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.2
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -55,8 +55,9 @@ doc/ai/bugs/0006.glfw-notinitialized.txt                        120  Баг 0006
 doc/ai/bugs/0007.journal-row-overlap.txt                        110  Баг 0007. Строки формы журнала налезают друг на друга (cterm-demo)
 doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  160  Баг 0008. В терминале вместо символов появляются «?» / «??»
 doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009. Флейк TestKey_AutoRepeat (автоповтор OSK)
+doc/ai/bugs/0010.flaky-frame-scroll.txt                          99  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           125  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           129  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
@@ -64,7 +65,8 @@ doc/ai/plans/0002.plan-port.txt                                  69  План 00
 doc/ai/plans/0003.plan-port-final.txt                            96  План 0003. Перенос финальных правок cterm из проекта-предшественника
 doc/ai/plans/0004.plan-ci-green.txt                              79  План 0004. Довести CI GitHub Actions до зелёного
 doc/ai/plans/0005.plan-pane-focus-pointer.txt                   230  План 0005. Фокус плитки по указателю: настраиваемое поведение
-doc/ai/plans/PLANS-STATUS.txt                                    23  cterm                                            СТАТУС ПЛАНОВ
+doc/ai/plans/0006.plan-version-to-root.txt                      126  План 0006. Перенос пакета pkg/version в корень: version
+doc/ai/plans/PLANS-STATUS.txt                                    24  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
@@ -117,10 +119,10 @@ pkg/testify/require/README.md                                   156  require
 pkg/testify/require/README.txt                                   51  package require // import "github.com/azorg/cterm/pkg/testify/require"
 pkg/touchscroll/README.md                                       101  touchscroll
 pkg/touchscroll/README.txt                                       70  package touchscroll // import "github.com/azorg/cterm/pkg/touchscroll"
-pkg/version/README.md                                            69  version
-pkg/version/README.txt                                           46  package version // import "github.com/azorg/cterm/pkg/version"
 pkg/vt/README.md                                               1092  vt
 pkg/vt/README.txt                                               666  package vt // import "github.com/azorg/cterm/pkg/vt"
 pkg/yconf/README.md                                             379  yconf
 pkg/yconf/README.txt                                            274  package yconf // import "github.com/azorg/cterm/pkg/yconf"
 tools/yamldocs/USAGE.txt                                         83  yamldocs — комментарии ключей YAML из doc-комментариев Go-структур
+version/README.md                                                69  version
+version/README.txt                                               46  package version // import "github.com/azorg/cterm/version"

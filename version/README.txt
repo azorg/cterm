@@ -1,13 +1,13 @@
-package version // import "github.com/azorg/cterm/pkg/version"
+package version // import "github.com/azorg/cterm/version"
 
 Package version хранит версию сборки cterm.
 
 Значения Version, GitHash и BuildTime подставляются линкером при сборке (make
 build, scripts/build-cterm.sh):
 
-    -ldflags "-X github.com/azorg/cterm/pkg/version.Version=1.5.0 \
-              -X github.com/azorg/cterm/pkg/version.GitHash=abc1234 \
-              -X github.com/azorg/cterm/pkg/version.BuildTime=2026.12.01-16:00"
+    -ldflags "-X github.com/azorg/cterm/version.Version=1.5.0 \
+              -X github.com/azorg/cterm/version.GitHash=abc1234 \
+              -X github.com/azorg/cterm/version.BuildTime=2026.12.01-16:00"
 
 Без линкера версия остаётся DEFAULT_VERSION (0.0.0) - сборка при этом
 работоспособна, падений и завершений процесса из-за версии нет.

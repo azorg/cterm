@@ -12,8 +12,8 @@
 # По умолчанию: -o bin/cterm, теги gui.
 #
 # Версия и хэш сборки попадают в бинарник через -ldflags (пакет
-# github.com/azorg/cterm/version), поэтому `cterm -v` печатает VERSION.txt, git hash и
-# время сборки, а не 0.0.0.
+# github.com/azorg/cterm/version), поэтому `cterm -v` печатает VERSION.txt,
+# git hash и время сборки, а не 0.0.0.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -53,9 +53,9 @@ VER=$(cat "$ROOT/VERSION.txt" 2>/dev/null | tr -d '[:space:]')
 [ -n "$VER" ] || VER=0.0.0
 GIT_HASH=$(git rev-parse --short HEAD 2>/dev/null || true)
 BUILD_TIME=$(date '+%Y.%m.%d-%H:%M')
-LDFLAGS="-s -w -X github.com/azorg/cterm/pkg/version.Version=$VER"
-[ -n "$GIT_HASH" ] && LDFLAGS="$LDFLAGS -X github.com/azorg/cterm/pkg/version.GitHash=$GIT_HASH"
-[ -n "$BUILD_TIME" ] && LDFLAGS="$LDFLAGS -X github.com/azorg/cterm/pkg/version.BuildTime=$BUILD_TIME"
+LDFLAGS="-s -w -X github.com/azorg/cterm/version.Version=$VER"
+[ -n "$GIT_HASH" ] && LDFLAGS="$LDFLAGS -X github.com/azorg/cterm/version.GitHash=$GIT_HASH"
+[ -n "$BUILD_TIME" ] && LDFLAGS="$LDFLAGS -X github.com/azorg/cterm/version.BuildTime=$BUILD_TIME"
 
 CGO_ENABLED=1 go build -modfile="$MOD" -tags "$TAGS" \
 	-ldflags "$LDFLAGS" -o "$OUT" ./cmd/cterm "$@"

@@ -26,7 +26,7 @@ GOMARKDOC=${GOMARKDOC:-$(command -v gomarkdoc 2>/dev/null || echo "$HOME/go/bin/
 
 # DOC_PKGS по умолчанию (Makefile передаёт свой список аргументами).
 DOC_PKGS="
-./cmd/cterm ./manual ./pkg/version
+./cmd/cterm ./manual ./version
 ./pkg/confdoc ./pkg/genconf
 ./pkg/atomicwrite ./pkg/duration ./pkg/expandhome ./pkg/flagoptional
 ./pkg/fynelayout ./pkg/fynelog ./pkg/fynemd ./pkg/fyneosk ./pkg/fyneterm

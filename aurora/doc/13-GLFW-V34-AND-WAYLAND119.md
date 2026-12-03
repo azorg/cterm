@@ -84,7 +84,7 @@ wayland-scanner private-code  /tmp/wayland-1.22.xml $INC/wayland-client-protocol
 ## 13.4 Сборка cterm (итог)
 
 ```sh
-cd /home/user/clear-ssh
+cd /home/user/work/cterm
 export PATH=/home/opt/go127/bin:$PATH                 # Go 1.27.4 (требование cterm)
 export GOPATH=/home/opt/gopath127 GOMODCACHE=$GOPATH/pkg/mod GOCACHE=/home/opt/gocache127
 export PKG_CONFIG_PATH=/home/opt/pc:/home/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig

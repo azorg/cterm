@@ -59,7 +59,8 @@ COVER_HTML := test-cover.html
 
 .PHONY: help all check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
-	test-confdocs doc manual man aurora clean distclean
+	test-confdocs doc manual man aurora clean distclean \
+	aurora-rpm aurora-rpm-install aurora-install-rpm test-aurora
 
 help:
 	@echo "cterm $(VERSION) - targets:"
@@ -87,6 +88,9 @@ help:
 	@echo "  make install       - install $(BIN) into $(DESTDIR)$(PREFIX) (build first; sudo only for the install)"
 	@echo "  make uninstall     - remove installed files"
 	@echo "  make aurora        - build for Aurora OS (requires the stand: aurora/env.sh)"
+	@echo "  make aurora-rpm    - build cterm RPM on the tablet (ssh/rsync; dist/)"
+	@echo "  make aurora-rpm-install - install the newest dist/*.rpm on the tablet"
+	@echo "  make test-aurora   - Aurora build/rollout scripts contract tests (no tablet)"
 	@echo "  make clean         - build and coverage artifacts"
 
 # all - сборка приложения (цель по умолчанию).
@@ -128,7 +132,7 @@ cross:
 # ci - то, что должен проходить каждый коммит (локально и в CI):
 # сборка, vet, страж зависимостей, тесты и GUI-тесты.
 # GUI-тесты требуют дисплея: в CI - через xvfb-run (см. .github/workflows).
-ci: build build-gui vet arch test test-gui
+ci: build build-gui vet arch test test-gui test-aurora
 
 build-gui:
 	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
@@ -278,6 +282,23 @@ aurora:
 		exit 1; \
 	fi
 	cd aurora && ./build.sh -o "$(CURDIR)/$(BIN)" "$(CURDIR)/cmd/cterm"
+
+# aurora-rpm - собрать RPM на планшете (NS220): исходники передаются по rsync,
+# сборка и rpmbuild — на устройстве (стенд /home/opt), готовый RPM — в dist/.
+# Переменные: AURORA_HOST, AURORA_PASS, AURORA_DIR, AURORA_VER, AURORA_SYNC.
+aurora-rpm:
+	aurora/rpm/aurora-rpm.sh build $(AURORA_VER)
+
+# aurora-rpm-install - установить RPM на планшет: аргумент AURORA_RPM (путь),
+# иначе — самый свежий dist/cterm-*.rpm. AURORA_RESTART=1 — перезапустить.
+aurora-rpm-install aurora-install-rpm:
+	aurora/rpm/aurora-rpm.sh install $(AURORA_RPM)
+
+# test-aurora - контрактные тесты сборочно-установочных скриптов Aurora
+# (планшет не нужен: ssh/scp/rsync подменяются заглушками).
+test-aurora:
+	aurora/rpm/aurora-rpm_test.sh
+	aurora/rpm/cterm-launcher_test.sh
 
 clean:
 	rm -rf bin $(MANUAL_OUT)

@@ -14,9 +14,9 @@
 # Переменные (можно задать в окружении или в make):
 #   AURORA_HOST   root@192.168.2.15   адрес планшета (RNDIS или Wi-Fi)
 #   AURORA_PASS   1234                пароль (для sshpass; пусто - ключи)
-#   AURORA_DIR    /home/user/clear-ssh каталог репозитория на планшете
+#   AURORA_DIR    /home/user/work/cterm каталог репозитория на планшете
 #   AURORA_SYNC   1                   1 - передать исходники перед сборкой
-#   AURORA_VER    0.0.21              версия RPM (по умолчанию VERSION.txt)
+#   AURORA_VER    0.0.3               версия RPM (по умолчанию VERSION.txt)
 #   AURORA_RESTART 0                  1 - перезапустить приложение после установки
 #
 # Использование:
@@ -24,12 +24,15 @@
 #   aurora-rpm.sh install [путь-к-rpm]
 set -eu
 
+# Корень РЕПОЗИТОРИЯ cterm: aurora/rpm -> aurora -> корень. Именно здесь
+# лежат deploy/, doc/man/, VERSION.txt и go.mod (репозиторий самостоятельный,
+# cterm больше не живёт внутри clear-ssh).
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../.." && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
 
 HOST=${AURORA_HOST:-root@192.168.2.15}
 PASS=${AURORA_PASS-1234}
-DIR=${AURORA_DIR:-/home/user/clear-ssh}
+DIR=${AURORA_DIR:-/home/user/work/cterm}
 VER=${AURORA_VER:-$(cat "$ROOT/VERSION.txt" 2>/dev/null || echo 0.0.0)}
 VER=$(echo "$VER" | tr -d '[:space:]')
 SYNC=${AURORA_SYNC:-1}
@@ -78,11 +81,15 @@ sync_sources() {
 		exit 1
 	}
 	log "передаю исходники на $HOST:$DIR"
-	cd "$ROOT"
+	# Передаём дерево целиком (список каталогов быстро устаревает: раньше
+	# здесь были пути clear-ssh — cmd cterm forked internal pkg provider
+	# version, и на самостоятельном репозитории rsync падал). Исключаем
+	# только артефакты: .git, bin, dist, out, отчёты покрытия и собранный
+	# в корне бинарник cterm.
 	rsync_run --exclude '.git' --exclude 'bin' --exclude 'dist' \
-		--exclude 'aurora/rpm/out' --exclude 'android' \
-		cmd cterm forked internal pkg provider scripts patches version \
-		doc/man go.mod go.sum VERSION.txt "$HOST:$DIR/" ||
+		--exclude 'aurora/rpm/out' --exclude '/cterm' \
+		--exclude 'test-cover.*' --exclude '*.out' \
+		"$ROOT/" "$HOST:$DIR/" ||
 		{ log "rsync не удался (проверьте AURORA_HOST/AURORA_PASS)"; exit 1; }
 }
 

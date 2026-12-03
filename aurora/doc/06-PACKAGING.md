@@ -136,14 +136,22 @@ fyne-aurora-run ./app
 
 ## 6.8 RPM самого cterm (для тестов на планшете)
 
-Готовые цели Makefile (каталог `cterm`), работают с подключённым планшетом
-(USB-RNDIS `root@192.168.2.15` или Wi-Fi):
+Готовые цели Makefile (корень репозитория `cterm`), работают с подключённым
+планшетом (USB-RNDIS `root@192.168.2.15` или Wi-Fi):
 
 ```bash
-make -C cterm aurora-rpm            # сборка RPM НА ПЛАНШЕТЕ -> ../dist/
-make -C cterm aurora-rpm-install    # установка RPM из ../dist/ на планшет
-make -C cterm aurora-install-rpm    # то же (синоним)
+make aurora-rpm                  # сборка RPM НА ПЛАНШЕТЕ -> dist/
+make aurora-rpm-install          # установка свежего dist/*.rpm на планшет
+make aurora-install-rpm          # то же (синоним)
+make AURORA_VER=0.0.4 aurora-rpm # явная версия пакета
+make test-aurora                 # контрактные тесты скриптов (без планшета)
 ```
+
+Переменные окружения: `AURORA_HOST` (по умолчанию `root@192.168.2.15`),
+`AURORA_PASS` (`1234`), `AURORA_DIR` (каталог сборки на планшете,
+`/home/user/work/cterm`), `AURORA_SYNC`, `AURORA_VER`, `AURORA_RESTART`.
+Корень репозитория скрипты вычисляют сами (`aurora/rpm` -> `aurora` -> корень):
+оттуда берутся `deploy/`, `doc/man/`, `go.mod`, `VERSION.txt`.
 
 Что делает `aurora/rpm/aurora-rpm.sh` (его вызывают цели):
 
@@ -178,7 +186,7 @@ rpmbuild):
 
 ```bash
 # на планшете: собрать cterm (см. 04-BUILD-RUN), затем
-cd /home/user/clear-ssh
+cd /home/user/work/cterm
 sh aurora/rpm/build-rpm.sh bin/cterm          # -> aurora/rpm/out/
 ```
 

@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: f4cd04a, built: 2026.12.03 20:34
+# commit: dc80a2f, built: 2026.12.03 23:05
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -14,9 +14,9 @@ aurora/doc/00-INDEX.md                                           69  Aurora: и�
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
 aurora/doc/02-GLFW-PATCH.md                                     181  02. Патч GLFW: fallback на wl_shell
 aurora/doc/03-TOOLCHAIN.md                                      144  03. Установка окружения на планшете
-aurora/doc/04-BUILD-RUN.md                                      203  04. Сборка и запуск Fyne-приложения
+aurora/doc/04-BUILD-RUN.md                                      205  04. Сборка и запуск Fyne-приложения
 aurora/doc/05-TROUBLESHOOTING.md                                 74  05. Диагностика (troubleshooting)
-aurora/doc/06-PACKAGING.md                                      203  06. Упаковка: RPM `aurora-fyne-runtime`
+aurora/doc/06-PACKAGING.md                                      211  06. Упаковка: RPM `aurora-fyne-runtime`
 aurora/doc/07-ROADMAP.md                                        104  07. Дорожная карта: tray, ввод, GPU, автоматизация
 aurora/doc/08-DEVICE-FACTS.md                                   294  08. Факты об устройстве (MVK-2020 / Aurora)
 aurora/doc/09-TOUCH-AND-KEYBOARD.md                             121  09. Тач-ввод и клавиатура (результаты замеров)
@@ -59,6 +59,7 @@ doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009
 doc/ai/bugs/0010.flaky-frame-scroll.txt                         107  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
 doc/ai/bugs/0011.settings-resets-ui-scale.txt                    69  Баг 0011. Смена типа звонка сбрасывает масштаб UI и кегль шрифта
 doc/ai/bugs/0012.startup-notify-busy-cursor.txt                 124  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
+doc/ai/bugs/0013.aurora-rpm-root.txt                            139  cterm                                            БАГ-ОТЧЁТ 0013
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
 doc/ai/index/DOCS.txt                                           133  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)

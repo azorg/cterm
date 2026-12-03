@@ -1,0 +1,139 @@
+cterm                                            БАГ-ОТЧЁТ 0013
+doc/ai/bugs/0013.aurora-rpm-root.txt             Дата: 2026.12.03
+Автор: AI-ассистент (pi)                          Статус: ЗАКРЫТ
+
+1.  Проявление
+
+    Сборка RPM для Aurora через готовые цели не работает в самостоятельном
+    репозитории cterm:
+
+        $ make aurora-rpm
+        == передаю исходники на root@192.168.2.15:/home/user/work/cterm
+        rsync: [sender] link_stat ".../work/cmd" failed: No such file or directory
+        ... (forked, internal, pkg, provider, scripts, patches, version, doc,
+             go.mod, go.sum, VERSION.txt — все отсутствуют)
+        == rsync не удался
+
+    То же для RPM-скрипта напрямую (после ручной передачи исходников):
+
+        $ sh aurora/rpm/build-rpm.sh bin/cterm 0.0.3
+        предупреждение: бинарник не ARM ...
+        install: не удалось выполнить stat для
+                 '/home/user/work/deploy/cterm.desktop':
+                 Нет такого файла или каталога
+
+    Ожидалось: исходники передаются, RPM собирается в
+    `<репозиторий>/dist/`.
+
+    Дополнительно `make aurora` (сборка бинарника для стенда) падала на
+    CGO-компиляции GLFW:
+
+        xdg-shell-client-protocol.h: error: 'WL_MARSHAL_FLAG_DESTROY'
+        undeclared (first use in this function)
+
+    Причина второго — в `aurora/build.sh` подмена `replace` делалась только
+    для `github.com/go-gl/glfw/v3.3/glfw`, а Fyne 2.8 использует v3.4.
+
+2.  Первопричина и «Происхождение»
+
+    Оба скрипта (`aurora/rpm/aurora-rpm.sh`, `aurora/rpm/build-rpm.sh`)
+    вычисляют корень как `ROOT=$(cd "$HERE/../../.." && pwd)`, т.е. на
+    уровень ВЫШЕ каталога, в котором лежат `deploy/`, `doc/man/`,
+    `go.mod`, `VERSION.txt`. Это верно для прежней раскладки, когда
+    cterm жил внутри clear-ssh (`clear-ssh/cterm/aurora/rpm` -> корень
+    `clear-ssh`), и стало неверным после выделения cterm в
+    самостоятельный репозиторий (`cterm/aurora/rpm` -> корень `cterm`).
+
+    Список передачи в `sync_sources` тоже остался от прежней раскладки:
+    `cmd cterm forked internal pkg provider scripts patches version doc/man
+    go.mod go.sum VERSION.txt` — каталогов `cterm/`, `forked/`, `provider/`
+    в репозитории cterm нет, rsync завершается ошибкой (код 23).
+
+    Происхождение по git:
+      - `git log --oneline -- aurora/rpm/aurora-rpm.sh aurora/rpm/build-rpm.sh`
+        — скрипты внесены, когда cterm был подкаталогом clear-ssh
+        (см. aurora/doc/06-PACKAGING.md, разделы 6.8 и примеры
+        `make -C cterm aurora-rpm`);
+      - `git log -S 'HERE/../../..' -- aurora/rpm/` — правка ROOT не
+        выполнялась при переносе в самостоятельный репозиторий
+        (пропущенный шаг миграции, а не регресс кода cterm);
+      - `git log -S 'glfw/v3.3/glfw' -- aurora/build.sh` — подмена GLFW
+        написана под Fyne 2.4 (v3.3); после перехода на Fyne 2.8 (GLFW v3.4)
+        не обновлена.
+    В установленном на планшете RPM (cterm-0.0.24) дефект не проявлялся:
+    сборка велась вручную по разделу 6.8 с текущим каталогом.
+
+3.  Пакеты
+
+    cterm (корень репозитория), инструменты Aurora — правки только в
+    сборочных скриптах и Makefile, Go-код приложения не меняется:
+      - `aurora/rpm/aurora-rpm.sh` — `ROOT`, `AURORA_DIR`, `sync_sources`;
+      - `aurora/rpm/build-rpm.sh` — `ROOT`;
+      - `aurora/build.sh` — подмена GLFW v3.3 и v3.4;
+      - `Makefile` — цели `aurora-rpm`, `aurora-rpm-install`
+        (`aurora-install-rpm`), `test-aurora`, справка, `.PHONY`;
+      - `aurora/rpm/aurora-rpm_test.sh` — регресс-тесты;
+      - `aurora/doc/06-PACKAGING.md`, `04-BUILD-RUN.md`,
+        `13-GLFW-V34-AND-WAYLAND119.md` — пути и переменные;
+      - `.gitignore` — `/dist/`, `/aurora/rpm/out/` (артефакты RPM).
+
+4.  Исправление
+
+    Причина, а не симптом:
+      - `ROOT` = корень репозитория cterm: `$(cd "$HERE/../.." && pwd)`
+        в обоих скриптах (комментарий: откуда берутся deploy/, doc/man/,
+        VERSION.txt);
+      - `AURORA_DIR` по умолчанию `/home/user/work/cterm`;
+      - `sync_sources` передаёт дерево репозитория целиком
+        (`"$ROOT/"` -> `"$HOST:$DIR/"`) с исключениями артефактов
+        (`.git`, `bin`, `dist`, `aurora/rpm/out`, `/cterm`,
+        `test-cover.*`, `*.out`) — список каталогов больше не устаревает;
+      - `aurora/build.sh` подменяет патченный модуль стенда для той версии
+        GLFW, которая есть в `go.mod`: v3.4 (Fyne 2.8) -> `AURORA_GLFW34`,
+        v3.3 -> `AURORA_GLFW`;
+      - в Makefile добавлены цели, на которые ссылались заголовки скриптов
+        (`make aurora-rpm`, `make aurora-rpm-install`), и `test-aurora`.
+
+    Симптомы (ручная передача, ручной ROOT) не маскировались.
+
+5.  Регресс-тест
+
+    `aurora/rpm/aurora-rpm_test.sh` (запуск: `make test-aurora`), новые
+    проверки:
+      - "sync: передаётся дерево репозитория, а не пути clear-ssh" —
+        rsync вызывается с корнем репозитория, есть `--exclude .git`,
+        нет путей `forked`/`provider`/`clear-ssh`;
+      - "build.sh: патченный GLFW v3.4 (Fyne 2.8)" — в `aurora/build.sh`
+        есть подмена `glfw/v3.4`;
+      - "build-rpm.sh: ROOT = корень репозитория" — раскладка репозитория
+        копируется во временный каталог, заглушка `rpmbuild` записывает
+        состав пакета; проверяется, что в него попали
+        `usr/bin/cterm`, `usr/bin/cterm-launcher`,
+        `usr/share/applications/cterm.desktop`, иконки svg/png, и что RPM
+        скопирован в `aurora/rpm/out`.
+
+    Падает ДО фикса (проверено запуском нового теста на скриптах из HEAD):
+        FAIL: build-rpm.sh завершился с ошибкой (ROOT/файлы)
+        FAIL: в RPM не попал ./usr/bin/cterm (ROOT мимо репозитория?)
+    Проходит ПОСЛЕ фикса: `OK: цели aurora-rpm/aurora-rpm-install
+    соблюдают контракт`.
+
+6.  Проверки
+
+    - `make test-aurora` -> OK (оба скрипта: aurora-rpm_test.sh,
+      cterm-launcher_test.sh);
+    - end-to-end на реальном планшете (Aurora 4.0.2.340, armv7l,
+      USB-RNDIS root@192.168.2.15):
+        `make aurora-rpm`  -> rsync + сборка на стенде (/home/opt/go127,
+          GLFW v3.4 патченный, Fyne KeepFocusOnTap), RPM
+          cterm-0.0.3-1.armv7hl.rpm забран в `dist/` (1m06s);
+        `make aurora-rpm-install` -> `rpm -q cterm` = 0.0.3-1.armv7hl,
+          `cterm --version` = 0.0.3 dc80a2f; запуск от `user`:
+          окно создано, `terminal session started`, экранная клавиатура.
+
+7.  Статус
+
+    ЗАКРЫТ. Go-код и поведение приложения не менялись; правки — в
+    сборочных скриптах, Makefile и документации.
+
+EOF: "0013.aurora-rpm-root.txt"

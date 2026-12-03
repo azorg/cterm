@@ -19,6 +19,9 @@
 set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
+# Корень репозитория cterm: aurora/rpm -> aurora -> корень (deploy/, doc/man,
+# VERSION.txt). Отсюда берутся файлы для проверок ниже.
+ROOT=$(cd "$HERE/../.." && pwd)
 SCRIPT="$HERE/aurora-rpm.sh"
 [ -f "$SCRIPT" ] || {
 	echo "skip: нет $SCRIPT"
@@ -76,9 +79,11 @@ fail() {
 }
 
 run() { # run <команда...> — с подменёнными ssh/scp/rsync и окружением
-	PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" \
+	# cd "$tmp": заглушка scp создаёт каталоги по пути назначения
+	# (fake@tablet:/remote/), в корне репозитория им делать нечего.
+	( cd "$tmp" && PATH="$tmp/bin:$PATH" CALLS="$tmp/calls" \
 		AURORA_HOST=fake@tablet AURORA_PASS= AURORA_DIR=/remote \
-		AURORA_VER=9.9.9 AURORA_DIST="$tmp/dist" "$@"
+		AURORA_VER=9.9.9 AURORA_DIST="$tmp/dist" "$@" )
 }
 
 echo "== build: контракт сборки на планшете и доставка в dist/"
@@ -124,6 +129,65 @@ echo "== AURORA_SYNC=0: без передачи исходников"
 rm -f "$tmp"/calls/*
 run AURORA_SYNC=0 sh "$SCRIPT" build 9.9.9 >/dev/null 2>&1
 [ -s "$tmp/calls/rsync.args" ] && fail "rsync вызван при AURORA_SYNC=0"
+
+echo "== sync: передаётся дерево репозитория, а не пути clear-ssh"
+rm -f "$tmp"/calls/*
+run sh "$SCRIPT" build 9.9.9 >/dev/null 2>&1
+rs=$(cat "$tmp"/calls/rsync.args 2>/dev/null)
+echo "$rs" | grep -q -- '--exclude \.git' ||
+	fail "нет --exclude .git в вызове rsync: $rs"
+echo "$rs" | grep -qE "forked|provider|clear-ssh" &&
+	fail "rsync передаёт каталоги clear-ssh (их нет в cterm): $rs"
+echo "$rs" | grep -q "$ROOT/" ||
+	fail "rsync передаёт не корень репозитория ($ROOT): $rs"
+
+echo "== build.sh: патченный GLFW v3.4 (Fyne 2.8) под Wayland 1.19"
+grep -q 'glfw/v3.4' "$ROOT/aurora/build.sh" ||
+	fail "aurora/build.sh не подменяет GLFW v3.4 (replace на модуль стенда)"
+
+echo "== build-rpm.sh: ROOT = корень репозитория (deploy/, doc/man/)"
+# Регресс: ROOT считался на уровень выше (наследие, когда cterm жил внутри
+# clear-ssh) — сборка падала на отсутствии deploy/cterm.desktop. Проверяем
+# без настоящего rpmbuild: его заглушка записывает состав будущего пакета.
+repo="$tmp/repo"
+mkdir -p "$repo/aurora/rpm" "$repo/deploy" "$repo/doc/man"
+cp "$HERE/build-rpm.sh" "$HERE/cterm.spec" "$HERE/cterm-launcher.sh" \
+	"$repo/aurora/rpm/"
+cp "$ROOT/deploy/cterm.desktop" "$ROOT/deploy/cterm-debian.desktop" \
+	"$ROOT/deploy/cterm.svg" "$ROOT/deploy/cterm.png" "$repo/deploy/"
+cp "$ROOT/doc/man/cterm.1" "$ROOT/doc/man/cterm.yaml.5" "$repo/doc/man/"
+printf '9.9.9\n' >"$repo/VERSION.txt"
+fakebin="$tmp/arm-bin"
+printf '#!/bin/sh\n' >"$fakebin"
+chmod +x "$fakebin"
+# заглушка rpmbuild: сохраняет список файлов SOURCES/root и делает «RPM»
+cat >"$tmp/bin/rpmbuild" <<'STUB'
+#!/bin/sh
+top=""
+for a in "$@"; do
+	case "$a" in _topdir*) top=${a#_topdir } ;; esac
+done
+[ -n "$top" ] || { echo "rpmbuild-stub: нет _topdir" >&2; exit 1; }
+[ -d "$top/SOURCES/root" ] || { echo "rpmbuild-stub: нет SOURCES/root" >&2; exit 1; }
+(cd "$top/SOURCES/root" && find . -type f | sort) >"$RPMBUILD_LIST"
+mkdir -p "$top/RPMS/armv7hl"
+: >"$top/RPMS/armv7hl/cterm-9.9.9-1.armv7hl.rpm"
+exit 0
+STUB
+chmod +x "$tmp/bin/rpmbuild"
+RPMBUILD_LIST="$tmp/rpm-list" PATH="$tmp/bin:$PATH" \
+	sh "$repo/aurora/rpm/build-rpm.sh" "$fakebin" 9.9.9 >/dev/null 2>&1 ||
+	fail "build-rpm.sh завершился с ошибкой (ROOT/файлы)"
+list=$(cat "$tmp/rpm-list" 2>/dev/null)
+for f in ./usr/bin/cterm ./usr/bin/cterm-launcher \
+	./usr/share/applications/cterm.desktop \
+	./usr/share/icons/hicolor/scalable/apps/cterm.svg \
+	./usr/share/icons/hicolor/256x256/apps/cterm.png; do
+	echo "$list" | grep -qx "$f" ||
+		fail "в RPM не попал $f (ROOT мимо репозитория?): $list"
+done
+ls "$repo"/aurora/rpm/out/cterm-9.9.9-1*.rpm >/dev/null 2>&1 ||
+	fail "RPM не скопирован в aurora/rpm/out"
 
 [ "$rc" = 0 ] && echo "OK: цели aurora-rpm/aurora-rpm-install соблюдают контракт"
 exit "$rc"

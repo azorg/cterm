@@ -8,8 +8,11 @@
 # и cterm.yaml(5). Запуск из меню Aurora — от пользователя (не root).
 set -eu
 
+# Корень РЕПОЗИТОРИЯ cterm (aurora/rpm -> aurora -> корень): здесь deploy/,
+# doc/man и VERSION.txt. Раньше брался уровень выше (наследие, когда cterm
+# жил внутри clear-ssh) — в самостоятельном репозитории deploy/ не находился.
 HERE=$(cd "$(dirname "$0")" && pwd)
-ROOT=$(cd "$HERE/../../.." && pwd)
+ROOT=$(cd "$HERE/../.." && pwd)
 BIN=${1:-}
 VER=${2:-$(cat "$ROOT/VERSION.txt" 2>/dev/null || echo 0.0.0)}
 VER=$(echo "$VER" | tr -d '[:space:]')

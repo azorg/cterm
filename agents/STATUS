@@ -1,1 +1,1 @@
-DONE pi 2026-12-03T20:35Z баг 0012/CT-0040 закрыт: startup notification закрывается после Show, WM_CLASS=window.name; busy 10.2 -> 0.8 с (Xvfb+xfwm4); go vet/test/test-gui/make check зелёные; коммит и пуш
+DONE pi 2026-12-03T20:07Z баг 0013: сборка/раскатка Aurora (ROOT, rsync-список, GLFW v3.4, цели Makefile) исправлена; make test-aurora OK; E2E RPM 0.0.3 на планшете

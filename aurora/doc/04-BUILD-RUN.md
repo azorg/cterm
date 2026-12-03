@@ -22,7 +22,9 @@ require fyne.io/fyne/v2 v2.4.4
 Подключение патченного GLFW — **без вендоринга**:
 
 ```bash
-go mod edit -replace github.com/go-gl/glfw/v3.3/glfw=/home/opt/aurora-fyne/go-glfw
+# Fyne 2.8 тянет GLFW v3.4 (патченный модуль стенда — go-glfw34);
+# для старых Fyne (v3.3) — го-module go-glfw.
+go mod edit -replace github.com/go-gl/glfw/v3.4/glfw=/home/opt/aurora-fyne/go-glfw34
 go mod tidy
 ```
 
@@ -174,7 +176,7 @@ libxinerama-dev libxxf86vm-dev libgl1-mesa-dev libegl1-mesa-dev
 libwayland-dev libxkbcommon-dev`).
 
 ```bash
-cd ~/work/clear-ssh
+cd ~/work/cterm
 export TMPDIR=$HOME/tmpbuild      # ВАЖНО: /tmp — tmpfs, при сборке линковщик падает
 mkdir -p $TMPDIR                  #        с «На устройстве не осталось свободного места»
 unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy

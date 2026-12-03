@@ -1714,3 +1714,38 @@
    фона (было 10% - контраст 1.2, «не видно»), hover ярче tab-active;
    у активной вкладки при наведении - tab-hover; ручка плиток при
    наведении непрозрачна. SPEC U3/L6b, UI-STYLE обновлены.
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0013, сборка Aurora): ROOT в aurora/rpm/aurora-rpm.sh и
+   aurora/rpm/build-rpm.sh теперь корень РЕПОЗИТОРИЯ cterm (HERE/../..),
+   а не уровень выше - наследие раскладки, когда cterm жил внутри
+   clear-ssh. Из-за этого rsync исходников падал на путях
+   clear-ssh (cmd cterm forked internal pkg provider version), а
+   build-rpm.sh не находил deploy/cterm.desktop.
+ * ИСПРАВЛЕНО: sync_sources передаёт дерево репозитория целиком
+   ("$ROOT/" -> планшет) с исключениями артефактов (.git, bin, dist,
+   aurora/rpm/out, /cterm, test-cover.*, *.out); AURORA_DIR по умолчанию
+   /home/user/work/cterm.
+ * ИСПРАВЛЕНО: aurora/build.sh подменяет патченный GLFW стенда для версии
+   из go.mod - v3.4 (Fyne 2.8, AURORA_GLFW34) и v3.3 (AURORA_GLFW);
+   раньше был только v3.3, и `make aurora` падал на компиляции
+   xdg-shell (WL_MARSHAL_FLAG_DESTROY).
+ * ДОБАВЛЕНО (Makefile): цели aurora-rpm (сборка RPM на планшете, -> dist/),
+   aurora-rpm-install/aurora-install-rpm (установка свежего dist/*.rpm) и
+   test-aurora (контрактные тесты скриптов без планшета); справка и .PHONY.
+ * ДОБАВЛЕНО (регресс): aurora/rpm/aurora-rpm_test.sh - проверки «rsync
+   передаёт дерево репозитория и не пути clear-ssh», «build.sh подменяет
+   GLFW v3.4», «build-rpm.sh берёт deploy/ и doc/man/ из корня репозитория»
+   (заглушка rpmbuild записывает состав пакета). На скриптах из HEAD тест
+   падает, после правки - OK.
+ * ДОКУМЕНТИРОВАНО: aurora/doc/06-PACKAGING.md (цели и переменные от корня
+   репозитория, AURORA_DIR), 04-BUILD-RUN.md (replace GLFW v3.4, пути
+   ~/work/cterm), 13-GLFW-V34-AND-WAYLAND119.md (путь сборки).
+ * ДОБАВЛЕНО (.gitignore): /dist/ и /aurora/rpm/out/ - артефакты Aurora
+   RPM в git не попадают; тест aurora-rpm_test.sh выполняет подменённые
+   scp/rsync в своём временном каталоге (раньше мог создать
+   fake@tablet:/remote/ в корне репозитория).
+ * ПРОВЕРЕНО: make test-aurora -> OK; end-to-end make aurora-rpm на
+   планшете (Aurora 4.0.2.340, armv7l) -> cterm-0.0.3-1.armv7hl.rpm в
+   dist/ за 1m06s; make aurora-rpm-install -> rpm -q cterm 0.0.3-1,
+   запуск от user: окно + terminal session + OSK.

@@ -503,5 +503,8 @@ TODO.txt                                         Дата: 2026.12.01
 
 [x] CT-0044  Aurora/Wayland: app_id окна равен cterm (баг 0014)
              app.NewWithID("cterm") + wl_shell_surface_set_class в патче
-             GLFW; регресс Test_Desktop_AppID. Визуальная проверка в
-             свотчере — на стенде после пересборки RPM. Отчёт 0014.
+             GLFW; регресс Test_Desktop_AppID. Стенд NS220 2026.12.04:
+             RPM собран/установлен, WAYLAND_DEBUG даёт
+             set_class("cterm"). Грабли: после правки стендового GLFW нужен
+             go clean -cache (Go-кеш не видит C-файлы заменённого модуля).
+             Отчёт 0014, п.9.

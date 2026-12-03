@@ -139,10 +139,19 @@ doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt  Дата: 2026.12.03
          совпадает; `main.go` использует `app.NewWithID`; патч содержит
          `set_class`. Прогон:
          `go test -tags gui ./cmd/cterm -run Test_Desktop` — ок.
-    9.5. Остаётся стенд (без него не закрыть визуальную часть): применить
-         патч к копии GLFW (`/home/opt/aurora-fyne/go-glfw34`), пересобрать
-         (`make aurora-rpm`, `make aurora-rpm-install`) и проверить
-         `WAYLAND_DEBUG=1`: одна строка `set_class("cterm")`; снимок свотчера
-         с «$_». Пакеты: `cmd/cterm`, `aurora/patches`, SPEC X9, ChangeLog.
+    9.5. СТЕНД NS220 (2026.12.04): `set_class` добавлен в
+         `/home/opt/aurora-fyne/go-glfw34/glfw/src/wl_window.c`, RPM собран и
+         установлен (`make aurora-rpm`, `make aurora-rpm-install`).
+         `WAYLAND_DEBUG=1 cterm --mobile --mobile-fullscreen` даёт ровно одну
+         строку `wl_shell_surface@23.set_class("cterm")` (было — ни одной);
+         вторая строка `set_title` осталась. Свотчер глазами: см. п.9.6.
+    9.6. ГРАБЛИ СБОРКИ: Go-кеш не увидел правку C-файла ЗАМЕНЁННОГО модуля
+         GLFW — `make aurora-rpm` после патча собрал старый объект (в
+         `WAYLAND_DEBUG` `set_class` не было). Помогает `go clean -cache`
+         (или `go build -a`) на планшете; после чистой сборки `set_class`
+         появился. Записано в `aurora/rpm/aurora-rpm.sh` и
+         `aurora/doc/02-GLFW-PATCH.md`.
+    9.7. Пакеты: `cmd/cterm`, `aurora/patches`, `aurora/rpm`,
+         `aurora/doc`, SPEC X9, ChangeLog.
 
 EOF: "0014.wayland-appid-taskbar-icon.txt"

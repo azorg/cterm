@@ -17,6 +17,9 @@
         --- FAIL: Test_FrameCheck_UsesCapturedOverlays
       run 35 (b4f3cfb), unit tests: снова только
         Test_FrameCheck_UsesCapturedOverlays
+      run 39 (f31b840, только agents-файлы), GUI tests:
+        frame_test.go:282: плашка скрыта: пиксель ... != полного
+        --- FAIL: Test_FrameIncremental_Overlays
 
     Изолированно тесты проходили; воспроизведение - только под нагрузкой
     (полный прогон или 32 занятых цикла на 32 ядрах: 8 падений из 120).
@@ -29,7 +32,9 @@
 
     Флейк ТЕСТОВ, не отрисовки.
 
-    а) Test_FrameCheck_UsesCapturedOverlays: тест гасит плашку вручную
+    а) Тесты плашки (Test_FrameCheck_UsesCapturedOverlays,
+    Test_FrameIncremental_Overlays, Test_FrameIncremental_
+    OverlayDisappearNoFreeze): тест гасит плашку вручную
     (hint.until в прошлое), но горутина таймера плашки (hint.go:47-66)
     просыпается и зовёт t.refresh() -> fyne.Do(Refresh). Тестовый драйвер
     Fyne исполняет замыкание fyne.Do В ГОРУТИНЕ ВЫЗЫВАЮЩЕГО, а не в общем
@@ -65,11 +70,12 @@
     Симптом не маскировался: оба теста приведены к детерминированному
     сценарию без изменения поведения виджета.
 
-    а) Плашка: таймер отключён до showResizeHint (признак hintTimer
-    выставляется ДО показа - showHint в этом случае не запускает
-    горутину), плашка гасится вручную, как и раньше. Проверяемое
-    свойство - «эталон для самопроверки рисует захваченные накладки» -
-    сохранено полностью; фоновой пересборки кадра больше нет.
+    а) Плашка: тестовый помощник showHintForTest (frame_test.go)
+    отключает таймер до showResizeHint (признак hintTimer выставляется ДО
+    показа - showHint в этом случае не запускает горутину), плашка
+    гасится вручную, как и раньше. Помощник применён во всех трёх тестах
+    с плашкой. Проверяемые свойства сохранены полностью; фоновой
+    пересборки кадра больше нет.
 
     б) Прокрутка: история заполняется РАЗНЫМИ строками (line-0..line-49),
     ожидание - по последней строке. К моменту прокрутки весь вывод уже
@@ -82,7 +88,9 @@
 
       for i in $(seq 1 32); do ( while :; do :; done ) & done
       go test ./pkg/fyneterm/ -run \
-        'Test_FrameCheck_UsesCapturedOverlays|Test_Terminal_Scroll$' -count=200
+        'Test_FrameCheck_UsesCapturedOverlays|Test_FrameIncremental_Overlays|\
+         Test_FrameIncremental_OverlayDisappearNoFreeze|Test_Terminal_Scroll$' \
+        -count=200
 
 6.  Проверки
 

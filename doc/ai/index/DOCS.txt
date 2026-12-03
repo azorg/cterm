@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 13b79ab, built: 2026.12.03 16:25
+# commit: f31b840, built: 2026.12.03 16:38
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -8,7 +8,7 @@ README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
 SPEC.txt                                                        609  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        416  cterm                                            ПОРЯДОК РАБОТ
+TODO.txt                                                        419  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.2
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -55,7 +55,7 @@ doc/ai/bugs/0006.glfw-notinitialized.txt                        120  Баг 0006
 doc/ai/bugs/0007.journal-row-overlap.txt                        110  Баг 0007. Строки формы журнала налезают друг на друга (cterm-demo)
 doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  160  Баг 0008. В терминале вместо символов появляются «?» / «??»
 doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009. Флейк TestKey_AutoRepeat (автоповтор OSK)
-doc/ai/bugs/0010.flaky-frame-scroll.txt                          99  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
+doc/ai/bugs/0010.flaky-frame-scroll.txt                         107  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
 doc/ai/index/DOCS.txt                                           129  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)

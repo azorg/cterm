@@ -1,0 +1,49 @@
+Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0041
+cterm/doc/ai/bugs/0041.live-settings-not-applied.txt            Дата: 2026.11.18
+Автор: AI-ассистент (pi)                     Статус: исправлен 2026.11.18
+Тема: настройки «Совместимости» (режим BEL, Backspace, OSC 52) и полоса
+      прокрутки применялись только после перезапуска
+
+1. Симптом
+
+    1.1. Пользователь: «режим сигнализации после смены в меню настроек
+         меняется ТОЛЬКО после перезапуска»; «похоже, что настройки
+         scrollbar тоже вступают в силу только после перезагрузки».
+    1.2. Проверка: `terminal.bell` помечен Live, но `applyLiveSettings` его
+         не применял - режим менялся только при создании виджета.
+
+2. Причина
+
+    2.1. `applyLiveSettings` (cmd/cterm/settings.go) не вызывал сеттеры для
+         режима BEL, кода Backspace и разрешения OSC 52: значения читались
+         только в `WidgetConfig` при создании вкладки.
+    2.2. У `terminal.backspace` был второй дефект: код из настройки вообще
+         не доходил до `EncodeKey` (в `KeyEvent` не передавалось поле
+         Backspace) - настройка была фантомной.
+    2.3. OSC 52 проверялся по ЗАХВАЧЕННОМУ в замыкании `cfg`, а не по
+         текущему состоянию виджета.
+
+3. Исправление
+
+    3.1. Добавлены `Terminal.SetBellMode`, `SetBackspace`, `SetAllowOSC52`;
+         `applyLiveSettings` применяет их ко всем вкладкам (обход в
+         `applyLiveToAllTabs`).
+    3.2. `TypedKey` передаёт `Backspace: t.backspaceCode()` в `EncodeKey`.
+    3.3. Колбэк OSC 52 читает `t.cfg.AllowOSC52` (под мьютексом), а не
+         захваченную копию конфигурации.
+    3.4. Настройки Backspace и OSC 52 помечены Live (раньше требовали
+         перезапуска без предупреждения).
+    3.5. Полоса прокрутки применялась и раньше (`SetScrollbar`); в режиме
+         `auto` она видна только при прокрутке/наведении, в `always` -
+         только при наличии истории - это ожидаемое поведение, см. баг
+         0040. Регресс: cmd/cterm Test_SettingsWindow_LiveScrollbar.
+
+4. Регресс
+
+    4.1. `pkg/fyneterm Test_Terminal_SetBellMode` (BellOff -> BellVisual на
+         ходу), `Test_Terminal_SetBackspaceOSC52` (Backspace 0x08 и
+         разрешение OSC 52 на ходу).
+    4.2. `cmd/cterm Test_SettingsWindow_LiveScrollbar` (режим полосы
+         меняется сразу).
+
+// EOF: "0041.live-settings-not-applied.txt"

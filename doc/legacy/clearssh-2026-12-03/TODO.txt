@@ -1,0 +1,1770 @@
+# cterm/TODO.txt - задачи по ClearTERM, одна задача = одна строка.
+#
+# СОСТОЯНИЕ РАБОТ (2026.11.17, пауза; продолжать с U-2/U-1/U-3):
+#   # ПЛАН 0057 (в работе): тайловый режим «cTERM».
+#   По умолчанию - классические ВКЛАДКИ (как сейчас); ОДНО движение
+#   (Ctrl+Shift+\ и/или перетаскивание вкладки в тело) превращает окно в
+#   тайловый менеджер: плитки в дереве H/V-сплитов, границы тянутся мышью,
+#   плитки переставляются drag&drop, есть пресеты сетки (2x2, 3x2),
+#   зум плитки, сохранение раскладки в state и обратная сборка в вкладки.
+#   Полный текст и этапы P0-P7 - doc/ai/plans/0057.plan-cterm-tiles.txt;
+#   требования - cterm/SPEC.txt U4/L1-L10.
+#   СДЕЛАНО (2026.11.19): P1 - модель раскладки pkg/fyneterm/layout.go
+#   (дерево Pane/Split H/V, фракции, SplitPane/ClosePane/SwapPanes/
+#   Equalize, пресеты 1x1..4x8, зум, Serialize/Deserialize fail-open) +
+#   layout_test.go. СДЕЛАНО P2: pkg/fyneterm/tiles.go (контейнер:
+#   раскладка в клетках, MinSize/Layout одним раскладчиком, фокус,
+#   рамка активной плитки, зум, Attach/NewPane/ClosePane/Swap/Move).
+#   СДЕЛАНО P3: tiles_drag.go (границы Draggable, курсоры, >=6 px,
+#   минимумы в клетках, двойной клик - equalize). P4: модель drop-зон
+#   (DropZoneAt/MovePane) и перетаскивание плитки ЗА РУЧКУ (grip 12x12
+#   активной плитки; Q4 решён пользователем): центр цели - swap, край -
+#   сплит, подсветка зоны цветом темы. СДЕЛАНО P4.
+#   СДЕЛАНО P5: layout.mode/preset/min-cols/min-rows/drag + страница
+#   настроек «Раскладка»; действия реестра (tabs/tiles, split H/V, zoom,
+#   equalize, фокус Alt+стрелки), подменю «Раскладка»; переход
+#   tabs<->tiles без потери pty (Tabs.DetachAll/Tiles.AttachAll); режим
+#   сохраняется в window.yaml (layout.mode).
+#   СДЕЛАНО P6 (ВРЕМЕННО ОТКЛЮЧЕНО 2026.11.19 для стабилизации):
+#   WindowState.Layout (mode/preset/tree), Tiles.Restore; старт всегда с
+#   одной сессией, в состояние раскладка не пишется. Включить после
+#   устранения глюков плиток. Баг 0061 (вторая плитка чёрная) исправлен:
+#   Tabs.DetachAll очищает content скрытой панели; e2e-проверка снимка.
+#   СДЕЛАНО P7 И ПЛАН 0057 ЗАКРЫТ: SPEC U4/L1-L10, man/--help (--layout,
+#   --layout-preset, секция layout), UI-STYLE/UI-TESTING, e2e
+#   cterm/harness/tiles.sh (режимы, drag границы, сплит, восстановление),
+#   тест паритета меню/клавиатуры. Сеансы/команды не сохраняются (D4).
+#
+# --- МЫШЬ И ВЫДЕЛЕНИЕ (паритет с классическими эмуляторами, 2026.11.23) ---
+#   Запрос пользователя: «в обычных терминалах работает выделение мышью с
+#   удержанием Shift; приложение об этом не знает - так копируют из
+#   консольного vim; в ClearTERM Shift+выделение НЕ работает; по двойному
+#   клику - слово, по тройному - строку (стандарт Linux); в --mobile -
+#   поведение, адаптированное под палец». SPEC: I5/I7 (терминал),
+#   U11/U11b (справка), SPEC-MOBILE M10.2a. Баги 0146 и 0147.
+[x] Shift+ЛКМ перекрывает отчёт мыши (локальное выделение вместо событий
+    программе), тройной клик выделяет строку, перетаскивание после
+    двойного/тройного клика расширяет по слову/строке - баг 0146
+    (pkg/fyneterm/input.go: reportsMouse, taps, selection.grain;
+    Test_Terminal_ShiftOverridesMouseReport,
+    Test_Terminal_TripleClickSelectsLine,
+    Test_Terminal_DoubleClickDragExtendsByWords,
+    Test_Terminal_TripleClickDragExtendsByLines).
+[x] Выделение и копирование текста в окне справки: markdown разбирается на
+    блоки, каждый блок - выделяемый Label (двойной клик - слово, тройной -
+    строка, Ctrl+C и меню «Копировать»), шаг колеса сохранён - баг 0147
+    (cmd/cterm/helptext.go; Test_HelpBlocks_*,
+    Test_HelpContent_BlocksSelectable/KeepsMonospace).
+[x] U-11b Выделение через границы блоков справки невозможно (блоки -
+    отдельные Label) — сделано 2026.12.01: в окне справки явная кнопка
+    «Copy All» поверх прокрутки (правый верхний угол, helpTopRightLayout);
+    кладёт всё руководство в CLIPBOARD. Регресс Test_HelpWindow_CopyAllButton;
+    SPEC U11b обновлён. (Встроенный overlay уже имел «Копировать всё» в
+    панели выделения.)
+[x] Shift+колесо перекрывает отчёт мыши и листает историю (как в xterm)
+    — сделано 2026.12.01: в Scrolled Shift идёт до ветки mouse reporting
+    и вызывает локальный ScrollBy (SPEC I7); программа колеса не
+    получает. Регресс Test_Terminal_ShiftWheelScrollsHistory.
+[ ] Долгое нажатие по терминалу = выделить слово + контекстное меню
+    («Копировать») на тачскрине - SPEC U13 (в планах, отдельная задача).
+[x] U-99-DRAG-MOTION (баг 0194, план 0063 P0/P1): при протяжке с
+    захваченной мышью отправлять ДВИЖЕНИЕ с битом 32 (режимы 1002/1003)
+    - SPEC I7 требует «нажатия, отпускания, движение и колесо»;
+    pkg/fyneterm `Dragged` движения не отправлял никогда (первая версия
+    mouse reporting). Прореживание - не чаще одного события на клетку.
+    Регресс: Test_Terminal_DragMotion_*.
+    СДЕЛАНО 2026.11.25: `Dragged` → `programDragged` (motion с битом 32,
+    прореживание по клетке, сброс на нажатие/отпускание); e2e
+    mouse-report.sh, баг 0194.
+[x] U-100-DRAG-TO-WHEEL (план 0063 P2): в --mobile вертикальная протяжка
+    при захваченной мыши превращается в КОЛЕСО 64/65 (как в Termux;
+    pi/vim/mc прокручивают по колесу). Ключ
+    `terminal.drag-to-wheel: auto|on|off`, умолчание auto (=вкл в
+    --mobile). Решает запрос пользователя «жест прокрутки в pi внутри
+    cterm».
+    СДЕЛАНО 2026.11.25: Config.DragToWheel + ключ cterm
+    terminal.drag-to-wheel (auto|on|off), порог 4 px, ось жеста,
+    накопление остатка по cellH, горизонталь — motion.
+[x] U-101-ALTERNATE-SCROLL (план 0063 P3): колесо в alternate screen без
+    отчёта мыши шлёт стрелки ↑/↓ (как VTE/GNOME Terminal), иначе в
+    `less`/`man` колесо не делает ничего. Ключ
+    `terminal.alternate-scroll` (умолчание вкл).
+    СДЕЛАНО 2026.11.25: Scrolled в alt-screen без отчёта мыши шлёт
+    стрелки ↑/↓ (не больше 3), ключ terminal.alternate-scroll (nil=true).
+#
+U-0 реестр действий            - сделано (pkg/fyneterm.Registry)
+#   U-1 окно настроек              - сделано: каркас, вкладки General,
+#       Appearance (в т.ч. список шрифтов), Colors (редактор темы),
+#       Keyboard, Compatibility, State, GUI-тесты. Осталось: вкладка
+#       «Дополнительно» (пути + сброс, без секции log: - решение
+#       пользователя), отдельный образец предпросмотра шрифта,
+#       подсказки о системных сочетаниях, capture-диалог клавиши.
+#   U-2 вкладки (своя панель, общий размер окна) - панель готова:
+#       порог/положение/компактный режим из конфигурации (tabs.min,
+#       tabs.position, tabs.compact), крестик, средняя кнопка,
+#       drag&drop-перестановка, перемещение Ctrl+Shift+PageUp/PageDown,
+#       подтверждение закрытия (tabs.confirm-close).
+#       Индикаторы и заголовок из процесса/каталога готовы (pkg/proc).
+#       Осталось: восстановление набора (отложено пользователем), замер P4,
+#       платформенные реализации pkg/proc для macOS/BSD/Windows.
+#   U-3 контекстное меню - готово: терминал (реестр действий, Shift+правая,
+#       Shift+F10) и заголовок вкладки (переименовать/дублировать/закрыть/
+#       закрыть другие/переместить). Осталось: клавиатурный доступ к меню
+#       заголовка вкладки (SPEC U1 п.6).
+#   U-4 справка и man - готово (--help перечисляет действия, man обновлены).
+#       Осталось: кроссплатформенная проверка интерфейса (Windows/macOS).
+#   Баги 0023-0043 закрыты. Из них: 0041 (живые BEL/Backspace/OSC52),
+#       0042 (прозрачность 100% восстанавливается), 0043 (тема из «Цветов»
+#       сохраняется по Apply).
+#   Баги 0023-0040 закрыты. Из них: 0035/0036 (заголовки вкладок, полоса
+#       снизу), 0037 (зависание смены темы), 0038 (нечитаемое окно настроек
+#       при светлой теме), 0039 (Apply без каталога конфигурации), 0040
+#       (режим auto полосы прокрутки).
+#   Баги 0023-0034 (гонка pty, окно «ползло», OSC-падение, проценты и
+#       шкала прозрачности, окно настроек двигало/прыгало, тема, ленивые
+#       вкладки) закрыты. Из старых строк:
+#   Баги 0023 (гонка pty), 0024 (окно «ползло», падение на OSC),
+#       0025 (проценты прозрачности), 0026 (перевёрнутая шкала),
+#       0027 (шкала 0..100% шагом 5%), 0028 (настройки двигали окно),
+#       0029 (Ctrl+PgUp/PgDn и прокрутка), 0030 (выбор темы) закрыты;
+#       меню терминала компактное (подменю, без переходов по номеру,
+#       уменьшенный внутренний отступ);
+#       правила UI-тестов - cterm/doc/ai/UI-TESTING.txt, e2e - cterm/harness/.
+#   Прочее: баги 0015-0022 закрыты; не закоммичено (коммит - только по
+#       явному запросу).
+#
+# [~] РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ cterm (cterm/doc/manual/): ОБЯЗАТЕЛЬНО
+#   включить таблицу паритета вкладки/плитки (SPEC U9b: создание, закрытие,
+#   выбор Alt+N, Ctrl+PageUp/Down, перемещение Ctrl+Shift+PgUp/PgDn/Home/End
+#   и на позицию N) - единые сочетания в обоих режимах.
+#   Ключевые
+#   особенности и формулировки брать из cterm/FEATURES.md (выборочно,
+#   без маркетинга: только то, что реализовано).
+# [~] РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ cterm (cterm/doc/manual/): полный
+#   markdown на русском со скриншотами (табы, плитки/раскладки, настройки,
+#   vim/mc/htop), все умолчания клавиш, файлы конфигурации/состояния/тем,
+#   окружение; рядом скрипт сборки PDF; обновить man cterm.1 (русский).
+# [x] БАГ: при прозрачности 100% (opacity 0) искажались цвета - premul
+#   оставлял RGB при A=0 (невалидный premultiplied RGBA), draw.Over
+#   подмешивал фон темы. Исправлено + Test_Terminal_OpacityZeroNoTint.
+# [x] Одна вкладка: Ctrl+Shift+\ - no-op (вторая сессия не создаётся).
+# [x] Прозрачность - общая для всех листов (иначе у плиток разный фон);
+#   активная плитка - рамка TabActiveFg темы терминала.
+#
+# [x] сделано
+# [ ] запланировано
+# [~] в процессе
+#
+# Требования - cterm/SPEC.txt; баги - cterm/doc/ai/bugs/;
+# текущие ограничения - раздел 12 SPEC.txt.
+
+[x] Движок pkg/vt: ECMA-48 (C0/CSI/ESC/OSC/DCS), SGR 16/256/truecolor, DEC graphics (SPEC T1-T4, T9, T10)
+[x] Движок pkg/vt: alternate screen 47/1047/1049, режимы DEC, история строк 100k, широкие символы (SPEC T5-T8)
+[x] Движок pkg/vt: ответы DSR/DA в pty, лимиты параметров и строк, fuzz-тест (SPEC T12, S1, S2)
+[x] Виджет pkg/fyneterm: рендер кадра, шрифты с fallback, курсор, полоса истории (SPEC W2, W4, W5)
+[x] Курсор: выбор формы terminal.cursor-style - block (прямоугольник-рамка,
+    по умолчанию), program/auto (DECSCUSR программы), negative (инверсия клетки,
+    как в xfce4-terminal: фон = цвет текста темы), underline, bar;
+    Terminal.SetCursorStyle + настройка «Общие» -> Cursor shape, живое
+    применение; мигание - отдельная terminal.cursor-blink; неизвестное
+    значение отвергается Validate. Регресс: Test_CursorStyle_Parse/
+    Negative/Shapes/AutoHonoursDECSCUSR, cterm Test_Settings_CursorStyle
+[x] Виджет pkg/fyneterm: ввод, модификаторы, DECCKM, сочетания терминала (SPEC I1-I4)
+[x] Виджет pkg/fyneterm: выделение, CLIPBOARD, X11 PRIMARY, bracketed paste, mouse reporting (SPEC I5-I8)
+[x] Виджет pkg/fyneterm: псевдопрозрачность по обоям рабочего стола, снимок экрана - явный режим (SPEC W7, L4)
+[x] Виджет pkg/fyneterm: HiDPI - логические и пиксельные метрики, перезагрузка шрифтов (SPEC W3, L1)
+[x] Приложение cterm: YAML/JSON-конфиг, приоритет флагов, genconf/mkconf/updateconf/backup/showconf (SPEC C1-C3, C5)
+[x] Приложение cterm: традиционные CLI-опции терминалов (SPEC C4, C6)
+[x] Приложение cterm: 6 встроенных тем + внешние YAML, --theme-list (SPEC W6)
+[x] Баг 0001: mc/vim рисуют в старом размере - порядок старта процесса и сетка MinSize (SPEC T11)
+[x] make в cterm, pkg/vt, pkg/fyneterm: fmt, simplify, vet, тесты, сборка, README.txt+README.md (SPEC Q4-Q6)
+[x] Размер бинарника (SPEC X7): сборка с -ldflags "-s -w" - 37,8 -> 27,9 МБ без потерь; опция NO_EMOJI=1 (тег no_emoji, -4,2 МБ EmojiOneColor.otf) - только по желанию (эмодзи - системный шрифт); замеры секций и проверка «нет лишнего кода» - в SPEC X7
+[x] cterm/SPEC.txt, cterm/TODO.txt, cterm/doc/ai (требование владельца)
+[x] Управление горячими клавишами: секция keybindings в YAML, разбор сочетаний, действия копировать/вставить/выделить/очистить/прокрутка/масштаб (SPEC I9)
+[x] Масштаб шрифта: Ctrl++/Ctrl+-/Ctrl+0 и Ctrl+колесо, сброс к font.size, пересчёт сетки и SIGWINCH (SPEC I10)
+[x] Дискретное выравнивание окна под клетки: при ресайзе размер подгоняется до целых КОЛxСТРОК, без полос снизу и справа (SPEC W11)
+[x] Уменьшение окна вплоть до 1x1 (MinSize = 1 клетка после старта; баг 0002/0004)
+[x] Индикатор размера шрифта: при zoom показывать "14 pt" и размер сетки на 2 с тем же оформлением (SPEC W10)
+[x] Индикатор размера при ресайзе: плашка в центре окна "КОЛxСТРОК" и "ШxВ px" тем же шрифтом, пауза 800 мс, отключается настройкой (SPEC W9)
+[x] Баг 0002: нельзя было задать малый размер терминала - MinSize был жёстко 80x24; теперь минимум 1x1 (SPEC W1)
+[x] Файл состояния окна: размер и позиция в ~/.local/state/cterm/window.yaml, приоритет флагов/конфига, запись при закрытии, пути в --help (SPEC C8)
+[x] Баг 0006: псевдографика рвалась на границе строк (высота клетки брала межстрочный зазор шрифта); клетка Terminus 14 pt - 9x20, рамки mc/vim/tmux сплошные
+[x] Баг 0007: масштаб отрисовки берётся с полотна (Canvas.Scale), логическая клетка не зависит от масштаба (метрики от базового кегля), псевдографика при HiDPI не рвётся; на экране 1.4 mc/vim заполняют всё окно, сетка 80x25
+[x] Смена масштаба на лету (монитор с другим DPI): шрифты перезагружаются под новый масштаб, логическая клетка и сетка В ЗНАКАХ сохраняются, программа не получает ложный resize; applyScale пересчитывает сетку сразу (не оставляет 0x0 до Layout); регресс Test_Terminal_RuntimeScaleKeepsGrid (баг 0007 п.6.3)
+[x] Псевдографика из шрифтов-заглушек: если основное начертание символа не содержит, рамки рисуются своими линиями от края до края клетки (одинарные/толстые/двойные/смешанные/скруглённые/диагонали), блоки и оттенки - заливкой (половинки, восьмые, квадранты, шахматка 25/50/75%); щели на стыках невозможны; тесты краёв, стыков рамки, блоков, интеграции с drawText (SPEC W2)
+[x] Windows/macOS: пути конфигурации/состояния/тем по платформе (cterm/paths.go: XDG, %APPDATA%/%LOCALAPPDATA%, Application Support), пакеты cterm/fyneterm/vt/proc собираются под windows/freebsd, кросс-vet чистый; регресс Test_Paths_Platform (SPEC X4, баг 0047)
+[ ] Windows: ConPTY (StartPTY возвращает ErrUnsupportedPlatform) - pty-слой через CreatePseudoConsole (SPEC X3)
+[x] Фантомные опции: --log-level/--log-file реализованы штатными флагами xlog и секцией log:, --wait теперь возвращает код возврата программы (terminal.wait), --quiet получил второе имя (был только -q), --theme-dir реализован (каталог тем для --theme <имя>, ключ theme.dir) (SPEC C7, C4)
+[x] --theme-dir: флаг реализован (каталог тем для --theme <имя>, ключ theme.dir, вкладка «Дополнительно»), doc.go и man совпадают с кодом
+[x] Баг 0008: --opacity молча ничего не делал (нужна подложка) - прозрачность включает снимок рабочего стола, явный none/файл уважается, иначе предупреждение (SPEC W7)
+[x] Баг 0009: темы не применялись - Config.WidgetConfig не передавал тему, fyneterm затирал её темой по умолчанию (SPEC W6)
+[x] Тема green_unix переименована в green-unix; старое имя работает как совместимый псевдоним (pkg/vt themeAliases, Android byId)
+[x] Баг 0010: псевдопрозрачность «не видна» - подложка вырезается 1:1 по центру (не масштабируется), готовится под размер растра (SPEC W7)
+[x] Баг 0011: «--opacity при обычном конфиге не работает» - wallpaper: none из сгенерированного конфига не отменяет подложку; -e забирает весь остаток командной строки (как в xterm), SPEC C10
+[x] Баг 0012: прозрачность не работала вообще - полупрозрачные цвета темы не премультиплицировались (color.RGBA premultiplied); premul в точках отрисовки, регрессы Test_Premul/Test_Terminal_OpacityBlendsDarkWallpaper/Test_Terminal_SelectionAlpha
+[x] Баг 0013: прозрачность показывала снимок ЭКРАНА (в подложку попадали все окна, при перетаскивании картинка «замирала») - режим auto теперь берёт обои рабочего стола, снимок экрана остался явным --wallpaper screen с предупреждением (SPEC W7)
+[x] Баг 0014: xwd (XGetImage всего экрана) мог подвесить запуск - таймаут fyneterm.CaptureTimeout и WaitDelay, снимок по умолчанию не делается (SPEC W7, L4)
+[x] Баг 0016: не работал TAB (Fyne забирал в переход фокуса - AcceptsTab), Shift+Tab -> CBT, окно не подгонялось до целых клеток без смены сетки, DEBUG-журнал на каждый пиксель ресайза и очередь отложенных Resize (рывки/«зависание») (SPEC W11, I*)
+[x] Баг 0015: прозрачность показывала весь wallpaper в окне, а не часть фона под окном; ресайз пересобирал подложку - выравнивание по окну через X11 (purego, _NET_WM_PID+XTranslateCoordinates), стиль обоев из окружения, кэш фона экрана (SPEC W7)
+[x] Баг 0146: «Background» в окне настроек (window.wallpaper/-blur/-darken) применялся только после перезапуска - cterm.ResolveWallpaper + applyWallpaper в applySettings, fyneterm.SetWallpaperDarken/сброс кэша фона; регресс pkg/fyneterm Test_Terminal_SetWallpaperDarken/SetWallpaperNone, cmd/cterm Test_SettingsWindow_BackgroundFile, Test_SettingsWindow_NoLiveApply/window.wallpaper-* (SPEC W7)
+[x] Баг 0147: подложку нельзя было выбрать файлом из окна настроек (путь вписывался в cterm.yaml руками) - ключ window.wallpaper принимает путь, свой диалог выбора файла (cmd/cterm/filepick.go: подкаталоги/картинки png|jpg|jpeg|gif, переход вверх, ручной путь, fail-closed на несуществующий), кнопка «Choose…» и поле пути в строке «Фон», путь уходит в cterm.yaml по «Применить»; регресс cterm Test_Settings_WallpaperFile, Test_WallpaperPath, cmd/cterm Test_FilePicker_Entries, Test_FilePicker_Dialog, Test_SettingsWindow_WallpaperChooseFile (SPEC U2/W7)
+[x] Баг 0153: «Сброс» в окне настроек сбрасывал ВСЕ вкладки, а не текущую; контракт кнопок не был зафиксирован строго и не проверялся матрицей - reset действует только на текущую вкладку (currentGroup + SettingsByGroup, умолчания через форму), «Цвета» - к последней применённой теме; SPEC U2 КОНТРАКТ КНОПОК переписан строго (Сброс/Применить/Отмена/ОК, «применение» = запись YAML/JSON + обновление интерфейса); матрица Test_SettingsWindow_ButtonsMatrix (все вкладки x 4 кнопки) + CoversTabs + ResetColorsTab, в цикле: make test-vt, make -C cterm test-gui, cterm/harness/full.sh; порядок - doc/ai/UI-TESTING.txt п.7
+[ ] Многомониторные раскладки подложки: разбор мониторов (RandR) и per-monitor обои/стиль; сейчас фон раскладывается на весь экран по первому ключу (баг 0015 п.5.1)
+[ ] Настоящая прозрачность окна (ARGB visual/compositor) вместо псевдопрозрачности - требует форка Fyne (SPEC L1)
+[x] PRIMARY без внешних утилит на X11: свой слой Xlib (XSetSelectionOwner + событийный цикл владельца, XConvertSelection с таймаутом 300 мс, отдельное соединение для чтения, TARGETS/UTF8_STRING/STRING); xclip/xsel остались запасным путём для Wayland; тесты round-trip, сторонний клиент, без DISPLAY, таймаут (SPEC L3). Осталось: Wayland data-device (композиторный протокол)
+[ ] Разрезать pkg/fyneterm: pkg/pty (Session/StartPTY/PipeSession) и pkg/wallpaper (CaptureDesktop/DesktopWallpaper/LoadWallpaper) без Fyne, чтобы пакет cterm не зависел от Fyne
+[ ] Решить судьбу vt.Theme.Opacity и window.opacity: оставить один гейт прозрачности (SPEC W7)
+[ ] Паритет с Android: перенести тесты Kotlin-парсера как conformance-набор pkg/vt; тест паритета 6 тем (SPEC Q3)
+[ ] YAML-файлы тем в doc/configs/cterm/themes/*.yaml как эталон + генерация встроенных тем из них
+[x] man-страницы на русском: doc/man/cterm.1 и doc/man/cterm.yaml.5, проверка `make man` (SPEC Q5, Q7)
+[x] Умолчания: окно 80x25 и шрифт Terminus (TTF) 14 pt (как в xfce4-terminal), если размер не сохранён (SPEC W1)
+[x] Баг 0003: --help печатал и Usage, и список флагов; теперь -h/--h - флаги, -help/--help/help - Usage (SPEC C9)
+[x] Полоса прокрутки истории (SPEC W12): режимы off/auto/always, флаг --scrollbar и настройка terminal.scrollbar, авто-скрытие, перетаскивание бегунка мышью (для мышей без колеса); регресс pkg/fyneterm Test_Terminal_Scrollbar*, cterm Test_Settings_Scrollbar/Test_Flags_Scrollbar
+[x] Геометрия окна настроек сохраняется в файле состояния (секция settings) и восстанавливается; регресс Test_State_SettingsGeometry, cmd/cterm Test_SettingsWindow_Geometry (SPEC U2/C8)
+[x] популярные темы из коробки (SPEC W6): dracula, gruvbox, nord, catppuccin, tokyo-night, one-dark, one-half по официальным палитрам (каталог и источники - cterm/doc/ai/THEMES.txt); тесты контраста WCAG и YAML-круга; осталось: светлые варианты (gruvbox-light, catppuccin-latte, one-half-light) - по запросу
+[x] меню (SPEC U1/U2a): собирается из реестра; рисует штатное fyne.Menu
+    (подпись слева, сочетание справа, подменю в том же overlay). Свой
+    MenuView удалён 2026.11.19 (баг 0058: overlay подменю блокировал мышь).
+[x] иконка приложения/окна (SPEC W13): чёрный экран в белой рамке, белое "$_" в левом верхнем углу (основа - иконка xfce4-terminal, знак - из Android-иконки ClearSSH), встроена go:embed (icon.svg для Fyne, icon.png для X11); Linux/X11 - свой _NET_WM_ICON набором 128/64/48/32/16 (256x256 превышает предел запроса X11); window.icon переопределяет; тесты упаковки ARGB и уменьшения; осталось: fyne package (иконка установщика/ярлыка) для Windows/macOS и .desktop-файл для Linux
+[x] окно настроек: никакого применения без кнопки (баг 0051): поле Setting.Live удалено, правки - черновик, применение только по «Применить»/«ОК»; тесты NoLiveApply/ThemeNoLiveApply/ColorEditNoLive
+[x] окно настроек: контракт Применить/ОК/Отмена (баг 0049) - Отмена закрывает окно и откатывает ВЕСЬ живой предпросмотр, включая правку цветов темы; Apply пишет и оставляет окно, ОК пишет и закрывает; методы cancel/revert/reset + регресс-тесты
+[x] изменение размера шрифта сохраняет размер окна в знаках (баг 0050): окно в пикселях подстраивается под ту же сетку 80x25, e2e Ctrl+plus/minus
+[x] i18n: перевод интерфейса на русский для ru_RU.UTF-8 - cmd/cterm/translations/ru.json (140+ ключей, go:embed, lang.AddTranslationsFS в main()), lang.L в подписях настроек/вкладок/кнопок/меню/плашек, lang.X для значений-данных не используется; тесты полноты/лишних ключей/загрузки/непустых переводов; проверено под Xvfb (SPEC Q9, баги 0031/0048). Осталось: переводы для других языков (по мере надобности), проверка длины строк на узких окнах
+[x] Перевести тексты ошибок CLI на английский, если где-то остались русские (SPEC Q7, 2026.11.30): найдены и исправлены три пользовательских текста - `--version` ("256 цветов"/"мышь"), ошибка Validate для window.title-mode ("или after|..."), лог "osk layouts: загрузка не удалась" в cmd/cterm; регрессы Test_Config_ErrorMessagesEnglish и Test_PrintVersionEnglish (проверка: вывод/ошибки - только ASCII). Остальные кириллические строки в коде - комментарии (стандарт проекта).
+[x] Звонок BEL: секция terminal.bell (off|visual|audible|both), rate limit 100 мс, визуальная подсветка (SPEC T13)
+[x] BEL audible: платформенный слой - X11 XBell (purego, первым), Windows MessageBeep(MB_OK), macOS NSBeep, fallback на утилиты freedesktop (canberra/paplay) и visual (SPEC T13); тесты порядка выбора, отсутствия DISPLAY и живого XBell под Xvfb
+[~] Логгер: *logx.Logger в pkg/vt и pkg/fyneterm, штатные флаги xlog.FlagSet вместо фантомных --log-level/--log-file; точки: конфиг/приоритет, сессия, ресайз, неподдержанные последовательности (SPEC Q8)
+[x] ПОЛНЫЙ прогон: cterm/harness/full.sh / `make e2e-cterm-full` - unit+race, вкладки/настройки, коридор (8 программ), HiDPI (FYNE_SCALE=1.4, проверка физического размера окна), стресс find /; отчёт по этапам и журналы (2026.11.18: все этапы OK, ~9.5 мин; нашёл баг 0045)
+[x] e2e-smoke: cterm/stress-find.sh (стресс `find /`: тесты с -race + bin/cterm под Xvfb; нашёл баг 0023), cterm/harness/tabs-window.sh (вкладки, окно настроек, OSC-заголовки; нашёл баги 0024/0028/0034/0036), cterm/harness/corridor.sh (bash/vim/mc/htop/dialog/tmux/nano/less под Xvfb со снимком окна и проверками); цели `make e2e-cterm` и `make e2e-cterm-stress`; результаты - cterm/doc/ai/e2e-corridor.txt (SPEC Q3)
+[x] harness: прогоны с оконным менеджером (xfwm4 в corridor.sh), снимок окна по XID, HiDPI-прогон FYNE_SCALE=1.4 с проверкой физического размера окна (1008x700 при сетке 100x30) и сохранением сетки; полный прогон - cterm/harness/full.sh / `make e2e-cterm-full` (SPEC Q3, баг 0007 п.5)
+[x] Коридорные прогоны: htop, dialog, tmux, nano, less (и bash/vim/mc) - cterm/harness/corridor.sh, результаты в cterm/doc/ai/e2e-corridor.txt (SPEC Q3)
+[ ] reflow истории при изменении ширины окна (SPEC 1.3, отложено)
+[ ] IME/compose (ввод CJK) и bidi (SPEC 1.3, отложено)
+[ ] Изображения в терминале: sixel / kitty graphics (SPEC 1.3, отложено)
+[ ] MCP/поиск по экрану и истории (перенесено в cssh-ui, но полезно и здесь)
+#
+# ИНТЕРФЕЙС: МЕНЮ, НАСТРОЙКИ, ВКЛАДКИ (SPEC U1-U3; обзор - 
+# doc/ai/terminal-emulator-research/07-tabs-settings-context-menu.txt)
+#
+# Порядок важен: сначала реестр действий (он нужен и меню, и настройкам,
+# и вкладкам), затем окно настроек и вкладки, затем контекстное меню
+# целиком (оно собирается из уже готовых действий).
+#
+[x] U-0: единый реестр действий (fyneterm.Registry: id, подпись, категория, привязки, обработчик, доступность) - хоткеи, будущее меню и редактор клавиш работают с одним источником; умолчания объявлены один раз (DefaultActions), Keybindings - только транспорт конфигурации; реестр собирается в cterm.Config.Actions(), приложение добавляет свои действия (SPEC U1 п.4, U2 п.3)
+[~] U-0: клавиатурные привязки по ИМЕНИ клавиши - реализовано для существующих действий (ParseBinding/KeyName, Ctrl+Shift+Up/Down/0 проверены); Alt+1..9 и Ctrl+PageUp/PageDown проверить на не-US раскладке при реализации вкладок (U-2) (SPEC U3)
+[~] U-1: окно настроек - КАРКАС ГОТОВ: отдельное окно Fyne с вкладками из cterm.Settings (General, Appearance, State; остальные появятся по мере наполнения), кнопки Apply/OK/Cancel/Reset, одно окно на приложение, действие реестра settings (Ctrl+,), живое применение шрифта/темы/прозрачности/курсора/истории, запись cterm.yaml через yconf.Rewrite (комментарии сохраняются), строки статуса и ошибки. Регресс: Test_Settings_KeysCovered/KeysExist/RoundTrip/Ranges/Groups/ApplyLive (SPEC U2)
+[x] U-1: вкладка «Цвета» - 20 полей (фон/текст/курсор/выделение + 8 normal + 8 bright) с образцом цвета, живой предпросмотр, образец текста, «Save theme» в ~/.config/cterm/themes/<имя>.yaml (0600, атомарно, с проверкой чтением), Reload; выбор цвета диалогом (hex-поле + кнопка «…»: ползунки R/G/B и образец, синхронизированы, прозрачность сохраняется; своего modal-popup, без зависимости fancyfs) и импорт/экспорт темы файлом (LoadThemeFile/SaveThemeFile). Регресс: Test_ThemeSlots, Test_ParseColor, Test_SaveTheme, Test_SaveThemeFile, Test_ThemeDir, cmd/cterm Test_ColorPicker, Test_ShowColorPicker, Test_ThemeExportImport, Test_ThemePathDialog, Test_SettingsWindow_ThemeImportExport (SPEC U2 п.5)
+[x] U-1: вкладка «Клавиатура» - строка на действие реестра, значения через пробел, пусто - отключено, применение сразу к реестру (живой эффект), конфликты отвергаются до записи файла (ValidateBindings/Registry.Conflicts), Reset возвращает умолчания; запись сочетания НАЖАТИЕМ (кнопка на строке, capture.go: fyneterm.NewBinding + обратный разбор) и предупреждение о сочетаниях, занятых WM/окружением. Регресс: Test_Settings_Keyboard, Test_BindingCapture, Test_SystemWarning, Test_AddBinding, Test_ShowBindingCapture, Test_SettingsWindow_KeyboardRecord, pkg/fyneterm Test_NewBinding (SPEC U2 п.7)
+[~] U-1: вкладка «Вкладки» - ГОТОВО: порог показа панели (tabs.min), положение сверху/снизу (tabs.position), компактный режим (tabs.compact), всё применяется на ходу (tabs.SetMinTabs/SetPosition/SetCompact + пересчёт сетки окна); регресс cterm Test_Settings_Tabs, Test_Config_Tabs, cmd/cterm Test_SettingsWindow_Tabs/Test_TabBarPosition. Осталось: подтверждение закрытия (ключ появится вместе с диалогом), заголовки/индикаторы (после U-2) (SPEC U3)
+[~] U-1: вкладка «Совместимость» - terminal.backspace (0x7f/0x08, код в EncodeKey), terminal.allow-osc52 (OSC 52 запрещён по умолчанию - канал утечки, SPEC S3) и terminal.bracketed-paste (обёртка ESC[200~..201~, когда программа включила режим 2004; Terminal.SetBracketedPaste); регресс Test_Settings_Compatibility, Test_BackspaceCode, pkg/fyneterm Test_EncodeKey_Backspace, Test_Terminal_Paste. Осталось: OSC 8 hyperlinks (сама функция в терминале ещё не реализована - настройку раньше функции не добавляем, SPEC C7) (SPEC U2)
+[x] U-1: вкладка «Дополнительно» - секция log: в cterm.yaml (level, file, file-mode, pipe, format, rotate, rotate-max-size/-backups/-age; подмножество xlog.Config, приоритет флаги -log-* > CTERM_LOG_* > файл > умолчания, level меняется на ходу), строки формы на каждую настройку и справочные пути (конфигурация, файл состояния, темы). Импорт/экспорт конфигурации НЕ делаем (решение пользователя: есть --genconf/--mkconf). Попутно: --quiet был фантомной опцией (в справке есть, флаг не зарегистрирован) - исправлено. Регресс: Test_Settings_Log, Test_Config_Log, Test_Setup_LogSection, Test_Setup_LogInvalid, Test_Flags_QuietAlias (SPEC U2, Q8)
+[~] U-1: вкладка «Состояние» - ГОТОВО: секция state.save-size/save-position/save-opacity/save-fullscreen (указатели, nil=сохранять), выключенный признак не применяется при старте и не обновляется при записи (Config.FilterState/StateForSave), кнопка «Reset window state» (cterm.ResetState) с путём файла, прозрачность. Осталось: чекбокс «сохранять набор вкладок» (после U-2) (SPEC C8/W7)
+[x] U-1: GUI-тесты окна настроек на драйвере fyne test (cmd/cterm/settings_test.go, тег gui): набор вкладок и отсутствие пустых, одно окно на приложение, Apply пишет cterm.yaml, Cancel откатывает, невалидное значение не пишется (fail-closed), Save theme создаёт файл; Test_SettingsWindow_* (SPEC Q1, U2)
+[x] Баг 0022: при завершении сеанса не сохранялись размер/позиция окна - сохраняем до закрытия окна + fallbackState по трекеру геометрии
+[x] U-1: окно настроек редактирует конфигурацию ИЗ ФАЙЛА (cterm.App.FileConfig): значения командной строки (-e, -g, --opacity) больше не сохраняются в cterm.yaml при Apply; регресс Test_Setup_FileConfigWithoutCLI
+[x] U-1: конфликт горячих клавиш - ошибка конфигурации (cterm.Config.ValidateBindings, проверка в Validate): окно настроек не сохраняет файл, запуск с конфликтом отвергается (fail-closed); регресс Test_Config_ValidateBindings
+[x] U-2: вкладки - модель сеансов: контейнер вкладок (панель + активный виджет), свой vt.Terminal/pty/виджет на вкладку, жизненный цикл (создать/закрыть/переключить), первая вкладка через AttachTab (окно получает размер до старта процесса), завершение сеанса закрывает вкладку (watch); регресс Test_Tabs_Config/BarHiddenWithOne/Switch/Close (SPEC U3 п.1)
+[x] U-2: заголовки вкладок на кнопке обрезаются (20 знаков, компактно 16), панель прокручивается к активной вкладке, крестик закрытия есть и в компактном режиме; BarSize - фактическая высота панели (нет полосы снизу). Регресс: pkg/fyneterm Test_TabLabel/Test_Tabs_Compact/Test_Tabs_SwitchKeepsWindow, e2e check_cells (баги 0035/0036)
+[x] U-2: панель вкладок: скрыта при одной вкладке (порог tabs.min, по умолчанию 2), положение сверху/снизу (tabs.position), компактный режим (tabs.compact: заголовок 16 знаков, без крестика), крестик закрытия, средняя кнопка, drag&drop-перестановка (Tabs.MoveTab/dragBy); всё применяется на ходу из вкладки «Вкладки» окна настроек; регресс Test_Tabs_Position/Compact/Move/MiddleClick/Drag/CloseButton, cterm Test_Settings_Tabs/Test_Config_Tabs, cmd/cterm Test_TabActions/Test_TabBarPosition (SPEC U3 п.2, п.6, п.9)
+[x] U-2: создание/закрытие вкладок: Ctrl+Shift+T (tab-new), Ctrl+Shift+W (tab-close), кнопка «+», крестик и средняя кнопка на вкладке, подтверждение закрытия при работающем процессе (tabs.confirm-close, по умолчанию да; свой modal-popup с фокусом на «Cancel», завершённый сеанс закрывается без вопроса), закрытие последней вкладки = закрытие окна (OnEmpty). Регресс: Test_TabActions, Test_Tabs_CloseButton/MiddleClick/Close/ConfirmClose/CloseWidget, cmd/cterm Test_TabCloseConfirm (SPEC U3 п.3-4)
+[x] U-2: переключение: Ctrl+PageDown/PageUp по кругу, Alt+1..9 (tab-select-N, действие отключается, если вкладки нет), Alt+0 (последняя), перемещение вкладки Ctrl+Shift+PageUp/PageDown и Ctrl+Shift+Left/Right на одну позицию (tab-move-left/right), Ctrl+Shift+Home/End в начало/конец (tab-move-first/last), Ctrl+Shift+1..9 и Ctrl+Alt+Shift+0 на позицию 1..10 (tab-move-to-N, каждое сочетание настраивается; Ctrl+Shift+0 — equalize, Ctrl+Shift+; — opacity-reset), активная вкладка остаётся активной; за край не уезжает, при одной вкладке недоступно; альтернатива - перетаскивание мышью; Ctrl+Tab/Ctrl+Shift+Tab по умолчанию НЕ заняты (проверяется тестом), но назначаются в редакторе клавиш. Регресс: Test_Tabs_Switch/Move/Drag, Test_TabActions, Test_TabActions_Move, cterm Test_Keybindings_TabMove (SPEC U3 п.5-6)
+[x] U-2: заголовки и индикаторы вкладок: метки на кнопке «▸» (активная), «!» (был BEL), «•» (был вывод в неактивной), снимаются при переключении (Terminal.SetOnOutput/SetOnBell, Tabs.mark/tabMarker); заголовок по приоритету «переименование > OSC 0/2 > имя foreground-процесса > имя рабочего каталога > Tab N» через новый универсальный pkg/proc (Info/Title/Lookup/ForegroundPGID/OfTerminal: /proc+TIOCGPGRP на Linux, заглушки с точками расширения для macOS/BSD/Windows), ProcessSession в pkg/fyneterm, опрос Tabs.RefreshTitles раз в секунду из приложения. Регресс: Test_Tabs_Indicators, Test_TabLabel, Test_Tabs_ProcTitle, Test_Terminal_ProcInfo, pkg/proc Test_OfTerminal/Info_Title/Lookup_Self (SPEC U3 п.7)
+[ ] U-2: производительность вкладок: неактивные не перерисовываются, но читают pty (не встают по буферу); флуд в неактивной не тормозит активную; -race и замер P4 на 2-4 вкладках (SPEC U3 п.10, P4)
+[ ] U-2: необязательное восстановление набора вкладок между запусками (по умолчанию ВЫКЛ; состав в window.yaml, запуск произвольных команд только по явному согласию) (SPEC U3 п.11)
+[x] U-3: контекстное меню терминала: Shift+правая кнопка всегда (перекрытие отчёта мыши), обычная - только при выключенном mouse reporting; пункты из реестра активной вкладки (группы Tab/Edit/View/Scroll/Window/App, разделители, подпись + первое сочетание), недоступные disabled; клавиатурный доступ Shift+F10 у курсора, Esc закрывает. Регресс: pkg/fyneterm Test_Terminal_ContextMenu/Test_Terminal_ContextMenuKeyboard, cmd/cterm Test_MenuLabel/Test_BuildTerminalMenu/Test_ShowTerminalMenu (SPEC U1)
+[x] U-3: контекстное меню заголовка вкладки (правая кнопка по вкладке): Новая вкладка, Переименовать… (ручное имя важнее OSC 0/2), Дублировать, Закрыть, Закрыть другие, Переместить влево/вправо; недоступные по контексту пункты отключены. Клавиатурный доступ к меню терминала - Shift+F10 (у курсора), Esc закрывает. Регресс: pkg/fyneterm Test_Tabs_TabMenu/Rename/CloseOthers, cmd/cterm Test_BuildTabMenu/Test_ShowRenameTab (SPEC U1 п.5-6)
+[x] U-3: тесты контекстного меню: состав пунктов и disabled по контексту, обход mouse reporting по Shift, клавиатурный доступ Shift+F10, вызов действий из меню (SPEC U1, Q1)
+[x] U-4: справка и man: `--help` перечисляет действия и их сочетания (раздел «Keys and actions»: реестр действий + cterm.TabActions, дедупликация сочетаний), контекстное меню упомянуто; man cterm.1 (вкладки, крестик/средняя кнопка/перетаскивание, индикаторы, меню терминала и вкладки, подтверждение закрытия) и cterm.yaml.5 (секции tabs: min/position/compact/confirm-close, tab-move-left/right) обновлены. Регресс: cterm Test_Usage_Keys, Test_Keybindings_TabMove, Test_Settings_Tabs (SPEC U1-U3, Q5)
+[ ] U-4: кроссплатформенная проверка интерфейса: сборка под Windows (CGO, cgofuse не нужен) и macOS, отсутствие X11-зависимостей в настройках/меню/вкладках; ConPTY для вкладок - после X3 (SPEC U2 п.11, U3 п.12, X3)
+[x] 2026.11.20: --reset (SPEC C9): удаляет файлы конфигурации (действующий,
+    .bak, cterm.yaml/cterm.json в каталогах поиска) и файл состояния окна
+    (CTERM_STATE/window.yaml, устаревшее расположение, временные файлы),
+    темы не трогает; работает и при битом конфиге (до его чтения), GUI не
+    запускает. Регресс: cterm Test_Reset_*.
+[x] 2026.11.20: окно настроек - Esc = «Отмена», Enter = «ОК» из полей,
+    флажков и списков (обёртки keyedEntry/Check/Select/Button), TAB и
+    Shift+TAB - штатная навигация Fyne, при открытом диалоге/списке
+    клавиши принадлежат ему. Регресс: cmd/cterm Test_SettingsWindow_Esc*/
+    Enter*/KeyWhileDialogOpen/TabNavigation.
+[x] 2026.11.20: `--help`/`-h` ВСЕГДА по-английски: подписи действий в
+    реестре - канонические английские (fyneterm.ActionLabel), интерфейс
+    переводит их через lang.L при показе; регресс cmd/cterm
+    Test_Usage_English, Test_MenuLabel_Translated.
+[x] 2026.11.20: подсказки сочетаний в меню ВИДНЫ: колонка встроена в
+    подпись пункта (inlineShortcuts, выравнивание неразрывными пробелами);
+    item.Shortcut Fyne (альфа 20%) не используется; регресс
+    Test_InlineShortcuts.
+[x] 2026.11.20: полоса прокрутки панели вкладок - 4 px и полупрозрачная
+    (fyneterm.TabBarTheme, ColorNameScrollBar, фон прозрачный), заголовки
+    вкладок больше не закрывает; регресс Test_TabBarTheme_Scrollbar.
+[x] 2026.11.20: выбор плитки/вкладки кликом БЕЗ задержки: Terminal больше
+    не реализует fyne.DoubleTappable (Fyne откладывал одиночный клик на
+    окно двойного клика), двойной клик ловится в Tapped; регресс
+    Test_Terminal_TapWithoutDoubleTapDelay.
+[x] 2026.11.20: Ctrl+Shift+стрелки двигают ГРАНИЦУ в сторону стрелки
+    (Right/Down - вправо/вниз), в вкладках - размер окна; Ctrl+Shift+T в
+    плитках - новая плитка В КОНЦЕ (AppendPane), не сплит активной;
+    состояние больше не хранит дерево плиток/сеансы. Регресс:
+    Test_Tiles_ResizeDividerDirection, Test_Tiles_AppendPaneEnd,
+    Test_TileAction_NewPane, Test_LayoutParamsForSave (SPEC L12-L14).
+[x] U-8: номера плиток в нижнем правом углу («рукописный» знак),
+    РЕАЛИЗОВАНО 2026.11.20 (SPEC U9): pkg/fyneterm/panenumber.go
+    (Terminal.SetPaneNumber/PaneNumber, PaneNumberColor с контрастом >= 3:1,
+    отрисовка курсивом размером со шрифт терминала с отступом от рамки),
+    Tiles.refreshNumbers (порядок DFS; при одной плите/в вкладках/при
+    выключенном ключе - без знаков), TilesConfig.ShowNumbers,
+    layout.pane-numbers (умолчание true - в конфиге признак отключения),
+    строка «Номера плиток» в окне настроек, очистка при переходе в вкладки.
+    Тесты: Test_Tiles_PaneNumbers, Test_PaneNumberColor,
+    Test_Terminal_PaneNumberWatermark, Test_Tiles_SinglePaneNoFrame.
+[x] U-13: добавление плитки (Ctrl+Shift+T) больше НЕ пересобирает набор по
+    каталогу: новая плитка в конец, старая раскладка сохраняется, ось
+    сплита - по «альбомности» клеток (cterm/doc/tiles.txt). Каталог
+    раскладок - Ctrl+Shift+L и любимый вариант на число при переходе
+    вкладки→плитки. Тест Test_Tiles_AddPane.
+[x] W11a: принцип прокрутки/изменения высоты зафиксирован в SPEC (история
+    < строк - сверху; история > строк - по концу; рост - пустые строки
+    снизу; сужение - сначала пустые строки снизу, потом верх в историю;
+    программные перестройки не меняют сетку промежуточно). Регресс:
+    pkg/vt Test_Resize_GrowKeepsTop/_ShrinkKeepsPrompt/_KeepsLineContent,
+    pkg/fyneterm Test_ModeSwitch_NoFalseHistory/Test_Move_NoFalseHistory.
+[x] cterm/deploy: cterm.desktop + cterm.svg (копия cmd/cterm/icon.svg) +
+    README; `make cterm-icon`, тест Test_DeployIconInSync. Установка в
+    /usr/local/share/applications и hicolor/scalable/apps (см. README).
+[x] cterm/deploy-ИНСТ — сделано 2026.12.01: инсталлятор ставит
+    .desktop и иконку cterm в PREFIX/share/applications и
+    PREFIX/share/icons/hicolor/scalable/apps (Exec/TryExec - абсолютный
+    BINDIR/cterm, Icon - установленная иконка); env/профиль
+    CTERM_DESKTOP=yes|no (по умолчанию yes). build-installer.sh кладёт
+    файлы в поставку; регресс packaging/test-installer.sh
+    (cterm desktop entry/icon).
+[x] W13a-ЗАГОЛОВОК (РЕАЛИЗОВАНО, SPEC U9d): window.title-mode =
+    app+program (умолчание) | app | program; составной заголовок
+    «ClearTERM - <программа>», fallback «user@host: dir» из foreground-
+    процесса (pkg/proc, «~»), дубль префикса не добавляется; обновляется
+    только от АКТИВНОГО листа и при смене вкладки. Код: cmd/cterm/title.go,
+    тесты Test_ComposeTitle/Test_ShortenHome/Test_ProgramTitleFallback,
+    man cterm.yaml.5. Старый текст задачи:
+    [ ] W13a-ЗАГОЛОВОК: заголовок окна терминала как в классических
+    терминалах: «ClearTERM - user@epc:~/work/clear-ssh», т.е. ИМЯ
+    ПРИЛОЖЕНИЯ + то, что сообщает программа (пользователь@хост: каталог,
+    OSC 0/2 шелла, имя foreground-процесса). Сейчас window.title задаёт
+    только статическую строку, а OSC 0/2 активного листа полностью
+    заменяет заголовок. Шаги: (1) ключ window.title-mode =
+    app+program (УМОЛЧАНИЕ) | app | program; (2) составная строка
+    «ClearTERM - <title>» с обрезкой по ширине и защитой от дублей
+    (если программа уже прислала «ClearTERM ...»); (3) fallback, когда
+    программа не задала заголовок: «user@host: dir» из pkg/proc
+    (логин, hostname, cwd) - как это делает xfce4-terminal (SPEC U3 п.7);
+    (4) обновление только от АКТИВНОГО листа (фоновая вкладка не меняет
+    заголовок окна) и на смене активной вкладки; (5) man cterm.1 /
+    cterm.yaml.5, doc/configs, genconf; тесты: формат (app+program/app/
+    program), смена активной вкладки, OSC из фоновой вкладки игнорируется,
+    окно без title.
+[x] W2a-ШРИФТ: диалог выбора шрифта (SPEC W2a) - как в xfce4-terminal:
+    семейство, размер, НАЧЕРТАНИЕ (regular/bold/italic/bold-italic),
+    предпросмотр. Исследование Fyne 2.8.2: отдельного font-dialog НЕТ
+    (dialog: color/file/confirm/entry/custom/form); делать свой виджет не
+    нужно - собрать диалог из `dialog.NewCustom` + widget.Select/Entry/
+    Check (список семейств уже есть в cterm/settings.go: fontSettings).
+    Шаги: (1) ключ font.style + загрузка базового начертания в
+    pkg/fyneterm (fontSet: regular/bold/italic/bold-italic как основной
+    face), (2) строка «Начертание» в настройках и применение на ходу,
+    (3) диалог в окне настроек (кнопка «Выбрать…» рядом с семейством),
+    (4) предпросмотр, (5) тесты: fyneterm (жирный базовый шрифт, метрики),
+    cmd/cterm (диалог: OK пишет, Cancel не меняет), (6) man cterm.yaml.5
+    (font.style), doc/configs, SPEC W2a.
+    СДЕЛАНО (2026.11.21): умолчание font.style=bold (как xfce4-terminal
+    «Terminus (TTF) Bold 14»); одна строка шрифта на форме (сводка +
+    «Выбрать…»), строки font.size/font.style скрыты как дублирующие;
+    файловый диалог для font.file (.ttf/.otf/.ttc); предпросмотр на
+    canvas.Text меняет размер, кнопки [+] [-]; тесты
+    Test_Settings_FontDialog_SizeSample, Test_Settings_FontFileRow,
+    Test_Settings_FontRows_NoDuplicates, Test_FontFileExtensions.
+    ДОПОЛНЕНО (2026.11.21): образец рисуется выбранным семейством и
+    начертанием (canvas.Text.FontSource, cterm.FontFileForStyle через
+    fc-match, кэш), список семейств - widget.List с именами СВОИМИ
+    шрифтами, содержимое диалога в VScroll.
+[ ] BENCH: бенчмарки производительности cterm в сравнении с
+    xfce4-terminal (и, по возможности, konsole/kitty/alacritty) - БАШ-
+    скрипты, а не экспертные оценки. Сценарии: (1) флуд вывода
+    (`yes`, `seq 1 200000`, `cat` большого файла) - время до готовности и
+    CPU; (2) полноэкранные программы (vim/mc/htop) - отзывчивость и
+    потребление памяти; (3) прокрутка истории и поиск; (4) переключение
+    вкладок/плиток и смена раскладки (Ctrl+Shift+L); (5) запуск и выход
+    (startup time); (6) потребление RSS через /proc/<pid>/status.
+    Замеры: `hyperfine` (если есть) или `time`, снимки `pidstat`/`ps`,
+    одинаковые конфиги и размер окна, вывод в формате TSV + сводная
+    таблица в cterm/harness/bench/README.md. Результаты - в doc/ai
+    (отчёт), без маркетинга: констатировать факты и узкие места.
+    Стенд: Xvfb + xdotool (как в остальных harness), скрипты запускаются
+    и вручную, и из `make bench-cterm` (цель добавить).
+[ ] W11a-REFOW: reflow строк при изменении ШИРИНЫ (перенос длинных строк
+    на новую ширину и обратно). Сейчас НЕ делаем (SPEC 1.3): поведение
+    зафиксировано в W11a (строки не обрезаются, хвост возвращается при
+    расширении, история настоящая). Решение принимается отдельно и с
+    матричным тестом: xterm/tmux/kitty ведут себя по-разному, у каждого
+    свой компромисс; при включении - сравнение с эталоном (xterm) на
+    сценариях: длинная строка, wrap, Vim/mc, python REPL.
+[x] U-8-ДОП: Alt+N в плитках (SPEC U9a): Alt+1..9 - плитка N по порядку
+    DFS, Alt+0 - последняя; регресс cmd/cterm Test_TileAltNSelectsPane.
+[x] U-8-ДОП: флаг --pane-numbers (и --no-pane-numbers) задаёт
+    layout.pane-numbers; взаимоисключающие флаги - ошибка. Эталонный
+    пример doc/configs/cterm.yaml (генерируется --genconf-yaml) читается
+    и проходит Validate (Test_ExampleConfigFile); регресс
+    Test_Flags_PaneNumbers; usage/man cterm.1/cterm.yaml.5 обновлены.
+[ ] U-8-ИСХ: номера плиток в нижнем правом углу («рукописный» знак), запрос
+    пользователя 2026.11.20 (SPEC U9): ключ layout.pane-numbers (bool,
+    умолчание true - в конфиге признак ОТКЛЮЧЕНИЯ), нумерация = порядок
+    DFS (как Ctrl+PageUp/PageDown и Ctrl+Shift+N), пересчёт при
+    перестановке/закрытии/создании плитки, скрыт в режиме вкладок и при
+    выключенном ключе; не сдвигает сетку и не попадает в pty; контраст
+    >= 3:1 (WCAG, как у выделения); шаги: (1) модель/нумерация в
+    pkg/fyneterm (Tiles.Numbers(), тест), (2) отрисовка знака в кадре
+    (стиль, размер, цвет, тест пикселей), (3) ключ конфигурации + окно
+    настроек (вкладка «Раскладка») + --pane-numbers, (4) man/cterm.yaml.5,
+    doc/configs, SPEC, e2e-снимок. По умолчанию ВКЛЮЧЕНО.
+    ВАЖНО (уточнение пользователя 2026.11.20): при ОДНОМ терминале знак
+    номера НЕ рисуется; текущий режим в этом случае виден по индикатору в
+    правом верхнем углу (SPEC U10).
+[x] U-10: индикатор режима «три точки» в правом верхнем углу контейнера
+    ПЛИТОК, РЕАЛИЗОВАНО 2026.11.20 (SPEC U10): fyneterm.Tiles.badge
+    (MoreHorizontalIcon, ModeBadgeWidth/Height/Margin), TilesConfig.
+    OnModeMenu, приложение открывает меню раскладки активной плитки;
+    виден и при ОДНОЙ плите (единственный признак режима, когда панель
+    вкладок скрыта); Ctrl+Shift+\ с одной вкладкой теперь переключает
+    режим (allowSingle). Тесты: Test_Tiles_ModeBadge,
+    cmd/cterm Test_SwitchLayoutMode_OneTabRestore.
+[x] U-11: зум плитки доведён до ума (SPEC U4/L6a, требование
+    пользователя 2026.11.20): layout-zoom разворачивает активную плитку на
+    всё окно и тем же сочетанием возвращается обратно (решение
+    пользователя: отдельный Ctrl+Shift+X лишний - toggle достаточно);
+    переключение при развороте ПЕРЕНОСИТ зум на выбранную плитку; меню
+    плитки показывает «Увеличить плитку»/«Уменьшить плитку» с подсказкой
+    Ctrl+Shift+Z; Zoom делает relayout (скрытые плитки не «залипают»).
+    Тесты: pkg/fyneterm Test_Tiles_ZoomSemantics, cmd/cterm
+    Test_PaneMenuZoomLabels.
+    Попутно: сплиты получили популярные альтернативы - Ctrl+Shift+E/O
+    (terminator) и Ctrl+Alt+Right/Down (tilix); обе настраиваются и
+    сохраняются (keybindings.layout-split-h/-v).
+[x] U-11-ПОМОЩЬ: ОКНО ПОМОЩИ (SPEC U11) РЕАЛИЗОВАНО: cterm/manual
+    (cterm-manual-en.md/cterm-manual-ru.md, go:embed, выбор по локали,
+    по умолчанию английский; те же исходники собираются в ODT/PDF
+    скриптом doc/manual/build-manual.sh), cmd/cterm/help.go - немодальное
+    окно Fyne с RichText из markdown, действие help (F1, настраивается,
+    CategoryApp - пункт меню), геометрия окна в window.yaml (Help),
+    сброс через «Сбросить состояние окна». Тесты: cterm/manual
+    Test_Manual_Locale/ForEnv, cmd/cterm Test_HelpWindow_Opens/
+    _Geometry/_Action/_ManualSources/_HelpWindowIsNotModal, cterm
+    Test_Config_Defaults (help=F1). Старый текст задачи:
+    [ ] U-11-ПОМОЩЬ: F1 + пункт меню «Справка»,
+    немодальное окно, markdown -> HTML (rich text), геометрия в window.yaml
+    как у главного окна/настроек, RU/EN (cterm-manual-ru.md /
+    cterm-manual-en.md, по умолчанию английский), те же исходники для
+    ODT/PDF (make manual) и go:embed в бинарь. Шаги: (1) doc/manual →
+    cterm/doc/manual/*.md как источник, (2) embed + выбор языка, (3)
+    рендер markdown в rich text, (4) окно + привязка help (F1) +
+    контекстное меню, (5) сохранение геометрии и сброс, (6) тесты
+    (язык/embed/окно/геометрия), man cterm.1/--help, e2e-снимок.
+[x] U-10: индикатор режима - «три точки» = РУЧКА активной плитки
+    (видна и при одной плите, открывает меню плитки с подсказками
+    сочетаний). Отдельная кнопка-индикатор удалена: в углу было ДВЕ кнопки
+    с одной иконкой, отсюда «то нет, то две» (баг 2026.11.20).
+    Тесты: Test_Tiles_GripIsModeIndicator, Test_Tiles_Grip,
+    Test_Tiles_SinglePaneNoFrame, Test_PaneMenuZoomLabels и инвариант
+    Test_Tiles_OneDotsButton (ровно одна кнопка «⋯»: одна/две плитки, зум,
+    смена раскладки).
+[ ] U-10-ИСХ: индикатор режима раскладки в правом верхнем углу окна (кнопка
+    «три точки»/меню): подпись tabs|tiles, переводится; проверяется GUI-
+    тестом для обоих режимов. Сейчас в коде такой кнопки НЕТ - проверить
+    фактическое поведение окна (замечание пользователя 2026.11.20) и
+    добавить/подтвердить индикатор; при одном терминале это единственный
+    признак режима (SPEC U10).
+[ ] U-6: меню по базе xfce4-terminal 1.1.4 (Файл/Правка/Вид/Терминал/
+    Вкладки/Раскладка/Справка) и ТОЛЬКО реализованные действия; таблица
+    соответствия и отличия - cterm/doc/ai/xfce4-terminal-parity.txt,
+    требование - SPEC U6. Контекстное меню заголовка вкладки - в тех же
+    разделах (Файл/Вкладки). Начать с каркаса разделов, затем перенести
+    пункты, затем обновить UI-STYLE/UI-TESTING и регресс-тесты состава.
+[ ] U-7: «Общие» настройки - паритет с первой вкладкой xfce4-terminal
+    (SPEC U7): НЕТ и требуется -
+    (а) [x] window.title-mode: replace|before|after|off - СДЕЛАНО 2026.11.21:
+        replace=program, before=program+app (новый режим), after=app+program
+        (умолчание), off=app; старые имена app/app+program/program сохранены,
+        xfce4-имена принимаются как синонимы (NormalizeTitleMode, Validate,
+        composeTitle; Test_ComposeTitle); man cterm.yaml.5,
+        xfce4-terminal-parity;
+    (б) [x] terminal.scroll-on-output (листать при выводе) и
+        terminal.scroll-on-keystroke (любая клавиша возвращает к prompt) -
+        СДЕЛАНО 2026.12.01: ключи (objectstore pointer-bool; умолчания
+        output=НЕТ, keystroke=ДА, как в xfce4), настройки в «Общих»;
+        поведение в pkg/fyneterm (Config.ScrollOnOutput/
+        ScrollOnKeystrokeOff), регрессы Test_ScrollOnOutput/
+        Test_ScrollOnKeystroke и Test_Config_ScrollFollow; man
+        cterm.yaml.5, doc/configs/cterm.yaml;
+    (в) [x] «неограниченный» буфер прокрутки - СДЕЛАНО 2026.12.01:
+        terminal.scrollback=-1 (ScrollbackUnlimited), флаг --scrollback -1
+        и env SCROLLBACK=-1; движку передаётся большой предел
+        (ScrollbackLimit); значения < -1 - ошибка. Тесты
+        Test_Config_ScrollbackUnlimited, Test_Flags_ScrollbackUnlimited;
+        man cterm.1/cterm.yaml.5, SPEC U7, parity;
+    (г) [x] диалог небезопасной вставки (SPEC U8) - ядро СДЕЛАНО
+        2026.12.01: terminal.unsafe-paste = warn|allow|block (fail-closed),
+        эвристика PasteRisks (многострочность/трейлинг-\n/sudo/su/doas/
+        управляющие символы) в pkg/fyneterm, PasteConfirm/PasteConfirmed,
+        диалог в cmd/cterm (paste.go) с «Вставить/Отмена/не спрашивать
+        5/15 мин/до перезапуска». Тесты: Test_PasteRisks,
+        Test_Terminal_PasteConfirm, Test_Config_UnsafePaste,
+        Test_PasteActionFor, Test_UnsafePasteGuard. Остаток: скриншот/AI-
+        проверка диалога на стенде (U-5) - записано в STATE-документе.
+    Каждое - отдельным шагом с тестами, man/cterm.yaml.5, doc/configs и
+    строкой в этом файле.
+[ ] U-7: глобальный размер шрифта (запрос пользователя 2026.11.20):
+    Ctrl+plus/minus/0 меняют размер шрифта ВО ВСЕХ вкладках и ПЛИТКАХ, а
+    не только в активном листе; значение сохраняется (window.yaml,
+    приоритет флаги > состояние > cterm.yaml font.size) и применяется к
+    новым листам; Apply в настройках синхронизирует состояние.
+[x] OSK-ПАКЕТ: экранная клавиатура вынесена в самостоятельный пакет
+    pkg/fyneosk (запрос пользователя 2026.11.21): виджет Fyne без
+    зависимостей от ClearTERM (Sink{Rune,Key,Raw}, Language/State/Palette,
+    SetOnDone), спецификация переехала в pkg/fyneosk/OSK-SPEC.txt,
+    автономное использование описано в pkg/fyneosk/doc.go; ClearTERM
+    подключает пакет через --osk, файл состояния (~/.local/state/cterm/
+    osk.json) пишет cmd/cterm/oskstate.go. Тесты: pkg/fyneosk
+    (логика клавиш/модификаторов/последовательностей) и cmd/cterm
+    (состояние). СДЕЛАНО.
+[ ] U-12-MOBILE: мобильное («планшетное») представление cterm
+    (SPEC-MOBILE.txt v1.0, 2026.11.21; отработка на микроноутбуке с
+    тачскрином, затем Aurora). Требования: флаг --mobile (+
+    --mobile-portrait/--mobile-landscape, --mobile-orientation=auto|
+    portrait|landscape, CTERM_MOBILE/CTERM_MOBILE_ORIENTATION); окно на
+    весь экран (Resize, не SetFullScreen — на wl_shell чёрный кадр);
+    «поворот на 90°» = смена ориентации/раскладки без пересоздания
+    сеансов; настройки и справка — ВСТРОЕННЫЕ overlay в главном окне
+    (отдельные окна ОС только в обычном режиме); меню «три точки»:
+    Настройки, Помощь, Шрифт +/−, «Повернуть на 90°», «Портрет/Альбом»;
+    компактная клавиатура по умолчанию, переключение внутри клавиатуры
+    Fn+«Компактная/Расширенная» (флаги --osk-compact /
+    --osk-landscape-compact и ключи osk-compact/osk-landscape-compact
+    удалить, старые — предупреждение+игнор); --osk остаётся тестовым
+    режимом для десктопа. Шаги P1-P7 и матрица MX-01..MX-12 — в
+    SPEC-MOBILE §11-12. Регресс: юнит-тесты флагов/состояния/меню/
+    ориентации, e2e с тап-инжектором (uinput) и снимками, Xvfb-прогон.
+    СДЕЛАНО (2026.11.21): P1 — флаги --mobile/--mobile-portrait/
+    --mobile-landscape/--mobile-orientation, env CTERM_MOBILE /
+    CTERM_MOBILE_ORIENTATION, ключи mobile/mobile-orientation, состояние
+    window.yaml (mobile-orientation), --reset; P2 — полноэкранное окно
+    под ориентацию (portrait=min x max экрана), поворот Ctrl+Shift+R
+    (action mobile-rotate, keybindings.mobile-rotate), F11 в мобильном
+    игнорируется; OSK включается автоматически. Тесты:
+    cmd/cterm Test_MobileDims/Test_ToggleMobileOrient, cterm
+    Test_Flags_Mobile; man cterm.1/cterm.yaml.5.
+    СДЕЛАНО (2026.11.21) P3: встроенные overlay главного окна
+    (cmd/cterm/overlay.go) — заголовок с «Назад»/X, Esc, возврат фокуса;
+    настройки (showSettingsEmbedded) и справка (showHelpEmbedded) в
+    мобильном режиме открываются внутри окна, без окон ОС; desktop
+    поведение не изменилось. Тесты Test_OverlayHost_ShowHide,
+    Test_ShowEmbedded_SettingsAndHelp.
+    СДЕЛАНО (2026.11.21) P4/P5: мобильное меню «⋮» — настройки, помощь,
+    шрифт +/- (глобальный), «Повернуть экран» первыми пунктами
+    (mobileMenuEntries); планшетные размеры клавиш включаются из
+    --mobile (fyneosk.SetRowHeights(110,110), без env-костылей).
+    Тесты Test_MobileMenuEntries, pkg/fyneosk Test_SetRowHeights.
+[x] U-13-ОКНА: УТВЕРЖДЕНО правило (2026.11.21): размер окна/вкладки/
+    плитки НИКОГДА не меняется при смене размера шрифта. Меняется только
+    сетка (число строк/колонок) под текущую площадь, а сетка
+    ЦЕНТРИРУЕТСЯ в площади виджета (остаток меньше клетки делится
+    поровну). Сделано: snap.cellChanged больше не ресайзит окно, а
+    пересчитывает сетку (Test_Snapper_CellChange); центрирование в
+    fyneterm (padX/padY в drawFrame + gridPadding для мыши) —
+    Test_Terminal_GridPadding; окно стабильно при вкл/выкл OSK
+    (snap.adopt/quiet) и при переключении режимов. Осталось: проверить
+    центрирование в плитках/зуме и скроллбар/выделение при нечётном
+    остатке; e2e «шрифт ± N раз — окно то же» для tabs/tiles/mobile.
+[x] U-14-МЕНЮ: меню «⋮» (вкладки) и ручка-сетка (плитки) дополнены:
+    переключатель режима («Плитки»/«Вкладки», Ctrl+Shift+\), «Увеличить/
+    Уменьшить шрифт» (как Ctrl+plus/minus) и «Увеличить/Уменьшить
+    клавиши» — последние только при показанной экранной клавиатуре;
+    пункт о клавиатуре остаётся последним. Тесты
+    Test_BarMenuEntries/Test_PaneMenuEntries_Order/Test_Menus_OSKKeys;
+    RU-переводы. Осталось: скриншот-паритет с xfce, подписи «клавиши»
+    с процентами высоты.
+[x] U-15-OSK-ВЫСОТА: горизонтальный размер клавиш фиксирован, высота
+    регулируется как доля ширины 0.2..3.0 (fyneosk.SetKeyScale/
+    KeyScale, stackLayout layout h = width/11*scale; Test_SetKeyScale).
+    Осталось: сохранять выбранную высоту в osk.json, показывать текущий
+    процент в меню/подсказке, пределы проверить на планшете.
+    ИСПРАВЛЕНО (2026.11.21): первый шаг «уменьшить» УВЕЛИЧИВАЛ клавиши
+    (база 0.9 доли ширины против авто 56 px) — StepKeyScale теперь берёт
+    текущее отношение высоты ряда к ширине; MinSize панели учитывает
+    масштаб, поэтому клавиатура остаётся приклеенной к низу, а область
+    вкладок/плиток уменьшается (StepKeyScale, Panel.MinSize,
+    TestPanel_StepKeyScale).
+[x] U-16-NVIM: регресс «nvim завершается E1568 Terminal did not respond
+    to DSR request for 'background' color» — исправлено: vt отвечает на
+    OSC 10;?/11;?/12;? (rgb:rrrr/...), а fyneterm пробрасывает Reply в
+    pty (pkg/vt Test_Parser_OSCColorQuery; e2e nvim запускается).
+    Осталось: e2e-сценарий vim/nvim/htop в harness (Xvfb+снимок).
+[x] U-17-УМОЛЧАНИЯ: tabs.confirm-close по умолчанию ВЫКЛ (лишний вопрос
+    при закрытии вкладки/плитки); явный true возвращает подтверждение.
+    Обновлены DefaultConfig/ConfirmCloseMode и тесты.
+[x] U-18-UI-SCALE: СДЕЛАНО 2026.11.21. Горячие клавиши «шрифт +/-» меняют
+    МАСШТАБ ВСЕГО UI: ui.scale (0.1..10, умолчание 1.0, лог-шаг
+    10^(1/10), Ctrl+0 = 1.0), флаг --ui-scale, env CTERM_UI_SCALE, ключ
+    ui.scale, окно настроек «Внешний вид» -> «Масштаб интерфейса»;
+    масштабирующая тема Fyne (Size()*scale) для меню/вкладок/диалогов,
+    действующий кегль всех листов = font.size*ui.scale, fyneosk.SetUIScale
+    (клавиатура и надписи), состояние window.yaml (ui-scale, приоритет
+    флаги > состояние > конфигурация), --reset = 1.0, окно не меняется
+    (U-13). applyFontZoom (отдельный кегль) удалён; font.zoom остаётся
+    совместимостью. Тесты: cmd/cterm Test_ClampUIScale, Test_UIScaleNext,
+    Test_ScaledTheme, Test_NewScaledTheme; cterm Test_Flags_UIScale,
+    Test_State_UIScale, Test_Settings_KeysCovered. Документация: man
+    cterm.1/cterm.yaml.5, --help, SPEC W2c, SPEC-MOBILE M6.
+    Исходная постановка:
+    [ ] U-18-UI-SCALE (утверждено направление 2026.11.21): горячие клавиши
+    изменения шрифта должны менять МАСШТАБ ВСЕГО UI, а не кегль только
+    терминала: кнопки, вкладки, плашки, меню, подписи, «три точки/
+    четыре плитки», диалоги и экранная клавиатура масштабируются
+    пропорционально. Диапазон 0.1..10, умолчание 1.0, шаг
+    ЛОГАРИФМИЧЕСКИЙ (x10^(1/10) ≈ 1.259 за нажатие, 10 шагов на
+    декаду), сброс Ctrl+0 = 1.0. Требуется: ключ ui.scale (и/или
+    state), --ui-scale, масштабирующая тема Fyne (Size() * scale) +
+    эффективный размер шрифта терминала = font.size * ui.scale для ВСЕХ
+    листов; font.zoom устаревает (оставить как совместимость?); окно
+    при этом НЕ меняется (U-13); сохранять ui.scale в состоянии;
+    --reset = 1.0. Написать SPEC пункт W2c/UI-SCALE и M6 (мобильный),
+    контракт клавиатуры (OSK-SPEC): клавиши/надписи масштабируются
+    вместе с UI. Тесты: шаг/пределы/логарифм, тема Size(), эффективный
+    кегль у всех вкладок, окно неизменно, e2e тап-цели >=44 px при
+    масштабе. ЭТАПЫ: (1) конфиг/флаги/состояние; (2) масштабирующая
+    тема и ширина/высота виджетов; (3) эффективный шрифт терминала во
+    всех листах; (4) горячие клавиши/меню; (5) экранная клавиатура и
+    overlay; (6) тесты/доки/manual.
+[x] U-22-PANE-FRAME: рамка активной плитки перекрывала символы у края
+    (замечание пользователя 2026.11.21). Исправлено: постоянный отступ
+    содержимого PaneInset=2 px (одинаков для активной/неактивной плитки и
+    при зуме), рамка рисуется в отступе и стала тоньше (ActivePaneStroke
+    1 px), зона drop и ручка «три точки» - по содержимому, MinSize
+    учитывает отступы. Баг 0078; тесты pkg/fyneterm Test_Tiles_PaneInset,
+    Test_Tiles_LayoutNoGaps (+ обновлены тесты зумы/разделителей).
+[ ] U-19-MOBILE-FS: разделить --mobile (UX: встроенные окна, клавиатура,
+    неизменное окно) и --mobile-fullscreen (полный экран без рамки,
+    --mobile не должен распахивать окно и оставлять рамку. Проверить
+    SetFullScreen на X11/Wayland (wl_shell чёрный кадр — обход Resize) и
+    F11/поворот только в mobile-fullscreen. Обновить SPEC-MOBILE
+    M2.1a/M8.4, man, e2e.
+[x] U-21-TABPLUS: кнопка «+» на панели вкладок была узкой полоской —
+    сделана квадратной (GridWrap, размер = текст+отступы, Importance
+    Medium для видимой плашки). Осталось: выровнять по высоте кнопок
+    вкладок при крупном UI-масштабе (U-18).
+[x] U-20a-ESC: Esc закрывает встроенные окна и в мобильном режиме:
+    overlay перехватывает фокус невидимым overlayFocus (TypedKey Esc),
+    затем возвращает прежний фокус; раньше Esc уходил в PTY, если фокус
+    был у терминала. Тест Test_OverlayHost_ShowHide (фокус+Esc),
+    e2e --mobile: F1 → Esc закрывает, приглашение не портится.
+[x] U-23-HELP-КЛАВИШИ: по замечаниям пользователя 2026.11.21 (журнал замечаний,
+    перенесён в doc/ai/bugs/0081, 0082): окно справки пересобирается при смене масштаба/темы
+    (rich-text иначе сохранял старые метрики -> искажения вёрстки), Esc
+    закрывает окно, стрелки/PgUp/PgDn/Home/End листают текст (те же
+    клавиши во встроенном overlay); размер окна не меняется. Тесты
+    Test_HelpWindowKeys, Test_HelpEmbeddedKeys,
+    Test_HelpWindow_ThemeRefresh; e2e: PgDn/стрелки -> снимок меняется,
+    Ctrl+plus x3 -> вёрстка пересчитана, окно 740x520, Esc закрывает.
+    Документация: SPEC U11, man cterm.1 (раздел «ОКНО ПОМОЩИ»).
+[x] U-24-ERRORS: по журналу замечаний пользователя 2026.11.21
+    (перенесён в doc/ai/bugs/0081..0115) исправлено: E-0001/E-0002 справка (вёрстка при масштабе,
+    Esc, стрелки/PgUp/PgDn/Home/End), E-0012 те же клавиши во встроенном
+    overlay (overlayFocus -> host.keys); E-0005 шаг высоты клавиш 0.04;
+    E-0006/E-0010 F1/F11 с экранной клавиатуры и при фокусе overlay;
+    E-0007 потолок роста клавиш (oskAtCeiling); E-0011 выход из
+    восстановленного fullscreen без мусора (px-геометрия из состояния +
+    перерисовка); E-0008 значки «⋯»/«4 плитки» масштабируются
+    (barMenuSide/placeGrip); E-0009 альбомная клавиатура до 12 колонок
+    (landscapeRows, --osk-landscape); E-0013 однократные Fn/Ctrl не
+    залипают (sendRawInput); E-0014 «ъ»/«э» отдельными клавишами.
+    Тесты: pkg/fyneosk TestPanel_*, pkg/fyneterm Test_BarMenuSideScales/
+    Test_Tiles_GripScales, cmd/cterm Test_Help*/Test_OSKKeyAction/
+    Test_OskAtCeiling/Test_PaneMenuEntries_Order; e2e Xvfb.
+[x] U-25-PANE-MENU: в меню плитки («четыре плитки») добавлен пункт
+    «Следующая раскладка» (Ctrl+Shift+L, ActionLayoutCycle) - одно
+    касание в мобильном режиме и самодокументация сочетания
+    (запрос пользователя 2026.11.21). Тест Test_PaneMenuEntries_Order.
+[x] U-26-MOBILE-SETTINGS: настройки в --mobile: открываются (был `return`
+    без вызова - E-0015), экранная клавиатура остаётся видимой
+    (overlayHost.SetBottom/overlayLayout - E-0018), ввод с клавиатуры идёт
+    в сфокусированное поле формы, страница в VScroll + PgUp/PgDn (E-0019),
+    Alt+1..9/Ctrl+PageUp/PageDown переключают вкладки встроенного окна
+    (E-0017), Esc/Enter доходят до формы. Плюс E-0016 (F1/F11 при любом
+    фокусе) и E-0020 (нет автоповтора после действия). Тесты
+    Test_SettingsEmbedded_Opens/_TabKeys, TestPanel_ShortcutStopsRepeat;
+    e2e --mobile: «⋮» → Настройки → клавиатура видна, ввод в поле работает.
+[x] U-27-SETTINGS-COMPACT: нижняя панель настроек компактная - строка
+    состояния и разделитель скрыты, пока сообщения нет (E-0021);
+    страница в прокрутке, кнопки сразу над клавиатурой (E-0019/E-0021).
+    Проверено e2e --mobile (снимок).
+[x] U-28-OSK-ENTRY: экранная клавиатура для полей ввода Fyne: фокус поля
+    не сбрасывается (oskFormRouter восстанавливает его после тапа),
+    стрелки/Home/End/PgUp/PgDn/Backspace/Enter идут в поле (Sink.Special
+    до xterm-последовательности), Tab/Shift+Tab с клавиатуры переключают
+    поля (FocusNext/FocusPrevious). Тест Test_OSKFormRouter; e2e Xvfb:
+    «йцу» в «Команда», Tab, «уке» в «Рабочий каталог» (баг 0101/23).
+[x] U-30-OSK-LANDSCAPE: альбомная клавиатура: EN/RU на месте CapsLock
+    (ОДНО место с портретом, Panel.languageKey), «,»/«.» без дублей;
+    OSK-SPEC Приложение A - ASCII-схемы всех 25 состояний (генератор
+    Test_DumpASCII), Приложение B - планы. Тесты
+    TestPanel_LanguageKeySamePlace, TestPanel_LandscapeLayout.
+[x] U-31-HELP-COLLAPSE: при открытии справки в мобильном режиме экранная
+    клавиатура сворачивается в один ряд (hide), после закрытия -
+    восстанавливается (SPEC-MOBILE M5.6a). Тест
+    Test_HelpEmbedded_CollapsesOSK; e2e снимок: руководство + один ряд.
+[x] U-32-OSK-SHOTS: скриншоты ВСЕХ раскладок в pkg/fyneosk/screenshots
+    (35 PNG 1200x420, генератор cmd/osk-shot + make.sh, README-индекс).
+    Попутно исправлены: SetLanguage без rebuild (E-0027), подписи нижнего
+    ряда при Shift (E-0028), точная ширина «Скрыть»/«▴» (E-0029).
+[x] U-33-OSK-FINISH: доделки OSK по Приложению B: высота клавиш в State и
+    osk.json (key-scale), публичный SetKeyScale; процент высоты в подписях
+    меню; подсказки в углу клавиш масштабируются с ui.scale (9..18 px).
+    Тесты TestPanel_StateKeyScale, TestPanel_HintScales,
+    Test_OSKState_KeyScale, Test_OSKKeysLabelsPercent.
+[~] U-29-MOBILE-SETTINGS-V2 (v1 СДЕЛАНО 2026.11.22): встроенные настройки
+    --mobile — ОДИН список секций (без вкладок), поиск первой строкой,
+    переключатель «Расширенные» (базовый набор: Общие/Внешний вид/
+    Клавиатура), Alt+1..9/Ctrl+PageUp/PageDown прокручивают к секции,
+    страница в прокрутке, клавиатура видна. Осталось (v2): инлайн-редакторы
+    под строкой вместо строк-форм, немедленное применение + «Отменить»,
+    процент/слайдер для чисел, сохранение выбранной вкладки/секции.
+    Тест Test_SettingsEmbedded_MobileList.
+[x] U-34-AURORA-RPM (СДЕЛАНО 2026.11.22): RPM cterm для Aurora —
+    cterm/aurora/rpm/build-rpm.sh (сборка на планшете, обход
+    brp-compress/BusyBox xargs), установка `rpm -U --force --nodeps
+    --define '__transaction_validation %{nil}'`; в пакете /usr/bin/cterm,
+    .desktop (меню «ClearTERM», запуск от пользователя), иконки, man.
+    Проверено на NS220. См. cterm/aurora/doc/06-PACKAGING.md §6.7.
+[x] U-35-SCROLL-KEYS (SPEC W11c): Shift+Up/Down — построчная прокрутка
+    истории, Shift+PgUp/PgDn — страница (и Shift+Home/End — края); новые
+    действия fyneterm scroll-line-up/-down, ключи keybindings.
+    scroll-line-up/-down, пункты на странице «Клавиатура», работают и с
+    ЭКРАННОЙ клавиатуры (Shift на слое Fn + PgUp/↑ и т.д. идут в приложение
+    до xterm-последовательности). Тесты
+    Test_Terminal_ScrollLineActions, Test_Keybindings_ScrollLineDefaults,
+    Test_Config_ScrollLineKeys, TestPanel_ShiftScrollHook.
+[ ] U-36-SCROLL-FINGERS (SPEC-MOBILE M11): двухпальцевый скролл истории на
+    тачскрине (пассивное чтение evdev, шаг/порог/инерция) — НЕ реализован;
+    до него на планшете доступны Shift+PgUp/PgDn с экранной клавиатуры
+    (U-35) и полоса прокрутки (E-0032).
+[ ] U-37-HSCROLL: автоматическая ГОРИЗОНТАЛЬНАЯ прокрутка формы настроек
+    (в мобильном режиме и, при необходимости, в десктопной) при крупном
+    ui.scale и узком окне: список уже прокручивается в обе стороны
+    (ScrollBoth, SPEC-MOBILE M13.12); осталось авто-доведение поля в
+    видимую область при фокусе (по правому краю) и e2e-проверка при
+    ui.scale 2..3 на узком окне.
+[x] U-38-AURORA-LAUNCH: запуск ClearTERM из меню Aurora — лаунчер
+    /usr/bin/cterm-launcher (EGL_PLATFORM=wayland, чистка LD_LIBRARY_PATH,
+    XDG/Wayland/DBUS, XCOMPOSEFILE, FYNE_SCALE) + .desktop
+    Exec=cterm-launcher --mobile --mobile-fullscreen (E-0037). RPM
+    пересобран и установлен на NS220; запуск проверен.
+[ ] U-29-MOBILE-SETTINGS-V2-old (УТВЕРЖДЕНО 2026.11.22, SPEC-MOBILE 6A/M13):
+    настройки в --mobile - заново: ОДИН скроллируемый список секций вместо
+    вкладок; БАЗОВЫЙ набор (8-10 строк) + переключатель «Расширенные»
+    (положение запоминается); поиск по настройкам первой строкой; строки
+    «Название ... значение», тап -> ИНЛАЙН-редактор под строкой (шторка/
+    слайдер), изменения применяются сразу + «Отменить»; «Сброс» на строке
+    и общий; без OK/Apply и без модальных диалогов; клавиатура остаётся
+    видимой и не отнимает фокус; Alt+1..9/Ctrl+PageUp/PageDown - переход по
+    секциям; desktop-версия сохраняет вкладки и Apply. Общие определения -
+    cterm.Settings (та же валидация). Порядок работ: (1) спецификация
+    (сделано 2026.11.22), (2) каркас списка+секции+поиск на desktop (за
+    флагом), (3) строки/инлайн-редакторы, (4) базовый/расширенный набор,
+    (5) мобильный overlay, (6) e2e на планшете Aurora.
+[ ] U-20-OVERLAY: довести встроенные окна: фокус-ловушка Tab внутри
+    overlay, закрытие «Назад» в настройках без потери несохранённых
+    правок (подтверждение), масштаб UI (U-18), плавная анимация,
+    доступность (тап-цели), сохранять выбранную вкладку настроек;
+    e2e на планшете тапом.
+[ ] U-5: экспертный аудит удобства - периодический прогон A-NNN по чек-листу cterm/doc/ai/audits/CHECKLIST.txt (группы US-A..US-L: запуск, ввод/вывод, программы, вкладки, плитки, настройки, темы/прозрачность, окно, меню/клавиатура, устойчивость, производительность, соответствие ожиданиям и документации); методика - doc/ai/plans/0058.plan-cterm-usability-audit.txt, отчёты - cterm/doc/ai/audits/NNN.YYYY-MM-DD.txt; первая фаза P1 - круг A-001 на реальном столе, затем автоматизация (harness/usability.sh) и перенос методики на cnet/cchat
+[ ] U-5: автоматизация аудита (P2 плана 0058): cterm/harness/usability.sh - машиночитаемые сценарии по группам, снимки US-XXX.png, сравнение UX-score с предыдущим кругом
+[ ] Вне области (не делать без отдельного решения): сплиты/панели внутри вкладки, отсоединение вкладки в окно, профили настроек (SPEC U3 п.13)
+[x] U-39-MOBILE-OSK-KEYSCALE: клавиатура в --mobile не показывалась, если
+    в osk.json сохранён key-scale (пользователь подстраивал высоту клавиш):
+    MinSize панели зависит от её ширины, а раскладка нижнего слоя считала
+    высоту ДО назначения ширины -> доли пикселя и невидимая панель. Сделано:
+    overlayLayout считает высоту в два прохода, Panel.MinSize не вырождается
+    при неизвестной ширине, stepOSKKeys вызывает osh.Relayout. Тесты
+    Test_OverlayLayout_WidthDependentBottom,
+    TestPanel_MinSizeDegenerateWidth, e2e cterm/harness/osk-state.sh
+    (баг 0079).
+[x] U-40-MOBILE-TAP-TARGETS: в --mobile «⋯» (36x36) и ручка плитки (24x24)
+    меньше требуемых SPEC-MOBILE M4.3/M10.4 44-48 px: до «Настройки»/
+    «Помощь» пальцем не добраться (баги 0079/0080). Сделано: TouchTarget=48
+    (TabsConfig/TilesConfig.TouchTargets = cfg.Mobile), мобильное меню по
+    M4.1 - «Настройки», «Помощь», «Шрифт +», «Шрифт −», «Повернуть» первыми,
+    без подсказок сочетаний (M4.3). Тесты Test_Tabs_TouchTargets,
+    Test_Tiles_GripTouchTarget, Test_MobileMenuEntries (баг 0080).
+
+[x] U-53-AURORA-MAKE: цели Makefile cterm `aurora-rpm` (сборка RPM НА
+    планшете: rsync исходников, Go 1.27, патченные Fyne/GLFW v3.4, теги
+    gui,wayland,gles,egl) и `aurora-rpm-install` (установка из dist/ на
+    планшет; синоним `aurora-install-rpm`); готовый RPM кладётся в `dist/`
+    корня проекта. Скрипт cterm/aurora/rpm/aurora-rpm.sh, тест контракта
+    cterm/aurora/rpm/aurora-rpm_test.sh (входит в make test через
+    test-aurora), env.sh приведён к стенду (go127, glfw34, FYNE_PATCH_DIR).
+    Проверено на NS220: cterm-0.0.22-1.armv7hl установлен, лаунчер с
+    --mobile --mobile-fullscreen запускается от user (лог mobile window).
+[x] U-41-BUGS-MIGRATION: журнал замечаний cterm/ERRORS.txt (временный)
+    перенесён в полноценные баг-отчёты doc/ai/bugs/0081..0115 (E-0004 ->
+    0079/0080, E-0038 -> 0079, E-0036 -> 0113); каждая запись получила
+    разделы «Симптом/Причина/Исправление/Регресс/Остаточные ограничения»,
+    таблица соответствия — doc/ai/bugs/README.txt §5. Файл ERRORS.txt
+    удалён; ссылки в коде/документации переведены на номера багов
+    («баг NNNN»). Правило записано в AGENTS.md: ERRORS.txt/BUGS.txt —
+    временные журналы, TODO.txt — постоянная история (не чистится).
+    Добавлены недостающие регресс-тесты: Test_OverlayHost_ActionKey,
+    Test_OverlayHost_BottomAboveKeyboard, Test_DispatchSingleKey,
+    Test_SettingsEmbedded_TabShortcuts, Test_SettingsStatus_HiddenWhenEmpty,
+    TestPanel_KeepFocusOnTap, TestPanel_LayerSurvivesModifiers,
+    Test_Desktop_ExecLauncher, Test_AuroraRPM_InstallsLauncher,
+    Test_BuildScript_UsesPatchedFyne, Test_EnsureWaylandEGL.
+    Попутно исправлено: Ctrl+PageUp/PageDown в мобильных настройках всегда
+    уходили в первую секцию (mobileSection).
+[x] U-42-AURORA-MENU: запуск из меню Aurora (баг 0115): страховка
+    EGL_PLATFORM в самом бинарнике (ensureEGLPlatform до инициализации GL,
+    только при WAYLAND_DISPLAY с путём), launcher получил журнал
+    ~/.local/state/cterm/launcher.log, CTERM_BIN, откат на llvmpipe при
+    падении GPU-пути, планшетные FYNEOSK_ROW/TOP; тест launcher'а
+    (cterm/aurora/rpm/cterm-launcher_test.sh, make -C cterm test-aurora).
+    Проверка на устройстве — после переустановки RPM (NEVRA не меняется!).
+[x] U-43-BUGS-LIST-5: баг 0116 — окно «прыгало» после плиток/вкладок и при
+    переключении вкладки: snap.adopt не запоминал bar, внешний resize не
+    пересчитывал сетку. Теперь adopt хранит bar, acceptExternal
+    пересчитывает сетку по фактическому размеру, подгонка идёт по ней.
+    Тесты Test_Snapper_AdoptStoresBar/Test_Snapper_ExternalResizeKeepsGrid;
+    cterm/harness/tabs-window.sh переписан под SPEC W11b (окно не меняется)
+    и дополнен шагами «Enter в растянутых настройках», «настройки из 2-й
+    вкладки»; падения харнесса на HEAD устранены.
+[x] U-44-BUGS-LIST-8/9: баг 0117 — при росте видимой области (свёрнутая
+    клавиатура, мельче шрифт, ниже клавиши) последняя строка не «прилипала»
+    к низу: свободная высота оставалась пустой. Введён bottomAnchor:
+    добавленная высота заполняется историей, курсор виден, alternate
+    screen не двигается, ручная прокрутка снимает якорь. SPEC W11a
+    обновлён (по замечанию пользователя). Тесты
+    Test_Terminal_AnchorBottomOnGrow/AltScreen.
+[x] U-45-BUGS-LIST-6: баг 0118 — стрелки Up/Down в окне настроек теперь
+    прокручивают форму (scrollLines/scrollByPixels), работают и во
+    встроенных (мобильных) настройках, и в отдельном окне, когда фокус не
+    на поле. Тест Test_Settings_ArrowScroll.
+[x] U-46-BUGS-LIST-2/7: замечания «Shift+Up/Dn не листают» и «Enter в
+    растянутых настройках схлопывает главное окно» НЕ воспроизводятся
+    (баги 0120/0119): scroll-line действия назначены по умолчанию и
+    покрыты тестами; размер главного окна при Enter не меняется (проверено
+    80x25 и --mobile), в harness/tabs-window.sh добавлен e2e-шаг.
+    Замечания «клавиши/PgUp/PgDn в справке --mobile» и «Esc не закрывает
+    справку» закрыты ранее (баги 0082/0091, Test_HelpEmbeddedKeys) —
+    проверено на стенде.
+[ ] U-47-BUGS-0121: «Компактная панель вкладок» (tabs.compact) визуально
+    неотличима от обычной — режим меняет только предел обрезки заголовка
+    (CompactTitleLen 16 vs TabTitleLen 20), а исходное «без крестика»
+    отменено багом 0035 п.3.3 (крестик остаётся, это требование
+    пользователя). Нужен заметный визуальный эффект: меньше высота панели,
+    кегль, отступы и иконка «×»; полоса прокрутки панели — адаптивная
+    (тонкая 4 px, пока вкладки влезают; 8 px и плотнее, когда панель
+    прокручивается). Также поправить help/SPEC/README/man («без крестика»
+    устарело). Баг 0121, см. cterm/doc/ai/bugs/.
+[x] U-47-BUGS-LIST-11: баг 0121 — компактная панель вкладок теперь видна:
+    параметрическая тема панели (tabBarStyle), компакт = кегль 0.85,
+    отступы 0.5, иконки 0.7, заголовок до 12 знаков (было 16), высота
+    панели 28 -> 22 px; кнопки «×»/«+»/«⋯» остаются. Полоса прокрутки
+    адаптивная: 4 px при малом числе вкладок, 8 px и плотнее при >6 (в
+    компакте НЕ утолщается — иначе экономия высоты съедалась). Минимум
+    Scroll 32 px обойдён обёрткой tabBarScroll; тема применяется к каждой
+    плашке (иначе на 2-й вкладке стиль «исчезал»); tabButton собирается с
+    ExtendBaseWidget(tabButton). Help/SPEC/man/doc.go исправлены (без «без
+    крестиков»). Тесты Test_Tabs_CompactShrinksBar/KeepsButtons,
+    Test_TabBar_ScrollbarAdaptive, Test_Settings_TabsCompactHelp; e2e шаг
+    «компактная панель ниже обычной» в harness/tabs-window.sh.
+[x] U-48-BUGS-0122: кегль подписи на вкладках был заметно меньше шрифта
+    терминала (тема Fyne 14 px, в компакте ещё 0.85 -> 11.9 px; em
+    терминала 12 pt = 16 px). Баг 0122: `TabsConfig.LabelSize` +
+    `Tabs.SetLabelSize` (Fyne px; cterm передаёт `tabLabelSize(font.size *
+    ui.scale)` = pt*96/72, `fyneterm.FontDPI` экспортирован), кегль входит
+    в `tabBarStyle`/`tabBarTheme`, обновляется в `applyUIScale` (Ctrl+
+    plus/minus и смена font.size). Компактный режим кегль НЕ уменьшает
+    (`CompactLabelScale` удалён; отступы 0.34, иконки 0.6) — поправка к
+    U-47-BUGS-LIST-11, где компакт был «кегль 0.85». Высоты панели при
+    12 pt: 29.8 px обычный / 27.2 px компакт. Тесты Test_Tabs_LabelSize,
+    Test_Tabs_SetLabelSize, Test_TabBarTheme_LabelSize, Test_TabLabelSize
+    (cmd/cterm); help/SPEC/man/doc.go/README поправлены.
+[x] U-48-BUGS-LIST-5: баг 0120 — Shift+Up/Down и Shift+PgUp/PgDn с
+    физической клавиатуры не листали историю. Первопричина: Fyne присылает
+    клавишу-модификатор и в KeyDown, и в TypedKey; TypedKey сбрасывал
+    t.mods, поэтому к моменту Up Shift был «отпущен». Введён isModifierKey
+    (Shift/Ctrl/Alt/Super в TypedKey игнорируются). Тест
+    Test_Terminal_ShiftScrollPhysical (последовательность Fyne), e2e Xvfb.
+    ДОПОЛНЕНО: состояние модификаторов больше не сбрасывается после каждой
+    обработанной клавиши (живёт от KeyDown до KeyUp) — иначе при удержании
+    Shift повторные Up не листали (автоповтор присылает только TypedKey).
+    Тест Test_Terminal_ShiftScrollRepeat.
+[x] U-49-BUGS-LIST-17: баг 0123 — одна плитка должна быть как одна
+    вкладка: Tiles.applyLayout больше не применяет PaneInset при одной
+    плите и в зуме, minSize без отступа; было 796x471 (79x24) вместо
+    800x475 (80x25), из-за чего в mc менялись полосы и число строк.
+    Тесты Test_Tiles_SinglePaneFullSize, Test_Tiles_ZoomFullSize.
+[x] U-50-BUGS-LIST-11/12: баг 0117 (повторно) — «нижняя строка не
+    прилипает». Якорь низа теперь по последней ВИДИМОЙ строке (контент/
+    курсор), а не по низу движка; пересчитывается и при уменьшении
+    области; ввод/клик НЕ сбрасывают якорь (releaseToBottom), иначе под
+    приглашением снова появлялись пустые строки. Тесты
+    Test_Terminal_AnchorBottomOnGrow/OnShrink/Tile/AltScreen,
+    Test_Terminal_AnchorKeptOnInput; e2e Xvfb (tabs/tiles, клавиатура).
+[x] U-51-BUGS-LIST-7: баг 0124 — Esc с экранной клавиатуры не закрывал
+    встроенную справку/настройки, а после тапа переставал работать и
+    физический Esc (фокус возвращался терминалу под overlay, клавиши OSK
+    шли в терминал). Добавлены overlayHost.HandleKey/Focus; Sink.Key/
+    Special отдают клавиши overlay, Sink.Rune/Raw не пишут в терминал под
+    окном; refocus ставит фокус перехватчику overlay. Тест
+    Test_OverlayHost_HandleKeyFocus; e2e Xvfb (F1 -> Esc OSK закрывает;
+    F1 -> тап по букве -> физический Esc закрывает, символ не набран).
+[x] U-52-BUGS-LIST-24..27: закрыты замечания мобильного режима и клавиатуры:
+    (24) баг 0125 — смена высоты клавиш/показ OSK переключали активную
+    плитку на первую (focusActiveSheet вместо Focus(termWidget)); (25) баг
+    0128 — вернули подсказки сочетаний в мобильном меню (паритет,
+    SPEC-MOBILE M4.3); (26) баг 0127 — «ОК» в настройках --mobile ~1.6 с
+    -> ~0.15 с (тема ставилась дважды, теперь один раз и только при
+    изменении; шрифты сразу с масштабом); (27) баг 0126 — «Скрыть»/«▴»
+    одной точной ширины 140 px во всех режимах. Тесты:
+    TestPanel_HideShowSameSize, Test_MobileMenuEntries; e2e Xvfb.
+[x] U-54-BUGS-REGRESS-TABS: баг 0129 — при добавлении вкладок окно
+    расширялось по горизонтали вместо прокрутки панели (регресс после
+    переделки высоты панели для компактного режима, баг 0121):
+    tabBarScroll.MinSize возвращал ширину СОДЕРЖИМОГО, а widget.Scroll —
+    max(32,minSize). Теперь ширина не зависит от числа вкладок, высота —
+    «ряд + резерв полосы». Тест Test_Tabs_BarMinSizeKeepsWindow (падает на
+    старом коде) + e2e в harness/tabs-window.sh: 5 вкладок с длинными
+    OSC-заголовками и их закрытие — окно 800x475 неизменно.
+[x] U-55-BUGS-PANE-RESIZE-MOBILE: баг 0130 — на планшете «увеличить
+    плитку» (Ctrl+Shift+стрелки / пункты меню) растило ОКНО за пределы
+    экрана: при одной плите нет сплита, и обработчик откатывался на
+    resizeWindowByCells. Теперь в плитках окно НЕ меняется (только граница,
+    одна плитка — no-op), в --mobile/--mobile-fullscreen/F11/WM
+    fullscreen/maximized размер окна запрещён (windowResizeAllowed), а
+    resizeWindowByCells ограничен размером экрана. Тесты
+    Test_TileHandler_TilesResizeKeepsWindow (падал на старом коде),
+    Test_WindowResizeAllowed, Test_ResizeWindowByCells (потолок); e2e Xvfb
+    (--mobile, tiles 1x1: окно 800x743 неизменно).
+[x] U-56-HELP-SELECT-COPY (SPEC U12, запрос пользователя 2026.11.22;
+    СДЕЛАНО 2026.11.23, баг 0147): выделение и копирование текста в окне
+    помощи. Было: содержимое - widget.RichText, выделения нет. Стало:
+    markdown разбирается на блоки (заголовок/абзац/список/таблица/код/
+    цитата), каждый блок - widget.Label с Selectable (cmd/cterm/
+    helptext.go): протяжка (мышь/палец), двойной клик - слово, тройной -
+    строка, Ctrl+C, меню «Копировать» по правой кнопке/долгому тапу,
+    снятие новым кликом; буфер - fyne.Clipboard; то же в overlay
+    мобильного режима; шаг колеса сохранён (helpBody). Регресс:
+    Test_HelpBlocks_*, Test_HelpContent_BlocksSelectable/KeepsMonospace.
+    Осталось: выделение через границы блоков (ограничение Fyne) - обход
+    «Копировать всё руководство» (U11b), маркеры границ на тачскрине,
+    ссылки подписью без URL.
+[x] U-57-MOBILE-FIT-COLS (запрос пользователя 2026.11.22): в режиме
+    --mobile автоподбор масштаба интерфейса и кегля так, чтобы в портретной
+    ориентации в строке было 80 колонок или чуть больше (NS220: 1200x1920,
+    сейчас 150 колонок при кегле 12 — символы мелкие). Алгоритм:
+    масштаб = ширина экрана / (целевые_колонки * ширина_клетки_при_масштабе_1),
+    с округлением вниз к шагу масштаба, ограничением 1..MaxUIScale и
+    проверкой, что строк помещается не меньше, чем колонок/2 (иначе
+    уменьшать кегль). Инвариант W11b: размер окна НЕ меняется (меняется
+    только кегль/масштаб). Приоритет источников: явный флаг/состояние
+    пользователя > авто; «Ctrl+0» в мобильном режиме возвращает к
+    АВТОМАТИЧЕСКОМУ значению (а не к 1.0); выбор пишется в состояние как
+    auto-флаг. Тесты: подбор масштаба для 1200x1920 (80..86 колонок),
+    800x1280 (80 колонок), 2560x1600 (альбом: колонок не меньше 80),
+    граничные случаи (экран 0/крошечный), сохранение/сброс авто.
+[x] U-58-MOBILE-MENU-TOUCH (запрос пользователя 2026.11.22): высота строки
+    меню в --mobile вдвое больше, чем сейчас (сейчас menuInnerPadding=2):
+    палец не попадает в пункт. Отраслевые нормы: Material Design -
+    минимальная тач-цель 48 dp (высота строки списка 48-56 dp), Apple HIG -
+    44 pt, Microsoft - 40-48 px; для 10" планшета в портрете 1200 px при
+    масштабе ~1.9 это 48*1.9 ≈ 90 px. Реализация: множитель отступа
+    элементов меню в зависимости от МОБИЛЬНОГО режима (тема cterm, а не
+    глобальная Fyne), не ломая десктоп; проверить, что меню по-прежнему
+    помещается в окно без прокрутки (SPEC U1), включая подменю «Tabs/View/
+    Scroll», меню заголовка вкладки и выпадающие списки настроек. Тесты:
+    высота пункта >= 2x десктопной, меню влезает по высоте в window
+    портрета, десктопная высота не изменилась.
+[x] U-59-MOBILE-OSK-HEIGHT (запрос пользователя 2026.11.22): экранная
+    клавиатура по умолчанию ЧУТЬ ниже, чем сейчас (FYNEOSK_ROW/TOP=110 в
+    лаунчере, ~10 рядов = ~1100 px из 1920 — половина экрана). Уменьшить
+    ряд/верхний ряд и/или число рядов, сохранив тач-цели >= 44-48 px
+    (U-58) и не мешая 80 колонкам (U-57): терминал в портрете должен
+    показывать не меньше 30-40 строк при открытой клавиатуре. Проверить
+    обе ориентации, ландшафт (1200 высота) и «клавиатура спрятана».
+    Тесты: высота панели в портрете/альбоме, min/max KeyScale, e2e-снимок.
+[x] U-60-MOBILE-SCREEN-PROFILE (запрос пользователя 2026.11.22): учесть
+    размер экрана мобильного устройства при поставке RPM (профиль NS220:
+    10", 1200x1920, ~256 dpi) — сейчас лаунчер жёстко ставит FYNE_SCALE=1.0
+    и FYNEOSK_ROW/TOP=110. Нужно: (1) значения по умолчанию в лаунчере
+    вывести из разрешения экрана (или хотя бы прокомментировать профиль
+    NS220 и оставить переопределение через env), (2) встроенные умолчания
+    в приложении должны давать то же поведение и без лаунчера,
+    (3) документировать профиль в cterm/aurora/doc/06-PACKAGING.md и
+    cterm/doc/ai/08-DEVICE-FACTS.md; тесты: контракт лаунчера, значения по
+    умолчанию = вычисленные для NS220.
+    Приёмка: сначала ПК (Xvfb 1200x1920, снимки + проверка колонок/высот),
+    затем планшет NS220 (реальный шрифт/тач).
+[x] U-61-LONG-PRESS-MENU (SPEC U13, запрос пользователя 2026.11.22):
+    контекстное меню по ДОЛГОМУ нажатию (тач). Технически возможно двумя
+    путями: (а) реализовать fyne.SecondaryTappable на Terminal - в
+    Fyne-mobile драйвере медленный тап (>=300 мс) уже приходит как
+    SecondaryTapped (работает на Android/iOS «из коробки»); (б) для Aurora
+    (драйвер GLFW, касание = ЛКМ) - свой таймер в MouseDown(ЛКМ): 500 мс
+    без смещения > 10 px → selectWord + контекстное меню в точке нажатия,
+    MouseUp/Tapped после этого НЕ отправляют клик программе и не сбрасывают
+    выделение; сдвиг раньше - обычная протяжка. Настройка
+    terminal.long-press=menu|select|off (в --mobile умолчание menu, на
+    десктопе off). Маркеры границ выделения - U-62. Регресс: таймер
+    (ожидание/сдвиг/отпускание), GUI-тест SecondaryTapped, e2e на планшете.
+[x] U-62-SELECTION-HANDLES (из U-61): маркеры начала/конца выделения для
+    тача (перетаскивание границ пальцем, как в мобильных читалках), чтобы
+    после долгого нажатия можно было уточнить диапазон без мыши.
+[x] U-63-DEVICE-PROVISION (2026.11.22, выполнено на NS220): установлен sudo
+    (zypper) и выдан пользователю (/etc/sudoers.d/10-user-su, 0440);
+    ярлык «ClearTERM (debian)» (cterm/debian-chroot в cterm-launcher)
+    в пакете и на устройстве; локаль ru_RU.UTF-8 в chroot Debian (пакет
+    locales + locale-gen + /etc/default/locale). Записано в
+    cterm/aurora/doc/08-DEVICE-FACTS.md §8.9.
+[ ] U-69-PLAN-MOBILE-TEXT-SELECTION (требование пользователя 2026.11.23):
+    РАЗРАБОТАТЬ отдельный план реализации выделения текста на экране в
+    режиме --mobile (тач). База уже есть в коде: модель выделения в клетках
+    (selection, posAt, wordAt, SelectionText, CopySelection), двойной клик
+    = слово; тач приходит как мышь, долгое нажатие надо распознавать самим
+    (U-61). В плане сравнить подходы (Android-канон: долгое нажатие = слово +
+    маркеры + панель действий; iOS-лупа; tmux copy-mode; терминальные
+    «умные» выделения: блок/ссылка/строка) и выбрать лучшее, с этапами,
+    рисками и критериями приёмки. ПЛАН ГОТОВ:
+    doc/ai/plans/0059.plan-cterm-mobile-text-selection.txt (+ запись в
+    doc/ai/plans/PLANS-STATUS.txt, SPEC U14). Открытые вопросы к
+    пользователю — Q1..Q4 в §10 плана (снап по умолчанию, лупа, вибро,
+    буфер обмена). До реализации план нужно УТВЕРДИТЬ.
+[ ] U-70-IMPL-MOBILE-TEXT-SELECTION (по плану 0059, после утверждения):
+    реализовать выделение тачем по этапам P1..P6: P1 модель/вычисления и
+    юнит-тесты; P2 долгое нажатие + маркеры + перетаскивание с автопрокруткой;
+    P3 панель действий (Копировать/Выделить всё/Блочное/Отмена), тройной тап
+    (строка), прямоугольное выделение, «Выделить ссылку»; P4 лупа и
+    (опц.) вибро; P5 клавиатурный copy mode (Ctrl+Space) и parity для
+    Android (SecondaryTapped), окно помощи (SPEC U12); P6 e2e
+    cterm/harness/selection.sh + приёмка на NS220 по чек-листу. Инварианты:
+    размер окна не меняется (W11b), тап в TUI не ломается, выделение не
+    сбрасывает прилипание низа (баг 0117).
+[x] U-71-THEME-SAVE-UX (замечание пользователя 2026.11.23: «тема
+    сохраняется, но делать это не очень просто»): правки цветов теперь
+    сохраняются в ФАЙЛ ТЕМЫ автоматически при «Применить»/«ОК»
+    (persistThemeDraft): имя — имя текущей темы (пользовательский файл
+    перекрывает встроенную с тем же именем, баг 0137), поле имени
+    обновляется; без правок тема не перезаписывается. Регресс Test_Settings_ThemeAutosaveOnOK. Осталось
+    (по желанию): подсказка в редакторе «правки сохранятся в тему X» и
+    кнопка «Сохранить как…» с валидацией имени.
+[x] U-72-THEME-RESOLVE-ORDER (BUGS.txt 2026.11.23, баг 0137): файл темы с
+    именем ВСТРОЕННОЙ темы не применялся — resolveTheme проверял встроенную
+    первой. Порядок теперь: theme.file -> файлы каталогов тем (theme.dir,
+    пользовательский) -> встроенная; удаление файла возвращает встроенную;
+    авто-сохранение правок при «ОК» использует имя текущей темы.
+    Регресс Test_ResolveTheme_UserFileOverridesBuiltin (падал до фикса),
+    Test_Settings_ThemeAutosaveOnOK.
+[x] U-73-COLOR-PICKER-FIT (баг 0135): диалог выбора цвета сжимался до
+    MinSize (232 px) — ползунок R/G/B ~75 px, пальцем не выбрать. Размер
+    теперь от канвы (320..560, не шире канвы), содержимое в прокрутке,
+    ползунки >=150 px. Test_ColorPicker_FitsMobile, Test_ColorPickerSize.
+[x] U-74-START-NO-FLICKER (баг 0136): старт после --reset «маргал» —
+    компенсация DPI выполнялась ПОСЛЕ Show одной попыткой, а до первого
+    кадра Fyne отдаёт Scale()==1. Теперь preShowScale (FYNE_SCALE или DPI
+    монитора) применяется ДО показа окна, а пост-проверка идемпотентна
+    (DoAndWait) и второй resize не делает. Test_DetectedScale,
+    Test_ApplyDefaultSizeFix; e2e harness/start-modes.sh (FYNE_SCALE=1.4 —
+    окно 800x600, ровно одна проверка).
+[x] U-75-DIALOGS-FIT (баг 0139, «системная проблема всех диалогов»): все
+    модальные окна переведены на общий конструктор cmd/cterm/dialog.go
+    (showAppDialog): размер не больше канвы минус поля минус высота
+    экранной клавиатуры, тело в прокрутке, строка кнопок всегда видна,
+    центрирование по доступной области; крупные строки мобильного режима
+    действуют и в диалогах. Переведены: шрифт, цвет, путь темы, запись
+    сочетания, переименование вкладки, подтверждение закрытия, выбор файла.
+    Тесты Test_AppDialog_FitsCanvas/AboveOSK + структурный страж
+    Test_AppDialog_AllPopupsUseHelper (нет NewModalPopUp вне dialog.go).
+[x] U-76-OSK-STATE-ALWAYS (баг 0140): состояние клавиатуры (раскладка,
+    свёрнутость, компактность, масштаб клавиш И видимость) сохраняется
+    всегда — и без --osk, и когда панель не создавалась; при старте --osk
+    принудительно показывает, иначе восстанавливается сохранённая
+    видимость (первый запуск: --mobile — показана, десктоп — нет).
+    Тесты Test_OSKState_VisibleAndScaleSaved, Test_WantOSKAtStart,
+    Test_OSKState_NilPanel.
+[x] U-77-NO-WINDOW-JUMPS (баг 0138): прижатие окна к низу только для
+    полноэкранных представлений (в оконном позицию ставит WM), масштаб для
+    расчёта = max(canvas scale, preShowScale) — окно не прыгает и не уезжает
+    за край. Test_ShouldPinToBottom, e2e harness/start-modes.sh.
+[x] U-78-DIALOGS-GROW-TOUCH (баги 0141/0142): в мобильном режиме диалоги
+    растягиваются на 95% ширины и 85% доступной высоты (Grow по умолчанию,
+    подтверждения — Compact), кегль текста темы не меньше 18 логических px
+    (mobileTextSize), области списка/образца считаются от площади диалога
+    (fontDialog.layoutAreas, filePicker.listSpacer), образец шрифта — с
+    учётом uiScale и не мельче 22 px. Тесты Test_FontDialog_UsesScreen,
+    Test_FilePicker_UsesScreen, Test_MenuTouchTextSize,
+    Test_AppDialog_AllPopupsUseHelper.
+[x] U-79-SCALE-PERSIST (баг 0143): масштаб шрифта сохраняется и
+    восстанавливается — в состоянии есть ui-scale-auto (ручной масштаб не
+    пересчитывается автоподбором; Ctrl+0 возвращает автоподбор), состояние
+    сохраняется ДО закрытия окна по SIGTERM/SIGINT/SIGHUP, а в «запасном»
+    пути берётся живой масштаб. Тест Test_State_UIScaleAutoRoundTrip, e2e
+    cterm/harness/state-save.sh (запуск → Ctrl+= → SIGTERM → перезапуск →
+    Ctrl+0).
+[x] U-80-OSK-NAMED-KEYS (баг 0145): названные клавиши экранной клавиатуры
+    (стрелки, Home/End, PgUp/PgDn, Backspace, Enter, Tab) кодирует ТЕРМИНАЛ
+    (fyneterm.Terminal.SendKey: привязки + EncodeKey с AppCursor/DECCKM и
+    кодом Backspace), а не панель — иначе в mc стрелки не работали
+    (жёсткие CSI вместо SS3). fyneosk.Sink.KeyMods / Panel.SetKeyMods;
+    Sink.Key в приложении шлёт TypedKey, а не KeyDown.
+    Test_Terminal_SendKeyAppCursor, TestPanel_KeyModsForSpecialKeys.
+[x] U-81-CTRL-A-NOT-SELECT-ALL (баг 0144): Fyne отдаёт Ctrl+A как
+    ShortcutSelectAll — больше не вызываем SelectAll напрямую: превращаем в
+    сочетание Ctrl+A (привязки реестра; по умолчанию select-all на
+    Ctrl+Shift+A), иначе в программу уходит 0x01 (bash: в начало строки).
+    Test_Terminal_CtrlASelectAll.
+[x] U-82-CSSHD-CHROOT-SERVICE (2026.11.23): csshd на планшете не запускался
+    сам — в chroot Debian нет systemd (нет PID 1), а юнит внутри chroot
+    мёртв. Добавлен юнит systemd ХОСТА `deploy/csshd-chroot.service`
+    (ExecStart = debian-chroot /usr/local/bin/csshd -D -f
+    /etc/cssh/csshd.yaml, Restart=on-failure, RequiresMountsFor=/home/chroot/
+    debian, WantedBy=multi-user.target) + тест контракта
+    cmd/csshd Test_CsshdChrootService; установлен и включён на NS220:
+    active/enabled, слушает 2222 (порт 22 занят системным sshd), stop
+    освобождает порт. Документация: cterm/aurora/doc/08-DEVICE-FACTS.md §8.10.
+    Напоминание: `-p N` в командной строке перекрывает конфиг — «2226» был
+    ручным запуском.
+[x] U-83-CSSHD-CHROOT-PROC (баг 0156): csshd в chroot не обслуживал
+    подключения — /proc внутри chroot был пуст (bind-точка отваливалась:
+    /home на Aurora под autofs), и privsep-монитор не мог перезапустить себя
+    через /proc/self/exe. debian-chroot монтирует proc/sys/devpts СВОИМИ ФС
+    и проверяет /proc/self; юнит csshd-chroot переведён на
+    KillMode=control-group (stop убивает воркеры, порт 2222 освобождается);
+    учётке в chroot задан пароль — вход по PAM проверен: cssh -p 2222 →
+    uid=100000, работает mc. Тест Test_CsshdChrootService (KillMode).
+    Документация: 08-DEVICE-FACTS §8.10.
+[x] U-84-CSSHD-STRICTMODES (баги 0158/0159): вход по ключу в csshd из chroot
+    не работал без следов в журнале — StrictModes отклонял per-user
+    authorized_keys (корень chroot был 0775 и принадлежал пользователю), а
+    ошибки чтения per-user файла молча пропускались. Добавлена диагностика
+    (WARN с путём/шаблоном/strict/err), на устройстве корень chroot приведён
+    к root:root 0755; cssh-copy-id с `-i key.pub` теперь берёт приватный
+    ключ рядом для подключения (строки ключей — из исходных путей).
+    Проверено: вход по ключу без пароля работает, copy-id печатает
+    «Key(s) already installed» с неверным паролем. Документация:
+    08-DEVICE-FACTS §8.11.
+[x] U-86-TASKBAR-ICON-EMPTY-NETICON (баг 0161): в панели задач XFCE4
+    кнопка ClearTERM показывала заглушку вместо иконки с «$_».
+    _NET_WM_ICON существовал, но пустой: Fyne 2.8.2 пишет иконку окна
+    отложенно и на X11 пустым значением, а обходная запись через Xlib
+    (pkg/fyneterm.SetWindowIcon) завершалась после первого успеха и могла
+    быть стёрта этой поздней записью. Теперь cmd/cterm/icon.go пишет
+    иконку по расписанию windowIconWrites (8 записей за ~2.5 с), логика —
+    runIconWrites; регресс Test_Icon_WritesRepeatAfterSuccess,
+    Test_Icon_WritesKeepGoingAfterErrors; на стенде 4/4 запусков с
+    иконкой, скриншоты doc/ai/bugs/shots/0161-*.png. Отчёт:
+    doc/ai/bugs/0161.cterm-taskbar-icon-empty-neticon.txt. Статус: ждёт
+    подтверждения пользователя (окна, запущенные до обновления, надо
+    перезапустить).
+[ ] U-85-WAYLAND-APP-ID (баг 0160): плитка ClearTERM в свотчере Aurora
+    показывает иконку без «$_» - окно не сообщает Wayland app_id
+    (патченный GLFW в ветке wl_shell зовёт только set_title; app_id есть
+    лишь в xdg/libdecor ветках) и Fyne отдаёт заглушку «missing-id-…»
+    из-за app.New(). Отчёт: doc/ai/bugs/0160.cterm-wayland-appid-taskbar-
+    icon.txt. План: wl_shell_surface_set_class в патче GLFW +
+    app.NewWithID("cterm") в main.go, регресс Test_Desktop_AppId (gui) и
+    смоук `WAYLAND_DEBUG=1 cterm ... | grep -c set_class("cterm")`,
+    затем пересборка RPM и снимок свотчера. Ждёт исправления.
+    (Побочно, отдельно от бага: на планшете в ssh-сеансах сломан devpts -
+    cterm падает на `start pty: open /dev/pts/12`, из меню ОС работает.)
+[x] 2026.11.23: производительность кадра (баг 0162): кэш масок глифов и кэш готового фона в pkg/fyneterm - кадр 1800x855 с прозрачностью 369 -> 80 мс (ARMv7/llvmpipe); эталон Benchmark_FrameIncremental, регресс render_cache_test.go.
+[x] 2026.11.24: баг 0167 - окно «прыгало» при изменении размера клавиатуры/масштаба UI. applyUIScaleWith не звал snap.adopt и делал no-op Resize; первая Snap выравнивала окно по новой сетке. Добавлен adoptLayout (setOSK/stepOSKKeys/applyUIScaleWith), стартовые размеры - snap.locked, no-op Resize убран; инвариант в SPEC W11b. Тесты: Test_AdoptLayout_KeyboardChangeKeepsWindow, Test_Snapper_FirstSnapWithoutAdoptWouldResize, Test_Snapper_LockedKeepsRestoredWindow. Отчёт 0167.
+[x] 2026.11.24: производительность кадра, продолжение (баг 0162 §8.7/§10): инкрементальный кадр по СРАВНЕНИЮ снимков сетки (не по Damage: пропуск дал бы застрявший кадр), затем кадр полосами по 2 строки (strips.go) - Fyne перезаливает только изменившиеся полосы, на мигании курсора 6,2 МБ -> ~0,2 МБ (x86_64: кадр без изменений 0,23 мс; Benchmark_Strips_Incremental с upload_B, strips_test.go). Устранены дефекты: (1) глиф выступает за клетку по вертикали - старая строка застревала (строка рисуется только в своей полосе, регресс Test_FrameIncremental_GlyphOverhangClipped); (2) смена шрифта с теми же метриками не перерисовывала кадр (в ключ добавлено поколение шрифта, регресс _FontGenerationRepaintsAll). Сдвиг кадра при прокрутке осознанно НЕ делается (дробные метрики клетки: сдвиг теряет по пикселю на границах строк). Перезамер на ARMv7-планшете - в отчёте 0162 §5.3 (стенд в этой сессии недоступен). Цена: +855 строк прод-кода и +872 строк тестов на 3 пакета, +7.3% прод-кода pkg/fyneterm (отчёт 0162 §11). Планшет NS220 (ARMv7, llvmpipe, окно 1188x1332/66x37, 0162 §5.5): «тихий» кадр с прозрачностью 231 мс (старый /usr/bin/cterm) -> 1.7-2.0 мс (~120x); первый кадр с прозрачностью 2335 -> 783 мс; включение прозрачности на ходу 587 -> 176 мс с PrewarmWallpaper (подложка грузится в фоне даже при opacity=1). Подготовка обоев ускорена (scaleCover/drawScaled/boxBlur, 0162 §5.6). Контрольный замер после всех правок (0162 §5.4, x86_64, та же машина): полный кадр 49.1-49.4 -> 8.2-8.8 мс (~5.6x), кадр без изменений -> 0.11-0.23 мс (~215-440x), заливка текстур 6 156 000 -> 194 400 Б (~32x); правки 0164 добавили ~2 мкс на кадр (в шуме) - регресса нет.
+[x] 2026.11.24: баг 0164 (после mc+F10 и Ctrl+L оставались старые клетки) и баг 0165 (ошибка фокуса Fyne при старте). Причина 0164 - vt.VisibleCells не очищал переиспользуемые строки, ставшие пустыми/короткими; исправлено заполнение всех клеток (хвост - фон строки), регрессы Test_VisibleCells_ReusedSliceCleared (pkg/vt) и Test_FrameIncremental_AltScreenRestoreNoStaleCells (pkg/fyneterm); новый e2e по снимку окна cterm/harness/term-basics.sh (clear/mc, до фикса красный), включён в make e2e-cterm и full.sh. 0165 - focusActiveSheet через focusTab (не фокусировать неразложенный виджет), регресс Test_FocusTab_NotInContent. Заведён план 0060 (типовая матрица проверок эмулятора: vttest, esctest2, коридор, conformance; остаток - baseline esctest2, DECRQCRA, vttest-чек-лист, табличные кейсы ICH/DCH/IL/DL/SU/SD/DECSC/DECRC/OSC).
+[x] 2026.11.24: баг 0166 - падение cterm на старте на живом X11 (SIGABRT в glfwCreateWindow): applyWindowIcon() (Xlib из горутины, первая запись 0 мс) шёл одновременно с созданием окна GLFW. Исправлено порядком Show() -> applyWindowIcon() -> ShowAndRun(); проверено 3/3. Попутно: e2e-скрипты больше НЕ убивают чужой xfwm4 (pkill -x xfwm4 убрал рабочий WM пользователя; теперь только свой PID, правило в AGENTS.md).
+
+[ ] Выделение текста с копированием в "мышиный буфер" при удержании Shift, при двойном и тройном
+    клике (выделение слова или строки). Обеспечить возможность копирования текста из Vim
+    как в других эмуляторах терминала. Дополнить спецификацию.
+
+[ ] Реализовать полноценное выделением текста с экрана в планшетном (--mobile)
+    режиме (ориентируемся на Android). Дополнить спецификацию на ClearTERM.
+
+
+[ ] Реализовать --osk - портретный режим (до 11 кнопок в ряду),
+    --osk-landscape - альбомный режим (до 12 кнопок в ряду),
+    --osk-auto - атоматический выбор альбом/портрет в зависимости от соотношения сторон W x H.
+    --mobile - активирует как и --osk - портретный  режим,
+    --mobile-landscape - синоним --mobile --osk-landscape,
+    --mobile-auto - синоним --mobile --osk-auto,
+
+
+[x] U-87-PLAN-COPY-PASTE-PARITY (требование пользователя 2026.11.24):
+    составить и утвердить план полного паритета копирования/вставки текста
+    с xterm, GNOME/VTE, Konsole, kitty, Alacritty, WezTerm, Windows
+    Terminal; матрица возможностей, web-источники, этапы P0-P6, риски.
+    План: doc/ai/plans/0061.plan-cterm-copy-paste-parity.txt. До P1 -
+    утвердить решения D3/D4/D7 (copy-on-select, paste safety, OSC 52).
+    Связан с 0059 (тач-выделение); не дублировать U-69/U-70.
+[~] U-88-COPY-SELECTION-PARITY (0061 P1): общий движок выделения -
+    блок/прямоугольник (Ctrl/Alt+drag), Shift+click, логическая строка с
+    переносами, настраиваемые разделители слов, block trim, Unicode/CJK/
+    combining; общий с 0059; юнит/GUI-регрессы. СДЕЛАНО 2026.11.24:
+    Shift+click (и перекрытие mouse reporting), Ctrl/Alt+drag-блок с
+    trim, Config.WordSeparators (пунктуация разделяет слова); тесты
+    Test_Terminal_ShiftClickExtendsSelection/BlockSelection/
+    WordSeparators/SelectAllAfterBlock; SPEC I5, manual RU/EN, doc.go.
+    ОСТАЛОСЬ: logicalLine с переносами (нужен wrap-признак истории
+    pkg/vt), ключ cterm/block modifier, Unicode/CJK-таблицы, связка 0059.
+[~] U-89-COPY-CLIPBOARD-PARITY (0061 P2): enum copy-on-select
+    off|primary|clipboard|both (bool-совместимость), backend CLIPBOARD/
+    PRIMARY, Ctrl+Insert/Shift+Insert, middle/right-menu, Select All;
+    man/cterm.yaml.5/manual RU+EN, окно настроек; fake clipboard в тестах.
+    СДЕЛАНО 2026.11.24: copy-on-select-target auto|primary|clipboard|
+    both|off (legacy bool/означает auto), cterm.yaml/settings/man/manual,
+    --copy-on-select принимает новые значения; fyneterm
+    SetCopyOnSelectTarget/copyOnSelectNow; тесты. ОСТАЛОСЬ:
+    Ctrl+Insert/Shift+Insert (клавиатура - другой агент), копирование
+    HTML/rich - P6.
+[x] U-90-PASTE-SAFETY (0061 P3, закрывает TODO U-7г/SPEC U8) - СДЕЛАНО
+    2026.12.01/02: pkg/fyneterm.PasteRisks (многострочность, трейлинг-\n,
+    sudo/su/doas/pkexec, управляющие C0), Config.PasteConfirm/
+    PasteConfirmed, диалог cmd/cterm/paste.go (warn|allow|block,
+    fail-closed, «не спрашивать» 5/15 мин/до перезапуска), bracketed
+    paste не искажается; тесты Test_PasteRisks/Test_Terminal_PasteConfirm/
+    Test_Config_UnsafePaste/Test_PasteActionFor/Test_UnsafePasteGuard.
+    Остаток U-91..U-93 (OSC52, copy mode, e2e-матрица) - передан в
+    отдельный репозиторий cterm (TD-064).
+[ ] U-91-OSC52-POLICY (0061 P4): off/write/read-ask/read, лимит,
+    строгий base64, подтверждение чтения, tmux passthrough; pkg/vt
+    callback selection/query; security/fuzz-тесты.
+[ ] U-92-COPY-MODE (0061 P5): клавиатурный vi/copy mode и quick select
+    (частично пересекается с 0059 P5), без мыши; тесты конфликтов с PTY/OSK.
+[ ] U-93-COPY-PASTE-E2E (0061 P6/P0): матрица xterm/VTE/Konsole/kitty/
+    Alacritty/WezTerm/WT, cterm/harness/selection.sh, Wayland/X11, планшет
+    NS220; отчёт и документация. HTML/OSC 5522 - только после решения (P6).
+[x] 2026.11.24: баг 0170 - в окне справки колесо мыши крутило в обратную
+    сторону (helpBody.Scrolled передавал +DY в scrollBy; Fyne DY>0 - вверх,
+    Offset.Y+ - вниз). Знак исправлен, тесты проверяют направление; отчёт
+    doc/ai/bugs/0170.cterm-help-wheel-direction.txt. Двухпальцевая прокрутка
+    на планшете проверяется отдельно.
+[x] 2026.11.24: баг 0171 - на планшете сброс размера клавиш (Ctrl+Alt+0)
+    ставил авто-высоту 110 px вместо мобильного умолчания 0.85*ширина;
+    Linux --mobile без fullscreen был ОК (rowH 56). Сброс возвращает
+    умолчание режима, старый osk.json с key-scale:0 мигрирует в 0.85;
+    тесты Test_OSKDefaultKeyScale/Test_OSKReset_MobileUsesDefault; отчёт
+    doc/ai/bugs/0171.cterm-mobile-osk-reset-too-large.txt.
+[x] 2026.11.24: баг 0172 - на планшете Ctrl+C не останавливал `find /`:
+    Fyne ShortcutCopy при любом выделении копировал и не слал 0x03.
+    Теперь Ctrl+C всегда SIGINT, кроме явной привязки copy к Ctrl+C;
+    копирование - Ctrl+Shift+C; тесты Test_Terminal_CtrlCAlwaysInterrupts/
+    CtrlCExplicitCopy (до фикса падают); отчёт
+    doc/ai/bugs/0172.cterm-ctrl-c-swallowed-by-selection.txt.
+
+[~] U-94-OSK-RESIZE-DRAG (запрос пользователя 2026.11.24): верхняя
+    граница показанной экранной клавиатуры — интерактивная ручка, как
+    граница плитки. Drag вверх/вниз плавно меняет key-scale (высоту
+    клавиш), не размер окна (SPEC W11b); NsResize-курсор/подсветка,
+    hit-area 4 px (компромисс с зазором), clamp min/max и oskAtCeiling, живое
+    обновление, запись osk.json по отпускании, двойной клик — сброс к
+    умолчанию режима (U-59/баг 0171), синхронизация с Ctrl+Alt±/меню.
+    SPEC: cterm/SPEC.txt L6d, cterm/SPEC-MOBILE.txt M5.2d. Регресс:
+    GUI-тест drag/clamp/reset и e2e osk-state.sh; проверка на NS220.
+    Клавиатурный пакет/OSK-код ведёт другой агент - не дублировать.
+    СДЕЛАНО 2026.11.24: ручка 4 px, VResize, drag/двойной клик, clamp
+    половины окна (баг 0173), сохранение osk.json по DragEnd; тесты
+    Test_OSK_ResizeHandle*/ResetClampedToHalf. ОСТАЛОСЬ: e2e снимок,
+    NS220 и согласование с агентом клавиатуры (pkg/fyneosk не трогали).
+
+[x] 2026.11.24: паритет Alt+Left/Right между режимами: в режиме вкладок
+    Alt+Left/Right переключают предыдущую/следующую вкладку, в плитках
+    остаются геометрическим фокусом. Реализовано bindLayoutFocusToTabs
+    (cmd/cterm/tiles.go) в реестре каждого листа; тест
+    Test_LayoutFocusKeysSwitchTabs. SPEC U3/U9b/L10, руководство RU/EN.
+
+[x] 2026.11.25: баг 0175 - в режиме плиток при одной плите
+    Ctrl+Shift+стрелки не меняли размер окна (ResizeActive=false, fallback
+    отсутствовал). При Count<=1 вызывается resizeWindow, как в вкладках;
+    тест Test_ResizeActionsInTilesSinglePane; отчёт
+    doc/ai/bugs/0175.cterm-tiles-single-pane-resize.txt.
+
+[x] 2026.11.25: баг 0176 - при нескольких плитках с РАЗВЁРНУТОЙ (zoom)
+    плиткой Ctrl+Shift+стрелки не меняли окно (fallback 0175 проверял
+    только Count()>1, не Zoomed()). При zoom теперь resizeWindow, как в
+    одной вкладке; тест Test_ResizeActionsInTilesZoomedPane; отчёт
+    doc/ai/bugs/0176.cterm-tiles-zoomed-resize.txt.
+
+[x] 2026.11.25: баг 0179 - паника NotInitialized/GLFW при Ctrl+C:
+    watcher вкладки успевал через fyne.Do вызвать CloseTab -> Select ->
+    SetTitle после закрытия окна. Tabs.Shutdown/closed-гварды; вызов
+    Shutdown в close intercept/OnClosed/OnEmpty/defer; applyTitle и
+    OnActiveChange не трогают Fyne при windowClosed. Регресс
+    Test_Tabs_ShutdownStopsWatchers; отчёт 0179.
+
+[x] 2026.11.25: баг 0180 - Ctrl+C на планшете не останавливал find,
+    если фокус ушёл с терминала на OSK/кнопку/канву: Fyne отдаёт
+    ShortcutCopy канве, а глобального обработчика не было. Добавлен
+    installGlobalInterruptShortcut (ShortcutCopy + Custom Ctrl+C,
+    overlay пропускается); тест Test_GlobalInterruptHandler; отчёт 0180.
+
+[x] 2026.11.25: баг 0182 - `cterm --reset` не удалял osk.json
+    (язык/key-scale/видимость переживали сброс). Добавлен единый
+    cterm.OSKStatePath, osk.json/osk-*.json в ResetTargets; тесты
+    Test_Reset; --help/manual/man. Отчёт 0182.
+
+[x] 2026.11.25: Alt+Left/Right в вкладках НЕ по кругу: на первой/последней
+    переход останавливается (запрос пользователя); плитки и
+    Ctrl+PageUp/PageDown не меняются. Реализовано в
+    bindLayoutFocusToTabs через Select(idx±1); тест
+    Test_LayoutFocusKeysTabsNoWrap; SPEC/manual.
+
+[x] 2026.11.25: Ctrl+PageUp/PageDown (синонимы Alt+Left/Right) в вкладках
+    тоже БЕЗ круга: на первой/последней переход останавливается.
+    Tabs.Next/Prev используют selectRelative с отказом за краями; тесты
+    Test_Tabs_Switch/Test_TabSwitchKeys; SPEC U3/U9b, manual.
+
+[x] 2026.11.25: баг 0183 - при выходе из приложения в fullscreen не
+    сохранялся размер клавиатуры: saveOSKState был только в шаге/ручке/
+    defer, close intercept/OnClosed/OnEmpty/toggleFullScreen не сохраняли.
+    Добавлены явные сохранения; тест OskState; отчёт 0183.
+
+[x] 2026.11.25: баг 0187 - свёрнутую OSK можно было раздуть, после
+    раскрытия не влезала. Clamp по expanded rows (5/6), тест
+    Test_OSK_CollapsedHandleRespectsExpandedRows; отчёт 0187.
+[x] 2026.11.25: баг 0188 - при запуске в fullscreen клавиатура низкая:
+    osk.json не хранил scale-width, высота зависела от ширины. Добавлены
+    ScaleWidth/SetScaleWidth и scale-width; тест Test_OSKState_KeyScale;
+    отчёт 0188.
+
+[x] 2026.11.25: баг 0189 - паритет Ctrl+Alt+=/- в мобильном режиме:
+    OSK отправляет символы «+»/«-»/«=», а привязки KeyEqual/KeyMinus.
+    normalizeOSKShortcutKey в SetShortcutHook; тест
+    Test_NormalizeOSKShortcutKey; отчёт 0189.
+
+[x] 2026.11.25: баг 0190 - при запуске ClearTERM (ярлык debian) не читался
+    ~/.bashrc; debian-chroot запускал только `bash -l`. Теперь
+    `bash -l -c 'exec bash -i'`: профиль + .bashrc; отчёт 0190.
+
+[x] U-95-TOUCH-DRAG-SCROLL (запрос пользователя 2026.11.25, план 0062):
+    в мобильном режиме протяжка ОДНИМ пальцем (на десктопе - нажатой
+    левой кнопкой мыши) ЛИСТАЕТ содержимое, как в Termux/Android:
+    историю терминала (scrollback), текст встроенной справки и список
+    мобильных настроек. Контент следует за пальцем 1:1 (шаг - высота
+    строки, дробный остаток переносится), за края не выходит и не
+    «залипает». Fyne на десктопе drag-to-scroll НЕ умеет (Dragged/
+    DragEnd у container.Scroll только в мобильных сборках), поэтому
+    введён пакет pkg/fynetouch: Pane (прокрутка с протяжкой) и Layer
+    (прозрачный слой поверх выделяемого текста - забирает только жест,
+    тапы/двойной-тройной тап/меню «Копировать»/колесо остаются тексту).
+    Терминал: fyneterm.Config.TouchScroll (включается из cfg.Mobile);
+    выделение - двойным/тройным тапом, одиночный тап снимает; Shift+клик
+    и Ctrl/Alt-блок работают; при отчёте мыши жест уходит программе, в
+    alt-screen - колесо/стрелки. SPEC-MOBILE M10.2a/M11a; регресс
+    pkg/fynetouch (Pane/Layer), pkg/fyneterm Test_Terminal_TouchScroll*,
+    cmd/cterm Test_HelpEmbedded_TouchScroll/Test_SettingsEmbedded_TouchScroll,
+    e2e cterm/harness/touch-scroll.sh (PASS на Xvfb). Ручной прогон на
+    планшете NS220 - остаток (был offline). Инерция (M11.8) - кандидат.
+
+[x] U-96-FINGER-SCROLL-REQ (зеркало требования SPEC I14, план 0062):
+    режим «прокрутка пальцем» (drag-to-scroll) в мобильном представлении.
+    Перетаскивание (палец; на десктопе - нажатая ЛКМ) ЛИСТАЕТ историю
+    терминала, текст встроенной справки и список мобильных настроек, как
+    в Termux/Android: контент следует за пальцем 1:1 (шаг терминала -
+    высота строки, дробный остаток переносится), за края не выходит, после
+    возврата пальца вид точно прежний. Выделение остаётся тапами (двойной
+    - слово, тройной - строка, одиночный снимает); Shift+клик и
+    Ctrl/Alt-блок работают; ползунки/поля/бегунок получают жест сами;
+    при отчёте мыши жест уходит программе (в alt-screen - колесо/стрелки).
+    Реализация: pkg/fynetouch (Pane, Layer) + fyneterm.Config.TouchScroll
+    из cfg.Mobile; отдельного флага нет. Регресс и e2e - см. U-95 и
+    SPEC I14. ОСТАТОК: инерция (fling) и ручной прогон на NS220.
+
+[x] U-97-FLING (SPEC I14a, SPEC-TOUCH T3): инерция прокрутки пальцем.
+    Скорость — EMA по последним ~80 мс (pkg/fynetouch.Velocity),
+    затухание экспоненциальное tau=250 мс (FlingOffset/FlingDuration),
+    «доброс» ≤ 1.5 экрана и ≤ остатка до края; новое касание
+    останавливает инерцию, на краю — стоп; в alt-screen не больше двух
+    шагов колеса/стрелок (без лавины). Анимация — штатная
+    fyne.Animation (test-драйвер выполняет её сразу), своих горутин и
+    таймеров на кадр нет. Регресс: Test_Fling*, Test_Velocity_EMA,
+    Test_Pane_FlingAfterDrag/TouchStopsFling,
+    Test_Terminal_TouchScrollFling*.
+
+[x] U-98-TOUCH-SELECTION (SPEC I14b, SPEC-TOUCH T4/T5): выделение и
+    копирование без мыши. Длинное нажатие 500 мс (ход ≤ 10 px) выделяет
+    слово (пустое — строку, пустая — пустой диапазон) и включает режим
+    выделения: две ручки под строкой (тап-цель ≥ 44 px), перетаскивание
+    ручки двигает только свою границу по символам, протяжка сразу после
+    удержания расширяет диапазон; тап внутри — меню, тап вне/Esc/смена
+    вкладки — выход; в мобильном режиме copy-on-select не применяется.
+    Меню в --mobile компактное: Копировать / Вставить / Выделить всё /
+    Отмена; «Вырезать» осознанно отсутствует (вывод программы не
+    редактируется, SPEC-TOUCH T5.6). При отчёте мыши жест уходит
+    программе. Регресс: pkg/fyneterm Test_TouchSelection_*,
+    cmd/cterm Test_TouchSelectionMenu_Compact; ручной прогон на NS220 —
+    остаток.
+[x] 2026.11.25 (замечание пользователя): после удержания и ОТПУСКАНИЯ
+    пальца выделение нельзя было расширить — протяжка листала историю.
+    Теперь в режиме выделения любая протяжка РАСШИРЯЕТ диапазон (с
+    ручкой или без; длинное нажатие не обязательно), отпускание
+    показывает меню и не запускает инерцию; прокрутка — после тапа ВНЕ
+    выделения (SPEC-TOUCH T4.3/T4.6, manual RU/EN, cterm.1). Регресс
+    Test_TouchSelection_DragAfterReleaseExtends; e2e/тесты зелёные.
+[x] 2026.11.25 (замечание пользователя): «выделяется слово, меню
+    всплывает, органов управления не вижу». Причин было три:
+    (1) ручки отсчитывались от scrollOff, а выделение — в АБСОЛЮТНЫХ
+    координатах (posAt: ScrollbackLen()-scrollOff+y): при непустой
+    истории ручки рисовались за экраном (topLine, регресс
+    Test_TouchSelection_HandlesWithScrollback); (2) вертикальное меню
+    закрывало строку с ручками — теперь компактная ГОРИЗОНТАЛЬНАЯ
+    панель над выделением (а если места нет — под строкой, ниже ручек),
+    placeToolbar + Test_PlaceToolbar; (3) ручки были мелкие (5..12 px) —
+    теперь 8..16 px с контуром, у нижней строки рисуются НАД строкой, при
+    перекрытии хит-зон ручка выбирается по ближайшей. SPEC-TOUCH
+    T4.4/T5.1/T5.7/T5.8, manual RU/EN, cterm.1.
+[x] 2026.11.25 (замечание пользователя): «пока показано всплывающее меню,
+    не могу двигать маркеры выделения». Панель была widget.PopUp, а это
+    overlay Fyne: драйвер ищет объекты ТОЛЬКО в overlay, и все события
+    уходили ему (тап закрывал панель, протяжка не доходила). Теперь панель
+    — плавающий объект содержимого (overlayHost.ShowFloating/HideFloating):
+    ручки и протяжка работают при открытой панели, тап вне доходит до
+    терминала. Скрытие — действие/«Отмена»/выход из режима
+    (fyneterm.Config.SelectionChanged). Тесты
+    Test_TouchToolbar_NotOverlay, Test_TouchSelection_NotifyChanged,
+    Test_ToolbarPos; SPEC-TOUCH T4.6/T5.7.
+[x] 2026.11.25 (запрос пользователя): выделение текста в ОКНЕ СПРАВКИ
+    (SPEC-TOUCH P5). Длинное нажатие по тексту включает режим выделения:
+    тело руководства пересобирается без слоёв прокрутки, протяжка
+    выделяет текст средствами Fyne (двойной/тройной тап — слово/строка);
+    над точкой удержания — панель «Копировать / Копировать всё / Отмена»
+    (тот же не-overlay плавающий слой; в справке он ВЫШЕ панели overlay —
+    порядок inner: base, panel, float). «Отмена» возвращает прокрутку,
+    позиция чтения сохраняется; прокрутка в режиме выделения — колесо и
+    PgUp/PgDn/стрелки. Ручки в справке не делаем: widget.Label не даёт
+    задавать границы выделения (нужен свой текстовый вью — следующий шаг).
+    Регресс: Test_Layer_LongPress*, cmd/cterm Test_Help_SelectionMode,
+    Test_HelpBody_SelectedText; проверено на Xvfb (выделение, панель,
+    копирование через xclip).
+[x] 2026.11.25 (ред. 2, замечание пользователя «не вижу маркеров»):
+    в справке СДЕЛАНЫ РУЧКИ. widget.Label не даёт задавать границы
+    выделения, поэтому руководство рисуется своей МОНОШИРИННОЙ СЕТКОЙ
+    (cmd/cterm/helpview.go): свои переносы, выделение (строка, колонка),
+    две ручки (8..16 px, хит-зона 22 px, у нижней строки — над строкой),
+    drag ручки/диапазона, двойной/тройной тап, панель «Копировать /
+    Копировать всё / Отмена». Руководство стало моноширинным (как
+    less/man) — таблицы и примеры команд ровные. Регресс:
+    Test_HelpBody_SelectionDrag, Test_HelpContent_LinesSelectable,
+    Test_HelpContent_KeepsStyles; проверено на Xvfb снимками (ручки,
+    подсветка, панель, копирование).
+
+[x] 2026.11.26 (баг 0214, замечание пользователя): выделение («кубик»
+    курсора и подсветка после попытки выделения) было НЕЧЕМ погасить,
+    если программа включила отчёт мыши (mc/vim, mouse=a): левый клик
+    уходит программе, Shift+клик только расширяет диапазон, правая
+    кнопка — меню, а ClearSelection не был привязан ни к клавише, ни к
+    меню. Теперь ЛЮБАЯ клавиша снимает выделение и всё равно доходит до
+    программы (паритет с VTE/GNOME Terminal); в мобильном режиме клавиша
+    выходит из режима выделения пальцем (SelectionChanged(false)).
+    Регресс: Test_Terminal_KeyClearsSelection (падал до фикса),
+    Test_Terminal_KeyExitsTouchSelection, Test_Terminal_CopyBindingKeepsSelection
+    (порядок: привязки copy/select-all до снятия). Руководство RU/EN,
+    man cterm.1, doc/ai/bugs/0214.cterm-selection-cannot-clear.txt.
+
+[x] 2026.11.25 (баг 0209, замечание пользователя): SIGQUIT (Ctrl+\ в
+    терминале, откуда запущен cterm, или kill -QUIT) не перехватывался —
+    Go-рантайм печатал дамп горутин и процесс падал с кодом 2, состояние
+    окна не сохранялось. SIGQUIT добавлен в exitSignals
+    (cmd/cterm/signals.go): сохранение состояния и штатное закрытие.
+    Ctrl+\ ВНУТРИ cterm по-прежнему отправляет программе 0x1c и к этому
+    обработчику отношения не имеет (проверено подопытной программой).
+    Регресс: cmd/cterm signals_test.go; SPEC W2d, руководство RU/EN,
+    man cterm.1 (СИГНАЛЫ).
+
+[x] 2026.11.25 (баг 0210, замечание пользователя): размер шрифта,
+    изменённый Ctrl+колесом, не сохранялся: Scrolled вызывал
+    ZoomIn/ZoomOut напрямую (кегль одного виджета), а горячие клавиши идут
+    через переопределённые действия zoom-in/zoom-out (глобальный ui.scale,
+    сохраняется). Теперь Ctrl+колесо вызывает то же ДЕЙСТВИЕ; без
+    переопределения — прежний локальный кегль. Регресс
+    Test_Terminal_WheelZoomUsesAction/Fallback; e2e проверено (ui-scale
+    пишется в window.yaml). SPEC I10/W2c, руководство RU/EN, man.
+
+[x] 2026.11.25 (стенд NS220): ClearSSH-сервер в Debian chroot обновлён до
+    текущего дерева (0.0.23) и поднят на порту 2222; юнит
+    csshd-chroot.service переустановлен из deploy/ (enabled+running).
+    Сборка — на планшете, CGO_ENABLED=1 -tags "gogost no_libcrypto"
+    (кросс/`CGO_ENABLED=0` даёт armel-интерпретатор и не запускается в
+    armhf-chroot). Root-вход из midipc по IPv4: `cssh -p 2222
+    root@192.168.2.15` (ключ добавлен в root/.cssh/authorized-keys
+    chroot'а). Цепочка до хоста Aurora: ssh user@localhost + sudo -n.
+    ClearTERM на планшете обновлён через эту цепочку (RPM 0.0.23, 23:54),
+    приложение перезапущено.
+[ ] 2026.11.25 (НАХОДКА, стенд): TCP поверх IPv6 на планшете НЕ РАБОТАЕТ
+    (ядро MTK 3.18; даже [::1] — connect есть, recv timeout; ICMPv6
+    ходит, IPv4 полностью рабочий; ip6tables ACCEPT не помогает).
+    Поэтому `cssh root@node-ns220` через оверлей cnet невозможен —
+    сервер получает RST на handshake (в журнале csshd нет accept).
+    Рабочий канал — USB RNDIS IPv4. Подробности —
+    cterm/aurora/doc/08-DEVICE-FACTS.md §8.9. Если оверлей обязателен:
+    пользовательский форвардер cnet (hijacks overlay→127.0.0.1:2222,
+    csshd слушает только IPv4) либо исправление IPv6 TCP в прошивке;
+    оба — вне кода ClearSSH (задача для cnet/стенда).
+
+[~] U-102-HELP-RENDER (запрос пользователя 2026.11.25): довести вывод
+    справки (F1) до ума — качественный Markdown, а не «сплошной текст».
+    СДЕЛАНО: таблицы рендерятся КОЛОНКАМИ (шапка, ряд ───┼───,
+    выравнивание :---/---:/:---:, перенос длинных ячеек), списки — с
+    новой строки и висячим отступом, код/цитаты/линейки — как в
+    markdown; разбор вынесен в НОВЫЙ пакет pkg/fynemd (goldmark+GFM,
+    SPEC.txt, исчерпывающая go-doc), cterm/helpview.go рисует строки
+    пакета и сохраняет выделение с ручками (SPEC-TOUCH P5). Регресс:
+    pkg/fynemd (parse/lines), cmd/cterm helptext_test.go
+    (таблица колонками, списки с отступом, шапка, реальное руководство).
+    ИСПРАВЛЕНО 2026.11.25 (по снимку пользователя): «страшные таблицы со
+    сдвигами» — «┼» в разделителе шапки стоял на знак левее «│», а вокруг
+    «│» было по два пробела; теперь строка = " ячейка │ ячейка ",
+    правило — «─»*(w+2) с «┼» точно под «│» (pkg/fynemd §4.6).
+    ИСПРАВЛЕНО (баг пользователя): в обычном режиме (без --mobile) ОКНО
+    справки вело себя как планшет (протяжка листала) — buildWindow
+    ошибочно вызывал newHelpBodyTouch; теперь десктопное поведение
+    (протяжка мышью выделяет, панель появляется после выделения), регресс
+    Test_HelpWindow_DesktopNotTouch.
+    УТОЧНЕНО по замечаниям: подчёркивание убрано ВЕЗДЕ (и у шапки таблиц,
+    и у заголовков — «ужасно»). Заголовки выделяются КРУПНЫМ КЕГЛЕМ
+    (H1 1.4x, H2 1.25x, H3+ 1.15x базового, с авто-уменьшением под
+    ширину), шапка таблицы — базовый кегль. Bold не используется:
+    bold-моноширинного нет в каждой теме (painter падает). Кандидаты
+    оформления заголовков: цвет/яркость (theme foreground variant),
+    фоновая плашка, разделительная линия — по вкусу пользователя.
+    ОСТАТОК:
+      - инлайн-начертание внутри строки (жирный/курсив/код фрагментами):
+        Line.Text склеен; нужен Line.Runs (или спаны) и отрисовка
+        фрагментами — pkg/fynemd P2;
+      - заголовки сейчас ПОДЧЁРКНУТЫ, а не полужирные: bold-моноширинного
+        шрифта нет в тестовой теме Fyne (painter падает); вернуть bold,
+        когда проверим наличие грани в теме (или рисовать заголовки
+        не-моноширинно с отдельной раскладкой);
+      - ссылки: сейчас «текст (url)»; нужно открытие в браузере по тапу
+        (и подсветка ссылки), изображения — заглушка вместо alt;
+      - очень широкие таблицы: горизонтальная прокрутка или уменьшение
+        кегля таблицы (сейчас ужимаются колонки, в пределе — перенос
+        по знакам и строки шире cols, SPEC.txt §4.6);
+      - Typographer (умные кавычки/тире), сноски, подсветка кода
+        (chroma/goldmark-highlighting) — pkg/fynemd P2;
+      - проверить на реальном руководстве RU и EN на планшете (шрифт,
+        CJK/эмодзи в ширинах столбцов), e2e-снимок справки с таблицей;
+      - при желании — тема справки (свой размер/цвет заголовков) и
+        сохранение позиции чтения при пересборке.
+[x] КЛАВИШИ-МЕТА-ОСТАТОК (баг 0227, 2026.11.27): Meta-сочетания с не-US
+    раскладкой и со служебными клавишами - СДЕЛАНО.
+      - Alt+БУКВА в не-US раскладке больше не теряется: символ берётся
+        из раскладки X11 (XkbGetState + XkbKeycodeToKeysym, keysym ->
+        символ таблицей из keysymdef.h), Alt+«ф» -> ESC + UTF-8;
+        Wayland/нет X11/неизвестный keysym - запасная таблица US.
+      - Alt+Tab/Enter/Esc/Space/F5..F12 получили ESC-префикс Meta, как в
+        xterm (раньше Alt+Tab уходил обычным TAB, Alt+Enter - CR).
+      - Alt+Shift+знак на не-US раскладке: уровень раскладки берётся у
+        сервера (Shift), таблица US осталась запасным путём.
+    Регресс: pkg/fyneterm Test_EncodeKey_MetaNamedKeys,
+    Test_Terminal_MetaUsesLayout, Test_KeysymRune; стенд
+    cterm/harness/alt-shift-keys.sh (фаза US).
+    Остаток: раскладки вне таблицы кириллицы и AltGr/третий уровень
+    (передаётся только Shift) - см. doc/ai/bugs/0227 раздел 7.
+[ ] КЛАВИШИ-МЕТА-ОСТАТОК (исходная постановка после бага 0224,
+    сохранена для истории): Meta-сочетания с не-US
+    раскладкой и со служебными клавишами.
+      - Alt+БУКВА в русской раскладке: Fyne отдаёт такую клавишу как
+        fyne.KeyUnknown (keysym `Cyrillic_*` не переводится в имя) —
+        сочетание теряется целиком. Нужно отправлять ESC + символ
+        раскладки (как xterm/VTE); источник символа — TypedRune или
+        раскладка из Fyne. Паритет с xfce4-terminal сейчас нарушен.
+      - Alt+Tab / Alt+Enter / Alt+Escape: Fyne присылает их как
+        CustomShortcut с именем клавиши, а в EncodeKey для них нет
+        Meta-формы (modifiedKeys/plainKeys) — уходит TAB/CR/ESC БЕЗ
+        ESC-префикса. В mc/vim не влияет, но в xterm это ESC TAB.
+      - Alt+Shift+знак для не-US раскладок: shiftedSymbols — таблица US
+        (`/`→`?`, `1`→`!`); для раскладки, где тот же физический знак
+        другой, нужен символ из раскладки, а не таблица.
+    Регресс-стенд — cterm/harness/alt-shift-keys.sh (байты в PTY).
+[x] U-103-SPACE-BINDING (остаток бага 0231) — сделано 2026.12.01 (fail-closed):
+    привязки к печатным клавишам без Ctrl/Alt (буквы, цифры, знаки, space,
+    в т.ч. Shift+буква) отвергаются в ValidateBindings с подсказкой
+    добавить модификатор; ValidateBindings теперь проверяет и действия
+    вкладок (TabActions). Регресс Test_Config_RejectPrintableBinding.
+    Исходная постановка (для истории): привязка действия к
+    `space` срабатывает, но байт пробела всё равно уходит программе из
+    `TypedRune` - терминал не знает, что нажатие «съедено» привязкой
+    (порядок: runKeyBinding -> пропуск печатного символа, а символ приходит
+    отдельным вызовом). Нужно либо явно запретить привязки на печатные
+    символы (ошибка в Validate / подсказка в окне «Клавиатура»), либо
+    запоминать «rune уже обработан» на время события. Не регресс: так было
+    и до бага 0231.
+[x] U-104-SHORTCUT-SWALLOW (остаток бага 0232) — сделано 2026.12.01:
+    неизвестный тип fyne.Shortcut пишется в debug-журнал
+    («unhandled fyne shortcut», тип/имя) вместо бесшумной потери;
+    нерасшифровываемое CustomShortcut — «shortcut not encodable» (ключ и
+    модификатор). Поведение (что уходит в PTY) не менялось. Регресс
+    Test_Terminal_UnknownShortcutLogged. Исходная постановка (для истории):
+    неизвестный
+    `fyne.Shortcut` с Ctrl/Alt молча теряется - `Terminal.TypedShortcut`
+    разбирает только известные типы (Undo/Redo/Copy/Paste/Cut/SelectAll и
+    CustomShortcut), остальное уходит в никуда. Fyne добавляет новые
+    стандартные сочетания от версии к версии, и каждое такое пополнение
+    снова даёт fail-silent (баг 0232: так пропали Ctrl+Z/Ctrl+Y).
+    Нужно: в `default` ветви `TypedShortcut` для Shortcut с одной
+    Ctrl/Alt-буквой отдавать управляющий код по общему правилу
+    (`namedControlBytes`), а не молчать; либо хотя бы писать debug-лог
+    «shortcut не обработан». Проверка - стенд
+    cterm/harness/ctrl-letters.sh (новые фазы).
+[x] U-105-TABCLOSE-COLOR — сделано 2026.12.01: крестик «×» рисуется своей
+    PNG-иконкой, окрашенной vt.Theme.TabClose (тема панели: Tabs.SetTheme
+    важнее конфигурации виджета); при смене темы панель пересобирается и
+    иконка перекрашивается. Фантомный ключ стал реальным, Android-паритет
+    тем при этом не требуется (решение товарища автора проекта).
+    Регрессы: Test_TabCloseIcon_Color/ThemeColor, Test_Tabs_SetTheme.
+    Исходная постановка (для истории):
+    ключ темы vt.Theme.TabClose (tab-close) фактически не используется:
+    крестик закрытия рисуется иконкой Fyne (theme.CancelIcon) и красится
+    темой ПРИЛОЖЕНИЯ, а не темой терминала. Поэтому контрастные проверки
+    pkg/vt Test_SelectionContrast_* проверяют цвет, которым ничего не
+    рисуется. Нужно: ресурс «×» нужного цвета (canvas.Text/свой
+    Resource) в tabCloseButton с пересборкой при смене темы, либо
+    наоборот - убрать ключ из темы (fail-closed, без фантомных опций).
+    Смежное: tab-hover до 2026.11.27 тоже был не задействован (теперь
+    используется для подсветки плашки при наведении).
+[x] U-106-WALLPAPER-MAXIMIZE — сделано 2026.12.01: причина — положение
+    окна для подложки обновлялось только опросом раз в 250 мс, поэтому
+    первые кадры после maximize/Resize вырезали фон по СТАРОМУ
+    прямоугольнику (полосы, «не весь экран»). Terminal.Resize теперь
+    сразу вызывает updateWindowRect; юнит-тест
+    Test_Terminal_WallpaperMaximizeCoversScreen (падал ДО) + стенд
+    cterm/harness/wallpaper-maximize.sh (PASS). Отчёт
+    doc/ai/bugs/0241. Исходная постановка (для истории): «в cterm с двумя плитками при разворачивании на весь
+    экран фон рабочего стола занимает не весь экран». Проверено на живом
+    окне (PID-window 0x3e00027, 2 плитки, пиксельная подложка обоев):
+    геометрия окна и X-экрана в порядке (xwininfo/xrandr 1920x1200,
+    eDP-1, панель 47 px), подложка рисуется из фона экрана 1:1
+    (`drawScreenPart`), кэш готового фона пересобирается по bgStamp.
+    Осталось проверить на контролируемом стенде (Xvfb + xfwm4 + xfdesktop
+    с квадрантным wallpaper'ом): сравнить пиксели подложки с экраном до
+    и после maximize, отдельно для 1/2/3 плиток и zoom-режима. Стенд
+    начат (не доведён). Отдельно проверить: пересчёт `widgetScreenRect` при
+    максимизации с несколькими плитками (t.Size()/AbsolutePositionForObject
+    против клиентской геометрии X11) и обновление `winRect` (опрос 250 мс).
+
+[x] 2026.11.28 (баг 0233, замечание пользователя): смена цветовой темы на
+    ходу не перекрашивала фон окна - прямоугольник `bgRect` под
+    прозрачной панелью вкладок получал цвет один раз при старте. На теме
+    GOST подписи неактивных вкладок (цвет текста новой темы) сливались с
+    прежним тёмным фоном («фон совпадает с цветом шрифта»), «уходило
+    только после перезапуска». Теперь `windowBg` + `setWindowBackground(th)`
+    в `applySettings` и `applyUIScaleWith`. Регресс
+    `Test_WindowBackgroundFollowsTheme`, стенд
+    `cterm/harness/theme-live.sh` (на старом бинарнике панель тёмная при
+    светлом терминале). Отчёт doc/ai/bugs/0233.cterm-window-bg-theme-live.txt.
+[ ] ТЕКУЩЕЕ СОСТОЯНИЕ/ТОЧКА ПРОДОЛЖЕНИЯ: agents/HANDOFF-cterm-2026-12-01.txt
+    (что сделано, что осталось по U-7(г), порядок U-6/U-20/U-36/U-37/U-90..93,
+    блокеры выноса cterm в отдельный репозиторий).
+[x] P12-OSS: вынос cterm и его пакетов в отдельный репозиторий (Open
+    Source). ПЕРВОИСТОЧНИК ТЕПЕРЬ - github.com/azorg/cterm (решение
+    товарища автора проекта 2026.12.02): импорты в clear-ssh переведены
+    на github (cterm, fyneterm, fynelayout, fynemd, fyneosk, fynetouch,
+    vt); xlog - на github.com/azorg/xlog. Локальные копии (`cterm/*.go`,
+    `cmd/cterm/`, терминальные `pkg/*`, `pkg/xlog`) УДАЛЕНЫ 2026.12.02
+    (план 0065 / TD-065 закрыт). В репозитории остались только
+    интеграция, e2e-стенды `cterm/harness`, `cterm/deploy` и docs. `make cterm` уже собирает
+    `bin/cterm` из github-модуля
+    (`github.com/azorg/cterm/cmd/cterm`), локальный cmd/cterm в сборке
+    поставки не участвует. ГОТОВНОСТЬ ЗАКРЫТА 2026.12.02
+    (TD-064):
+    - `pkg/confdoc`, `pkg/genconf`, `pkg/version` (бывшие internal/ и
+      version/) — общие для приложений, cterm их импортирует как pkg/*;
+    - скрипты cterm-arch/cterm-standalone и их цели удалены вместе с
+      локальными копиями (TD-065); вместо них — сборка github-команды;
+    - пример конфигурации, переводы, man-страницы входят в поставку
+      cterm; тест полноты confdoc (docs_test.go) остаётся в clear-ssh.
+    Репозиторий создан: github.com/azorg/cterm; осталось организационное —
+    лицензии/README/CI;
+    продуктовый бэклог (TD-037/038/039/056/057, Windows TD-030/031)
+    переезжает туда вместе с cterm — в clear-ssh не ведётся.
+
+[x] 2026.11.28 (баг 0234, замечание пользователя): в ОКНЕ справки
+    (десктоп, без --mobile) выделение вело себя как на планшете -
+    тач-ручки, плавающая панель «Копировать/Копировать всё/Отмена»,
+    Ctrl+C не копировал, клик оставлял плашку на одном знаке. Теперь окно
+    как обычное текстовое: подсветка без ручек и панели, Ctrl+C/Ctrl+Insert/
+    Ctrl+Shift+C, меню правой кнопки «Копировать/Копировать всё», клик
+    снимает выделение; ручки/панель остались только у встроенного окна
+    (--mobile, SPEC-TOUCH P5/T4). В ClearTTY справка вообще не выделялась
+    (`widget.Label` Selectable=false) - исправлено (паритет с cterm).
+    Отчёт doc/ai/bugs/0234.help-selection-desktop-vs-tablet.txt.
+[x] 2026.11.28 (баг 0235, замечание пользователя): при большом числе
+    вкладок ряд панели отставал от содержимого - `scrollBarToActive`
+    считал смещение по `Content.Size()`, который Fyne обновляет в `Layout`
+    позже обновления полосы; ряд не доскролливался до конца и кнопка «+»
+    (в том же прокручиваемом ряду) обрезалась. Теперь ширина из `MinSize`,
+    ограничение [0, content-view], доводка до конца при активной последней
+    вкладке, один отложенный повтор при неразложенной панели. Регресс
+    `Test_Tabs_ScrollBarReachesEnd`. Отчёт
+    doc/ai/bugs/0235.cterm-tabbar-scroll-lag.txt.
+[x] 2026.11.28 (баг 0236, замечание пользователя): кнопки панели и ручка
+    плиток подсвечиваются при наведении ОДИНАКОВО: ручка 2x2 получила
+    hover-заливку tab-hover (раньше LowImportance-кнопка без подсветки) и
+    полупрозрачную иконку (0.55, не заслоняет вывод; при наведении - 1.0);
+    наведение на «×»/заголовок АКТИВНОЙ вкладки теперь видно (заливка -
+    смесь tab-active+tab-hover 50/50). Регресс `Test_HoverAll_TabBarButtons`,
+    `Test_Grip_HoverHighlight`. Отчёт doc/ai/bugs/0236.tabbar-grip-hover.txt.
+[x] 2026.11.28 (баг 0236, ТРЕТЬЯ итерация, замечание пользователя):
+    подсветка при наведении была почти невидимой, а ручка плиток при
+    наведении ИСЧЕЗАЛА. Причины: (1) в Fyne canvas.Image.Translucency
+    0 - непрозрачно, 1 - прозрачно, поэтому hover-значение 1.0 делало
+    иконку 2x2 полностью прозрачной («кнопка тускнеет»); (2) заливка
+    tab-hover 32% давала контраст ~2:1 - «подсветки не видно».
+    Теперь: TabHoverMix = 0.50 (контраст 2.8..4.5, текст на заливке >=
+    2.3), при наведении рамка плашки утолщается до 2 px
+    (TabFrameHoverStroke), иконка ручки при наведении непрозрачна
+    (Translucency = 0), рамка tab-active-fg. Регресс:
+    Test_Theme_TabHoverVisible (2.5/2.3), Test_Grip_HoverHighlight,
+    Test_HoverAll_TabBarButtons (рамка). Проверено снимками Xvfb.
+    Отчёт doc/ai/bugs/0236.tabbar-grip-hover.txt.
+[x] 2026.11.28 (баг 0236, ЧЕТВЁРТАЯ итерация, замечание пользователя):
+    [X]/[+] не подсвечивались при ЕГО теме: в
+    ~/.config/cterm/themes/dark.yaml явно задан tab-hover {27,32,36} при
+    фоне {7,11,15} (контраст 1.15); Build выводит tab-hover только когда
+    поле не задано. Теперь видимость - гарантия: vt.HoverMinContrast =
+    3.0 (WCAG 1.4.11), Theme.EnsureHoverContrast (из Build) и
+    Theme.HoverFill; заливка наведения везде берётся из HoverFill.
+    Плюс fyneterm/plaquehover.go - наведение ловится в ЛЮБОЙ точке
+    плашки (промежуток между подписью и «×» больше не «мёртвая зона»),
+    клики/драг не перехватываются. Регресс:
+    Test_Theme_TabHoverVisible, Test_Theme_HoverContrastEnforced,
+    Test_HoverAll_LowContrastTheme, Test_PlaqueHover_Callbacks.
+    Отчёт doc/ai/bugs/0236.tabbar-grip-hover.txt (§4c).
+[x] 2026.11.28 (баг 0236, ПЯТАЯ итерация, замечание пользователя):
+    при наведении на [X] должна подсвечиваться ИМЕННО кнопка крестика,
+    а не вся плашка вкладки («как было, когда [X] был отдельной
+    кнопкой»). Теперь у tabCloseButton свой фон (closeBg внутри плашки,
+    HoverFill + рамка tab-active-fg), слой наведения плашки лежит ПОД
+    кнопками: заголовок/промежуток - вся плашка, крестик - только он.
+    Регресс: Test_HoverAll_CloseButtonLocal, Test_Tabs_PlaqueFrame.
+    Отчёт doc/ai/bugs/0236.tabbar-grip-hover.txt (§4d).
+[x] 2026.11.28 (замечание пользователя): начальный заголовок окна -
+    скромное «cterm», а не товарное «ClearTERM». DefaultConfig().Title,
+    fallback в composeTitle, подсказка режима заголовка (ru.json),
+    cterm.yaml(5)/cterm(1)/doc.go/SPEC U7; тест Test_Config_Defaults.
+    В пользовательском cterm.yaml явный title заменён (резервная копия
+    cterm.yaml.bak-20261128).
+[x] 2026.11.28 (баг 0236, ШЕСТАЯ итерация, замечание пользователя):
+    паритет накладок-иконок: плавающая «⋯» (одна вкладка) и ручка 2x2
+    (одна плитка) - один размер, одна прозрачность иконки и одна
+    подсветка. Общий pkg/fyneterm/overlayicon.go (размер/раскладка/
+    hover/отрисовщик), новый floatbutton.go (floatMenuButton вместо
+    widget.Button), размер считается в момент Layout. Регресс:
+    Test_Overlay_ParityTabsTiles, Test_FloatMenuButton_Behaviour.
+    Отчёт doc/ai/bugs/0236.tabbar-grip-hover.txt (§4e).
+
+// EOF: "TODO.txt"

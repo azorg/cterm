@@ -1,0 +1,37 @@
+0076. nvim завершается: E1568 Terminal did not respond to DSR request for 'background'
+
+Дата находки: 2026-11-21
+Статус: ИСПРАВЛЕН 2026-11-21
+Тесты-регрессы: pkg/vt Test_Parser_OSCColorQuery; e2e nvim под Xvfb.
+
+Симптом
+-------
+`cterm -e nvim file.txt` — nvim падает с сообщением
+«E1568: Terminal did not respond to DSR request for 'background' color.
+Startup may be incomplete». Без этого nvim (и vim в новых версиях) не
+может выбрать светлую/тёмную схему.
+
+Причина
+-------
+1. pkg/vt обрабатывал OSC 10/11/12 только как УСТАНОВКУ цвета
+   («rgb:R/G/B»); на запрос «OSC 11;?» (и 10;?/12;?) ответа не было.
+2. pkg/fyneterm вообще не подключал vt.Callbacks.Reply к pty: даже
+   реализованный ответ на DSR (CSI 6n) не доходил до программы.
+
+Исправление
+-----------
+- pkg/vt/parser.go: на OSC 10;?/11;?/12;? отвечает текущим цветом темы в
+  формате xterm `\x1b]11;rgb:rrrr/gggg/bbbb\x1b\\` (hex4, 16-бит);
+  установка цвета по-прежнему работает.
+- pkg/fyneterm/widget.go: cb.Reply = запись в pty-сессию (DSR/OSC-ответы
+  доходят до программ).
+Проверка: `cterm -e nvim file.txt` — nvim открывает файл (statusline,
+1,1), E1568 нет.
+
+Происхождение
+-------------
+OSC-запрос цвета не был реализован с самого начала (в conformance был
+только DSR-ответ); Reply не пробрасывался в pty. Оба дефекта относятся к
+базовому коду и проявились при проверке nvim 0.12.
+
+// EOF: "0076.nvim-e1568-background-color.txt"

@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 2041195, built: 2026.12.03 23:26
+# commit: 386fd91, built: 2026.12.03 23:33
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -7,8 +7,8 @@ FEATURES.md                                                     222  cterm — �
 README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        624  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        505  cterm                                            ПОРЯДОК РАБОТ
+SPEC.txt                                                        627  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        510  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.3
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -60,11 +60,11 @@ doc/ai/bugs/0010.flaky-frame-scroll.txt                         107  Баг 0010
 doc/ai/bugs/0011.settings-resets-ui-scale.txt                    69  Баг 0011. Смена типа звонка сбрасывает масштаб UI и кегль шрифта
 doc/ai/bugs/0012.startup-notify-busy-cursor.txt                 124  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
 doc/ai/bugs/0013.aurora-rpm-root.txt                            140  cterm                                            БАГ-ОТЧЁТ 0013
-doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt                 127  cterm                                            БАГ-ОТЧЁТ 0014
+doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt                 149  cterm                                            БАГ-ОТЧЁТ 0014
 doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt                  90  cterm                                            БАГ-ОТЧЁТ 0015
-doc/ai/bugs/0016.builtin-theme-name-shadowed.txt                 78  cterm                                            БАГ-ОТЧЁТ 0016
+doc/ai/bugs/0016.builtin-theme-name-shadowed.txt                107  cterm                                            БАГ-ОТЧЁТ 0016
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           135  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           139  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
@@ -82,6 +82,171 @@ doc/ai/quality/BENCH-BASELINE.txt                                40  cterm      
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
 doc/ai/quality/METRICS-HISTORY.txt                               11  cterm                                        ИСТОРИЯ МЕТРИК
 doc/ai/research/06-cterm-cli.txt                                222  CLI CTERM: ТРАДИЦИОННЫЕ ОПЦИИ (СВОДКА И РЕШЕНИЕ)
+doc/legacy/clearssh-2026-12-03/FEATURES.md                      198  ClearTERM (cterm) - ключевые особенности
+doc/legacy/clearssh-2026-12-03/README.txt                        45  doc/legacy/clearssh-2026-12-03/README.txt
+doc/legacy/clearssh-2026-12-03/SPEC-MOBILE.txt                  806  SPEC-MOBILE — мобильное («планшетное») представление ClearTERM
+doc/legacy/clearssh-2026-12-03/SPEC-TOUCH.txt                   282  Проект ClearSSH / ClearTERM                                СПЕЦИФИКАЦИЯ
+doc/legacy/clearssh-2026-12-03/SPEC.txt                        2357  ClearSSH / ClearTERM                  СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+doc/legacy/clearssh-2026-12-03/TODO.txt                        1771  cterm/TODO.txt - задачи по ClearTERM, одна задача = одна строка.
+doc/legacy/clearssh-2026-12-03/doc/ai/README.txt                 72  ClearSSH / ClearTERM                       ИНДЕКС ДОКУМЕНТОВ AI
+doc/legacy/clearssh-2026-12-03/doc/ai/THEMES.txt                114  ClearTERM                                    ВСТРОЕННЫЕ ЦВЕТОВЫЕ ТЕМЫ
+doc/legacy/clearssh-2026-12-03/doc/ai/UI-STYLE.txt              166  ClearTERM                                        РЕГЛАМЕНТ UI-СТИЛЯ (эстетика)
+doc/legacy/clearssh-2026-12-03/doc/ai/UI-TESTING.txt            181  ClearTERM                                ПРАКТИКИ UI-ТЕСТИРОВАНИЯ
+doc/legacy/clearssh-2026-12-03/doc/ai/audits/CHECKLIST.txt      230  ClearTERM                      ЧЕК-ЛИСТ ЭКСПЕРТНОЙ ОЦЕНКИ (usability-аудит)
+doc/legacy/clearssh-2026-12-03/doc/ai/audits/README.txt          61  ClearTERM                             АУДИТЫ УДОБСТВА (реестр и правила)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0001.mc-resize-on-start.txt     98  ClearTERM - баг 0001
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0003.help-modes.txt     61  ClearTERM - баг 0003
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0004.deadlock-and-scale.txt     76  ClearTERM - баг 0004
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0005.ui-thread-refresh.txt     70  ClearTERM - баг 0005
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0006.psevdographics-seams.txt     99  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0006
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0007.hidpi-scale-window.txt    132  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0007
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0008.opacity-silent.txt     93  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0008
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0009.themes-not-applied.txt     86  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0009
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0010.wallpaper-scale.txt    106  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0010
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0011.config-none-and-e.txt     92  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0011
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0012.alpha-premultiplied.txt     91  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0012
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0013.wallpaper-screen-not-desktop.txt     99  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0013
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0014.screen-capture-timeout.txt     81  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0014
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0015.wallpaper-not-aligned.txt    114  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0015
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0016.tab-and-snap-resize.txt     99  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0016
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0017.window-state-not-restored.txt    118  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0017
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0018.white-strips-on-resize.txt     77  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0018
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0019.opacity-hotkeys-and-state.txt     73  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0019
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0020.fullscreen-state.txt     71  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0020
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0021.state-atomic-write.txt     53  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0021
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0022.state-lost-on-session-exit.txt     61  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0022
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0023.pty-race-resize-close.txt     71  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0023
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0024.tabs-window-creep-and-crash.txt    100  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0024
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0025.opacity-percent.txt     58  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0025
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0026.opacity-inverted.txt     63  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0026
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0027.opacity-scale.txt     54  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0027
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0028.settings-window-resizes-main.txt     46  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0028
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0029.tab-switch-intercepted.txt     43  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0029
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0030.theme-selection.txt     47  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0030
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0031.settings-open-errors.txt     53  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0031
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0032.new-tab-theme.txt     42  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0032
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0033.transparency-scale.txt     52  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0033
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0034.settings-window-jumps.txt     51  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0034
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0035.tab-titles-and-bar-scroll.txt     45  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0035
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0036.bar-height-strip.txt     41  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0036
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0037.theme-select-hang.txt     40  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0037
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0038.theme-fyne-colors.txt     40  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0038
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0039.save-config-no-dir.txt     32  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0039
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0040.scrollbar-auto.txt     40  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0040
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0041.live-settings-not-applied.txt     50  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0041
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0042.transparency-restore.txt     38  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0042
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0043.colors-theme-not-saved.txt     34  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0043
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0045.xlib-exit-on-closed-window.txt     46  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0045
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0046.middle-click-paste.txt     46  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0046
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0047.platform-paths-and-build.txt     66  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0047
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0048.i18n-tab-groups.txt     39  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0048
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0049.settings-cancel.txt     49  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0049
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0050.font-zoom-shrinks-window.txt     43  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0050
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0051.settings-applied-without-apply.txt     63  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0051
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0052.menu-columns.txt     51  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0052
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0053.menu-overflow.txt     76  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0053
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0054.menu-highlight-keyboard.txt     84  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0054
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0055.focus-before-setcontent.txt     56  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0055
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0056.settings-second-tab.txt     83  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0056
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0057.fullscreen-geometry.txt    103  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0057
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0058.menu-submenu-hover.txt     71  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0058
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0059.session-close-orphan.txt     62  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0059
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0060.tiles-mode-switch-stale.txt     49  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0060
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0061.tiles-second-pane-blank.txt     62  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0061
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0062.menu-steals-keyboard-focus.txt     58  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0062
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0063.pane-click-no-focus.txt     58  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0063
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0064.tab-exit-closes-app.txt     52  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0064
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0065.theme-tabs-colors.txt     60  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0065
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0066.tab-close-detached.txt     52  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0066
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0067.vim-and-prompt-render.txt     53  0067. Отрисовка Vim и строки приглашения в cterm (по скриншотам)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0068.mc-colors.txt     43  0068. Цвета mc на скриншотах cterm («вырви глаз»)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0069.pseudo-transparency-render.txt     40  0069. Скриншоты с небольшой прозрачностью: артефакты отрисовки
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0070.snap-tabs-bar-height.txt     75  0070. snap/tabs: высота панели вкладок 36 px против фактических 32
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0071.osk-autorepeat-self-excitation.txt     65  0071. OSK: самовозбуждение и «мигание» клавиатуры (автоповтор)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0072.osk-key-gap-lost.txt     53  0072. OSK: зазор между клавишами не применяется (правка потеряна слиянием)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0073.osk-extra-char-after-hold.txt     54  0073. OSK: лишний символ после удержания; Enter без автоповтора
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0074.osk-toggle-window-size.txt     56  0074. OSK: включение/выключение меняет размер окна; fullscreen «съедает» высоту
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0075.mc-resize-ctrl-o-garbage.txt     52  0075. mc: после resize + Ctrl+O остаётся «мусор» (логотип mc) на экране
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0076.nvim-e1568-background-color.txt     38  0076. nvim завершается: E1568 Terminal did not respond to DSR request for 'background'
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0077.window-collapse-font-decrease.txt     31  0077. Окно «схлопывается» при уменьшении шрифта (регресс)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0078.pane-frame-overlap.txt     52  0078. Рамка активной плитки перекрывает символы у края
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0079.osk-invisible-saved-keyscale.txt     96  0079. Экранная клавиатура не показывается при сохранённом key-scale
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0080.mobile-settings-reach.txt     68  0080. В --mobile до настроек/справки не добраться пальцем (тач-цели)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0081.help-window-scale-layout.txt     49  0081. Окно справки при смене размера шрифта/масштаба UI
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0082.help-window-esc-keys.txt     44  0082. Из окна справки нельзя выйти по Esc; нет прокрутки клавишами
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0083.osk-symbol-page-shift.txt     55  0083. Экранная клавиатура при Alt+Shift: дубли клавиш на ?123, нет Shift+Alt+- / Shift+Alt+=
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0084.osk-key-step.txt     38  0084. Шаг изменения размера клавиш экранной клавиатуры слишком грубый
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0085.osk-fn-keys-app-first.txt     45  0085. F1 и F11 с экранной клавиатуры не работают
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0086.osk-keys-ceiling.txt     43  0086. Потолок роста клавиш экранной клавиатуры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0087.bar-menu-grip-scale.txt     40  0087. При большом масштабе UI иконки «три точки» и «четыре плитки» отображаются некорректно (не центрируются)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0088.osk-landscape-restored.txt     45  0088. Потеряна АЛЬБОМНАЯ раскладка экранной клавиатуры (--osk-landscape)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0089.f11-focus-overlay.txt     48  0089. F11 (и F1) не обрабатываются, когда фокус у экранной клавиатуры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0090.fullscreen-restore-garbage.txt     40  0090. Выход из восстановленного полного экрана (F11) даёт «мусор»
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0091.help-keys-in-mobile.txt     38  0091. В мобильном режиме в окне справки не работают стрелки и PgUp/PgDn физической клавиатуры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0092.osk-oneshot-fn-sticky.txt     38  0092. Однократное нажатие Fn «залипает» после Ctrl+Z / Ctrl+D и др.
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0093.osk-hard-sign-soft-sign.txt     38  0093. «ъ»/«э» вводятся только долгим тапом и дают ДВЕ буквы
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0094.mobile-settings-not-open.txt     35  0094. --mobile: окно настроек не открывается (ничего не происходит)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0095.f11-focus-lost.txt     43  0095. Физическая F11 (и F1) не работает, когда фокус не на терминале
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0096.mobile-settings-tab-keys.txt     43  0096. В мобильном режиме в настройках не работают Alt+1..9 и Ctrl+PageUp/PageDown (переключение вкладок окна настроек)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0097.settings-overlay-over-keyboard.txt     43  0097. В --mobile окно настроек ЗАКРЫВАЕТ экранную клавиатуру (планировочный просчёт: как вводить значения?)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0098.settings-compact-bottom.txt     37  0098. В окне настроек перед кнопками ОК/Применить много пустого места (на планшете съедает площадь из-за клавиатуры)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0099.osk-shortcut-repeat.txt     42  0099. OSK Ctrl(1) + «,» открывает настройки, а после закрытия в терминале появляются «,,,»
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0100.settings-empty-status-strip.txt     35  0100. Над кнопками [Сброс][Отмена][Применить][OK] пустая полоса высотой с ещё один ряд кнопок
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0101.osk-special-keys-entry.txt     47  0101. С экранной клавиатуры не работают СТРЕЛКИ и Backspace в поле ввода (при вводе в настройки); фокус поля теряется
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0102.osk-tap-keeps-focus.txt     43  0102. Нажатие клавиши экранной клавиатуры СБРАСЫВАЕТ фокус виджета Fyne; с клавиатуры нельзя перейти Tab-ом на другое поле
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0103.osk-keep-focus-on-tap.txt     49  0103. Тап по экранной клавиатуре СНИМАЕТ фокус с поля (пропадает каретка и обводка) - нужна БЕЗФОКУСНАЯ клавиатура
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0104.osk-landscape-language-comma.txt     55  0104. Альбомная (landscape) экранная клавиатура: НЕТ кнопки EN/RU и ДВАЖДЫ показаны «,» и «.»
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0105.osk-hard-soft-sign-hints.txt     53  0105. «ъ»/«э» остались ПОДСКАЗКАМИ в углу «х»/«ж» (данные layouts/ru.json) и могли попасть в EN-раскладку; устаревшие схемы в OSK-SPEC (RU/EN в верхнем ряду, 11 колонок)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0106.osk-setlanguage-rebuild.txt     33  0106. SetLanguage(Russian) на свежей панели не перестраивал клавиатуру (скриншоты RU получались в EN)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0107.osk-shift-labels-bottom-row.txt     35  0107. В нижнем ряду подписи «,»/«.» (и «ъ»/«э» в портрете) не менялись при Shift — подпись не совпадала с вводимым символом
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0108.osk-hide-expand-width.txt     34  0108. «Скрыть» и «▴» были одного весового множителя, но РАЗНОЙ ширины на экране (разный состав рядов)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0109.osk-shots-fn-layer.txt     36  0109. Скриншоты *-fn.png показывали БУКВЕННЫЙ слой (не Fn)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0110.osk-real-vs-screenshots.txt     48  0110. Реальные --osk / --osk-landscape НЕ совпадали со скриншотами и OSK-SPEC (язык подписей, подсказки цифр, раскладки из JSON)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0111.scrollbar-zone-centered-grid.txt     38  0111. Полоса прокрутки терминала НЕ управляется мышью (даже always); колесо работает
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0112.aurora-desktop-mobile.txt     37  0112. На Aurora 4 справка/настройки открываются отдельными окнами не на весь экран; справку нельзя закрыть, прокрутки нет
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0113.fynepatch-normal-build.txt     55  0113. ТЕХДОЛГ — безфокусная клавиатура не работала в обычной сборке (--mobile терял фокус и каретку в полях ввода)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0114.mobile-settings-scrollbar-gutter.txt     33  0114. В мобильных настройках полоса прокрутки перекрывает поля
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0115.aurora-menu-launch.txt     76  0115. На планшете NS220 (Aurora 4) ClearTERM из меню ОС не запускается (вероятно, падает при старте)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0116.tiles-tabs-window-jump.txt     63  0116. После плиток и возврата во вкладки окно «прыгает» на высоту панели
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0117.terminal-bottom-stick-on-grow.txt     83  0117. При росте области последняя строка не «прилипает» к низу (нет предыстории)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0118.settings-arrow-scroll.txt     44  0118. В окне настроек стрелки Up/Down не прокручивают форму
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0119.settings-enter-keeps-main-window.txt     52  0119. Enter в окне настроек не должен «схлопывать» главное окно
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0120.shift-scroll-physical-keys.txt     71  0120. Shift+Up/Down и Shift+PgUp/PgDn: прокрутка с физической клавиатуры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0121.compact-tabs-invisible-and-thin-scrollbar.txt    211  0121. «Компактная панель вкладок» визуально неотличима от обычной; полоса
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0122.tab-label-font-too-small.txt     96  ПРОЕКТ ClearTERM (cterm)                                  БАГ-ОТЧЁТ 0122
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0123.single-pane-fullsize.txt     52  0123. Одна плитка ≠ одна вкладка: при Ctrl+Shift+\ менялись строки/столбцы и полосы
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0124.osk-escape-overlay.txt     59  0124. Esc с экранной клавиатуры не закрывал справку/настройки; после
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0125.osk-keys-keep-pane-focus.txt     41  0125. Смена размера клавиш / показ клавиатуры переключали активную плитку на первую
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0126.osk-hide-show-same-size.txt     43  0126. Кнопки «Скрыть» и «▴» экранной клавиатуры разного размера
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0127.settings-apply-slow-mobile.txt     53  0127. «ОК»/Enter в настройках (--mobile) срабатывает с заметной задержкой
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0128.mobile-menu-parity.txt     42  0128. Паритет меню: в мобильном режиме убраны подсказки сочетаний
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0129.tabs-grow-window-width.txt     57  0129. Добавление вкладок расширяет ОКНО по горизонтали вместо прокрутки панели
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0130.mobile-pane-resize-grows-window.txt     58  0130. На планшете «увеличить плитку» растит ОКНО за пределы экрана
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0131.start-from-icon-hangs-invoker.txt     57  0131. ClearTERM «не стартует» из меню ОС: запуск уходит в invoker/booster
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0132.mobile-start-without-osk.txt     49  0132. В режиме --mobile cterm стартует БЕЗ экранной клавиатуры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0133.osk-window-off-screen.txt     54  0133. После --reset с опцией --osk окно «улетает» с рабочего стола
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0134.osk-ctrl-pgup-tabs.txt     50  0134. Ctrl+PgUp/PgDn с экранной клавиатуры не переключает вкладки/плитки
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0135.color-picker-clipped-tablet.txt     46  0135. Диалог выбора цвета на планшете: обрезается ползунок RGB
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0136.start-after-reset-race.txt     53  0136. Старт после --reset: гонка и промаргивание (окно не 800x600)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0137.theme-saved-under-builtin-name.txt     54  0137. Тема, сохранённая под именем встроенной, не применяется после старта
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0138.window-jumps-after-reset-mobile.txt     57  0138. После --reset и запуска --mobile окно прыгает и его не видно
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0139.dialogs-unusable-on-tablet.txt     66  0139. Диалоги (шрифт, цвет, файл) непригодны на планшете: обрезка и размеры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0140.osk-state-not-saved-without-flag.txt     63  0140. Состояние экранной клавиатуры не сохраняется без флага --osk
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0141.font-dialog-small-sample.txt     51  0141. Диалог шрифта занимает малую часть экрана, образец мелкий
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0142.file-dialog-small-on-tablet.txt     54  0142. Диалог выбора файла занимает мало места, шрифт мелкий (системно)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0143.font-scale-not-saved-on-tablet.txt     61  0143. На планшете не сохраняется масштаб шрифта (в т.ч. при выходе из chroot)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0144.ctrl-a-select-all.txt     48  0144. Ctrl+A выделяет всё вместо «в начало строки» (bash)
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0145.mc-arrow-keys-osk.txt     61  0145. В mc не работают стрелки Up/Down с экранной клавиатуры
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0146.shift-mouse-selection-parity.txt    142  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0146
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0147.help-text-selection.txt    118  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0147
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0148.race-refresh-vs-test-driver.txt     83  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0148
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0149.launcher-startup-notification.txt    109  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0149
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0150.help-list-linebreak.txt     99  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0150
+doc/legacy/clearssh-2026-12-03/doc/ai/bugs/README.txt           988  ClearTERM                                БАГ-ОТЧЁТЫ (реестр)
+doc/legacy/clearssh-2026-12-03/doc/ai/e2e-corridor.txt          132  ClearTERM                                e2e: КОРИДОРНЫЕ ПРОГОНЫ (SPEC Q3)
+doc/legacy/clearssh-2026-12-03/doc/ai/fonts/README.txt           52  Шрифт Terminus и строчная «в» (разбор 2026.11.21)
+doc/legacy/clearssh-2026-12-03/doc/ai/xfce4-terminal-parity.txt    122  cterm: паритет с эталонным терминалом xfce4-terminal
+doc/legacy/clearssh-2026-12-03/doc/tiles.txt                    203  Раскладка плиток - несоклько идей
 doc/man/cterm.1                                                 899  .\" File: "cterm.1" (man-страница терминала cterm)
 doc/man/cterm.yaml.5                                            657  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
 doc/screenshots/README.md                                        39  Скриншоты

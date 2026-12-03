@@ -1,0 +1,75 @@
+0115. На планшете NS220 (Aurora 4) ClearTERM из меню ОС не запускается (вероятно, падает при старте)
+
+Дата находки: 2026.11.22
+Статус: открыт
+Источник: журнал замечаний пользователя (перенесён в баг-отчёты, см. README §5)
+Исходная запись журнала: E-0037
+
+Симптом
+-------
+«На планшете NS220 (ОС Аврора 4) приложение ClearTERM из меню ОС не
+запускается (крашится вероятно)».
+
+Причина
+-------
+При запуске из меню НЕТ `EGL_PLATFORM=wayland`, поэтому libhybris выбирает
+Android-EGL и `eglCreateWindowSurface` падает с assertion `((struct
+ANativeWindow*)win)->common.magic == ANDROID_NATIVE_WINDOW_MAGIC`
+(SIGABRT, в логе — cgo-стек glfwCreateWindow). Запуск вручную через
+scripts/run-cterm-hw.sh (он выставляет EGL_PLATFORM=wayland) работал,
+поэтому падение не воспроизводилось по SSH. Дополнительно: без
+XCOMPOSEFILE xkbcommon не находит Compose-таблицу, а LD_LIBRARY_PATH
+сессии может подменить libhybris/Mesa.
+
+Исправление
+-----------
+В RPM добавлен лаунчер `/usr/bin/cterm-launcher`, который выставляет
+EGL_PLATFORM=wayland, чистит LD_LIBRARY_PATH/Mesa-переменные, задаёт
+XDG_RUNTIME_DIR/WAYLAND_DISPLAY/DBUS, XCOMPOSEFILE, LANG, FYNE_SCALE и
+делает exec /usr/bin/cterm. `.desktop`: Exec=cterm-launcher --mobile
+--mobile-fullscreen, TryExec=cterm-launcher. Проверено на устройстве:
+запуск через лаунчер из окружения пользователя без ручных переменных —
+процесс работает (gpu Mali), падения нет.
+
+Регресс
+-------
+- cterm/aurora/rpm/cterm-launcher_test.sh (make -C cterm test-aurora)
+- cmd/cterm Test_EnsureWaylandEGL
+- cmd/cterm Test_AuroraRPM_InstallsLauncher
+
+Остаточные ограничения
+----------------------
+Требуется проверка на NS220: переустановить RPM (NEVRA 0.0.21-1 не
+меняется — rpm -U без --force пакет НЕ заменит), затем запустить из меню и
+посмотреть ~/.local/state/cterm/launcher.log.
+
+Подробности (перенесено из журнала)
+----------------------------------
+- RPM установлен (`rpm -q cterm` -> cterm-0.0.21-1.armv7hl), в пакете
+  /usr/bin/cterm, .desktop («ClearTERM»), иконки, man;
+- вручную (SSH, через scripts/run-cterm-hw.sh с окружением
+  EGL_PLATFORM=wayland, FYNE_SCALE=1.0, LANG=ru_RU.UTF-8, без
+  LD_LIBRARY_PATH/libhybris) приложение ЗАПУСКАЛОСЬ и рисовало окно;
+- из меню ОС процесс запускается БЕЗ этого окружения: в сессии
+  пользователя может быть свой LD_LIBRARY_PATH (libhybris?), отсутствует
+  EGL_PLATFORM=wayland, иной FYNE_SCALE/локаль, а также другой рабочий
+  каталог.
+
+1. нет EGL_PLATFORM=wayland -> EGL/GLFW падает при инициализации;
+2. LD_LIBRARY_PATH из сессии подменяет Mesa/libhybris и версии GL;
+3. срабатывает приложение-лаунчер посредством invoker и MIME/среды (нет
+  доступа к /run/display/wayland-0 или DBUS);
+4. краш из-за FYNE_SCALE/локали (xkbcommon compose) — маловероятно;
+5. падение после `--mobile` (в .desktop теперь Exec=cterm --mobile):
+  мобильный путь + Wayland-полноэкранный Resize.
+
+- из терминала на устройстве: `env | sort` в сессии lipstick (или `cat
+  /proc/<pid lipstick>/environ`), сравнить с run-cterm-hw.sh;
+- запустить `/usr/bin/cterm --mobile` из SSH-сессии пользователя и
+  посмотреть stderr/журнал (~/.local/state/cterm/*.log);
+- проверить `dmesg`/`journalctl` на SIGSEGV/SIGABRT, core (ulimit);
+- временно вернуть Exec=cterm (без --mobile) и/или обернуть запуск
+  скриптом-лаунчером, выставляющим EGL_PLATFORM=wayland и чистящим
+  LD_LIBRARY_PATH (как scripts/run-cterm-hw.sh).
+
+// EOF: "0115.aurora-menu-launch.txt"

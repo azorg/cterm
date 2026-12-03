@@ -1,0 +1,108 @@
+Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0149
+cterm/doc/ai/bugs/0149.launcher-startup-notification.txt     Дата: 2026.11.23
+Автор: AI-ассистент (pi)                             Статус: открыт
+Тема: при запуске ClearTERM с ярлыка рабочего стола «часики» крутятся
+      подозрительно долго: приложение никогда не завершает X11
+      startup-notification (в окне нет _NET_STARTUP_ID и не отправляется
+      сообщение «remove»), поэтому Fly/KDE держит курсор занятости
+
+1. Симптом
+
+    1.1. Пользователь 2026.11.23 (Astra Linux, Fly/КDE, X11): «почему
+         cterm через ярлык рабочего стола подозрительно долго крутятся
+         часики?».
+    1.2. Замерено на стенде (Astra 1.8, Fly, X11, Radeon 680M):
+         - окно cterm становится управляемым WM через ~0.7-0.9 с после
+           запуска (xprop -root _NET_CLIENT_LIST + _NET_WM_PID), т.е.
+           САМО приложение стартует быстро и при холодном, и при тёплом
+           кэше (3 запуска: 698, 740, 839 мс от клика/kioclient);
+         - журнал WM (~/.xsession-errors, FLY_CLIENT_LOG) для запуска с
+           ярлыка:
+               fly-wm [21:02:04] I: set _NET_STARTUP_INFO_BEGIN
+                 'new: ID="apc-39032" NAME="cterm" SCREEN=0',
+                 pending item id=apc-39032 (total 1 in pending list)
+               fly-wm [21:02:05] I: Check startup notify message for
+                 ClearTERM - administrator@apc: ~ later, pid=39032, ...
+         - и НИ ОДНОГО `msg=remove` для apc-39032 за 20 минут работы -
+           «restore cursor» не наступал;
+         - для сравнения, Qt-приложение (fly-term, pid 4680) в том же
+           журнале: `new` в 20:27:40 → `msg=remove: ID=apc-4680 w=970` в
+           20:27:41 → `recent pid=4680 pending item pid=4680 - restore
+           cursor`. То есть «часики» гаснут, когда приложение сообщает о
+           завершении запуска.
+    1.3. Свойства окна cterm (xprop): `_NET_STARTUP_ID: not found`;
+         `DESKTOP_STARTUP_ID=apc-39032` присутствует в окружении процесса
+         (его выставил лаунчер Fly), но приложением не используется.
+
+2. Причина
+
+    2.1. X11 startup-notification не реализован ни в GLFW, ни в cterm:
+         в исходниках GLFW, которые тянет Fyne
+         (github.com/go-gl/glfw/v3.4/glfw, glfw/src/x11_*.c), нет ни
+         `_NET_STARTUP_ID`, ни `_NET_STARTUP_INFO` (grep по «startup» даёт
+         только win32 STARTUPINFO). Правило протокола: приложение обязано
+         (1) положить `_NET_STARTUP_ID` из `DESKTOP_STARTUP_ID` в свой
+         первый окон, (2) отправить ClientMessage `_NET_STARTUP_INFO`
+         `remove: ID="..."` на корневое окно - тогда лаунчер гасит курсор
+         занятости и снимает элемент из pending-списка.
+    2.2. Fly/KDE (fly-wm) при запуске с рабочего стола ставит курсор
+         «занято» (часики) и pending-элемент и ждёт этого сообщения. Раз
+         его нет, курсор не восстанавливается до тайм-аута начального
+         запуска (или до следующего успешного запуска) - это и есть
+         «подозрительно долго крутятся часики» при том, что окно уже
+         давно на экране.
+    2.3. Происхождение: свойство приложения - с первых версий cterm на
+         Fyne/GLFW; протокол startup-notification не поддерживается
+         GLFW вовсе, поэтому дефект был всегда и проявился на стенде с
+         Fly. Проверено `grep` по исходникам GLFW 3.4 (модуль из go.mod) и
+         `xprop`/журналом WM. Не регресс.
+
+3. Исправление
+
+    Не внесено. Варианты (по возрастанию стоимости):
+    3.1. БЫСТРО (в составе поставки): в ярлыках cterm не просить
+         startup-notification - `StartupNotify=false` в
+         cterm/deploy/*.desktop и в ярлыках рабочего стола. Проверено на
+         стенде: с `StartupNotify=false` WM получает сообщение с
+         `SILENT=1` и курсор занятости не включает (журнал fly-wm,
+         21:22:50). Цена: нет индикации запуска (для терминала это
+         несущественно - окно появляется меньше чем за секунду).
+    3.2. ПРАВИЛЬНО (в коде): после показа первого окна, если
+         `DESKTOP_STARTUP_ID` задан, выставить `_NET_STARTUP_ID` на окне и
+         отправить `ClientMessage` `_NET_STARTUP_INFO` `remove` на корень,
+         затем сбросить переменную. В cterm уже есть свой X11-слой на
+         purego (pkg/fyneterm/icon_x11_linux.go,
+         primary_x11_linux.go) - новый файл по тому же образцу
+         (`startup_x11_linux.go`), плюс `unsupported.go` для не-Linux.
+         Wayland-аналог: `xdg_activation_v1` (в патченном GLFW для Aurora
+         ветка wl_shell - см. баг 0160).
+    3.3. В любом варианте - регресс: юнит-тест построения ClientMessage
+         (XEvent с типом ClientMessage, message_type _NET_STARTUP_INFO,
+         данные `remove: ID="..."`) и смоук на стенде: журнал WM содержит
+         `msg=remove` для ID запуска.
+
+4. Регресс
+
+    Не добавлен (исправления нет). После 3.1/3.2: юнит-тест сообщения
+    + проверка журнала WM (`msg=remove`, «restore cursor»).
+
+5. Остаточные ограничения
+
+    5.1. На Aurora Wayland-протокол иной (xdg_activation), и «часики»
+        рисует lipstick; там нужен отдельный смоук на планшете.
+    5.2. При запуске из терминала (`DESKTOP_STARTUP_ID` нет) дефект не
+        виден - воспроизводить только с ярлыка/меню ОС.
+
+Пакеты
+------
+    pkg/fyneterm - (план 3.2) новый startup_x11_linux.go + заглушки
+        startup_other.go: XChangeProperty `_NET_STARTUP_ID` и
+        XSendEvent ClientMessage `_NET_STARTUP_INFO`; вызов - из
+        cmd/cterm после первого Show().
+    cmd/cterm - (план 3.2) вызов завершения startup-notification после
+        показа окна; (план 3.1) deploy/*.desktop: StartupNotify=false.
+    cterm/deploy - правки ярлыков (3.1).
+    Внешняя зависимость не нужна: X11 через purego, как в icon_/
+        primary_x11_linux.go.
+
+// EOF: "0149.launcher-startup-notification.txt"

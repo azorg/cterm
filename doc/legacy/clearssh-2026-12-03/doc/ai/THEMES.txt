@@ -1,0 +1,113 @@
+ClearTERM                                    ВСТРОЕННЫЕ ЦВЕТОВЫЕ ТЕМЫ
+cterm/doc/ai/THEMES.txt                      Дата: 2026.11.18
+Автор: AI-ассистент (pi)                     Статус: действует
+
+1.  Правила
+
+    1.1. Источник истины - pkg/vt/theme.go (builtinThemes). Этот документ
+         фиксирует, ОТКУДА взяты значения, чтобы их можно было проверить
+         и обновить, не разыскивая первоисточник.
+    1.2. Собственные темы ClearSSH (dark, light, green-unix, youth,
+         cyberpunk, gost) перенесены из Android-клиента
+         (android/doc/TERMINAL-THEMES.txt) и остаются как есть.
+    1.3. Популярные палитры взяты из ОФИЦИАЛЬНЫХ наборов авторов тем
+         (не «на глаз», не из случайных портов). Байт-в-байт совпадают с
+         палитрами, которые публикуют авторы.
+    1.4. Инварианты (проверяются pkg/vt Test_Theme_Popular):
+         - 16 цветов ANSI (8 normal + 8 bright), 256-цветная палитра
+           строится из них;
+         - контраст текста к фону >= 4.5:1 (WCAG AA);
+         - контраст курсора к фону >= 3:1;
+         - выделение полупрозрачное (0x20 < альфа < 0xff);
+         - яркий чёрный отличается от обычного;
+         - 8 нормальных цветов различимы между собой;
+         - сохранение в YAML и чтение обратно без потерь;
+         - цвета панели вкладок (tab-active, tab-active-fg, tab-hover,
+           tab-close) контрастны фону: TabActive и TabClose отличимы от
+           Background, текст читается; если не заданы - выводятся из
+           Background/Foreground (Test_Theme_TabColors).
+    1.5. Имена - строчные через дефис (W6), псевдонимы для прежних имён -
+         в themeAliases.
+
+2.  Собственные темы
+
+    dark        ClearSSH dark: сине-серый фон, приглушённые цвета
+    light       ClearSSH light: тёплая бумага, тёмный текст
+    green-unix  фосфорный зелёный терминал (Pip-Boy/Unix)
+    youth       неон на тёмно-синем (Hotline Miami)
+    cyberpunk   Night City: чёрный, циан, маджента (Cyberpunk 2077)
+    gost        сдержанная документная палитра (ГОСТ), тёплая бумага
+
+3.  Популярные палитры (SPEC W6)
+
+    3.1. dracula - Dracula (https://draculatheme.com/contribute)
+         фон #282A36, текст #F8F8F2, курсор #F8F8F2,
+         выделение #44475A (альфа 0x66)
+         normal: #21222C #FF5555 #50FA7B #F1FA8C #BD93F9 #FF79C6
+                 #8BE9FD #F8F8F2
+         bright: #6272A4 #FF6E6E #69FF94 #FFFFA5 #D6ACFF #FF92DF
+                 #A4FFFF #FFFFFF
+
+    3.2. gruvbox - Gruvbox Dark (morhetz/gruvbox)
+         фон #282828, текст #EBDBB2, курсор #EBDBB2,
+         выделение #504945 (альфа 0x66)
+         normal: #282828 #CC241D #98971A #D79921 #458588 #B16286
+                 #689D6A #A89984
+         bright: #928374 #FB4934 #B8BB26 #FABD2F #83A598 #D3869B
+                 #8EC07C #EBDBB2
+
+    3.3. nord - Nord (nordtheme.com; Polar Night, Snow Storm, Frost,
+         Aurora)
+         фон #2E3440, текст #D8DEE9, курсор #D8DEE9,
+         выделение #434C5E (альфа 0x66)
+         normal: #3B4252 #BF616A #A3BE8C #EBCB8B #81A1C1 #B48EAD
+                 #88C0D0 #E5E9F0
+         bright: #4C566A #BF616A #A3BE8C #EBCB8B #81A1C1 #B48EAD
+                 #8FBCBB #ECEFF4
+
+    3.4. catppuccin - Catppuccin Mocha (catppuccin.com)
+         фон #1E1E2E, текст #CDD6F4, курсор #F5E0DC,
+         выделение #585B70 (альфа 0x66)
+         normal: #45475A #F38BA8 #A6E3A1 #F9E2AF #89B4FA #F5C2E7
+                 #94E2D5 #BAC2DE
+         bright: #585B70 #F38BA8 #A6E3A1 #F9E2AF #89B4FA #F5C2E7
+                 #94E2D5 #A6ADC8
+
+    3.5. tokyo-night - Tokyo Night (folke/tokyonight.nvim)
+         фон #1A1B26, текст #C0CAF5, курсор #C0CAF5,
+         выделение #283457 (альфа 0x66)
+         normal: #15161E #F7768E #9ECE6A #E0AF68 #7AA2F7 #BB9AF7
+                 #7DCFFF #A9B1D6
+         bright: #414868 #F7768E #9ECE6A #E0AF68 #7AA2F7 #BB9AF7
+                 #7DCFFF #C0CAF5
+
+    3.6. one-dark - Atom One Dark (палитра Atom, терминальный порт)
+         фон #282C34, текст #ABB2BF, курсор #528BFF,
+         выделение #3E4451 (альфа 0x66)
+         normal: #282C34 #E06C75 #98C379 #E5C07B #61AFEF #C678DD
+                 #56B6C2 #ABB2BF
+         bright: #5C6370 #E06C75 #98C379 #E5C07B #61AFEF #C678DD
+                 #56B6C2 #FFFFFF
+
+    3.7. one-half - One Half Dark (sonph/onehalf)
+         фон #282C34, текст #DCDFE4, курсор #DCDFE4,
+         выделение #474E5D (альфа 0x66)
+         normal: #282C34 #E06C75 #98C379 #E5C07B #61AFEF #C678DD
+                 #56B6C2 #DCDFE4
+         bright: #5A6374 #E06C75 #98C379 #E5C07B #61AFEF #C678DD
+                 #56B6C2 #DCDFE4
+
+4.  Как проверить и обновить
+
+    4.1. Список: cssh cterm --theme-list (встроенные + каталог тем),
+         в окне настроек - выпадающие списки «Тема» (вкладки «Внешний
+         вид» и «Цвета»).
+    4.2. Тесты: pkg/vt Test_Theme_Builtin (состав и 256-цветная палитра),
+         Test_Theme_Popular (контраст, различимость, YAML-круг),
+         cterm Test_ThemeNames (список для окна настроек).
+    4.3. Новая тема: значения - из официального набора автора, запись в
+         builtinThemes + StandardThemeNames, строка в этом документе,
+         описание на английском (Description попадает в --theme-list),
+         тест с контрастом.
+
+// EOF: "THEMES.txt"

@@ -1,1 +1,1 @@
-DONE pi 2026-12-03T19:00Z v0.0.3: тег на 1603e93, запушен; bin/cterm собран из тега (0.0.3, 1603e93); CI run 44/45 зелёные
+DONE pi 2026-12-03T20:35Z баг 0012/CT-0040 закрыт: startup notification закрывается после Show, WM_CLASS=window.name; busy 10.2 -> 0.8 с (Xvfb+xfwm4); go vet/test/test-gui/make check зелёные; коммит и пуш

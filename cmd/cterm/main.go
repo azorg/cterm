@@ -1528,6 +1528,11 @@ func runGUI(state *cterm.App) error {
 	// createOSK, чтобы не перебивать сохранённое пользователем.
 	a.Settings().SetTheme(newTerminalTheme(state.Theme))
 	win := a.NewWindow(cfg.Window.Title)
+	// WM_CLASS/instance для X11: GLFW инициализирован CreateWindow выше,
+	// окно создаётся в Show. Класс берётся из window.name (по умолчанию
+	// "cterm", как StartupWMClass в .desktop); без явного класса WM
+	// берёт его из заголовка окна (баг 0012).
+	setX11WindowClass(cfg.Window.Name)
 	winRef = win
 	win.SetPadded(false)
 	// Под терминалом - прямоугольник цвета темы: если канва окажется на
@@ -2936,6 +2941,10 @@ func runGUI(state *cterm.App) error {
 		}()
 	}
 	win.Show()
+	// Окно на экране - сообщаем WM о завершении запуска: иначе курсор
+	// "занято" от startup notification лаунчера висит до его таймаута
+	// (~10 с на xfwm4), хотя терминал уже готов (баг 0012, SPEC X9).
+	finishStartupNotification()
 	if state.Log != nil {
 		cs := win.Canvas().Size()
 		rw, rh, rok := realWindowSize(win)

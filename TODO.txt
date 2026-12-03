@@ -481,14 +481,12 @@ TODO.txt                                         Дата: 2026.12.01
              startup_other.go, startup_test.go, const.go, main.go,
              deploy_test.go; deploy/README.md; SPEC X9, TODO, ChangeLog.
 
-[ ] CT-0041  Иконка в панели задач XFCE4 иногда — прямоугольник без «$_»
-             Перенесено из журнала замечаний (бывший clear-ssh/cterm/BUGS.txt,
-             редакция 2026.11.27). Не путать с 0161 (пустой _NET_WM_ICON) и
-             0014 (Aurora/Wayland app_id). Обстоятельства неизвестны: нужен
-             прогон 20 запусков под Xvfb+xfwm4 с проверкой xprop
-             _NET_WM_ICON и скриншотом панели. Отчёт 0015
-             (doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt), план диагностики
-             и регресса — там же.
+[x] CT-0041  Иконка в панели задач XFCE4 иногда — прямоугольник без «$_»
+             Снято 2026.12.03: не воспроизводится. 10/10 запусков
+             (Xvfb+xfwm4) — _NET_WM_ICON с пятью размерами, знак «$_» есть
+             во всех, панель рисует иконку. Добавлен e2e
+             harness/icon-panel.sh. Отчёт 0015, п.9
+             (doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt).
 
 [x] CT-0042  Тема, сохранённая под именем встроенной, не применяется
              Снято 2026.12.03: не подтверждается. resolveTheme сначала

@@ -11,6 +11,7 @@ import (
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
 	"fyne.io/fyne/v2/container"
+	"fyne.io/fyne/v2/theme"
 	"fyne.io/fyne/v2/widget"
 )
 
@@ -189,8 +190,9 @@ func (j *Journal) createItem() fyne.CanvasObject {
 	timeL := label("", false)
 	source := label("", false)
 	message := label("", false)
+	message.Truncation = fyne.TextTruncateEllipsis // длинный текст - с "…"
 
-	return container.NewHBox(level, timeL, source, message)
+	return container.New(rowLayout{}, level, timeL, source, message)
 }
 
 // updateItem заполняет строку записью.
@@ -219,7 +221,6 @@ func (j *Journal) updateItem(i widget.ListItemID, o fyne.CanvasObject) {
 	if c, ok := j.colors[e.Level]; ok {
 		level.Color = c
 	}
-	canvas.Refresh(level)
 
 	if e.Time.IsZero() {
 		timeL.SetText("")
@@ -232,6 +233,108 @@ func (j *Journal) updateItem(i widget.ListItemID, o fyne.CanvasObject) {
 		source.SetText(e.Source + ":")
 	}
 	message.SetText(e.Message + fieldsText(e.Fields))
+
+	// Пересчитать раскладку переиспользованного шаблона: widget.List
+	// задаёт строке размер до заполнения текстом, а Container.Resize при
+	// неизменном размере раскладку не повторяет (баг 0007).
+	box.Refresh()
+}
+
+// rowFields - число полей строки журнала (уровень, время, источник,
+// сообщение).
+const rowFields = 4
+
+// levelColumnSample - самый широкий уровень: колонка уровня выровнена по
+// нему, чтобы время начиналось в одной точке у всех строк.
+const levelColumnSample = "ERROR"
+
+// timeColumnSample - формат времени строки: колонка времени выровнена по
+// нему, а не по конкретному значению.
+const timeColumnSample = "15:04:05.000"
+
+// sourceWidthDiv - во сколько раз источник может быть уже строки;
+// более длинный источник обрезается.
+const sourceWidthDiv = 4
+
+// rowLayout - раскладка строки журнала: уровень, время, источник,
+// сообщение слева направо; сообщение занимает остаток строки и
+// обрезается по её краю.
+//
+// Ширины берутся по фактическому тексту (fyne.MeasureText в моноширинном
+// шрифте), а не из MinSize: widget.Label с Truncation=Clip возвращает в
+// MinSize только отступы, и HBox укладывал все поля в одну точку - тексты
+// налезали друг на друга (баг 0007).
+type rowLayout struct{}
+
+// MinSize возвращает минимальный размер строки.
+func (rowLayout) MinSize(objs []fyne.CanvasObject) fyne.Size {
+	if len(objs) != rowFields {
+		return fyne.NewSize(0, 0)
+	}
+
+	pad := theme.Current().Size(theme.SizeNamePadding)
+	min := fyne.NewSize(0, 0)
+	for _, o := range objs {
+		m := o.MinSize()
+		min.Width += m.Width + pad
+		min.Height = fyne.Max(min.Height, m.Height)
+	}
+	return min
+}
+
+// Layout раскладывает поля строки по ширине size.
+func (rowLayout) Layout(objs []fyne.CanvasObject, size fyne.Size) {
+	if len(objs) != rowFields {
+		return
+	}
+
+	pad := theme.Current().Size(theme.SizeNamePadding)
+	widths := [rowFields]float32{}
+	widths[0] = fyne.Max(objs[0].MinSize().Width,
+		fyne.MeasureText(levelColumnSample, labelTextSize, monoStyle).Width)
+	if l, ok := objs[1].(*widget.Label); ok {
+		widths[1] = labelWidth(timeColumnSample, l.Text != "")
+	}
+	if l, ok := objs[2].(*widget.Label); ok {
+		widths[2] = labelWidth(l.Text, l.Text != "")
+		if limit := size.Width / sourceWidthDiv; widths[2] > limit {
+			widths[2] = limit
+		}
+	}
+
+	x := float32(0)
+	for i, o := range objs {
+		w := widths[i]
+		if i == rowFields-1 { // сообщение занимает остаток строки
+			w = size.Width - x
+		}
+		if w < 0 {
+			w = 0
+		}
+		o.Move(fyne.NewPos(x, 0))
+		o.Resize(fyne.NewSize(w, size.Height))
+		if i != rowFields-1 && w > 0 {
+			x += w + pad
+		}
+	}
+}
+
+// monoStyle - стиль шрифта строки журнала.
+var monoStyle = fyne.TextStyle{Monospace: true}
+
+// textSize - размер шрифта widget.Label по текущей теме.
+func textSize() float32 { return theme.Current().Size(theme.SizeNameText) }
+
+// labelWidth возвращает ширину, нужную widget.Label для текста: кроме
+// самой строки метка занимает внутренние отступы темы (RichText).
+// present=false - поля нет и ширины оно не требует.
+func labelWidth(text string, present bool) float32 {
+	if !present {
+		return 0
+	}
+	th := theme.Current()
+	return fyne.MeasureText(text, textSize(), monoStyle).Width +
+		2*th.Size(theme.SizeNameInnerPadding)
 }
 
 // fieldsText возвращает " key=value" для полей записи.
@@ -246,11 +349,13 @@ func fieldsText(fields []Field) string {
 	return out
 }
 
-// label создаёт моноширинную метку без переноса.
+// label создаёт моноширинную метку без переноса: текст обрезается по
+// ширине, выделенной раскладкой строки.
 func label(text string, bold bool) *widget.Label {
 	l := widget.NewLabelWithStyle(text, fyne.TextAlignLeading,
 		fyne.TextStyle{Monospace: true, Bold: bold})
-	l.Wrapping = fyne.TextTruncate
+	l.Wrapping = fyne.TextWrapOff
+	l.Truncation = fyne.TextTruncateClip
 	return l
 }
 

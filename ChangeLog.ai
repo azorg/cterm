@@ -1,4 +1,33 @@
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0007, замечание Автора): в форме журнала строки
+   налезали друг на друга - время, источник и сообщение рисовались в
+   одной точке. Причина: строка собиралась container.NewHBox из
+   widget.Label с Wrapping=TextTruncate, а такая метка сообщает в
+   MinSize только отступы темы (16 pt), не ширину текста; HBox укладывал
+   все поля с шагом 20 pt, тексты выходили за рамки и перекрывались.
+   Второй слой: шаблон строки widget.List получает размер до заполнения
+   текстом, а Container.Resize при неизменном размере раскладку не
+   пересчитывает.
+   - journal.go: строка раскладывается rowLayout - ширины полей по
+     фактическому тексту (fyne.MeasureText в моноширинном шрифте плюс
+     внутренние отступы метки), метка уровня выровнена по «ERROR»,
+     колонка времени - по формату 15:04:05.000, источник не шире 1/4
+     строки, сообщение занимает остаток и обрезается с многоточием;
+   - journal.go: updateItem после SetText вызывает box.Refresh() -
+     раскладка переиспользованного шаблона пересчитывается;
+   - journal.go: label - Wrapping=TextWrapOff + Truncation=TextTruncateClip
+     вместо устаревшего Wrapping=TextTruncate.
+ * ТЕСТЫ: Test_Journal_RowLayout (шаблон получает размер до заполнения,
+   затем проверяются порядок полей без наложения, достаточная ширина
+   поля под текст и общая колонка времени для INFO и ERROR). До фикса
+   тест падал ("field 0 width 0.0 is less than its text width 28.9").
+ * ПРОВЕРКИ: go test -race -count=1 ./pkg/fynelog/ и
+   go test -tags gui ./pkg/fynelog/ - зелено; go vet, gofmt -s,
+   scripts/cterm-arch.sh - чисто; рендер cmd/cterm-demo под Xvfb, снимки
+   doc/screenshots/fynelog-overlap-{before,after}.png.
+ * Отчёт: doc/ai/bugs/0007.journal-row-overlap.txt (CT-0030).
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (замечание Автора): дубль «cterm (cterm)» в
    руководстве пользователя: открывающие строки manual/cterm-manual-ru.md и
    cterm-manual-en.md (текст встраивается в бинарь для справки F1 и

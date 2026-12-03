@@ -99,7 +99,7 @@ func LevelLabel(l slog.Level) string
 LevelLabel возвращает метку уровня без выравнивания \(ERROR, WARN, ...\).
 
 <a name="Config"></a>
-## type [Config](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L18-L28>)
+## type [Config](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L19-L29>)
 
 Config \- параметры формы журнала.
 
@@ -241,7 +241,7 @@ func (f Format) String() string
 String реализует fmt.Stringer для удобной диагностики.
 
 <a name="Journal"></a>
-## type [Journal](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L35-L47>)
+## type [Journal](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L36-L48>)
 
 Journal \- виджет формы журнала: виртуализованный список записей, фильтр, пауза обновления, автопрокрутка, экспорт.
 
@@ -255,7 +255,7 @@ type Journal struct {
 ```
 
 <a name="NewJournal"></a>
-### func [NewJournal](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L50>)
+### func [NewJournal](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L51>)
 
 ```go
 func NewJournal(cfg Config) *Journal
@@ -264,7 +264,7 @@ func NewJournal(cfg Config) *Journal
 NewJournal создаёт форму журнала.
 
 <a name="Journal.Append"></a>
-### func \(\*Journal\) [Append](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L80>)
+### func \(\*Journal\) [Append](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L81>)
 
 ```go
 func (j *Journal) Append(entries ...Entry) int
@@ -273,7 +273,7 @@ func (j *Journal) Append(entries ...Entry) int
 Append добавляет записи; можно вызывать из любой горутины. Возвращает число вытесненных старых записей.
 
 <a name="Journal.Clear"></a>
-### func \(\*Journal\) [Clear](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L147>)
+### func \(\*Journal\) [Clear](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L148>)
 
 ```go
 func (j *Journal) Clear()
@@ -282,7 +282,7 @@ func (j *Journal) Clear()
 Clear очищает буфер и вид.
 
 <a name="Journal.CreateRenderer"></a>
-### func \(\*Journal\) [CreateRenderer](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L74>)
+### func \(\*Journal\) [CreateRenderer](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L75>)
 
 ```go
 func (j *Journal) CreateRenderer() fyne.WidgetRenderer
@@ -291,7 +291,7 @@ func (j *Journal) CreateRenderer() fyne.WidgetRenderer
 CreateRenderer реализует fyne.Widget: внутри \- виртуализованный список.
 
 <a name="Journal.Entries"></a>
-### func \(\*Journal\) [Entries](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L153>)
+### func \(\*Journal\) [Entries](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L154>)
 
 ```go
 func (j *Journal) Entries() []Entry
@@ -300,7 +300,7 @@ func (j *Journal) Entries() []Entry
 Entries возвращает видимые \(прошедшие фильтр\) записи.
 
 <a name="Journal.Export"></a>
-### func \(\*Journal\) [Export](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L162>)
+### func \(\*Journal\) [Export](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L163>)
 
 ```go
 func (j *Journal) Export(w io.Writer, format Format) error
@@ -309,7 +309,7 @@ func (j *Journal) Export(w io.Writer, format Format) error
 Export выгружает видимые записи в w \(FormatText/FormatCSV/FormatJSON\).
 
 <a name="Journal.Filter"></a>
-### func \(\*Journal\) [Filter](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L105>)
+### func \(\*Journal\) [Filter](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L106>)
 
 ```go
 func (j *Journal) Filter() Filter
@@ -318,7 +318,7 @@ func (j *Journal) Filter() Filter
 Filter возвращает текущий фильтр.
 
 <a name="Journal.Follow"></a>
-### func \(\*Journal\) [Follow](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L140>)
+### func \(\*Journal\) [Follow](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L141>)
 
 ```go
 func (j *Journal) Follow() bool
@@ -327,7 +327,7 @@ func (j *Journal) Follow() bool
 Follow сообщает, включена ли автопрокрутка.
 
 <a name="Journal.Len"></a>
-### func \(\*Journal\) [Len](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L87>)
+### func \(\*Journal\) [Len](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L88>)
 
 ```go
 func (j *Journal) Len() int
@@ -336,7 +336,7 @@ func (j *Journal) Len() int
 Len возвращает число записей в буфере.
 
 <a name="Journal.Paused"></a>
-### func \(\*Journal\) [Paused](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L123>)
+### func \(\*Journal\) [Paused](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L124>)
 
 ```go
 func (j *Journal) Paused() bool
@@ -345,7 +345,7 @@ func (j *Journal) Paused() bool
 Paused сообщает, включена ли пауза.
 
 <a name="Journal.SetFilter"></a>
-### func \(\*Journal\) [SetFilter](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L97>)
+### func \(\*Journal\) [SetFilter](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L98>)
 
 ```go
 func (j *Journal) SetFilter(f Filter)
@@ -354,7 +354,7 @@ func (j *Journal) SetFilter(f Filter)
 SetFilter задаёт фильтр отображения.
 
 <a name="Journal.SetFollow"></a>
-### func \(\*Journal\) [SetFollow](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L130>)
+### func \(\*Journal\) [SetFollow](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L131>)
 
 ```go
 func (j *Journal) SetFollow(on bool)
@@ -363,7 +363,7 @@ func (j *Journal) SetFollow(on bool)
 SetFollow включает автопрокрутку к последней записи.
 
 <a name="Journal.SetPaused"></a>
-### func \(\*Journal\) [SetPaused](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L113>)
+### func \(\*Journal\) [SetPaused](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L114>)
 
 ```go
 func (j *Journal) SetPaused(on bool)
@@ -372,7 +372,7 @@ func (j *Journal) SetPaused(on bool)
 SetPaused включает/выключает паузу обновления: записи продолжают копиться в буфер, список перестраивается при снятии паузы.
 
 <a name="Journal.ViewLen"></a>
-### func \(\*Journal\) [ViewLen](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L90>)
+### func \(\*Journal\) [ViewLen](<https://github.com/azorg/cterm/blob/main/pkg/fynelog/journal.go#L91>)
 
 ```go
 func (j *Journal) ViewLen() int

@@ -308,3 +308,15 @@ TODO.txt                                         Дата: 2026.12.01
              Стенд NS220: 3 паники из 18 до, 0 из 66 после (три режима).
              Отчёт: doc/ai/bugs/0006.glfw-notinitialized.txt; регресс -
              cmd/cterm/signals_test.go.
+
+[x] CT-0030  Строки формы журнала налезают друг на друга (баг 0007)
+             Сделано 2026.12.03: строка pkg/fynelog собирается раскладкой
+             rowLayout по фактическим текстам (HBox не мог разложить
+             widget.Label с Truncation=Clip - его MinSize = только отступы);
+             после SetText шаблон строки пересчитывает раскладку
+             (box.Refresh). Колонки уровня и времени выровнены, источник
+             ограничен 1/4 строки, сообщение занимает остаток и обрезается
+             с многоточием. Отчёт: doc/ai/bugs/0007.journal-row-overlap.txt;
+             регресс - Test_Journal_RowLayout; снимки до/после -
+             doc/screenshots/fynelog-overlap-{before,after}.png.
+

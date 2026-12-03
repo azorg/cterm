@@ -502,3 +502,8 @@ TODO.txt                                         Дата: 2026.12.01
              (пункты 0082, 0091, 0115–0147, 0161, 0192, 0193, 0214, 0227/0231 и
              др.; исходные отчёты — в clear-ssh/doc/ai/bugs/). Сам журнал
              сохранён как история: doc/ai/qa/BUGS-journal-2026-11-27.txt.
+
+[x] CT-0044  Aurora/Wayland: app_id окна равен cterm (баг 0014)
+             app.NewWithID("cterm") + wl_shell_surface_set_class в патче
+             GLFW; регресс Test_Desktop_AppID. Визуальная проверка в
+             свотчере — на стенде после пересборки RPM. Отчёт 0014.

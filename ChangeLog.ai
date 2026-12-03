@@ -1,4 +1,14 @@
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0014, Aurora/Wayland, перенесён из clear-ssh 0160):
+   окно не сообщало app_id — lipstick не связывал окно с cterm.desktop и
+   в свотчере показывал подстановку вместо иконки «$_». app.New() ->
+   app.NewWithID("cterm") (константа appID) и вызов
+   wl_shell_surface_set_class в патче GLFW для ветки wl_shell. Регресс
+   Test_Desktop_AppID; на стенде — после пересборки RPM. Отчёт:
+   doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt, SPEC X9,
+   TODO CT-0044; подробности - cmd/cterm/ChangeLog.ai.
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0012, вопрос Автора): после запуска из меню/панели
    Xfce курсор «занято» висел над заголовком окна ~10 с, хотя терминал
    уже работал. Причина: .desktop объявляет StartupNotify=true, панель

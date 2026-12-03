@@ -119,8 +119,30 @@ doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt  Дата: 2026.12.03
 
 8.  Статус
 
-    ОТКРЫТ. Перенесён из clear-ssh (баг 0160) 2026.12.03: код cterm
-    (`cmd/cterm`, патч GLFW) — здесь, в clear-ssh остаётся только запись о
-    передаче. Работы: п.5 (патч + app id), регресс п.6.
+    ИСПРАВЛЕН 2026.12.03. При перепроверке оба дефекта подтверждены по коду:
+    `cmd/cterm/main.go` создавал приложение через `app.New()` (пустой id), а
+    в ветке `createWlShellObjects` патча `aurora/patches/glfw-wl-shell.patch`
+    вызова `wl_shell_surface_set_class` не было.
+
+9.  Исправление (2026.12.03)
+
+    9.1. `cmd/cterm/const.go` — `appID = "cterm"` (совпадает с именем
+         `cterm.desktop` и `StartupWMClass`).
+    9.2. `cmd/cterm/main.go` — `app.NewWithID(appID)` вместо `app.New()`:
+         Fyne передаёт `UniqueID()` в `glfw.WaylandAppID`.
+    9.3. `aurora/patches/glfw-wl-shell.patch` — в `createWlShellObjects`
+         после `set_title` добавлено:
+         `if (window->wl.appId) wl_shell_surface_set_class(...)`; заголовки
+         последующих хунков сдвинуты на 3 строки.
+    9.4. Регресс-тест `Test_Desktop_AppID` (`cmd/cterm/deploy_test.go`):
+         `appID` не пуст и равен "cterm"; `StartupWMClass` в обоих .desktop
+         совпадает; `main.go` использует `app.NewWithID`; патч содержит
+         `set_class`. Прогон:
+         `go test -tags gui ./cmd/cterm -run Test_Desktop` — ок.
+    9.5. Остаётся стенд (без него не закрыть визуальную часть): применить
+         патч к копии GLFW (`/home/opt/aurora-fyne/go-glfw34`), пересобрать
+         (`make aurora-rpm`, `make aurora-rpm-install`) и проверить
+         `WAYLAND_DEBUG=1`: одна строка `set_class("cterm")`; снимок свотчера
+         с «$_». Пакеты: `cmd/cterm`, `aurora/patches`, SPEC X9, ChangeLog.
 
 EOF: "0014.wayland-appid-taskbar-icon.txt"

@@ -1,4 +1,23 @@
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0014, перенесён из clear-ssh 0160): Aurora/Wayland —
+   окно не сообщало app_id, lipstick не связывал его с cterm.desktop и
+   в свотчере рисовал подстановку вместо иконки «$_». Оба дефекта
+   подтверждены по коду: main.go создавал приложение через app.New()
+   (пустой id -> missing-id-<время>), а в createWlShellObjects патча
+   GLFW не было wl_shell_surface_set_class (ветка wl_shell — единственная
+   на прошивке Aurora 4.0).
+   - const.go: appID = "cterm" (имя .desktop и StartupWMClass);
+   - main.go: app.NewWithID(appID) вместо app.New();
+   - aurora/patches/glfw-wl-shell.patch: set_class(window->wl.appId)
+     после set_title, заголовки последующих хунков сдвинуты на 3 строки.
+ * ТЕСТЫ: Test_Desktop_AppID (deploy_test.go) — appID не пуст и равен
+   cterm, StartupWMClass совпадает в cterm.desktop и cterm-debian.desktop,
+   main.go использует NewWithID, патч содержит set_class.
+   go test -tags gui ./cmd/cterm -run Test_Desktop — ок.
+ * ОСТАЁТСЯ СТЕНД: пересобрать GLFW с патчем и RPM, проверить
+   WAYLAND_DEBUG (set_class("cterm")) и снимок свотчера.
+
+2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0012, CT-0040): запуск из меню/панели оставлял
    курсор «занято» на ~10 с (таймаут xfwm4), хотя окно уже было готово:
    cterm не закрывал startup-последовательность libsn (StartupNotify=true

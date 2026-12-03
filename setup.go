@@ -308,23 +308,26 @@ func Setup(args []string) (*App, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Подложка псевдопрозрачности (SPEC W7).
-	wall, mode, style, src, err := loadWallpaper(&cfg)
-	if err != nil && !errors.Is(err, fyneterm.ErrUnsupportedPlatform) &&
-		!errors.Is(err, fyneterm.ErrNoDesktopWallpaper) {
-		return nil, err
-	}
-	if wall == nil && opacity < 1 {
-		switch {
-		case errors.Is(err, fyneterm.ErrNoDesktopWallpaper):
-			app.Warnings = append(app.Warnings, fmt.Sprintf(
-				"opacity %v: desktop wallpaper not found (%v), pseudo-transparency "+
-					"is off (set --wallpaper FILE, or --wallpaper screen for a "+
-					"screen snapshot)", opacity, err))
-		default:
-			app.Warnings = append(app.Warnings, fmt.Sprintf(
-				"opacity %v: desktop wallpaper unavailable (%v), pseudo-transparency "+
-					"is off (set --wallpaper FILE)", opacity, err))
+	// Подложка псевдопрозрачности (SPEC W7). Поиск обоев (gsettings/xfconf)
+	// и декодирование большого файла - ~0.3 с; для auto/desktop/screen их
+	// делает фоновый preload в runGUI (CT-0037), иначе окно появлялось
+	// заметно позже. Явный файл грузим сразу: ошибка пути/формата должна
+	// быть видна при старте.
+	var wall image.Image
+	var mode fyneterm.WallpaperMode
+	var style fyneterm.DesktopStyle
+	var src string
+	if !deferredWallpaper(cfg.Window.Wallpaper) {
+		var loadErr error
+		wall, mode, style, src, loadErr = loadWallpaper(&cfg)
+		if loadErr != nil && !errors.Is(loadErr, fyneterm.ErrUnsupportedPlatform) &&
+			!errors.Is(loadErr, fyneterm.ErrNoDesktopWallpaper) {
+			return nil, loadErr
+		}
+		if wall == nil {
+			if msg := WallpaperWarnMessage(loadErr, opacity); msg != "" {
+				app.Warnings = append(app.Warnings, msg)
+			}
 		}
 	}
 
@@ -376,6 +379,36 @@ func PrintVersion() {
 	if version.GitHash != "" || version.BuildTime != "" {
 		fmt.Printf("  build:  %s %s\n", version.GitHash, version.BuildTime)
 	}
+}
+
+// deferredWallpaper сообщает, что подложку грузит ФОНОВЫЙ preload
+// (runGUI), а не Setup: поиск обоев и декодирование большого файла -
+// сотни миллисекунд до появления окна (CT-0037). Явный файл сюда не
+// попадает: его ошибки (путь, формат) видны сразу при старте.
+func deferredWallpaper(setting string) bool {
+	switch strings.ToLower(strings.TrimSpace(setting)) {
+	case "", "auto", "desktop", "screen", "snapshot":
+		return true
+	}
+	return false
+}
+
+// WallpaperWarnMessage - предупреждение «прозрачность включена, а
+// подложки нет» (SPEC W7); "" - предупреждать не о чем. Тексты те же,
+// что были при синхронной загрузке; вызывается и из preload.
+func WallpaperWarnMessage(err error, opacity float64) string {
+	if opacity >= 1 {
+		return ""
+	}
+	if errors.Is(err, fyneterm.ErrNoDesktopWallpaper) {
+		return fmt.Sprintf(
+			"opacity %v: desktop wallpaper not found (%v), pseudo-transparency "+
+				"is off (set --wallpaper FILE, or --wallpaper screen for a "+
+				"screen snapshot)", opacity, err)
+	}
+	return fmt.Sprintf(
+		"opacity %v: wallpaper unavailable (%v), pseudo-transparency "+
+			"is off (set --wallpaper FILE)", opacity, err)
 }
 
 // loadWallpaper готовит подложку псевдопрозрачности.

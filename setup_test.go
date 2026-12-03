@@ -92,8 +92,18 @@ func Test_Setup_OpacityImpliesWallpaper(t *testing.T) {
 	require.Equal(t, 0.9, app.Config.Window.Opacity)
 	require.Equal(t, "desktop", app.Config.Window.Wallpaper,
 		"умолчание - обои рабочего стола")
-	require.NotNil(t, app.Wallpaper, "подложка должна быть загружена")
+	// CT-0037: подложку грузит фоновый preload в runGUI (раньше Setup
+	// тратил на поиск и декодирование ~0.3 с до появления окна).
+	require.Nil(t, app.Wallpaper, "Setup подложку не декодирует")
+	require.Equal(t, "desktop", app.WallpaperSetting)
 	require.Len(t, app.Warnings, 0)
+
+	// Тот же путь, которым пользуется preload: подложка загружается.
+	img, mode, _, src, err := ResolveWallpaper(app.WallpaperSetting)
+	require.NoError(t, err)
+	require.NotNil(t, img, "preload загружает обои")
+	require.Equal(t, fyneterm.WallpaperDesktop, mode)
+	require.True(t, src != "", "источник подложки заполнен")
 }
 
 // Test_Setup_OpacityWallpaperOffWarns - если подложку отключили явно,
@@ -127,7 +137,12 @@ func Test_Setup_OpacityNoWallpaperWarns(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, captured, "снимок экрана не должен подменять обои")
 	require.Nil(t, app.Wallpaper)
-	require.True(t, len(app.Warnings) > 0, "должно быть предупреждение")
+	// CT-0037: поиск обоев и предупреждение о недоступной подложке -
+	// в фоновом preload; текст предупреждения сохранён.
+	require.Len(t, app.Warnings, 0, "Setup обои не ищет")
+	msg := WallpaperWarnMessage(fyneterm.ErrNoDesktopWallpaper, 0.8)
+	require.Contains(t, msg, "desktop wallpaper not found")
+	require.Contains(t, msg, "--wallpaper screen")
 }
 
 // Test_Setup_ScreenWallpaperWarns - снимок экрана остаётся явным
@@ -139,8 +154,9 @@ func Test_Setup_ScreenWallpaperWarns(t *testing.T) {
 
 	app, err := Setup([]string{"--wallpaper", "screen", "--opacity", "0.5"})
 	require.NoError(t, err)
-	require.NotNil(t, app.Wallpaper)
-	require.Equal(t, fyneterm.WallpaperPixels, app.WallpaperMode)
+	// CT-0037: снимок экрана (синхронный запрос к X-серверу) делает
+	// фоновый preload; Setup только предупреждает о чужих окнах.
+	require.Nil(t, app.Wallpaper, "Setup снимок не делает")
 	warned := false
 	for _, w := range app.Warnings {
 		if strings.Contains(w, "snapshot") {
@@ -307,19 +323,26 @@ func Test_Setup_AutoWallpaperAligned(t *testing.T) {
 
 	app, err := Setup([]string{"--opacity", "0.5"})
 	require.NoError(t, err)
-	require.NotNil(t, app.Wallpaper)
-	require.Equal(t, fyneterm.WallpaperDesktop, app.WallpaperMode,
+	// CT-0037: поиск обоев и декодирование - в фоновом preload.
+	require.Nil(t, app.Wallpaper)
+	require.Equal(t, "desktop", app.WallpaperSetting)
+
+	img, mode, style, src, err := ResolveWallpaper(app.WallpaperSetting)
+	require.NoError(t, err)
+	require.NotNil(t, img)
+	require.Equal(t, fyneterm.WallpaperDesktop, mode,
 		"обои рабочего стола выравниваются по экрану")
-	require.Equal(t, fyneterm.DesktopScaled, app.WallpaperStyle,
+	require.Equal(t, fyneterm.DesktopScaled, style,
 		"стиль раскладки берётся из настроек окружения")
+	require.True(t, src != "")
 
 	term, err := vt.New(80, 25)
 	require.NoError(t, err)
 	wcfg := app.Config.WidgetConfig(term)
-	// Так же, как cmd/cterm/main.go.
-	wcfg.Wallpaper = app.Wallpaper
-	wcfg.WallpaperMode = app.WallpaperMode
-	wcfg.WallpaperStyle = app.WallpaperStyle
+	// Так же, как preload в cmd/cterm/main.go.
+	wcfg.Wallpaper = img
+	wcfg.WallpaperMode = mode
+	wcfg.WallpaperStyle = style
 	require.Equal(t, fyneterm.WallpaperDesktop, wcfg.WallpaperMode)
 	require.Equal(t, fyneterm.DesktopScaled, wcfg.WallpaperStyle)
 }
@@ -333,7 +356,10 @@ func Test_Setup_AutoWallpaperStyleFallback(t *testing.T) {
 
 	app, err := Setup([]string{"--opacity", "0.5"})
 	require.NoError(t, err)
-	require.Equal(t, fyneterm.DesktopZoomed, app.WallpaperStyle)
+	// CT-0037: стиль определяется при фоновой загрузке подложки.
+	_, _, style, _, err := ResolveWallpaper(app.WallpaperSetting)
+	require.NoError(t, err)
+	require.Equal(t, fyneterm.DesktopZoomed, style)
 }
 
 // Test_Setup_FileWallpaperFill - подложка из файла масштабируется
@@ -358,10 +384,15 @@ func Test_Setup_FileWallpaperFill(t *testing.T) {
 
 	// Явный режим screen даёт снимок экрана: он уже в пикселях экрана
 	// и вырезается по положению окна.
+	// Режим screen: снимок делает фоновый preload (CT-0037), поэтому
+	// проверяем тот же путь, которым он пользуется.
 	stubDesktop(t, image.NewRGBA(image.Rect(0, 0, 8, 8)), nil)
 	app, err = Setup([]string{"--wallpaper", "screen", "--opacity", "0.5"})
 	require.NoError(t, err)
-	require.Equal(t, fyneterm.WallpaperPixels, app.WallpaperMode)
+	require.Nil(t, app.Wallpaper)
+	_, mode, _, _, err := ResolveWallpaper("screen")
+	require.NoError(t, err)
+	require.Equal(t, fyneterm.WallpaperPixels, mode)
 }
 
 // Test_Setup_FileConfigWithoutCLI - регресс: окно настроек редактирует

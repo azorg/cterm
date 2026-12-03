@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: fc9d7d6, built: 2026.12.03 17:00
+# commit: 067f4b6, built: 2026.12.03 17:40
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -7,9 +7,9 @@ FEATURES.md                                                     222  cterm — �
 README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        609  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        440  cterm                                            ПОРЯДОК РАБОТ
-VERSION.txt                                                       2  0.0.2
+SPEC.txt                                                        614  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        454  cterm                                            ПОРЯДОК РАБОТ
+VERSION.txt                                                       2  0.0.3
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
 aurora/doc/02-GLFW-PATCH.md                                     181  02. Патч GLFW: fallback на wl_shell
@@ -42,7 +42,7 @@ doc/ai/audit/0001.threat-model.txt                               55  cterm      
 doc/ai/audit/0002.attack-surface.txt                             31  cterm                                             ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.txt                          19  cterm                                             РЕЕСТР НАХОДОК
 doc/ai/audit/0004.precommit-audit.txt                            84  cterm                                   АУДИТ ПЕРЕД КОММИТОМ 0.0.1
-doc/ai/audit/0005.startup-size.txt                              136  Находка 0005. Размер бинарника и задержка старта cterm
+doc/ai/audit/0005.startup-size.txt                              163  Находка 0005. Размер бинарника и задержка старта cterm
 doc/ai/audit/README.txt                                          33  cterm                                            АУДИТ
 doc/ai/audit/findings/0001.unsafe-paste.txt                      19  Находка 0001: вставка из буфера не подтверждается
 doc/ai/audit/findings/0002.hyperlink-policy.txt                  20  Находка 0002: ссылки OSC 8 не открываются и не валидируются
@@ -58,7 +58,7 @@ doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  160  Баг 0008
 doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009. Флейк TestKey_AutoRepeat (автоповтор OSK)
 doc/ai/bugs/0010.flaky-frame-scroll.txt                         107  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           129  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           131  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
@@ -67,7 +67,7 @@ doc/ai/plans/0003.plan-port-final.txt                            96  План 00
 doc/ai/plans/0004.plan-ci-green.txt                              79  План 0004. Довести CI GitHub Actions до зелёного
 doc/ai/plans/0005.plan-pane-focus-pointer.txt                   230  План 0005. Фокус плитки по указателю: настраиваемое поведение
 doc/ai/plans/0006.plan-version-to-root.txt                      126  План 0006. Перенос пакета pkg/version в корень: version
-doc/ai/plans/0007.plan-startup-size.txt                         128  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
+doc/ai/plans/0007.plan-startup-size.txt                         132  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
 doc/ai/plans/PLANS-STATUS.txt                                    25  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ

@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: d8e70f7, built: 2026.12.03 23:41
+# commit: 54a3aac, built: 2026.12.03 23:42
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -37,7 +37,7 @@ cmd/cterm/README.txt                                              1
 deploy/README.md                                                 66  cterm/deploy - файлы интеграции cterm в рабочий стол
 doc/CODING-STANDARD.md                                          599  КОДИНГ-СТАНДАРТ ПРОЕКТА cterm
 doc/ai/README.txt                                                36  cterm                                            АНАЛИТИЧЕСКАЯ СЕРИЯ
-doc/ai/STATE.txt                                                116  cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/STATE.txt                                                122  cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
 doc/ai/audit/0001.threat-model.txt                               55  cterm                                             МОДЕЛЬ УГРОЗ
 doc/ai/audit/0002.attack-surface.txt                             31  cterm                                             ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.txt                          19  cterm                                             РЕЕСТР НАХОДОК
@@ -77,7 +77,7 @@ doc/ai/plans/0007.plan-startup-size.txt                         132  План 00
 doc/ai/plans/PLANS-STATUS.txt                                    25  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
 doc/ai/qa/BUGS-journal-2026-11-27.txt                           121  Короткий список найденных ошибок, требующий разбора
-doc/ai/qa/CONFIRM-2026-12-03.txt                                 69  cterm                                            СПИСОК ПОДТВЕРЖДЕНИЯ
+doc/ai/qa/CONFIRM-2026-12-03.txt                                 78  cterm                                            СПИСОК ПОДТВЕРЖДЕНИЯ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
 doc/ai/quality/METRICS-HISTORY.txt                               11  cterm                                        ИСТОРИЯ МЕТРИК

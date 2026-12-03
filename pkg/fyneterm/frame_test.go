@@ -43,6 +43,22 @@ func renderFrame(t *testing.T, w *Terminal) *image.RGBA {
 	return img
 }
 
+// showHintForTest показывает плашку размера БЕЗ горутины автоскрытия.
+//
+// Таймер плашки по истечении зовёт fyne.Do(Refresh), а тестовый драйвер
+// Fyne исполняет замыкание в горутине ВЫЗЫВАЮЩЕГО (test/driver.go:53-56),
+// поэтому пересборка кадра шла параллельно проверке и переиспользовала
+// буфер кадра - ложные «НЕВЕРНЫЙ КАДР» и расхождения с полной
+// перерисовкой (флейки CI, баг 0010). В приложении fyne.Do сериализован
+// главным потоком, там гонки нет; тесты гасят плашку вручную.
+func showHintForTest(t *testing.T, w *Terminal) {
+	t.Helper()
+	w.mu.Lock()
+	w.hintTimer = true // признак «таймер идёт»: showHint не запустит горутину
+	w.mu.Unlock()
+	w.showResizeHint()
+}
+
 // requireFullRepaintMatches перерисовывает кадр ПОЛНОСТЬЮ и сравнивает с
 // текущим (инкрементальным) изображением пиксель в пиксель.
 func requireFullRepaintMatches(t *testing.T, w *Terminal, step string) {
@@ -274,7 +290,7 @@ func Test_FrameIncremental_Overlays(t *testing.T) {
 	requireFullRepaintMatches(t, w, "накладки")
 
 	// Появление плашки размера и её исчезновение.
-	w.showResizeHint()
+	showHintForTest(t, w)
 	requireFullRepaintMatches(t, w, "плашка показана")
 	w.mu.Lock()
 	w.hint.until = w.hint.until.Add(-time.Hour)
@@ -418,16 +434,7 @@ func Test_FrameCheck_UsesCapturedOverlays(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.ResizeIndicator = true
 	w, _ := newTestTerminal(t, 20, 6, cfg)
-	// Таймер плашки отключаем (признак «уже идёт» выставляем ДО показа):
-	// горутина истечения зовёт fyne.Do(Refresh), а тестовый драйвер Fyne
-	// исполняет замыкание в ВЫЗЫВАЮЩЕЙ горутине (test/driver.go), то есть
-	// пересборка кадра шла параллельно проверке и могла переиспользовать
-	// буфер кадра - «НЕВЕРНЫЙ КАДР» на ровном месте (флейк CI, баг 0010).
-	// Плашку гасим вручную ниже - ровно тот сценарий, что проверяется.
-	w.mu.Lock()
-	w.hintTimer = true
-	w.mu.Unlock()
-	w.showResizeHint()
+	showHintForTest(t, w)
 	fw, fh := frameSize(t, w)
 	img := renderFrame(t, w) // кадр с плашкой
 	g := w.frameGeom(fw, fh, 20, 6)
@@ -460,7 +467,7 @@ func Test_FrameIncremental_OverlayDisappearNoFreeze(t *testing.T) {
 		_, err := w.term.Write([]byte(fmt.Sprintf("line %d\r\n", i)))
 		require.NoError(t, err)
 	}
-	w.showResizeHint()
+	showHintForTest(t, w)
 	fw, fh := frameSize(t, w)
 	g := w.frameGeom(fw, fh, 30, 10)
 	box, _, ok := w.hintBox(g)

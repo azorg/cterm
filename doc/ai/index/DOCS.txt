@@ -1,5 +1,5 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 386fd91, built: 2026.12.03 23:33
+# commit: d8e70f7, built: 2026.12.03 23:41
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
@@ -8,7 +8,7 @@ README.md                                                       159  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
 SPEC.txt                                                        627  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        510  cterm                                            ПОРЯДОК РАБОТ
+TODO.txt                                                        508  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.3
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
@@ -61,10 +61,10 @@ doc/ai/bugs/0011.settings-resets-ui-scale.txt                    69  Баг 0011
 doc/ai/bugs/0012.startup-notify-busy-cursor.txt                 124  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
 doc/ai/bugs/0013.aurora-rpm-root.txt                            140  cterm                                            БАГ-ОТЧЁТ 0013
 doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt                 149  cterm                                            БАГ-ОТЧЁТ 0014
-doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt                  90  cterm                                            БАГ-ОТЧЁТ 0015
+doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt                 114  cterm                                            БАГ-ОТЧЁТ 0015
 doc/ai/bugs/0016.builtin-theme-name-shadowed.txt                107  cterm                                            БАГ-ОТЧЁТ 0016
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           139  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           304  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация

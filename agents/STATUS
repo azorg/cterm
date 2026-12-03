@@ -1,1 +1,1 @@
-WORKING pi 2026-12-03T16:05Z CT-0036: перенос pkg/version -> version (импорты, сборка, документация)
+DONE pi 2026-12-03T16:30Z CT-0036: pkg/version -> version, 117de0f запушен

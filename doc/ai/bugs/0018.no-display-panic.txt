@@ -1,0 +1,125 @@
+Баг 0018. Запуск без дисплея: паника GLFW вместо сообщения об ошибке
+Файл: doc/ai/bugs/0018.no-display-panic.txt
+Дата: 2026.12.02. Автор: AI-ассистент (pi). Статус: исправлен.
+
+1.  Проявление
+
+    а) `bin/cterm` без графической сессии (пустые DISPLAY и
+       WAYLAND_DISPLAY: ssh, cron, `su -`, консоль) падал с паникой из
+       чужого кода после того, как отработали подготовка конфигурации и
+       запуск pty:
+
+         Fyne error: failed to initialise GLFW
+           Cause: PlatformUnavailable: Failed to detect any supported platform
+         panic: NotInitialized: The GLFW library is not initialized
+           glfw.WindowHint -> .../glfw.window.create -> win.Show
+         -> main.runGUI -> cmd/cterm/main.go:2909
+
+       Процесс умирал с трассировкой и кодом 2; сеанс терминала
+       обрывался (child: SIGHUP), файл состояния окна переписывался по
+       пути падения.
+
+    б) Ожидаемое: понятное сообщение в stderr и код возврата 1, без
+       трассировки и без запуска pty. Режимы без окна (--help,
+       --version, --print-config) должны продолжать работать без
+       дисплея, как раньше.
+
+2.  Первопричина
+
+    Fyne (v2.8.3) инициализирует GLFW лениво, при создании приложения, и
+    ошибку `glfw.Init()` только журналирует
+    (internal/driver/glfw/loop_desktop.go:24-30: LogError + return).
+    Отдельного «драйвер не поднялся» признака у fyne.App нет; первым же
+    обращением к GLFW становится glfw.WindowHint в window.create
+    (window_desktop.go:810), а go-gl на неинициализированной библиотеке
+    вызывает panicError (glfw/error.go:228).
+
+    cterm этот отказ не проверял: run() (cmd/cterm/main.go:75) сразу
+    переходил к runGUI, который создавал vt-движок, поднимал pty и лишь
+    затем звал win.Show()/win.ShowAndRun(). Условие «дисплея нет» -
+    обычное условие запуска, а не невосстановимый инвариант: паника
+    нарушает CODING-STANDARD (§ ошибки/паника).
+
+    Происхождение: базовый код переноса из проекта-предшественника
+    (cmd/cterm/main.go), не регресс; проверка окружения отсутствовала
+    с самого начала. Побочно выяснилось: в тестовом (не главном)
+    потоке тот же путь не паникует, а зависает навсегда - fyne.Do
+    ждёт цикл событий, которого не будет, т.к. GLFW не поднялась.
+
+3.  Пакеты
+
+    - cmd/cterm/display.go - новый: ErrNoDisplay, ErrDisplayFailed,
+      checkDisplay, showAndRun (паника драйвера -> ошибка);
+    - cmd/cterm/display_unix.go - новый: displayAvailable по DISPLAY,
+      WAYLAND_DISPLAY, FYNE_PLATFORM (linux/bsd, кроме android);
+    - cmd/cterm/display_other.go - новый: заглушка для платформ с
+      собственным оконным менеджером (Windows/macOS/Android/iOS) -
+      displayAvailable всегда истинна;
+    - cmd/cterm/main.go:75 - run: checkDisplay ПОСЛЕ cterm.Setup
+      (--help/--version остаются headless), до runGUI;
+    - cmd/cterm/main.go:3021 - win.ShowAndRun через showAndRun:
+      паника драйвера возвращается ошибкой, sess.Close и прочие
+      закрытия выполняются штатно;
+    - cmd/cterm/display_test.go, cmd/cterm/display_unix_test.go - новые
+      регресс-тесты.
+
+    Не требует доработки: pkg/vt, pkg/fyneterm, корневой пакет cterm
+    (cterm.Setup дисплей не использует).
+
+4.  Исправление
+
+    а) Причина, а не симптом: отказ платформы распознаётся ДО создания
+       окна и pty. checkDisplay возвращает ErrNoDisplay («no display
+       available (set DISPLAY or WAYLAND_DISPLAY)»), main() печатает
+       `cterm: ...` в stderr и выходит с кодом 1.
+    б) Вторая линия - showAndRun: если платформа объявлена, но
+       непригодна (битый сокет X, нет EGL/поверхности, отказ
+       отрисовки), паника драйвера превращается в ErrDisplayFailed с
+       текстом причины; закрытие сеанса и сохранение состояния
+       выполняются обычным путём.
+    в) Битый DISPLAY (:99 без сервера) намеренно считается «есть»:
+       соединение проверяет GLFW, отказ ловит showAndRun - так cterm не
+       отказывается от запуска там, где X-сервер появляется позже
+       (докер/стенд с Xvfb).
+
+5.  Регресс-тест
+
+    - Test_Display_ShowAndRunPanic (cmd/cterm/display_test.go):
+      паника ShowAndRun -> ErrDisplayFailed, текст причины сохранён;
+      нормальный путь - без ошибки.
+    - Test_Display_Available (cmd/cterm/display_unix_test.go):
+      пустое окружение -> ErrNoDisplay; DISPLAY, WAYLAND_DISPLAY,
+      FYNE_PLATFORM=x11|wayland -> доступно; FYNE_PLATFORM=auto -> нет.
+    - Test_Display_RunWithoutDisplay (cmd/cterm/display_unix_test.go):
+      run(nil) при пустом окружении -> ErrNoDisplay, сеанс не создан.
+
+    До исправления: Test_Display_* отсутствовали, а тот же сценарий в
+    тесте не завершался (зависание на fyne.Do, timeout 60 s, код 124;
+    в бинарнике - паника). После исправления - все три теста проходят.
+
+6.  Проверки
+
+    gofmt -l -s cmd/cterm           - пусто
+    go vet ./...                    - чисто
+    go vet -tags gui ./...          - чисто
+    go test -count=1 -tags gui -timeout 20m ./cmd/cterm/  - ok (24.2 s)
+    make build; без DISPLAY:        - `cterm: no display available
+                                      (set DISPLAY or WAYLAND_DISPLAY)`,
+                                      код 1, pty не запускался
+    Xvfb :197 (свой сервер, снят по PID) + DISPLAY=:197: окно
+      открывается, сеанс работает, по SIGTERM состояние сохранено,
+      паники нет
+    ./bin/cterm --version без дисплея - работает (код 0)
+
+7.  Статус
+
+    Исправлен 2026.12.02, внесён в HEAD 2026.12.04 (CT-0046): код
+    проверок подготовлен 2026.12.02, но остался вне индекса, и вызовы в
+    main.go не были подключены - до 2026.12.04 HEAD падал паникой.
+    Подключено: run - checkDisplay после cterm.Setup и до runGUI;
+    runGUI - showAndRun вместо win.ShowAndRun с возвратом ошибки после
+    штатной уборки. Требование - SPEC.txt X10 (матрица §15), запись -
+    ChangeLog.ai cmd/cterm и корневой, задача - TODO.txt CT-0046.
+    Отчёт был ошибочно назван 0006.no-display-panic.txt (номер 0006
+    занят паникой NotInitialized при завершении по сигналу);
+    переименован в 0018.

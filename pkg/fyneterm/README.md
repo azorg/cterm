@@ -862,7 +862,7 @@ func Count(root Node) int
 Count возвращает число плиток в дереве.
 
 <a name="DesktopWallpaper"></a>
-## func [DesktopWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/desktop_linux.go#L65>)
+## func [DesktopWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/desktop_linux.go#L48>)
 
 ```go
 func DesktopWallpaper() (string, error)
@@ -872,7 +872,7 @@ DesktopWallpaper возвращает путь к файлу обоев рабо
 
 Нужен для псевдопрозрачности: подложкой должен быть ТОЛЬКО фон рабочего стола. Снимок экрана \(CaptureDesktop\) для этого не годится: в него попадают чужие окна, и при перетаскивании терминала подложка «замирает» вместе с их изображениями \(баг cterm 0013\).
 
-Источники перебираются в порядке распространённости: XFCE \(xfconf\-query\), GNOME/MATE/Cinnamon \(gsettings\), LXDE/LXQt \(pcmanfm\), feh \(\~/.fehbg\), nitrogen \(bg\-saved.cfg\). Если ничего не найдено \- ErrNoDesktopWallpaper: вызывающий решает, что делать \(предупредить и остаться без псевдопрозрачности либо взять снимок экрана\).
+Источники перебираются по таблице wallpaperSources \(см. desktop\_sources\_linux.go\): сначала источник текущего сеанса, затем остальные. Если ничего не найдено \- ErrNoDesktopWallpaper: вызывающий решает, что делать \(предупредить и остаться без псевдопрозрачности либо взять снимок экрана\).
 
 <a name="EncodeKey"></a>
 ## func [EncodeKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L85>)
@@ -924,7 +924,7 @@ func LayoutVariants(n int) []string
 LayoutVariants возвращает имена раскладок для числа плиток \(для \>10 \- эвристические auto\-\*\). Первый вариант \- по умолчанию.
 
 <a name="LoadWallpaper"></a>
-## func [LoadWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/image.go#L223>)
+## func [LoadWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/image.go#L225>)
 
 ```go
 func LoadWallpaper(path string) (image.Image, error)
@@ -1661,7 +1661,7 @@ func DesktopStyleFromXFCE(style int) DesktopStyle
 DesktopStyleFromXFCE переводит значение image\-style из xfconf \(0..5\) в стиль раскладки. Неизвестное значение \- DesktopZoomed: заполнить экран безопаснее, чем оставить пустые поля.
 
 <a name="DesktopWallpaperStyle"></a>
-### func [DesktopWallpaperStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/desktop_linux.go#L272>)
+### func [DesktopWallpaperStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/desktop_linux.go#L212>)
 
 ```go
 func DesktopWallpaperStyle() (DesktopStyle, error)
@@ -1669,7 +1669,7 @@ func DesktopWallpaperStyle() (DesktopStyle, error)
 
 DesktopWallpaperStyle возвращает стиль раскладки обоев рабочего стола: подложка должна повторять именно то, как окружение рисует обои, иначе видимая под окном часть фона не совпадёт с настоящей.
 
-Источники: XFCE \(xfconf\-query, image\-style: 0 none, 1 centered, 2 tiled, 3 stretched, 4 scaled, 5 zoomed\), GNOME/MATE/Cinnamon \(gsettings picture\-options\). Если стиль узнать не удалось \- DesktopZoomed: заполнить экран безопаснее, чем оставить поля.
+Источники стиля те же, что у файла обоев \(desktop\_sources\_linux.go\). Если стиль узнать не удалось \- DesktopZoomed: заполнить экран безопаснее, чем оставить поля.
 
 <a name="DesktopStyle.String"></a>
 ### func \(DesktopStyle\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/config.go#L174>)

@@ -688,7 +688,7 @@ func expandHome(p string) string {
 	if !strings.HasPrefix(p, "~") {
 		return p
 	}
-	home, err := os.UserHomeDir()
+	home, err := homeDir()
 	if err != nil {
 		return p
 	}

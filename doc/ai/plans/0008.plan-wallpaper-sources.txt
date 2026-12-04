@@ -1,0 +1,108 @@
+cterm                                            ПЛАН РАБОТ
+doc/ai/plans/0008.plan-wallpaper-sources.txt     Дата: 2026.12.04
+Автор: AI-ассистент (pi)                          Статус: выполнен
+
+1.  Контекст
+
+    Автор сообщил: на Astra Linux 1.8 SE «прозрачность не работает».
+    Разбор на живой машине (fly-wm, X11, композитор fly-wm):
+
+    - псевдопрозрачность cterm (SPEC W7) - это подложка (файл обоев) под
+      полупрозрачным фоном; без подложки альфа не видна;
+    - DesktopWallpaper() не находил обои: схемы org.mate.background в
+      системе нет, org.gnome.desktop.background указывает на
+      несуществующий /usr/share/backgrounds/gnome/adwaita-l.webp,
+      xfconf-query отсутствует;
+    - настоящие обои Astra - файл темы fly:
+      ~/.fly/theme/current.themerc, ключи WallPaper и WallPaperPos;
+    - пиксельные пути не годятся: `xwd -root` снимает экран ВМЕСТЕ с
+      чужими окнами (проверено снимком: видны cterm и панель), а чтение
+      root pixmap (`_XROOTPMAP_ID`) через xwd невозможно (BadWindow;
+      xwd требует Window, а не Pixmap). На Wayland пиксельного пути нет
+      вовсе.
+
+    Отсюда требование SPEC W7a: единственный переносимый источник
+    подложки - файл обоев из настроек рабочего стола; таблица источников
+    должна покрывать целевые ОС и дистрибутивы (Astra, Debian, Ubuntu,
+    ALT Linux, RedOS, Arch) и целевые платформы Windows/macOS.
+
+2.  Цель и критерий приёмки
+
+    На Astra Linux 1.8 SE `cterm --opacity 0.4` показывает обои рабочего
+    стола сквозь фон (проверено снимком окна), в журнале нет
+    предупреждения «desktop wallpaper not found».
+    `DesktopWallpaper` находит обои для каждого источника таблицы
+    (юнит-тесты с фикстурами), Windows-сборка собирается
+    (GOOS=windows), код macOS компилируется (проверка типа на копии
+    пакета без Fyne).
+
+3.  Пакеты
+
+    pkg/fyneterm
+      - desktop_sources_linux.go (новый) - таблица источников и порядок
+        проверки по сеансу (XDG_CURRENT_DESKTOP);
+      - desktop_fly_linux.go (новый) - Astra/fly-wm: файл темы;
+      - desktop_kde_linux.go (новый) - KDE Plasma: appletsrc, FillMode;
+      - desktop_icewm_linux.go (новый) - IceWM: preferences/prefoverride;
+      - desktop_wmcmd_linux.go (новый) - WM-команды (feh, nitrogen,
+        xwallpaper, hsetroot, Esetroot, fbsetbg, swaybg), fluxbox,
+        blackbox, sway/hyprpaper;
+      - desktop_linux.go - цепочка переведена на таблицу, webp в
+        wallpaperExts;
+      - desktop_windows.go (новый) - реестр Windows;
+      - desktop_win_style.go (новый) - WallpaperStyle -> DesktopStyle;
+      - desktop_darwin.go (новый) - System Events / Index.plist;
+      - desktop_other.go (новый) - прочие ОС (явный --wallpaper);
+      - wallpaper_path.go (новый) - общие проверки файла картинки;
+      - wallpaper_other.go - остался только CaptureDesktop;
+      - image.go - зарегистрирован декодер WebP;
+      - fonts.go - expandHome использует homeDir (тестируемость);
+      - desktop_test.go - тесты всех источников + build-тег linux.
+
+    Не требует доработки:
+      - pkg/vt - парсер не знает о подложке;
+      - pkg/cterm (корневой) - Setup/loadWallpaper работают с тем же
+        контрактом DesktopWallpaper/DesktopWallpaperStyle;
+      - cmd/cterm - логика горячих клавиш и applyOpacity не менялась.
+
+4.  Шаги
+
+    1) таблица источников + приоритет по сеансу; проверка: существующие
+       тесты (XFCE, gsettings, pcmanfm, feh, nitrogen) зелёные;
+    2) fly: разбор current.themerc (пробелы вокруг "="), WallPaperPos;
+       проверка: живая Astra (AutoWallpaper -> fly-default-red.jpg);
+    3) KDE/IceWM/Fluxbox/Blackbox/WM-команды/sway/hyprpaper; проверка:
+       юнит-тесты с фикстурами;
+    4) Windows/macOS: реестр и системные настройки; проверка:
+       GOOS=windows go build ./..., сборка копии darwin-файла без Fyne;
+    5) снимок окна с --opacity 0.4 на Astra (доказательство видимости).
+
+5.  Тесты и доказательства
+
+    - go test ./pkg/fyneterm/ (полный набор пакета);
+    - go vet ./...; gofmt -s чисто;
+    - GOOS=windows GOARCH=amd64 go build ./...;
+    - на машине Автора: cterm.AutoWallpaper() ->
+      src=/usr/share/wallpapers/fly-default-red.jpg, style=zoomed,
+      bounds 6000x4000;
+    - снимок окна при --opacity 0.4: обои видны сквозь фон.
+
+6.  Риски и совместимость
+
+    - порядок источников: сеанс определяется по XDG_CURRENT_DESKTOP,
+      затем XDG_SESSION_DESKTOP, затем DESKTOP_SESSION (переменные НЕ
+      смешиваются: у Astra DESKTOP_SESSION может остаться от другого
+      рабочего стола);
+    - ложные срабатывания WM-сканера: путь принимается только если файл
+      существует и имеет поддерживаемое расширение;
+    - macOS: встроенные обои в .heic не декодируются - остаётся
+      --wallpaper FILE (задокументировано в комментарии);
+    - поведение при отсутствии обоев не изменилось: предупреждение и
+      сплошной фон темы;
+    - API библиотеки не менялся (DesktopWallpaper/Style те же).
+
+7.  Итог
+
+    Падение прозрачности на Astra было не регрессом оптимизации, а
+    отсутствием источника обоев fly. Добавлен слой источников для
+    Linux-DE/WM и для Windows/macOS.

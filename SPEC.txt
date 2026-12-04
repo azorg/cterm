@@ -236,6 +236,22 @@ SPEC.txt                                 Дата: 2026.12.01
          большого файла не задерживают старт (CT-0037). Явный файл
          (window.wallpaper: FILE) грузится при старте - ошибка пути или
          формата видна сразу.
+    W7a  Источник подложки - файл обоев, а не пиксели экрана: только
+         файл даёт полное разрешение, не содержит чужих окон и не
+         зависит от композитора (X11/Wayland). Обои ищутся в настройках
+         рабочего стола; источник текущего сеанса
+         (XDG_CURRENT_DESKTOP) проверяется первым. Поддержаны: Astra
+         Linux/fly-wm (файл темы), KDE Plasma (appletsrc), GNOME, MATE,
+         Cinnamon, Unity, Budgie, Deepin (gsettings), XFCE
+         (xfconf-query), LXDE/LXQt (pcmanfm), IceWM (preferences),
+         Fluxbox (rootCommand, lastwallpaper), Blackbox (стиль),
+         openbox/fvwm/i3/bspwm/dwm (команды автозапуска: feh, nitrogen,
+         xwallpaper, hsetroot, Esetroot, fbsetbg), sway и Hyprland
+         (директивы bg/wallpaper). Windows: реестр
+         HKCU\Control Panel\Desktop (WallPaper, WallpaperStyle,
+         TileWallpaper). macOS: System Events/Index.plist. Прочие
+         платформы - явный --wallpaper FILE. Форматы: PNG, JPEG, GIF,
+         WebP.
     W8   Перерисовка объединяется (не чаще кадра); флуд вывода не
          блокирует ввод и не "замораживает" окно.
     W9   Индикатор размера при изменении окна: показывает cols x rows,

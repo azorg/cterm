@@ -1,3 +1,35 @@
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (SPEC W7a, баг 0017, план 0008, CT-0045): поиск обоев
+   рабочего стола для подложки псевдопрозрачности вынесен в таблицу
+   источников (desktop_sources_linux.go) с приоритетом по
+   XDG_CURRENT_DESKTOP; переменные сеанса больше не смешиваются -
+   читается первая непустая (XDG_CURRENT_DESKTOP, XDG_SESSION_DESKTOP,
+   DESKTOP_SESSION): у Astra DESKTOP_SESSION остаётся от другого
+   рабочего стола и перебивал источник сеанса.
+   Новые источники: Astra/fly-wm - desktop_fly_linux.go (файл темы
+   ~/.fly/theme/current.themerc: WallPaper, WallPaperPos); KDE Plasma -
+   desktop_kde_linux.go (appletsrc, Image/SlidePaths + FillMode);
+   IceWM - desktop_icewm_linux.go (preferences/prefoverride);
+   Fluxbox, Blackbox, openbox/fvwm/i3/bspwm/dwm, sway, Hyprland -
+   desktop_wmcmd_linux.go (команды feh, nitrogen, xwallpaper, hsetroot,
+   Esetroot, fbsetbg, swaybg, bsetroot; директивы bg/wallpaper/preload).
+   Windows - desktop_windows.go (реестр HKCU\Control Panel\Desktop:
+   WallPaper, WallpaperStyle, TileWallpaper) + desktop_win_style.go;
+   macOS - desktop_darwin.go (System Events, Index.plist через plutil);
+   прочие ОС - desktop_other.go (явный --wallpaper FILE).
+   Общее: wallpaper_path.go (проверка файла картинки, unquote),
+   desktopFileURL (%XX в путях Plasma), декодер WebP в image.go,
+   expandHome через homeDir (подменяется в тестах).
+ * ТЕСТЫ: desktop_test.go (build-тег linux) - fly (файл, имя без
+   каталога, комментарий, стили, сеанс, отсутствие темы), KDE
+   (appletsrc + FillMode), IceWM, Fluxbox, Blackbox, команды WM
+   (feh/nitrogen/xwallpaper/hsetroot), sway/hyprpaper, приоритет
+   источников по сеансу, winStyleFromValue. Существующие тесты
+   изолированы от реального ~/.fly и от переменных окружения стенда.
+ * ПРОВЕРЕНО на машине Автора (Astra 1.8 SE, fly-wm): AutoWallpaper ->
+   /usr/share/wallpapers/fly-default-red.jpg, style zoomed, 6000x4000;
+   cterm --opacity 0.4 - обои видны сквозь фон.
+
 2026.12.03 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ОПТИМИЗИРОВАНО (CT-0037, план 0007, audit/0005): создание терминала
    стоило 180-220 мс на КАЖДУЮ вкладку/плитку. Первопричина - шрифты:

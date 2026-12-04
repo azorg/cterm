@@ -6,6 +6,7 @@ package main
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -84,6 +85,7 @@ func Test_Desktop_NoStatePinningFlags(t *testing.T) {
 	for _, rel := range []string{
 		"deploy/cterm.desktop",
 		"deploy/cterm-debian.desktop",
+		"deploy/cterm-linux.desktop",
 	} {
 		for _, line := range strings.Split(readRepoFile(t, rel), "\n") {
 			if !strings.HasPrefix(line, "Exec=") {
@@ -165,6 +167,7 @@ func Test_Desktop_StartupNotifyClass(t *testing.T) {
 	for _, rel := range []string{
 		"deploy/cterm.desktop",
 		"deploy/cterm-debian.desktop",
+		"deploy/cterm-linux.desktop",
 	} {
 		text := readRepoFile(t, rel)
 		require.Contains(t, text, "StartupWMClass="+name,
@@ -187,6 +190,7 @@ func Test_Desktop_AppID(t *testing.T) {
 	for _, rel := range []string{
 		"deploy/cterm.desktop",
 		"deploy/cterm-debian.desktop",
+		"deploy/cterm-linux.desktop",
 	} {
 		text := readRepoFile(t, rel)
 		require.Contains(t, text, "StartupWMClass="+appID,
@@ -203,6 +207,112 @@ func Test_Desktop_AppID(t *testing.T) {
 		patch,
 		"wl_shell_surface_set_class(window->wl.shellSurface, window->wl.appId)",
 		"patched GLFW must call set_class for wl_shell windows")
+}
+
+// Test_Desktop_LinuxEntry - регресс 2026.12.04 («после sudo make install
+// пропадает ярлык на рабочем столе»): рабочие столы (fly на Astra, KDE,
+// GNOME folder-view) СКРЫВАЮТ пункт, если TryExec не находится. Прежний
+// `make install` ставил desktop-файл Aurora с TryExec=cterm-launcher,
+// которого на настольном Linux нет, - ярлык исчезал.
+//
+// Теперь для настольного Linux есть отдельный шаблон
+// deploy/cterm-linux.desktop: бинарник запускается напрямую по
+// абсолютному пути, @BINDIR@ подставляет `make install`.
+func Test_Desktop_LinuxEntry(t *testing.T) {
+	text := readRepoFile(t, "deploy/cterm-linux.desktop")
+	// Действующие строки (без комментариев): именно их читает ОС.
+	var active []string
+	for _, line := range strings.Split(text, "\n") {
+		if !strings.HasPrefix(line, "#") {
+			active = append(active, line)
+		}
+	}
+	live := strings.Join(active, "\n")
+	require.Contains(t, live, "Exec=@BINDIR@/cterm",
+		"Exec подставляет каталог установки (make install)")
+	require.Contains(t, live, "TryExec=@BINDIR@/cterm",
+		"TryExec обязан указывать на тот же бинарник: иначе рабочий стол "+
+			"скрывает ярлык")
+	require.NotContains(t, live, "cterm-launcher",
+		"на десктопе нет cterm-launcher - пункт с ним не отображается")
+	require.NotContains(t, live, "--mobile",
+		"мобильный режим - только для Aurora/NS220")
+	require.NotContains(t, live, "X-Nemo-Application-Type",
+		"ключи lipstick нужны только на Aurora")
+	require.Contains(t, live, "Icon=cterm")
+	require.Contains(t, live, "Categories=System;TerminalEmulator;")
+
+	// Ровно по одной строке Exec/TryExec: разбор ОС берёт первую.
+	exec := 0
+	try := 0
+	for _, line := range active {
+		if strings.HasPrefix(line, "Exec=") {
+			exec++
+		}
+		if strings.HasPrefix(line, "TryExec=") {
+			try++
+		}
+	}
+	require.Equal(t, 1, exec, "ровно одна строка Exec")
+	require.Equal(t, 1, try, "ровно одна строка TryExec")
+
+	// make install: ставит шаблон с подстановкой @BINDIR@ и кладёт ярлык
+	// на рабочий стол пользователя.
+	mk := readRepoFile(t, "Makefile")
+	require.Contains(t, mk, "DESKTOP_ENTRY ?= deploy/cterm-linux.desktop",
+		"install берёт десктопный шаблон, а не Aurora-пункт")
+	require.Contains(t, mk, "s|@BINDIR@|$(PREFIX)/bin|g",
+		"@BINDIR@ подставляется из PREFIX")
+	require.Contains(t, mk, "scripts/install-desktop-icon.sh",
+		"ярлык на рабочем столе ставится скриптом")
+	require.NotContains(t, mk,
+		"install -m 0644 deploy/cterm.desktop $(DESTDIR)$(PREFIX)/share/applications/",
+		"Aurora-пункт с cterm-launcher не ставится через make install")
+	require.Contains(t, readRepoFile(t, "scripts/install-desktop-icon.sh"),
+		"xdg-user-dir DESKTOP", "каталог рабочего стола берётся из XDG")
+}
+
+// Test_InstallDesktopIcon_Script - поведение scripts/install-desktop-icon.sh:
+// установка подставляет @BINDIR@ и делает ярлык исполняемым, --remove его
+// удаляет. Регресс правки 2026.12.04: в `make uninstall` скрипт получал
+// лишний аргумент, позиции сдвигались, и sudo-установка удаляла
+// /root/Desktop вместо ярлыка пользователя.
+func Test_InstallDesktopIcon_Script(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join("..", "..", "scripts", "install-desktop-icon.sh")
+	entry := filepath.Join("..", "..", "deploy", "cterm-linux.desktop")
+	target := filepath.Join(dir, "cterm.desktop")
+
+	out, err := exec.Command("sh", script, entry, "/opt/bin", dir, "", "").
+		CombinedOutput()
+	require.NoError(t, err, "install: %s", out)
+
+	data, err := os.ReadFile(target)
+	require.NoError(t, err, "ярлык не создан")
+	require.Contains(t, string(data), "Exec=/opt/bin/cterm",
+		"@BINDIR@ подставлен из аргумента")
+	require.NotContains(t, string(data), "@BINDIR@", "плейсхолдеров не осталось")
+	info, err := os.Stat(target)
+	require.NoError(t, err)
+	require.Equal(t, os.FileMode(0755), info.Mode().Perm(),
+		"ярлык должен быть исполняемым")
+
+	// Лишние пустые аргументы (как в `make uninstall`) позиции не сдвигают.
+	out, err = exec.Command("sh", script, "--remove", "", "", dir, "", "").
+		CombinedOutput()
+	require.NoError(t, err, "remove: %s", out)
+	_, err = os.Stat(target)
+	require.True(t, os.IsNotExist(err), "ярлык должен быть удалён")
+
+	// Чужой файл с тем же именем не перезаписывается.
+	require.NoError(t, os.WriteFile(target, []byte("[Desktop Entry]\nName=other\n"),
+		0o644))
+	out, err = exec.Command("sh", script, entry, "/opt/bin", dir, "", "").
+		CombinedOutput()
+	require.NoError(t, err, "install over foreign: %s", out)
+	data, err = os.ReadFile(target)
+	require.NoError(t, err)
+	require.Contains(t, string(data), "Name=other", "чужой ярлык не тронут")
 }
 
 // EOF: "deploy_test.go"

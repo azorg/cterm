@@ -1,0 +1,32 @@
+# File: "cterm-linux.desktop"
+# Пункт меню приложений для настольного Linux (Astra/XFCE/GNOME/KDE...),
+# ставится целью `make install`. Отличается от deploy/cterm.desktop:
+# там пункт для Aurora/NS220 через cterm-launcher (EGL_PLATFORM=wayland,
+# lipstick-ключи), здесь - обычный запуск бинарника.
+#
+# @BINDIR@ подставляет `make install` (PREFIX/bin): путь абсолютный, чтобы
+# пункт работал и из меню ОС, и с рабочего стола, и не зависел от PATH
+# графической сессии.
+#
+# TryExec обязан указывать на существующий файл: рабочие столы (fly на
+# Astra, KDE, GNOME folder-view) СКРЫВАЮТ пункт, если программа не
+# найдена - именно поэтому ярлык «пропадал» при установке варианта для
+# Aurora (TryExec=cterm-launcher на десктопе отсутствует).
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=cterm
+GenericName=Terminal Emulator
+Comment=Terminal emulator with tabs and tiled panes
+Comment[ru]=Эмулятор терминала с вкладками и плитками
+Exec=@BINDIR@/cterm
+TryExec=@BINDIR@/cterm
+Icon=cterm
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;console;shell;tabs;tiles;cterm;
+Keywords[ru]=терминал;консоль;оболочка;вкладки;плитки;cterm;
+StartupNotify=true
+StartupWMClass=cterm
+
+# EOF: "cterm-linux.desktop"

@@ -6,7 +6,9 @@
 
 | Файл | Назначение |
 |------|------------|
-| `cterm.desktop` | пункт меню приложений (категория `System;TerminalEmulator;`) |
+| `cterm-linux.desktop` | пункт меню настольного Linux - шаблон для `make install` (`@BINDIR@` = `PREFIX/bin`) |
+| `cterm.desktop` | пункт меню Aurora/NS220 через `cterm-launcher` (только RPM) |
+| `cterm-debian.desktop` | пункт «cterm (debian)» – сеанс Debian в chroot (только RPM) |
 | `cterm.svg` | иконка для `Icon=cterm` |
 
 ## `cterm.svg` - копия, а не второй источник
@@ -24,27 +26,52 @@
 
 ## Установка
 
-Системная (root):
+Штатная установка одной командой (`PREFIX` по умолчанию `/usr/local`):
+
+    make && sudo make install
+
+Что делает `make install`:
+
+1. `bin/cterm` → `$(PREFIX)/bin/cterm`;
+2. `deploy/cterm-linux.desktop` → `$(PREFIX)/share/applications/cterm.desktop`
+   с подстановкой `@BINDIR@` = `$(PREFIX)/bin`;
+3. `deploy/cterm.svg` → тема иконок `hicolor/scalable/apps`;
+4. ярлык `cterm.desktop` на рабочий стол пользователя, вызвавшего sudo
+   (`scripts/install-desktop-icon.sh`: каталог из `xdg-user-dir DESKTOP`,
+   владелец – пользователь, а не root);
+5. обновление кэшей `update-desktop-database`/`gtk-update-icon-cache`,
+   если они есть в системе;
+6. man-страницы `cterm.1`, `cterm.yaml.5`.
+
+Без root: `make install PREFIX=$HOME/.local`, ярлык – туда же.
+Пакетная установка (`make install DESTDIR=...`) домашний каталог не
+трогает и ярлык не ставит. `make uninstall` удаляет и ярлык.
+
+Системная (root), вручную:
 
     install -Dm755 bin/cterm /usr/local/bin/cterm
-    install -Dm644 cterm/deploy/cterm.desktop \
-        /usr/local/share/applications/cterm.desktop
-    install -Dm644 cterm/deploy/cterm.svg \
+    sed 's|@BINDIR@|/usr/local/bin|g' deploy/cterm-linux.desktop \
+        > /usr/local/share/applications/cterm.desktop
+    install -Dm644 deploy/cterm.svg \
         /usr/local/share/icons/hicolor/scalable/apps/cterm.svg
     gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor 2>/dev/null || true
     update-desktop-database /usr/local/share/applications 2>/dev/null || true
 
-Пользовательская (без root):
+## Почему `@BINDIR@` и почему `TryExec` – тот же бинарник
 
-    install -Dm755 bin/cterm ~/.local/bin/cterm
-    install -Dm644 cterm/deploy/cterm.desktop \
-        ~/.local/share/applications/cterm.desktop
-    install -Dm644 cterm/deploy/cterm.svg \
-        ~/.local/share/icons/hicolor/scalable/apps/cterm.svg
+Рабочие столы (fly на Astra, KDE, GNOME folder-view) **скрывают** пункт,
+если программа из `TryExec` не найдена. Именно на этом «пропадал» ярлык:
+`make install` ставил Aurora-пункт с `TryExec=cterm-launcher`, которого
+на настольном Linux нет, – файл на рабочем столе лежал, а иконки не было
+(проверено снимком экрана 2026.12.04). Поэтому у десктопного шаблона
+абсолютный путь (`Exec=`/`TryExec=` = `$(PREFIX)/bin/cterm`), и он
+подставляется при установке – `PREFIX` не обязан быть в `PATH`
+графической сессии.
 
 Проверка файла:
 
-    desktop-file-validate cterm/deploy/cterm.desktop
+    sed 's|@BINDIR@|/usr/local/bin|g' deploy/cterm-linux.desktop \
+        | desktop-file-validate /dev/stdin
 
 ## Замечания
 

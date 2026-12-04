@@ -12,6 +12,8 @@ import (
 	_ "image/jpeg" // регистрация декодера JPEG
 	_ "image/png"  // регистрация декодера PNG
 	"os"
+
+	_ "golang.org/x/image/webp" // регистрация декодера WebP (SPEC W7a)
 )
 
 // scaleCover масштабирует изображение так, чтобы оно заполнило w×h

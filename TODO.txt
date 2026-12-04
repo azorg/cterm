@@ -508,3 +508,20 @@ TODO.txt                                         Дата: 2026.12.01
              set_class("cterm"). Грабли: после правки стендового GLFW нужен
              go clean -cache (Go-кеш не видит C-файлы заменённого модуля).
              Отчёт 0014, п.9.
+
+[x] CT-0045  Слой поиска обоев рабочего стола (Astra/fly + другие DE/WM,
+             Windows, macOS) - баг 0017
+             DesktopWallpaper не находил обои на Astra Linux 1.8 SE
+             (fly-wm хранит их в ~/.fly/theme/current.themerc), поэтому
+             псевдопрозрачность была выключена. Сделано: таблица
+             источников с приоритетом по XDG_CURRENT_DESKTOP (fly, KDE,
+             XFCE, GNOME/MATE/Cinnamon/Unity/Budgie/Deepin, LXDE/LXQt,
+             IceWM, Fluxbox, Blackbox, openbox/fvwm/i3/bspwm/dwm,
+             sway/Hyprland), Windows - реестр, macOS - System
+             Events/Index.plist, WebP-декодер. SPEC W7a; план 0008;
+             отчёт 0017; тесты desktop_test.go. Проверено на машине
+             Автора: AutoWallpaper -> fly-default-red.jpg, снимок окна
+             при --opacity 0.4 показывает обои. Осталось (нужны машины):
+             стендовая проверка KDE/IceWM/Fluxbox/Blackbox и GUI-прогон
+             Windows/macOS.
+

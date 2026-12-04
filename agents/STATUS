@@ -1,1 +1,1 @@
-DONE pi 2026-12-04 man cterm.1/cterm.yaml.5 + SPEC W2: умолчание шрифта DejaVu Sans Mono 12 regular (был Terminus); запись в ChangeLog.ai
+DONE pi 2026-12-04T07:05Z CT-0045/баг 0017: слой поиска обоев (fly/KDE/XFCE/GNOME/MATE/LXDE/LXQt/IceWM/Fluxbox/Blackbox/WM-команды/sway/Hyprland, Windows-реестр, macOS); проверено на живой Astra (--opacity 0.4 видно обои)

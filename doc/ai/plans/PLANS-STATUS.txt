@@ -11,6 +11,7 @@ doc/ai/plans/PLANS-STATUS.txt                    Дата: 2026.12.03
     0005  | plan-pane-focus-pointer | выполнен 2026.12.03 (CT-0033)
     0006  | plan-version-to-root    | выполнен 2026.12.03 (CT-0036)
     0007  | plan-startup-size       | выполнен 2026.12.03 (CT-0037; CT-0038 отменена)
+    0008  | plan-wallpaper-sources  | выполнен 2026.12.04 (CT-0045; баг 0017)
 
     2026.12.01 закрыты: CT-0017a (Aurora: сборка/установка/запуск,
     Debian chroot), CT-0019 (ссылки OSC 8), CT-0020 (OSC 52

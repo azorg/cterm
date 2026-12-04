@@ -522,11 +522,11 @@ func DesktopWallpaper() (string, error)
     чужие окна, и при перетаскивании терминала подложка «замирает» вместе с их
     изображениями (баг cterm 0013).
 
-    Источники перебираются в порядке распространённости: XFCE (xfconf-query),
-    GNOME/MATE/Cinnamon (gsettings), LXDE/LXQt (pcmanfm), feh (~/.fehbg),
-    nitrogen (bg-saved.cfg). Если ничего не найдено - ErrNoDesktopWallpaper:
-    вызывающий решает, что делать (предупредить и остаться без
-    псевдопрозрачности либо взять снимок экрана).
+    Источники перебираются по таблице wallpaperSources (см.
+    desktop_sources_linux.go): сначала источник текущего сеанса, затем
+    остальные. Если ничего не найдено - ErrNoDesktopWallpaper: вызывающий
+    решает, что делать (предупредить и остаться без псевдопрозрачности либо
+    взять снимок экрана).
 
 func EncodeKey(ev KeyEvent) []byte
     EncodeKey превращает событие в байты для программы.
@@ -1122,10 +1122,9 @@ func DesktopWallpaperStyle() (DesktopStyle, error)
     подложка должна повторять именно то, как окружение рисует обои, иначе
     видимая под окном часть фона не совпадёт с настоящей.
 
-    Источники: XFCE (xfconf-query, image-style: 0 none, 1 centered, 2 tiled,
-    3 stretched, 4 scaled, 5 zoomed), GNOME/MATE/Cinnamon (gsettings
-    picture-options). Если стиль узнать не удалось - DesktopZoomed: заполнить
-    экран безопаснее, чем оставить поля.
+    Источники стиля те же, что у файла обоев (desktop_sources_linux.go).
+    Если стиль узнать не удалось - DesktopZoomed: заполнить экран безопаснее,
+    чем оставить поля.
 
 func (s DesktopStyle) String() string
     String возвращает имя стиля раскладки обоев.

@@ -1,4 +1,37 @@
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (наблюдение Автора: «после sudo make install пропадает ярлык
+   на рабочем столе», SPEC W13a): make install ставил пункт меню Aurora
+   (deploy/cterm.desktop) с Exec/TryExec=cterm-launcher. На настольном
+   Linux лаунчера нет, а рабочие столы (fly на Astra, KDE, GNOME
+   folder-view) СКРЫВАЮТ пункт, у которого TryExec не найден: файл лежал,
+   иконки не было (воспроизведено снимками экрана: валидный TryExec -
+   иконка есть, несуществующий - исчезает).
+ * ДОБАВЛЕНО: deploy/cterm-linux.desktop - шаблон пункта меню для
+   настольного Linux с абсолютным Exec/TryExec; @BINDIR@ подставляет
+   make install из PREFIX (PREFIX не обязан быть в PATH графической
+   сессии). Aurora-пункт остаётся для RPM (build-rpm.sh не менялся).
+ * ДОБАВЛЕНО: scripts/install-desktop-icon.sh - ярлык cterm.desktop на
+   рабочий стол пользователя, вызвавшего sudo: каталог из xdg-user-dir
+   DESKTOP (fallback ~/Desktop, ~/Рабочий стол), chown на пользователя,
+   чужой файл с именем cterm.desktop не перезаписывается, пакетная
+   установка (DESTDIR) и отсутствие рабочего стола пропускаются молча.
+ * ДОБАВЛЕНО: make install обновляет кэши update-desktop-database и
+   gtk-update-icon-cache (если есть); make uninstall удаляет ярлык;
+   make help дополнен.
+ * ТЕСТЫ: Test_Desktop_LinuxEntry (deploy_test.go,
+   -tags gui) - шаблон, подстановка @BINDIR@, отсутствие cterm-launcher
+   и --mobile в действующих строках, требование к Makefile; пункт
+   cterm-linux.desktop включён в проверки pinning-флагов, StartupWMClass
+   и app id; Test_InstallDesktopIcon_Script - установка ярлыка во
+   временный каталог, удаление через --remove, сохранение чужого файла.
+   Проверено вживую: make && sudo make install, ярлык на рабочем столе,
+   запуск через gtk-launch cterm открывает терминал.
+ * ИСПРАВЛЕНО: `make uninstall` передавал скрипту ярлыка лишний аргумент -
+   позиции сдвигались, и удалялся /root/Desktop/cterm.desktop вместо
+   ярлыка пользователя. Скрипт теперь снимает --remove сдвигом аргументов,
+   регресс - Test_InstallDesktopIcon_Script.
+
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0018, SPEC X10, CT-0046): запуск без графической
    сессии (`ssh`, `cron`, `su -`, консоль) падал паникой NotInitialized
    из GLFW после того, как уже был поднят pty: Fyne лишь журналирует

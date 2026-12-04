@@ -114,7 +114,8 @@ make cover          # покрытие по пакетам + test-cover.html
 make confdocs       # pkg/confdoc/docs_gen.go из doc-комментариев полей
 make doc            # README пакетов + руководство (TXT/ODT/PDF, RU/EN)
 make manual         # только руководство: doc/manual/dist/*.txt|.odt|.pdf
-make install        # bin/cterm, desktop, иконка, man1/man5 в PREFIX
+make install        # bin/cterm, пункт меню, иконка, man1/man5 в PREFIX,
+                    # ярлык на рабочем столе пользователя
                     # (без сборки: сначала make build, затем sudo make install;
                     #  без root - make install PREFIX=$HOME/.local)
 make aurora         # сборка для Aurora OS (нужен стенд, см. aurora/env.sh)

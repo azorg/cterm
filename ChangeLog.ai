@@ -1,4 +1,17 @@
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (SPEC W13a): `make && sudo make install` на настольном Linux
+   даёт работающий пункт меню и ярлык на рабочем столе. Прежде install
+   ставил Aurora-пункт с TryExec=cterm-launcher; рабочие столы (fly, KDE,
+   GNOME) скрывают пункт без найденного TryExec - «ярлык пропадал».
+   Новый шаблон deploy/cterm-linux.desktop (абсолютный Exec/TryExec,
+   @BINDIR@ из PREFIX), ярлык на рабочий стол через
+   scripts/install-desktop-icon.sh, обновление кэшей иконок/меню,
+   `make uninstall` убирает ярлык. Пакет deploy/README.md и SPEC W13a
+   обновлены.
+ * Проверено вживую на Astra Linux 1.8 (fly): make && sudo make install,
+   иконка на рабочем столе, запуск gtk-launch cterm - окно открылось.
+
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0018, SPEC X10, CT-0046): cterm без графической
    сессии падал паникой NotInitialized из GLFW, уже подняв pty.
    Добавлена проверка платформы до создания окна и сеанса (ErrNoDisplay,

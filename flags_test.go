@@ -239,7 +239,7 @@ func Test_Config_Defaults(t *testing.T) {
 	require.Equal(t, "DejaVu Sans Mono", cfg.Font.Family)
 	require.Equal(t, "regular", cfg.Font.Style)
 	require.Equal(t, "visual", cfg.Terminal.Bell)
-	require.Equal(t, "dark", cfg.Theme.Name)
+	require.Equal(t, "classic", cfg.Theme.Name)
 	// Заголовок окна - скромное "cterm", не товарное "cterm"
 	// (требование пользователя 2026.11.28).
 	require.Equal(t, "cterm", cfg.Window.Title)

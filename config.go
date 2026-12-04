@@ -923,9 +923,12 @@ type FontConfig struct {
 
 // ThemeConfig - выбор цветовой темы.
 type ThemeConfig struct {
-	// Name - имя встроенной темы (dark, light, green-unix, youth,
-	// cyberpunk, dracula, gruvbox, nord, catppuccin, tokyo-night,
-	// one-dark, one-half, gost) или тема из каталога тем по имени файла.
+	// Name - имя встроенной темы (classic, dark, light, green-unix,
+	// youth, cyberpunk, dracula, gruvbox, nord, catppuccin,
+	// tokyo-night, one-dark, one-half, gost) или тема из каталога тем
+	// по имени файла. Умолчание - classic: палитра классических
+	// терминалов (xfce4-terminal, консоль Linux), привычная mc, vim,
+	// htop (SPEC W6, баг 0020).
 	Name string `yaml:"name" json:"name"`
 
 	// File - явный путь к YAML-файлу темы (перекрывает Name).
@@ -1118,7 +1121,9 @@ func DefaultConfig() Config {
 		MobileOrientation: "auto",
 		UI:                UIConfig{Scale: 1},
 		Theme: ThemeConfig{
-			Name: "dark",
+			// classic - палитра классических терминалов: цвета
+			// совпадают с xfce4-terminal/консолью Linux (SPEC W6).
+			Name: "classic",
 		},
 		Terminal: TerminalConfig{
 			Scrollback: 100000,

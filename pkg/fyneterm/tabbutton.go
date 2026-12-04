@@ -85,8 +85,7 @@ func tabButtonTheme(item *tab) vt.Theme {
 			return th
 		}
 	}
-	th, _ := vt.BuiltinTheme("dark")
-	_ = th.Build()
+	th := vt.DefaultTheme()
 	return th
 }
 

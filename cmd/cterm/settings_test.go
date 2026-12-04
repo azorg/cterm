@@ -2260,7 +2260,8 @@ func Test_Settings_ThemeAutosaveOnOK(t *testing.T) {
 	// Файл темы создан, конфигурация ссылается на него. Имя совпадает с
 	// текущей темой (даже встроенной): пользовательский файл перекрывает
 	// встроенную и применяется при следующем старте (баг 0137).
-	require.Equal(t, "dark", sw.cfg.Theme.Name)
+	require.Equal(t, "classic", sw.cfg.Theme.Name,
+		"имя файла темы = имя темы по умолчанию")
 	require.Equal(t, "", sw.cfg.Theme.File)
 	path := filepath.Join(dir, ".config", "cterm", "themes",
 		sw.cfg.Theme.Name+".yaml")

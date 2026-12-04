@@ -90,8 +90,7 @@ func (b *floatMenuButton) theme() vt.Theme {
 			}
 		}
 	}
-	th, _ := vt.BuiltinTheme("dark")
-	_ = th.Build()
+	th := vt.DefaultTheme()
 	return th
 }
 

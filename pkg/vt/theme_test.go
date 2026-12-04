@@ -38,9 +38,10 @@ func Test_Theme_Builtin(t *testing.T) {
 		require.Equal(t, uint8(238), th.Palette[255].R)
 	}
 
-	// Тема по умолчанию - dark.
+	// Тема по умолчанию - classic (палитра классических
+	// эмуляторов, SPEC W6, баг 0020).
 	def := DefaultTheme()
-	require.Equal(t, "dark", def.Name)
+	require.Equal(t, "classic", def.Name)
 }
 
 // Test_Theme_GreenUnixName проверяет переименование "green_unix" ->

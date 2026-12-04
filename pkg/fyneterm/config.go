@@ -215,7 +215,7 @@ type Config struct {
 	Session Session
 
 	// Theme - цветовая тема. Нулевое значение - тема движка
-	// (у нового терминала это "dark").
+	// (у нового терминала это "classic").
 	Theme vt.Theme
 
 	// Font - настройки шрифта.
@@ -530,7 +530,7 @@ func DefaultConfig() Config {
 func (c *Config) normalize() {
 	if c.Theme.Name == "" && len(c.Theme.Normal) == 0 {
 		// Тема не задана - берём ту, что уже стоит у движка (у свежего
-		// терминала это "dark"). Иначе виджет затирал тему, заданную
+		// терминала это "classic"). Иначе виджет затирал тему, заданную
 		// приложением через Terminal.SetTheme (баг 0009).
 		if c.Terminal != nil {
 			c.Theme = c.Terminal.Theme()

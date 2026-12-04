@@ -185,7 +185,7 @@ func Test_Config_WidgetTheme(t *testing.T) {
 	cfg.Theme.Name = "light"
 	term, err := vt.New(80, 25)
 	require.NoError(t, err)
-	require.Equal(t, "dark", term.Theme().Name, "у нового движка тема по умолчанию")
+	require.Equal(t, "classic", term.Theme().Name, "у нового движка тема по умолчанию")
 
 	wc := cfg.WidgetConfig(term)
 	require.Equal(t, "light", wc.Theme.Name,
@@ -204,7 +204,7 @@ func Test_Config_WidgetTheme(t *testing.T) {
 	// Неразрешимая тема: остаётся тема движка (ошибку уже сообщил Setup).
 	cfg.Theme = ThemeConfig{Name: "nosuch"}
 	wc = cfg.WidgetConfig(term)
-	require.Equal(t, "dark", wc.Theme.Name)
+	require.Equal(t, "classic", wc.Theme.Name)
 }
 
 // Test_Config_WidgetOpacityZero - регресс бага 0042: прозрачность 0 (100%

@@ -5,6 +5,7 @@ package fyneterm
 import (
 	"errors"
 	"math"
+	"sync"
 	"testing"
 	"time"
 
@@ -1708,6 +1709,60 @@ func Test_Tiles_ZoomFullSize(t *testing.T) {
 	require.NotNil(t, p)
 	require.True(t, size == p.Size(),
 		"зум = вся площадь: pane=%v size=%v", p.Size(), size)
+}
+
+// Test_Tiles_ShutdownRunning - Shutdown закрывает сеансы всех плиток, не
+// трогая Fyne (окно уже умирает), а Running считает живые процессы
+// (SPEC U3 п.8, баг 0021). После Shutdown watcher вышедшего сеанса НЕ
+// планирует ClosePane: после остановки драйвера Fyne это паника
+// NotInitialized (механизм бага 0179).
+func Test_Tiles_ShutdownRunning(t *testing.T) {
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+
+	var mu sync.Mutex
+	var sessions []*testTabSession
+	tiles, err := NewTiles(TilesConfig{
+		WidgetConfig: func(term *vt.Terminal) Config {
+			return Config{Terminal: term, Scrollback: 100}
+		},
+		StartSession: func(cols, rows int) (Session, error) {
+			s := newTestTabSession(cols, rows)
+			mu.Lock()
+			sessions = append(sessions, s)
+			mu.Unlock()
+			return s, nil
+		},
+	})
+	require.NoError(t, err)
+
+	_, err = tiles.NewPane(SplitH)
+	require.NoError(t, err)
+	_, err = tiles.NewPane(SplitV)
+	require.NoError(t, err)
+	require.Equal(t, 2, tiles.Running(), "две живые плитки")
+
+	tiles.Shutdown()
+	require.Equal(t, 0, tiles.Running(), "после Shutdown процессов нет")
+	require.NotNil(t, tiles.Container(), "контейнер остаётся доступен (только для показа)")
+	require.Equal(t, 0, (*Tiles)(nil).Running(), "nil-контейнер безопасен")
+
+	// Сеансы закрыты: Wait вернулся у каждого.
+	mu.Lock()
+	list := append([]*testTabSession(nil), sessions...)
+	mu.Unlock()
+	for i, s := range list {
+		select {
+		case <-s.done:
+		case <-time.After(2 * time.Second):
+			t.Fatalf("сеанс %d не закрыт Shutdown", i)
+		}
+	}
+
+	// Завершение сеанса после Shutdown ничего не ломает: ClosePane
+	// возвращает ошибку/бездействие и не обращается к Fyne.
+	_ = tiles.ClosePane(tiles.IDs()[0])
+	(*Tiles)(nil).Shutdown()
 }
 
 // EOF: "tiles_test.go"

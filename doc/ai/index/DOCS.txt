@@ -1,15 +1,17 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 143e63c, built: 2026.12.04 11:32
+# commit: df568a6, built: 2026.12.05 00:00
 
 PATH                                                          LINES  TITLE
 AGENTS.md                                                       281  AGENTS.md
-FEATURES.md                                                     224  cterm — эмулятор терминала на Go и Fyne
+FEATURES.md                                                     231  cterm — эмулятор терминала на Go и Fyne
 README.md                                                       160  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        669  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        561  cterm                                            ПОРЯДОК РАБОТ
+SPEC.txt                                                        714  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        665  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.3
+agents/tasks/0021.close-window-sessions.txt                      48  Задача отдельного агента: баг 0021 / CT-0049 проекта cterm (репозиторий ~/work/cterm).
+agents/tasks/0023.tiles-close-cascade.txt                        59  Задача: баг 0023 / CT-0050 проекта cterm («Ctrl+D в одном листе закрывает
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
 aurora/doc/02-GLFW-PATCH.md                                     187  02. Патч GLFW: fallback на wl_shell
@@ -66,9 +68,12 @@ doc/ai/bugs/0016.builtin-theme-name-shadowed.txt                107  cterm      
 doc/ai/bugs/0017.astra-fly-wallpaper.txt                        110  cterm                                            БАГ-ОТЧЁТ
 doc/ai/bugs/0018.no-display-panic.txt                           126  Баг 0018. Запуск без дисплея: паника GLFW вместо сообщения об ошибке
 doc/ai/bugs/0019.desktop-icon-hidden.txt                        118  Баг 0019. После `sudo make install` пропадает ярлык на рабочем столе
+doc/ai/bugs/0020.classic-palette.txt                            125  Баг 0020. Палитра по умолчанию не совпадает с классическими терминалами
+doc/ai/bugs/0021.sessions-killed-on-window-close.txt            274  cterm                                            БАГ-ОТЧЁТ
+doc/ai/bugs/0023.tiles-close-cascade.txt                        350  cterm                                        БАГ-ОТЧЁТ
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           308  Индекс документов cterm (сгенерировано ctermidx, не править руками)
-doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           313  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/PACKAGES.txt                                        31  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
 doc/ai/plans/0002.plan-port.txt                                  69  План 0002. Перенос документации, пакетов и приложения
@@ -78,7 +83,7 @@ doc/ai/plans/0005.plan-pane-focus-pointer.txt                   230  План 00
 doc/ai/plans/0006.plan-version-to-root.txt                      126  План 0006. Перенос пакета pkg/version в корень: version
 doc/ai/plans/0007.plan-startup-size.txt                         132  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
 doc/ai/plans/0008.plan-wallpaper-sources.txt                    109  cterm                                            ПЛАН РАБОТ
-doc/ai/plans/PLANS-STATUS.txt                                    33  cterm                                            СТАТУС ПЛАНОВ
+doc/ai/plans/PLANS-STATUS.txt                                    34  cterm                                            СТАТУС ПЛАНОВ
 doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
 doc/ai/qa/BUGS-journal-2026-11-27.txt                           121  Короткий список найденных ошибок, требующий разбора
 doc/ai/qa/CONFIRM-2026-12-03.txt                                 79  cterm                                            СПИСОК ПОДТВЕРЖДЕНИЯ
@@ -261,8 +266,8 @@ manual/cterm-manual-en.md                                       416  cterm User 
 manual/cterm-manual-ru.md                                       441  Руководство пользователя cterm
 pkg/atomicwrite/README.md                                        32  atomicwrite
 pkg/atomicwrite/README.txt                                       14  package atomicwrite // import "github.com/azorg/cterm/pkg/atomicwrite"
-pkg/confdoc/README.md                                          1174  confdoc
-pkg/confdoc/README.txt                                         1165  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
+pkg/confdoc/README.md                                          1184  confdoc
+pkg/confdoc/README.txt                                         1175  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
 pkg/duration/README.md                                          278  duration
 pkg/duration/README.txt                                         154  package duration // import "github.com/azorg/cterm/pkg/duration"
 pkg/expandhome/README.md                                         36  expandhome
@@ -280,8 +285,8 @@ pkg/fyneosk/OSK-SPEC.txt                                       1327  OSK-SPEC �
 pkg/fyneosk/README.md                                           827  fyneosk
 pkg/fyneosk/README.txt                                          462  package fyneosk // import "github.com/azorg/cterm/pkg/fyneosk"
 pkg/fyneosk/TODO.txt                                            185  pkg/fyneosk/TODO.txt — остаток работ по экранной клавиатуре cterm.
-pkg/fyneterm/README.md                                         4676  fyneterm
-pkg/fyneterm/README.txt                                        2802  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
+pkg/fyneterm/README.md                                         4774  fyneterm
+pkg/fyneterm/README.txt                                        2852  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
 pkg/fynetouch/README.md                                         351  fynetouch
 pkg/fynetouch/README.txt                                        210  package fynetouch // import "github.com/azorg/cterm/pkg/fynetouch"
 pkg/genconf/README.md                                           288  genconf
@@ -298,8 +303,8 @@ pkg/testify/require/README.md                                   156  require
 pkg/testify/require/README.txt                                   51  package require // import "github.com/azorg/cterm/pkg/testify/require"
 pkg/touchscroll/README.md                                       101  touchscroll
 pkg/touchscroll/README.txt                                       70  package touchscroll // import "github.com/azorg/cterm/pkg/touchscroll"
-pkg/vt/README.md                                               1092  vt
-pkg/vt/README.txt                                               666  package vt // import "github.com/azorg/cterm/pkg/vt"
+pkg/vt/README.md                                               1095  vt
+pkg/vt/README.txt                                               672  package vt // import "github.com/azorg/cterm/pkg/vt"
 pkg/yconf/README.md                                             379  yconf
 pkg/yconf/README.txt                                            274  package yconf // import "github.com/azorg/cterm/pkg/yconf"
 tools/yamldocs/USAGE.txt                                         83  yamldocs — комментарии ключей YAML из doc-комментариев Go-структур

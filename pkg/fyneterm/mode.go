@@ -19,8 +19,6 @@ import (
 	"time"
 
 	"github.com/azorg/cterm/pkg/vt"
-
-	"fyne.io/fyne/v2"
 )
 
 // PaneItem - лист раскладки, переносимый между Tabs и Tiles.
@@ -61,8 +59,8 @@ func (t *Tabs) DetachAll() []PaneItem {
 	}
 	t.mu.Lock()
 	items := make([]PaneItem, 0, len(t.tabs))
-	for i, item := range t.tabs {
-		id := PaneID(fmt.Sprintf("pane-%d", i+1))
+	for _, item := range t.tabs {
+		id := t.nextPaneID(item.widget)
 		if item.widget != nil {
 			item.widget.SetOnOutput(nil)
 			item.widget.SetOnBell(nil)
@@ -80,9 +78,58 @@ func (t *Tabs) DetachAll() []PaneItem {
 	// плитка остаётся чёрной до фокуса/Tab (регресс 2026.11.19).
 	t.content.Objects = nil
 	t.mu.Unlock()
+	for _, item := range items {
+		// Лист переезжает: сторож сеанса остаётся у листа, но закрывать
+		// вкладку больше некому (баг 0023).
+		t.unadoptItem(item)
+	}
 	t.content.Refresh()
 	t.updateBar()
 	return items
+}
+
+// nextPaneID возвращает идентификатор листа для переноса в плитки.
+//
+// Идентификатор принадлежит ЛИСТУ и выдаётся один раз: пересчёт по позиции
+// давал разным плиткам один и тот же номер после закрытия соседней, из-за
+// чего сторож сеанса закрывал ЧУЖОЙ лист (баг 0023). Счётчик контейнера
+// поднимается выше идентификаторов, пришедших из плиток, - иначе новый
+// лист получил бы номер, уже занятый перенесённым.
+func (t *Tabs) nextPaneID(w *Terminal) PaneID {
+	if w == nil {
+		return ""
+	}
+	if id := w.PaneID(); id != "" {
+		return id
+	}
+	for _, item := range t.tabs {
+		if item.widget == nil {
+			continue
+		}
+		if n, ok := paneNumber(item.widget.PaneID()); ok && n > t.paneSeq {
+			t.paneSeq = n
+		}
+	}
+	t.paneSeq++
+	id := PaneID(fmt.Sprintf("pane-%d", t.paneSeq))
+	w.SetPaneID(id)
+	return id
+}
+
+// paneNumber разбирает «pane-N» (0, false - не такой идентификатор).
+func paneNumber(id PaneID) (int, bool) {
+	var n int
+	if _, err := fmt.Sscanf(string(id), "pane-%d", &n); err != nil {
+		return 0, false
+	}
+	return n, true
+}
+
+// unadoptItem снимает подписку листа, перенесённого в другой контейнер.
+func (t *Tabs) unadoptItem(item PaneItem) {
+	if item.Widget != nil {
+		item.Widget.SetOnSessionExit(nil)
+	}
 }
 
 // AttachAll принимает листы (обратный переход tiles->tabs): вкладки идут
@@ -162,9 +209,7 @@ func (t *Tabs) attachItem(it PaneItem) error {
 	t.mu.Unlock()
 
 	t.Select(index)
-	if sess != nil {
-		go t.watch(index, sess)
-	}
+	t.adopt(item)
 	return nil
 }
 
@@ -206,6 +251,12 @@ func (t *Tiles) DetachAll() []PaneItem {
 	t.titles = nil
 	t.layout = &Layout{}
 	t.mu.Unlock()
+	for _, item := range items {
+		// Лист переезжает в вкладки: подписку и номер плитки снимаем,
+		// чтобы позднее уведомление о завершении не искало плитку с этим
+		// номером в чужой раскладке (баг 0023).
+		t.unadopt(item.Widget)
+	}
 	t.rebuild()
 	t.root.Refresh()
 	return items
@@ -249,9 +300,11 @@ func (t *Tiles) AttachAll(items []PaneItem, preset string) error {
 		w.SetMinGrid(MinTileCols, MinTileRows)
 		id := it.ID
 		w.SetOnFocus(func() { _ = t.Select(id) })
-		if sess := it.Session; sess != nil {
-			go t.watchPane(id, sess)
+		if it.Session != nil && w.Session() == nil {
+			w.SetSession(it.Session)
 		}
+		w.SetPaneID(id)
+		t.adopt(w)
 	}
 	t.rebuild()
 	_ = t.Select(first)
@@ -355,7 +408,6 @@ func (t *Tiles) Restore(root Node, newPane NewPaneFactory) error {
 	}
 	t.mu.Unlock()
 
-	created := make(map[PaneID]bool)
 	for _, p := range Panes(root) {
 		t.mu.Lock()
 		w := t.panes[p.ID]
@@ -374,7 +426,6 @@ func (t *Tiles) Restore(root Node, newPane NewPaneFactory) error {
 			t.mu.Lock()
 			t.panes[p.ID] = nw
 			t.mu.Unlock()
-			created[p.ID] = true
 		}
 	}
 
@@ -398,6 +449,8 @@ func (t *Tiles) Restore(root Node, newPane NewPaneFactory) error {
 	t.mu.Unlock()
 	for _, w := range extra {
 		w.SetOnFocus(nil)
+		t.unadopt(w)
+		w.SetPaneID("")
 		if sess := w.Session(); sess != nil {
 			_ = sess.Close()
 		}
@@ -418,26 +471,23 @@ func (t *Tiles) Restore(root Node, newPane NewPaneFactory) error {
 		}
 		w.SetMinGrid(minCols, minRows)
 		id := p.ID
+		w.SetPaneID(id)
 		w.SetOnFocus(func() { _ = t.Select(id) })
-		if created[p.ID] {
-			if sess := w.Session(); sess != nil {
-				go t.watchPane(id, sess)
-			}
-		}
+		// Сторож сеанса один на лист: его ставит подписка (баг 0023).
+		t.adopt(w)
 	}
 	t.rebuild()
 	return t.Select(first)
 }
 
-// watchPane закрывает плитку, когда её сеанс завершился (как watch у
-// вкладок). Если плитку уже перенесли в другой режим - ClosePane просто
-// вернёт ErrPaneNotFound.
-func (t *Tiles) watchPane(id PaneID, sess Session) {
-	if sess == nil {
-		return
+// isClosed сообщает, что окно/контейнер закрыт (Tiles.Shutdown).
+func (t *Tiles) isClosed() bool {
+	if t == nil {
+		return true
 	}
-	_ = sess.Wait()
-	fyne.Do(func() { _ = t.ClosePane(id) })
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.closed
 }
 
 // EOF: "mode.go"

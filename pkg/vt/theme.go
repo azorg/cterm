@@ -69,10 +69,13 @@ var ErrBadTheme = fmt.Errorf("vt: bad theme")
 
 // StandardThemeNames - имена встроенных тем в порядке показа.
 //
-// Сначала собственные темы ClearSSH, затем популярные палитры
-// (Dracula, Gruvbox, Nord, Catppuccin, Tokyo Night, One Dark, One Half) -
-// их значения взяты из официальных палитр авторов тем.
+// Первой идёт тема по умолчанию - classic (палитра классических
+// эмуляторов, SPEC W6), затем собственные темы ClearSSH, затем
+// популярные палитры (Dracula, Gruvbox, Nord, Catppuccin, Tokyo Night,
+// One Dark, One Half) - их значения взяты из официальных палитр авторов
+// тем.
 var StandardThemeNames = []string{
+	"classic",
 	"dark", "light", "green-unix", "youth", "cyberpunk",
 	"dracula", "gruvbox", "nord", "catppuccin", "tokyo-night",
 	"one-dark", "one-half",
@@ -107,10 +110,46 @@ func blendRGB(bg, fg color.RGBA, k float64) color.RGBA {
 		B: mix(bg.B, fg.B), A: 0xff}
 }
 
-// builtinThemes - встроенные темы (перенесены 1:1 из
+// builtinThemes - встроенные темы. Шесть «своих» тем (dark, light,
+// green-unix, youth, cyberpunk, gost) перенесены 1:1 из
 // android/common/src/main/java/org/clearssh/android/common/ui/term/
-// TerminalTheme.kt и описаны в android/doc/TERMINAL-THEMES.txt).
+// TerminalTheme.kt и описаны в android/doc/TERMINAL-THEMES.txt;
+// classic - палитра классических эмуляторов, популярные темы - по
+// официальным палитрам их авторов.
 var builtinThemes = map[string]Theme{
+	// classic - палитра классических терминалов (VGA/ANSI) и тема по
+	// умолчанию (SPEC W6, баг 0020).
+	//
+	// Значения сняты с xfce4-terminal 1.1.4 (Debian 13): свойство
+	// ColorPalette по умолчанию (строка в бинарнике) и фактический
+	// рендер на чистом HOME - совпали до байта. Тот же набор цветов
+	// используют консоль Linux и xterm в режиме ANSI-цветов.
+	//
+	// Почему это важно: программы со своей цветовой схемой (mc, vim,
+	// htop) выбирают цвета по номеру, а не по RGB. При «своей»
+	// палитре mc (панели - lightgray на blue) выглядел сине-голубым
+	// вместо привычного насыщенного синего фона: blue был #61AFEF
+	// вместо #0000AA (замечание Автора 2026.12.04).
+	//
+	// Выделение - инверсия, как у xfce4-terminal по умолчанию
+	// (ColorSelectionUseDefault): непрозрачный белый фон, текст
+	// доводится до чёрного SelectionText.
+	"classic": {
+		Name:        "classic",
+		Description: "Classic ANSI/VGA: black background, xfce4-terminal colors",
+		Background:  rgb(0x000000),
+		Foreground:  rgb(0xFFFFFF),
+		Cursor:      rgb(0xFFFFFF),
+		Selection:   rgba(0xFFFFFFFF),
+		Normal: []color.RGBA{
+			rgb(0x000000), rgb(0xAA0000), rgb(0x00AA00), rgb(0xAA5500),
+			rgb(0x0000AA), rgb(0xAA00AA), rgb(0x00AAAA), rgb(0xAAAAAA),
+		},
+		Bright: []color.RGBA{
+			rgb(0x555555), rgb(0xFF5555), rgb(0x55FF55), rgb(0xFFFF55),
+			rgb(0x5555FF), rgb(0xFF55FF), rgb(0x55FFFF), rgb(0xFFFFFF),
+		},
+	},
 	"dark": {
 		Name:        "dark",
 		Description: "ClearSSH dark: soft blue-grey background, muted colors",
@@ -365,9 +404,13 @@ func BuiltinThemeNames() []string {
 	return names
 }
 
-// DefaultTheme возвращает встроенную тему "dark".
+// DefaultTheme возвращает встроенную тему "classic" - палитру
+// классических эмуляторов (SPEC W6, баг 0020).
+//
+// Программа, рассчитанная на привычные цвета (mc, vim, htop), по
+// умолчанию выглядит так же, как в xfce4-terminal и консоли Linux.
 func DefaultTheme() Theme {
-	t, _ := BuiltinTheme("dark")
+	t, _ := BuiltinTheme("classic")
 	return t
 }
 

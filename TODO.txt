@@ -558,3 +558,26 @@ TODO.txt                                         Дата: 2026.12.01
              display_other.go, display_test.go, display_unix_test.go
              (новые), main.go (run, runGUI); документация - SPEC.txt
              (X10, матрица §15), doc/ai/bugs/0018.
+
+[x] CT-0048  Палитра по умолчанию классическая (баг 0020)
+             Заведено и сделано 2026.12.04: тема по умолчанию - classic,
+             палитра классических терминалов (VGA/ANSI, как xfce4-terminal
+             1.1.4 и консоль Linux): фон #000000, текст #FFFFFF,
+             0..15 = 000000 AA0000 00AA00 AA5500 0000AA AA00AA 00AAAA
+             AAAAAA / 555555 FF5555 55FF55 FFFF55 5555FF FF55FF 55FFFF
+             FFFFFF, выделение - инверсия. Было: умолчанием была тема dark
+             (Android-клиент, blue #61AFEF), поэтому mc - он выбирает цвета
+             по номеру - рисовал панели светло-голубыми вместо привычного
+             синего. Тема dark не изменена (паритет с Android, SPEC Q3).
+             SPEC W6; отчёт 0020; регресс Test_Theme_ClassicParity.
+             Пакеты: pkg/vt - theme.go (тема classic, StandardThemeNames,
+             DefaultTheme), terminal.go (комментарий), theme_test.go,
+             theme_parity_test.go; cterm - config.go (умолчание classic,
+             комментарий ThemeConfig.Name), config_actions_test.go,
+             flags_test.go; pkg/fyneterm - tabbutton.go, floatbutton.go,
+             tabs.go, tiles.go, tiles_drag.go (фолбэк через
+             vt.DefaultTheme()), config.go, doc.go, widget_test.go;
+             cmd/cterm - settings_test.go (имя темы по умолчанию);
+             pkg/confdoc - docs_gen.go, README (регенерация); документация -
+             SPEC.txt (W6), FEATURES.md, doc/configs/cterm.yaml,
+             doc/ai/bugs/0020.

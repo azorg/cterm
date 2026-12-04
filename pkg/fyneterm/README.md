@@ -38,7 +38,7 @@ if err != nil {
 w := fyneterm.NewTerminal(fyneterm.Config{
 	Terminal: term,
 	Session:  sess,
-	Theme:    vt.DefaultTheme(), // тема по умолчанию - dark
+	Theme:    vt.DefaultTheme(), // тема по умолчанию - classic
 	Font:     fyneterm.FontConfig{Size: 13},
 })
 
@@ -1324,7 +1324,7 @@ type Config struct {
     Session Session
 
     // Theme - цветовая тема. Нулевое значение - тема движка
-    // (у нового терминала это "dark").
+    // (у нового терминала это "classic").
     Theme vt.Theme
 
     // Font - настройки шрифта.
@@ -4148,7 +4148,7 @@ func NewTiles(cfg TilesConfig) (*Tiles, error)
 NewTiles создаёт пустой контейнер плиток.
 
 <a name="Tiles.Active"></a>
-### func \(\*Tiles\) [Active](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L311>)
+### func \(\*Tiles\) [Active](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L310>)
 
 ```go
 func (t *Tiles) Active() *Terminal
@@ -4157,7 +4157,7 @@ func (t *Tiles) Active() *Terminal
 Active возвращает активную плитку \(nil \- плиток нет\).
 
 <a name="Tiles.ActiveID"></a>
-### func \(\*Tiles\) [ActiveID](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L318>)
+### func \(\*Tiles\) [ActiveID](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L317>)
 
 ```go
 func (t *Tiles) ActiveID() PaneID
@@ -4166,7 +4166,7 @@ func (t *Tiles) ActiveID() PaneID
 ActiveID возвращает идентификатор активной плитки \("" \- нет\).
 
 <a name="Tiles.AddPane"></a>
-### func \(\*Tiles\) [AddPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L631>)
+### func \(\*Tiles\) [AddPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L630>)
 
 ```go
 func (t *Tiles) AddPane(_ string) (*Terminal, error)
@@ -4177,7 +4177,7 @@ AddPane создаёт новую плитку В КОНЦЕ и НЕ перес�
 Ориентация сплита выбирается так, чтобы клетки оставались «альбомными» \(doc/tiles.txt: ширина терминала важнее высоты\): широкая последняя плитка делится по вертикали \(снизу\), вытянутая \- по горизонтали \(справа\). Каталог раскладок \(1|4, 1\+4, 2x2 …\) \- это Ctrl\+Shift\+L \(layout\-cycle\), а не добавление: он переставляет все плитки, и при добавлении «в конец» пользователь терял бы карту расположения \(баг 2026.11.20: после Ctrl\+Shift\+T раскладка выглядела «совсем иной»\).
 
 <a name="Tiles.AppendPane"></a>
-### func \(\*Tiles\) [AppendPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L455>)
+### func \(\*Tiles\) [AppendPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L454>)
 
 ```go
 func (t *Tiles) AppendPane(o Orient) (*Terminal, error)
@@ -4186,7 +4186,7 @@ func (t *Tiles) AppendPane(o Orient) (*Terminal, error)
 AppendPane создаёт новую плитку В КОНЦЕ раскладки \(после последней плитки в порядке обхода\) и делает её активной: то же, что новая вкладка в режиме вкладок \+ переход в плитки, но без пересоздания сеансов \(SPEC U4/L12, требование пользователя 2026.11.20: Ctrl\+Shift\+T не должен быть «разбить активную плитку» \- для этого есть Ctrl\+Shift\+E/O\).
 
 <a name="Tiles.ApplyLayout"></a>
-### func \(\*Tiles\) [ApplyLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L889>)
+### func \(\*Tiles\) [ApplyLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L888>)
 
 ```go
 func (t *Tiles) ApplyLayout(variant string) error
@@ -4195,7 +4195,7 @@ func (t *Tiles) ApplyLayout(variant string) error
 ApplyLayout перестраивает раскладку на variant, СОХРАНЯЯ плитки, их сеансы, заголовки и активную плитку \(SPEC U4/L2/L11\).
 
 <a name="Tiles.Attach"></a>
-### func \(\*Tiles\) [Attach](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L337>)
+### func \(\*Tiles\) [Attach](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L336>)
 
 ```go
 func (t *Tiles) Attach(w *Terminal, id PaneID) error
@@ -4215,7 +4215,7 @@ func (t *Tiles) AttachAll(items []PaneItem, preset string) error
 AttachAll принимает листы \(переход tabs\-\>tiles\): дерево строится по пресету сетки, если число листов совпадает, иначе \- равными колонками. Сеансы и их pty сохраняются.
 
 <a name="Tiles.ClearPaneNumbers"></a>
-### func \(\*Tiles\) [ClearPaneNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L220>)
+### func \(\*Tiles\) [ClearPaneNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L219>)
 
 ```go
 func (t *Tiles) ClearPaneNumbers()
@@ -4224,7 +4224,7 @@ func (t *Tiles) ClearPaneNumbers()
 ClearPaneNumbers убирает знаки номеров у всех плиток: вызывается при переходе в режим вкладок \(там номера видны на панели, SPEC U9\).
 
 <a name="Tiles.ClosePane"></a>
-### func \(\*Tiles\) [ClosePane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L714>)
+### func \(\*Tiles\) [ClosePane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L713>)
 
 ```go
 func (t *Tiles) ClosePane(id PaneID) error
@@ -4233,7 +4233,7 @@ func (t *Tiles) ClosePane(id PaneID) error
 ClosePane закрывает плитку: сеанс завершается, место переходит соседу, фокус \- первой оставшейся плите. Последняя плитка \- OnEmpty \(окно закрывает приложение\).
 
 <a name="Tiles.Container"></a>
-### func \(\*Tiles\) [Container](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L265>)
+### func \(\*Tiles\) [Container](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L264>)
 
 ```go
 func (t *Tiles) Container() fyne.CanvasObject
@@ -4242,7 +4242,7 @@ func (t *Tiles) Container() fyne.CanvasObject
 Container возвращает объект Fyne для окна.
 
 <a name="Tiles.Count"></a>
-### func \(\*Tiles\) [Count](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L277>)
+### func \(\*Tiles\) [Count](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L276>)
 
 ```go
 func (t *Tiles) Count() int
@@ -4251,7 +4251,7 @@ func (t *Tiles) Count() int
 Count возвращает число плиток.
 
 <a name="Tiles.CycleLayout"></a>
-### func \(\*Tiles\) [CycleLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L932>)
+### func \(\*Tiles\) [CycleLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L931>)
 
 ```go
 func (t *Tiles) CycleLayout(delta int) (string, error)
@@ -4269,7 +4269,7 @@ func (t *Tiles) DetachAll() []PaneItem
 DetachAll изымает ВСЕ плитки из дерева, не закрывая сеансы \(переход tiles\-\>tabs, SPEC U4/L1\). Порядок \- depth\-first.
 
 <a name="Tiles.DividerSize"></a>
-### func \(\*Tiles\) [DividerSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L254>)
+### func \(\*Tiles\) [DividerSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L253>)
 
 ```go
 func (t *Tiles) DividerSize() float32
@@ -4278,7 +4278,7 @@ func (t *Tiles) DividerSize() float32
 DividerSize возвращает фактическую толщину разделителя: не меньше зоны захвата мышью \(DividerHit\), даже если видимая линия тоньше.
 
 <a name="Tiles.Equalize"></a>
-### func \(\*Tiles\) [Equalize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1219>)
+### func \(\*Tiles\) [Equalize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1218>)
 
 ```go
 func (t *Tiles) Equalize()
@@ -4287,7 +4287,7 @@ func (t *Tiles) Equalize()
 Equalize выравнивает доли всех сплитов \(двойной клик по разделителю\).
 
 <a name="Tiles.FocusNeighbor"></a>
-### func \(\*Tiles\) [FocusNeighbor](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1132>)
+### func \(\*Tiles\) [FocusNeighbor](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1131>)
 
 ```go
 func (t *Tiles) FocusNeighbor(dx, dy int) bool
@@ -4296,7 +4296,7 @@ func (t *Tiles) FocusNeighbor(dx, dy int) bool
 FocusNeighbor переключает фокус на ближайшую плитку в направлении \(dx, dy\): \-1/0/1 \(SPEC U4/L10, Alt\+стрелки\). Возвращает false, если в этом направлении плиток нет.
 
 <a name="Tiles.IDs"></a>
-### func \(\*Tiles\) [IDs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L299>)
+### func \(\*Tiles\) [IDs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L298>)
 
 ```go
 func (t *Tiles) IDs() []PaneID
@@ -4305,7 +4305,7 @@ func (t *Tiles) IDs() []PaneID
 IDs возвращает идентификаторы плиток в порядке depth\-first.
 
 <a name="Tiles.LayoutVariant"></a>
-### func \(\*Tiles\) [LayoutVariant](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L826>)
+### func \(\*Tiles\) [LayoutVariant](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L825>)
 
 ```go
 func (t *Tiles) LayoutVariant() string
@@ -4314,7 +4314,7 @@ func (t *Tiles) LayoutVariant() string
 LayoutVariant возвращает имя действующей раскладки каталога \("" \- раскладка построена вручную/структура менялась\).
 
 <a name="Tiles.LayoutVariants"></a>
-### func \(\*Tiles\) [LayoutVariants](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L834>)
+### func \(\*Tiles\) [LayoutVariants](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L833>)
 
 ```go
 func (t *Tiles) LayoutVariants() []string
@@ -4323,7 +4323,7 @@ func (t *Tiles) LayoutVariants() []string
 LayoutVariants возвращает доступные раскладки для текущего числа плиток \(каталог doc/tiles.txt; \>10 \- эвристические auto\-\*\).
 
 <a name="Tiles.Move"></a>
-### func \(\*Tiles\) [Move](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L790>)
+### func \(\*Tiles\) [Move](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L789>)
 
 ```go
 func (t *Tiles) Move(from, to PaneID, zone DropZone) error
@@ -4332,7 +4332,7 @@ func (t *Tiles) Move(from, to PaneID, zone DropZone) error
 Move переносит плитку from к цели to \(SPEC U4/L4\): зона DropCenter \- обмен местами, края \- сплит цели в эту сторону.
 
 <a name="Tiles.MoveActiveBy"></a>
-### func \(\*Tiles\) [MoveActiveBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1087>)
+### func \(\*Tiles\) [MoveActiveBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1086>)
 
 ```go
 func (t *Tiles) MoveActiveBy(delta int) bool
@@ -4341,7 +4341,7 @@ func (t *Tiles) MoveActiveBy(delta int) bool
 MoveActiveBy сдвигает активную плитку на delta позиций \(за край \- false\).
 
 <a name="Tiles.MoveActiveTo"></a>
-### func \(\*Tiles\) [MoveActiveTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1033>)
+### func \(\*Tiles\) [MoveActiveTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1032>)
 
 ```go
 func (t *Tiles) MoveActiveTo(index int) bool
@@ -4350,7 +4350,7 @@ func (t *Tiles) MoveActiveTo(index int) bool
 MoveActiveTo переносит активную плитку на позицию index \(0\-based\) в порядке DFS. Активность сохраняется \(SPEC U4/L4: «те же клавиши, что и для вкладок»\). Возвращает false, если позиция недоступна.
 
 <a name="Tiles.NewPane"></a>
-### func \(\*Tiles\) [NewPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L417>)
+### func \(\*Tiles\) [NewPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L416>)
 
 ```go
 func (t *Tiles) NewPane(o Orient) (*Terminal, error)
@@ -4361,7 +4361,7 @@ NewPane создаёт новую плитку \(движок \+ pty\) и дел
 o \- SplitH \(вправо\) или SplitV \(вниз\). Возвращает новый терминал.
 
 <a name="Tiles.NextPane"></a>
-### func \(\*Tiles\) [NextPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1100>)
+### func \(\*Tiles\) [NextPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1099>)
 
 ```go
 func (t *Tiles) NextPane() bool
@@ -4370,7 +4370,7 @@ func (t *Tiles) NextPane() bool
 NextPane делает активной следующую плитку в порядке DFS \(Ctrl\+Tab, SPEC U4/L10\). Tab остаётся программе \- фокус переключается сочетанием.
 
 <a name="Tiles.PaneIndex"></a>
-### func \(\*Tiles\) [PaneIndex](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1014>)
+### func \(\*Tiles\) [PaneIndex](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1013>)
 
 ```go
 func (t *Tiles) PaneIndex(id PaneID) int
@@ -4379,7 +4379,7 @@ func (t *Tiles) PaneIndex(id PaneID) int
 PaneIndex возвращает позицию плитки в порядке DFS \(\-1 \- нет\).
 
 <a name="Tiles.Panes"></a>
-### func \(\*Tiles\) [Panes](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L285>)
+### func \(\*Tiles\) [Panes](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L284>)
 
 ```go
 func (t *Tiles) Panes() []*Terminal
@@ -4388,7 +4388,7 @@ func (t *Tiles) Panes() []*Terminal
 Panes возвращает виджеты плиток в порядке depth\-first \(порядок сборки обратно в вкладки, SPEC U4/L8\).
 
 <a name="Tiles.PrevPane"></a>
-### func \(\*Tiles\) [PrevPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1103>)
+### func \(\*Tiles\) [PrevPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1102>)
 
 ```go
 func (t *Tiles) PrevPane() bool
@@ -4397,7 +4397,7 @@ func (t *Tiles) PrevPane() bool
 PrevPane делает активной предыдущую плитку \(Ctrl\+Shift\+Tab\).
 
 <a name="Tiles.Refresh"></a>
-### func \(\*Tiles\) [Refresh](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1266>)
+### func \(\*Tiles\) [Refresh](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1265>)
 
 ```go
 func (t *Tiles) Refresh()
@@ -4406,7 +4406,7 @@ func (t *Tiles) Refresh()
 Refresh перекрашивает разделители и рамку активной плитки по текущей теме \(приложение вызывает после смены темы\) и перерисовывает контейнер.
 
 <a name="Tiles.RefreshColors"></a>
-### func \(\*Tiles\) [RefreshColors](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1274>)
+### func \(\*Tiles\) [RefreshColors](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1273>)
 
 ```go
 func (t *Tiles) RefreshColors()
@@ -4415,7 +4415,7 @@ func (t *Tiles) RefreshColors()
 RefreshColors перекрашивает разделители и рамку активной плитки по ТЕМЕ ТЕРМИНАЛА \(не глобальной Fyne\): рамка активной \- светлый TabActiveFg темы, видна на любой палитре \(SPEC U4/L10\).
 
 <a name="Tiles.RefreshTitles"></a>
-### func \(\*Tiles\) [RefreshTitles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L553>)
+### func \(\*Tiles\) [RefreshTitles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L552>)
 
 ```go
 func (t *Tiles) RefreshTitles() bool
@@ -4424,7 +4424,7 @@ func (t *Tiles) RefreshTitles() bool
 RefreshTitles обновляет заголовки плиток по foreground\-процессам \(SPEC U3 п.7\): в плитках панели нет, но заголовки нужны при переходе в вкладки \(баг 2026.11.20\). Возвращает true, если что\-то изменилось.
 
 <a name="Tiles.ResizeActive"></a>
-### func \(\*Tiles\) [ResizeActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1750>)
+### func \(\*Tiles\) [ResizeActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1749>)
 
 ```go
 func (t *Tiles) ResizeActive(dx, dy int) bool
@@ -4444,7 +4444,7 @@ Restore применяет сохранённое дерево раскладк�
 Существующие плитки с теми же идентификаторами переиспользуются \(их сеансы живы\), для остальных листьев вызывается newPane; плитки, которых нет в дереве, закрываются. Содержимое терминалов не восстанавливается.
 
 <a name="Tiles.SavedRoot"></a>
-### func \(\*Tiles\) [SavedRoot](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L815>)
+### func \(\*Tiles\) [SavedRoot](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L814>)
 
 ```go
 func (t *Tiles) SavedRoot() Node
@@ -4453,7 +4453,7 @@ func (t *Tiles) SavedRoot() Node
 SavedRoot возвращает дерево для сохранения в состоянии: текущее, а если контейнер уже пуст \(закрыта последняя плитка\) \- последнее.
 
 <a name="Tiles.Select"></a>
-### func \(\*Tiles\) [Select](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L677>)
+### func \(\*Tiles\) [Select](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L676>)
 
 ```go
 func (t *Tiles) Select(id PaneID) error
@@ -4462,7 +4462,7 @@ func (t *Tiles) Select(id PaneID) error
 Select делает плитку активной и ставит ей фокус клавиатуры.
 
 <a name="Tiles.SetMinCells"></a>
-### func \(\*Tiles\) [SetMinCells](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1196>)
+### func \(\*Tiles\) [SetMinCells](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1195>)
 
 ```go
 func (t *Tiles) SetMinCells(cols, rows int)
@@ -4471,7 +4471,7 @@ func (t *Tiles) SetMinCells(cols, rows int)
 SetMinCells задаёт минимум клеток на плитку \(SPEC U4/L4\) и применяет его к существующим виджетам; раскладка пересчитывается.
 
 <a name="Tiles.SetShowNumbers"></a>
-### func \(\*Tiles\) [SetShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L211>)
+### func \(\*Tiles\) [SetShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L210>)
 
 ```go
 func (t *Tiles) SetShowNumbers(on bool)
@@ -4480,7 +4480,7 @@ func (t *Tiles) SetShowNumbers(on bool)
 SetShowNumbers включает/выключает номера плиток на ходу \(SPEC U9\) и сразу пересчитывает знаки.
 
 <a name="Tiles.SetTitleMode"></a>
-### func \(\*Tiles\) [SetTitleMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L604>)
+### func \(\*Tiles\) [SetTitleMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L603>)
 
 ```go
 func (t *Tiles) SetTitleMode(m tabtitle.Mode)
@@ -4491,7 +4491,7 @@ SetTitleMode задаёт режим заголовка плиток \(SPEC U3 �
 Режим общий с вкладками: при переходе tiles\<\-\>tabs подпись не меняет вид \(приложение ставит его обоим контейнерам\).
 
 <a name="Tiles.ShowNumbers"></a>
-### func \(\*Tiles\) [ShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L198>)
+### func \(\*Tiles\) [ShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L197>)
 
 ```go
 func (t *Tiles) ShowNumbers() bool
@@ -4500,7 +4500,7 @@ func (t *Tiles) ShowNumbers() bool
 ShowNumbers сообщает, рисуются ли номера плиток \(SPEC U9\): выключено явно или терминал один \(нумеровать нечего\).
 
 <a name="Tiles.Swap"></a>
-### func \(\*Tiles\) [Swap](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L777>)
+### func \(\*Tiles\) [Swap](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L776>)
 
 ```go
 func (t *Tiles) Swap(a, b PaneID) error
@@ -4509,7 +4509,7 @@ func (t *Tiles) Swap(a, b PaneID) error
 Swap меняет плитки местами \(drag&drop swap, SPEC U4/L5\).
 
 <a name="Tiles.Tree"></a>
-### func \(\*Tiles\) [Tree](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L326>)
+### func \(\*Tiles\) [Tree](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L325>)
 
 ```go
 func (t *Tiles) Tree() Layout
@@ -4518,7 +4518,7 @@ func (t *Tiles) Tree() Layout
 Tree возвращает КОПИЮ раскладки \(дерево общее \- только для чтения/ сохранения в состояние; менять через методы Tiles\).
 
 <a name="Tiles.Unzoom"></a>
-### func \(\*Tiles\) [Unzoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1245>)
+### func \(\*Tiles\) [Unzoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1244>)
 
 ```go
 func (t *Tiles) Unzoom() bool
@@ -4527,7 +4527,7 @@ func (t *Tiles) Unzoom() bool
 Unzoom возвращает обычную раскладку \(все плитки видны\) и оставляет активной прежнюю плитку. Отдельное действие с собственной горячей клавишей: «вернуть плитки» не должно требовать угадывать переключатель \(требование пользователя 2026.11.20\).
 
 <a name="Tiles.Zoom"></a>
-### func \(\*Tiles\) [Zoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1227>)
+### func \(\*Tiles\) [Zoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1226>)
 
 ```go
 func (t *Tiles) Zoom(id PaneID) error
@@ -4536,7 +4536,7 @@ func (t *Tiles) Zoom(id PaneID) error
 Zoom переключает зум плитки \(SPEC U4/L6\).
 
 <a name="Tiles.Zoomed"></a>
-### func \(\*Tiles\) [Zoomed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1258>)
+### func \(\*Tiles\) [Zoomed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1257>)
 
 ```go
 func (t *Tiles) Zoomed() PaneID

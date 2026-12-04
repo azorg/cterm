@@ -1,4 +1,35 @@
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (SPEC W6, баг 0020, CT-0048): цвета по умолчанию совпадают с
+   классическими эмуляторами. Умолчанием была тема dark из Android-клиента
+   (blue #61AFEF, фон #070B0F), поэтому mc - он выбирает цвета по номеру -
+   выглядел светло-голубым вместо насыщенного синего фона #0000AA, как в
+   xfce4-terminal. Новая встроенная тема classic (палитра VGA/ANSI: снята с
+   xfce4-terminal 1.1.4 и проверена рендером) назначена умолчанием;
+   встроенная dark сохранена без изменений (паритет с Android-клиентом).
+   - config.go: DefaultConfig().Theme.Name = "classic"; комментарий
+     ThemeConfig.Name перечисляет classic и объявляет его умолчанием
+     (комментарий входит в confdoc).
+   - pkg/vt, pkg/fyneterm: тема classic, DefaultTheme, фолбэки панели и
+     плиток - подробности в ChangeLog.ai пакетов.
+   - pkg/confdoc/docs_gen.go и README пакетов - регенерация (make
+     confdocs/doc).
+ * ДОКУМЕНТАЦИЯ: SPEC W6 (палитра умолчания и требование паритета),
+   FEATURES.md (таблица тем и раздел о палитре), doc/configs/cterm.yaml
+   (theme.name: classic), TODO CT-0048, отчёт
+   doc/ai/bugs/0020.classic-palette.txt.
+ * ТЕСТЫ: pkg/vt Test_Theme_ClassicParity (эталон 16 цветов + умолчание),
+   config_actions_test.go и flags_test.go (имя темы по умолчанию),
+   pkg/fyneterm/widget_test.go, cmd/cterm/settings_test.go (имя файла
+   автосохранённой темы = имя темы по умолчанию). go test ./... и
+   make test-gui зелёные.
+ * Проверено вживую: bin/cterm -e mc на чистом HOME (Xvfb) - фон панелей
+   mc ровно (0,0,170) = #0000AA, как у xfce4-terminal; до правки было
+   #61AFEF.
+ * Замечание: у сохранённой конфигурации с theme.name: dark цвета остаются
+   прежними - нужно указать classic. Полупрозрачное окно (window.opacity < 1)
+   смешивает цвета с подложкой и с непрозрачным xfce4-terminal не совпадёт.
+
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (SPEC W13a): `make && sudo make install` на настольном Linux
    даёт работающий пункт меню и ярлык на рабочем столе. Прежде install
    ставил Aurora-пункт с TryExec=cterm-launcher; рабочие столы (fly, KDE,

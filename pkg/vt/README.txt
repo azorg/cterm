@@ -178,6 +178,7 @@ var ErrBadTheme = fmt.Errorf("vt: bad theme")
     ErrBadTheme - тема не проходит проверку (нет цветов, неверный hex и т.п.).
 
 var StandardThemeNames = []string{
+	"classic",
 	"dark", "light", "green-unix", "youth", "cyberpunk",
 	"dracula", "gruvbox", "nord", "catppuccin", "tokyo-night",
 	"one-dark", "one-half",
@@ -185,9 +186,10 @@ var StandardThemeNames = []string{
 }
     StandardThemeNames - имена встроенных тем в порядке показа.
 
-    Сначала собственные темы ClearSSH, затем популярные палитры (Dracula,
-    Gruvbox, Nord, Catppuccin, Tokyo Night, One Dark, One Half) - их значения
-    взяты из официальных палитр авторов тем.
+    Первой идёт тема по умолчанию - classic (палитра классических эмуляторов,
+    SPEC W6), затем собственные темы ClearSSH, затем популярные палитры
+    (Dracula, Gruvbox, Nord, Catppuccin, Tokyo Night, One Dark, One Half) - их
+    значения взяты из официальных палитр авторов тем.
 
 
 FUNCTIONS
@@ -391,8 +393,8 @@ func MustNew(cols, rows int) *Terminal
 func New(cols, rows int) (*Terminal, error)
     New создаёт терминал заданного размера в знаках (колонки × строки).
 
-    Начальные значения: тема "dark", история отключена (см. SetScrollback),
-    курсор виден, автоперенос включён.
+    Начальные значения: тема по умолчанию "classic" (DefaultTheme), история
+    отключена (см. SetScrollback), курсор виден, автоперенос включён.
 
 func (t *Terminal) Callbacks() Callbacks
     Callbacks возвращает текущие обработчики.
@@ -588,7 +590,11 @@ func BuiltinTheme(name string) (Theme, bool)
     false, если темы с таким именем нет.
 
 func DefaultTheme() Theme
-    DefaultTheme возвращает встроенную тему "dark".
+    DefaultTheme возвращает встроенную тему "classic" - палитру классических
+    эмуляторов (SPEC W6, баг 0020).
+
+    Программа, рассчитанная на привычные цвета (mc, vim, htop), по умолчанию
+    выглядит так же, как в xfce4-terminal и консоли Linux.
 
 func LoadTheme(data []byte) (Theme, error)
     LoadTheme читает тему из YAML (или JSON - goccy/go-yaml понимает оба формата

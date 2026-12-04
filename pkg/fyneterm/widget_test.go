@@ -84,7 +84,7 @@ func Test_Config_Defaults(t *testing.T) {
 	require.Equal(t, 14.0, cfg.Font.Size)
 	require.Equal(t, float64(1), cfg.Opacity)
 	require.True(t, cfg.CopyOnSelect)
-	require.Equal(t, "dark", cfg.Theme.Name)
+	require.Equal(t, "classic", cfg.Theme.Name)
 
 	// normalize заполняет пустые поля.
 	var empty Config
@@ -1153,6 +1153,10 @@ func Test_Terminal_OpacityBlendsDarkWallpaper(t *testing.T) {
 	cfg.Wallpaper = black
 	cfg.Opacity = 0.5
 	cfg.WallpaperDarken = 0
+	// Тема с непустым фоном: у classic (умолчание) фон чёрный, и на
+	// чёрной подложке проверка смешения вырождается в «чёрное на
+	// чёрном».
+	cfg.Theme, _ = vt.BuiltinTheme("dark")
 	w, _ := newTestTerminal(t, 20, 5, cfg)
 
 	img := w.drawFrame(40, 20).(*image.RGBA)
@@ -1179,6 +1183,10 @@ func Test_Terminal_SelectionVisible(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Opacity = 1
 	cfg.WallpaperDarken = 0
+	// Полупрозрачное выделение - свойство конкретной темы (у classic,
+	// темы по умолчанию, выделение непрозрачное - инверсия), поэтому
+	// регресс 0012 проверяется на теме dark.
+	cfg.Theme, _ = vt.BuiltinTheme("dark")
 	w, _ := newTestTerminal(t, 20, 5, cfg)
 	th := w.cfg.Theme
 	require.True(t, th.Selection.A < 0xff, "у темы полупрозрачное выделение")

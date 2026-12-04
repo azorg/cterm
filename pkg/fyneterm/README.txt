@@ -37,7 +37,7 @@ macOS, *BSD); для Windows - см. session_windows.go.
     w := fyneterm.NewTerminal(fyneterm.Config{
     	Terminal: term,
     	Session:  sess,
-    	Theme:    vt.DefaultTheme(), // тема по умолчанию - dark
+    	Theme:    vt.DefaultTheme(), // тема по умолчанию - classic
     	Font:     fyneterm.FontConfig{Size: 13},
     })
 
@@ -820,7 +820,7 @@ type Config struct {
 	Session Session
 
 	// Theme - цветовая тема. Нулевое значение - тема движка
-	// (у нового терминала это "dark").
+	// (у нового терминала это "classic").
 	Theme vt.Theme
 
 	// Font - настройки шрифта.

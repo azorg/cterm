@@ -209,7 +209,8 @@ func clampValue(v, lo, hi int) int {
 
 // New создаёт терминал заданного размера в знаках (колонки × строки).
 //
-// Начальные значения: тема "dark", история отключена (см. SetScrollback),
+// Начальные значения: тема по умолчанию "classic" (DefaultTheme),
+// история отключена (см. SetScrollback),
 // курсор виден, автоперенос включён.
 func New(cols, rows int) (*Terminal, error) {
 	if cols <= 0 || rows <= 0 {

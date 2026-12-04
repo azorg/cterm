@@ -40,7 +40,7 @@ NewPTY / StartPTY (Linux, macOS, *BSD); для Windows - см. session_windows.g
 	w := fyneterm.NewTerminal(fyneterm.Config{
 		Terminal: term,
 		Session:  sess,
-		Theme:    vt.DefaultTheme(), // тема по умолчанию - dark
+		Theme:    vt.DefaultTheme(), // тема по умолчанию - classic
 		Font:     fyneterm.FontConfig{Size: 13},
 	})
 

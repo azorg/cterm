@@ -257,10 +257,11 @@ var ErrBadTheme = fmt.Errorf("vt: bad theme")
 
 <a name="StandardThemeNames"></a>StandardThemeNames \- имена встроенных тем в порядке показа.
 
-Сначала собственные темы ClearSSH, затем популярные палитры \(Dracula, Gruvbox, Nord, Catppuccin, Tokyo Night, One Dark, One Half\) \- их значения взяты из официальных палитр авторов тем.
+Первой идёт тема по умолчанию \- classic \(палитра классических эмуляторов, SPEC W6\), затем собственные темы ClearSSH, затем популярные палитры \(Dracula, Gruvbox, Nord, Catppuccin, Tokyo Night, One Dark, One Half\) \- их значения взяты из официальных палитр авторов тем.
 
 ```go
 var StandardThemeNames = []string{
+    "classic",
     "dark", "light", "green-unix", "youth", "cyberpunk",
     "dracula", "gruvbox", "nord", "catppuccin", "tokyo-night",
     "one-dark", "one-half",
@@ -269,7 +270,7 @@ var StandardThemeNames = []string{
 ```
 
 <a name="BuiltinThemeNames"></a>
-## func [BuiltinThemeNames](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L359>)
+## func [BuiltinThemeNames](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L398>)
 
 ```go
 func BuiltinThemeNames() []string
@@ -296,7 +297,7 @@ func IsNone(c PackedColor) bool
 IsNone сообщает, что цвет не задан \(используется умолчание темы\).
 
 <a name="MarshalTheme"></a>
-## func [MarshalTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L476>)
+## func [MarshalTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L519>)
 
 ```go
 func MarshalTheme(t Theme) ([]byte, error)
@@ -568,7 +569,7 @@ type Terminal struct {
 ```
 
 <a name="MustNew"></a>
-### func [MustNew](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L241>)
+### func [MustNew](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L242>)
 
 ```go
 func MustNew(cols, rows int) *Terminal
@@ -577,7 +578,7 @@ func MustNew(cols, rows int) *Terminal
 MustNew \- как New, но паникует при некорректном размере. Предназначен для тестов и инициализации с константами; в рабочем коде используйте New.
 
 <a name="New"></a>
-### func [New](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L214>)
+### func [New](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L215>)
 
 ```go
 func New(cols, rows int) (*Terminal, error)
@@ -585,10 +586,10 @@ func New(cols, rows int) (*Terminal, error)
 
 New создаёт терминал заданного размера в знаках \(колонки × строки\).
 
-Начальные значения: тема "dark", история отключена \(см. SetScrollback\), курсор виден, автоперенос включён.
+Начальные значения: тема по умолчанию "classic" \(DefaultTheme\), история отключена \(см. SetScrollback\), курсор виден, автоперенос включён.
 
 <a name="Terminal.Callbacks"></a>
-### func \(\*Terminal\) [Callbacks](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L300>)
+### func \(\*Terminal\) [Callbacks](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L301>)
 
 ```go
 func (t *Terminal) Callbacks() Callbacks
@@ -597,7 +598,7 @@ func (t *Terminal) Callbacks() Callbacks
 Callbacks возвращает текущие обработчики.
 
 <a name="Terminal.Cell"></a>
-### func \(\*Terminal\) [Cell](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L398>)
+### func \(\*Terminal\) [Cell](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L399>)
 
 ```go
 func (t *Terminal) Cell(x, y int) Cell
@@ -606,7 +607,7 @@ func (t *Terminal) Cell(x, y int) Cell
 Cell возвращает клетку видимого экрана. Для координат вне экрана возвращается пустая клетка.
 
 <a name="Terminal.ClearScrollback"></a>
-### func \(\*Terminal\) [ClearScrollback](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L612>)
+### func \(\*Terminal\) [ClearScrollback](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L613>)
 
 ```go
 func (t *Terminal) ClearScrollback()
@@ -615,7 +616,7 @@ func (t *Terminal) ClearScrollback()
 ClearScrollback очищает историю.
 
 <a name="Terminal.Cursor"></a>
-### func \(\*Terminal\) [Cursor](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L505>)
+### func \(\*Terminal\) [Cursor](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L506>)
 
 ```go
 func (t *Terminal) Cursor() (x, y int, visible bool)
@@ -624,7 +625,7 @@ func (t *Terminal) Cursor() (x, y int, visible bool)
 Cursor возвращает позицию курсора и его видимость.
 
 <a name="Terminal.CursorShape"></a>
-### func \(\*Terminal\) [CursorShape](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L512>)
+### func \(\*Terminal\) [CursorShape](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L513>)
 
 ```go
 func (t *Terminal) CursorShape() (shape int, blink bool)
@@ -633,7 +634,7 @@ func (t *Terminal) CursorShape() (shape int, blink bool)
 CursorShape возвращает форму курсора \(DECSCUSR: 0..6\) и признак мигания.
 
 <a name="Terminal.Damage"></a>
-### func \(\*Terminal\) [Damage](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L648>)
+### func \(\*Terminal\) [Damage](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L649>)
 
 ```go
 func (t *Terminal) Damage() bool
@@ -653,7 +654,7 @@ Find ищет text \(без учёта регистра\) начиная с аб
 Поиск идёт построчно: совпадение не переносится через границу строк \(в терминале перенос \- свойство вывода, а не текст программы\). Пустой запрос и отсутствие вхождений дают \(FindResult\{\}, false\).
 
 <a name="Terminal.Flush"></a>
-### func \(\*Terminal\) [Flush](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L285>)
+### func \(\*Terminal\) [Flush](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L286>)
 
 ```go
 func (t *Terminal) Flush()
@@ -662,7 +663,7 @@ func (t *Terminal) Flush()
 Flush завершает разбор \(сбрасывает неполную UTF\-8 последовательность\). Вызывается при закрытии потока, чтобы последний символ не потерялся.
 
 <a name="Terminal.HistoryCell"></a>
-### func \(\*Terminal\) [HistoryCell](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L598>)
+### func \(\*Terminal\) [HistoryCell](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L599>)
 
 ```go
 func (t *Terminal) HistoryCell(x, line int) (Cell, bool)
@@ -671,7 +672,7 @@ func (t *Terminal) HistoryCell(x, line int) (Cell, bool)
 HistoryCell возвращает клетку истории: 0 \- самая старая строка. Для координат вне истории возвращается пустая клетка и false.
 
 <a name="Terminal.HistoryText"></a>
-### func \(\*Terminal\) [HistoryText](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L627>)
+### func \(\*Terminal\) [HistoryText](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L628>)
 
 ```go
 func (t *Terminal) HistoryText() string
@@ -680,7 +681,7 @@ func (t *Terminal) HistoryText() string
 HistoryText возвращает текст истории \(0 \- самая старая строка\).
 
 <a name="Terminal.LineExtra"></a>
-### func \(\*Terminal\) [LineExtra](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L494>)
+### func \(\*Terminal\) [LineExtra](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L495>)
 
 ```go
 func (t *Terminal) LineExtra(x, y int) string
@@ -689,7 +690,7 @@ func (t *Terminal) LineExtra(x, y int) string
 LineExtra возвращает комбинирующие символы, накопленные для колонки x строки y \(пустая строка, если их нет\).
 
 <a name="Terminal.LinkAt"></a>
-### func \(\*Terminal\) [LinkAt](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L406>)
+### func \(\*Terminal\) [LinkAt](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L407>)
 
 ```go
 func (t *Terminal) LinkAt(x, y int) string
@@ -698,7 +699,7 @@ func (t *Terminal) LinkAt(x, y int) string
 LinkAt возвращает гиперссылку \(OSC 8\) клетки экрана \(x, y\); y \- строка экрана, x \- колонка. Пустая строка \- ссылки нет \(TERM\-03: Ctrl\+клик\).
 
 <a name="Terminal.Lock"></a>
-### func \(\*Terminal\) [Lock](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L250>)
+### func \(\*Terminal\) [Lock](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L251>)
 
 ```go
 func (t *Terminal) Lock()
@@ -716,7 +717,7 @@ func (t *Terminal) Logger() *xlog.Logger
 Logger возвращает текущий журнал \(может быть nil\).
 
 <a name="Terminal.Modes"></a>
-### func \(\*Terminal\) [Modes](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L519>)
+### func \(\*Terminal\) [Modes](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L520>)
 
 ```go
 func (t *Terminal) Modes() Modes
@@ -725,7 +726,7 @@ func (t *Terminal) Modes() Modes
 Modes возвращает текущие режимы терминала.
 
 <a name="Terminal.Reset"></a>
-### func \(\*Terminal\) [Reset](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L323>)
+### func \(\*Terminal\) [Reset](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L324>)
 
 ```go
 func (t *Terminal) Reset()
@@ -734,7 +735,7 @@ func (t *Terminal) Reset()
 Reset выполняет полный сброс \(RIS\): экран, режимы, перо, история.
 
 <a name="Terminal.Resize"></a>
-### func \(\*Terminal\) [Resize](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L375>)
+### func \(\*Terminal\) [Resize](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L376>)
 
 ```go
 func (t *Terminal) Resize(cols, rows int) error
@@ -743,7 +744,7 @@ func (t *Terminal) Resize(cols, rows int) error
 Resize меняет размер экрана. Содержимое сохраняется, лишние строки сверху уходят в историю, строки истории ширину не меняют \(reflow не выполняется\).
 
 <a name="Terminal.RowCells"></a>
-### func \(\*Terminal\) [RowCells](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L569>)
+### func \(\*Terminal\) [RowCells](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L570>)
 
 ```go
 func (t *Terminal) RowCells(line int) (cells []Cell, extras []string, ok bool)
@@ -754,7 +755,7 @@ RowCells возвращает клетки строки в АБСОЛЮТНЫХ 
 Возвращаемые срезы \- копии \(можно хранить после снятия блокировки\).
 
 <a name="Terminal.ScreenText"></a>
-### func \(\*Terminal\) [ScreenText](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L620>)
+### func \(\*Terminal\) [ScreenText](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L621>)
 
 ```go
 func (t *Terminal) ScreenText() string
@@ -763,7 +764,7 @@ func (t *Terminal) ScreenText() string
 ScreenText возвращает текст видимого экрана \(строки через "\\n", хвостовые пробелы обрезаны\). Предназначено для тестов и отладки.
 
 <a name="Terminal.ScrollbackLen"></a>
-### func \(\*Terminal\) [ScrollbackLen](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L541>)
+### func \(\*Terminal\) [ScrollbackLen](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L542>)
 
 ```go
 func (t *Terminal) ScrollbackLen() int
@@ -772,7 +773,7 @@ func (t *Terminal) ScrollbackLen() int
 ScrollbackLen возвращает число строк в истории.
 
 <a name="Terminal.ScrollbackMax"></a>
-### func \(\*Terminal\) [ScrollbackMax](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L548>)
+### func \(\*Terminal\) [ScrollbackMax](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L549>)
 
 ```go
 func (t *Terminal) ScrollbackMax() int
@@ -781,7 +782,7 @@ func (t *Terminal) ScrollbackMax() int
 ScrollbackMax возвращает предельную глубину истории \(0 \- отключена\).
 
 <a name="Terminal.SetCallbacks"></a>
-### func \(\*Terminal\) [SetCallbacks](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L293>)
+### func \(\*Terminal\) [SetCallbacks](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L294>)
 
 ```go
 func (t *Terminal) SetCallbacks(cb Callbacks)
@@ -801,7 +802,7 @@ SetLogger задаёт журнал \(nil \- молчать\). Использу�
 Пакет vt \- библиотека: он принимает логгер явно и никогда не пишет в хот\-путь парсера без проверки уровня.
 
 <a name="Terminal.SetScrollback"></a>
-### func \(\*Terminal\) [SetScrollback](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L556>)
+### func \(\*Terminal\) [SetScrollback](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L557>)
 
 ```go
 func (t *Terminal) SetScrollback(lines int)
@@ -810,7 +811,7 @@ func (t *Terminal) SetScrollback(lines int)
 SetScrollback задаёт предельную глубину истории в строках \(0 \- отключить историю, отрицательное значение игнорируется\).
 
 <a name="Terminal.SetTheme"></a>
-### func \(\*Terminal\) [SetTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L307>)
+### func \(\*Terminal\) [SetTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L308>)
 
 ```go
 func (t *Terminal) SetTheme(th Theme)
@@ -819,7 +820,7 @@ func (t *Terminal) SetTheme(th Theme)
 SetTheme устанавливает цветовую тему.
 
 <a name="Terminal.Size"></a>
-### func \(\*Terminal\) [Size](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L366>)
+### func \(\*Terminal\) [Size](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L367>)
 
 ```go
 func (t *Terminal) Size() (cols, rows int)
@@ -828,7 +829,7 @@ func (t *Terminal) Size() (cols, rows int)
 Size возвращает текущий размер экрана в знаках.
 
 <a name="Terminal.Theme"></a>
-### func \(\*Terminal\) [Theme](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L316>)
+### func \(\*Terminal\) [Theme](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L317>)
 
 ```go
 func (t *Terminal) Theme() Theme
@@ -837,7 +838,7 @@ func (t *Terminal) Theme() Theme
 Theme возвращает копию текущей темы.
 
 <a name="Terminal.Title"></a>
-### func \(\*Terminal\) [Title](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L526>)
+### func \(\*Terminal\) [Title](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L527>)
 
 ```go
 func (t *Terminal) Title() string
@@ -846,7 +847,7 @@ func (t *Terminal) Title() string
 Title возвращает заголовок окна, установленный программой \(OSC 0/2\).
 
 <a name="Terminal.Unlock"></a>
-### func \(\*Terminal\) [Unlock](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L253>)
+### func \(\*Terminal\) [Unlock](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L254>)
 
 ```go
 func (t *Terminal) Unlock()
@@ -864,7 +865,7 @@ func (t *Terminal) UnsupportedSequences() map[string]int
 UnsupportedSequences возвращает счётчики неподдержанных последовательностей \(для диагностики и тестов\).
 
 <a name="Terminal.VisibleCells"></a>
-### func \(\*Terminal\) [VisibleCells](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L427-L428>)
+### func \(\*Terminal\) [VisibleCells](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L428-L429>)
 
 ```go
 func (t *Terminal) VisibleCells(off int, cells []Cell, extras []string) ([]Cell, []string, int, int)
@@ -875,7 +876,7 @@ VisibleCells отдаёт видимую часть экрана ДЛЯ ОТРИ
 off \- прокрутка в историю в строках \(0 \- живой экран\). Семантика клеток та же, что у Cell/HistoryCell/LineExtra: вне экрана и вне истории \- пустая клетка. Срезы переиспользуются \(рендер зовёт метод на каждый кадр\): при нехватке длины они пересоздаются, поэтому результат надо брать из возвращённых значений.
 
 <a name="Terminal.WorkingDirectory"></a>
-### func \(\*Terminal\) [WorkingDirectory](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L534>)
+### func \(\*Terminal\) [WorkingDirectory](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L535>)
 
 ```go
 func (t *Terminal) WorkingDirectory() string
@@ -884,7 +885,7 @@ func (t *Terminal) WorkingDirectory() string
 WorkingDirectory возвращает рабочий каталог из OSC 7 \(если программа его сообщила\).
 
 <a name="Terminal.Write"></a>
-### func \(\*Terminal\) [Write](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L257>)
+### func \(\*Terminal\) [Write](<https://github.com/azorg/cterm/blob/main/pkg/vt/terminal.go#L258>)
 
 ```go
 func (t *Terminal) Write(b []byte) (int, error)
@@ -948,7 +949,7 @@ type Theme struct {
 ```
 
 <a name="BuiltinTheme"></a>
-### func [BuiltinTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L345>)
+### func [BuiltinTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L384>)
 
 ```go
 func BuiltinTheme(name string) (Theme, bool)
@@ -957,16 +958,18 @@ func BuiltinTheme(name string) (Theme, bool)
 BuiltinTheme возвращает копию встроенной темы по имени. Второй результат \- false, если темы с таким именем нет.
 
 <a name="DefaultTheme"></a>
-### func [DefaultTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L369>)
+### func [DefaultTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L412>)
 
 ```go
 func DefaultTheme() Theme
 ```
 
-DefaultTheme возвращает встроенную тему "dark".
+DefaultTheme возвращает встроенную тему "classic" \- палитру классических эмуляторов \(SPEC W6, баг 0020\).
+
+Программа, рассчитанная на привычные цвета \(mc, vim, htop\), по умолчанию выглядит так же, как в xfce4\-terminal и консоли Linux.
 
 <a name="LoadTheme"></a>
-### func [LoadTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L463>)
+### func [LoadTheme](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L506>)
 
 ```go
 func LoadTheme(data []byte) (Theme, error)
@@ -975,7 +978,7 @@ func LoadTheme(data []byte) (Theme, error)
 LoadTheme читает тему из YAML \(или JSON \- goccy/go\-yaml понимает оба формата по содержимому\).
 
 <a name="Theme.BackgroundColor"></a>
-### func \(\*Theme\) [BackgroundColor](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L484>)
+### func \(\*Theme\) [BackgroundColor](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L527>)
 
 ```go
 func (t *Theme) BackgroundColor() color.RGBA
@@ -984,7 +987,7 @@ func (t *Theme) BackgroundColor() color.RGBA
 BackgroundColor возвращает фон темы с учётом прозрачности.
 
 <a name="Theme.Build"></a>
-### func \(\*Theme\) [Build](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L376>)
+### func \(\*Theme\) [Build](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L419>)
 
 ```go
 func (t *Theme) Build() error
@@ -993,7 +996,7 @@ func (t *Theme) Build() error
 Build проверяет тему и достраивает палитру 256 цветов и фон с учётом прозрачности. Метод идемпотентен; вызывается после загрузки YAML.
 
 <a name="Theme.Clone"></a>
-### func \(Theme\) [Clone](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L454>)
+### func \(Theme\) [Clone](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L497>)
 
 ```go
 func (t Theme) Clone() Theme
@@ -1022,7 +1025,7 @@ EnsureHoverContrast доводит TabHover до видимого контрас
 Причина: автор темы \(или экспорт темы\) мог задать tab\-hover почти равным фону \- тогда наведение у кнопок «\+»/«×»/«⋯» и ручки плиток не видно вовсе \(реальный случай: tab\-hover \{27,32,36\} при фоне \{7,11,15\}, контраст \~1.15\). Смешиваем с TabActiveFg \(цвет подписи плашки\) \- это нейтральный оттенок темы, поэтому палитра не «портится»; на тёмной теме заливка светлеет, на светлой \- темнеет. Идемпотентно: если контраст уже достаточен, значение не меняется \(Build можно звать многократно\).
 
 <a name="Theme.EnsurePalette"></a>
-### func \(\*Theme\) [EnsurePalette](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L503>)
+### func \(\*Theme\) [EnsurePalette](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L546>)
 
 ```go
 func (t *Theme) EnsurePalette()
@@ -1042,7 +1045,7 @@ EnsureSelectionContrast доводит фон выделения до порог
 Вызывается из Build: тема со «слишком прозрачным» selection получает заметное выделение, а не бледный фон. Если порог недостижим \(крайние цвета\), берётся направление, максимизирующее контраст.
 
 <a name="Theme.ForegroundColor"></a>
-### func \(\*Theme\) [ForegroundColor](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L495>)
+### func \(\*Theme\) [ForegroundColor](<https://github.com/azorg/cterm/blob/main/pkg/vt/theme.go#L538>)
 
 ```go
 func (t *Theme) ForegroundColor() color.RGBA

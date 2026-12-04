@@ -140,15 +140,15 @@ XFCE, GNOME, MATE, Cinnamon, LXDE/LXQt, feh, nitrogen),
 Семейство моноширинного шрифта или файл шрифта (TTF/OTF).
 .TP
 .B size ", " zoom
-Размер в пунктах (по умолчанию 14) и масштаб (1.0 \- как задано).
-По умолчанию семейство \fBTerminus (TTF)\fR и начертание \fBbold\fR \-
-как в типовом xfce4-terminal (\fBTerminus (TTF) Bold 14\fR); если шрифта
-нет, берётся системный моноширинный.
-.TP
+Размер в пунктах (по умолчанию 12) и масштаб (1.0 \- как задано).
+По умолчанию семейство \fBDejaVu Sans Mono\fR и начертание
+\fBregular\fR \- системный «Monospace» Debian 13, как в типовом
+xfce4-terminal («Monospace 12»); если шрифта нет, берётся системный
+моноширинный.
 .TP
 .B style
 Базовое начертание обычного текста (SPEC W2a):
-.IR regular ", " bold " (умолчание), " italic ", " bold\-italic .
+.IR regular " (умолчание), " bold ", " italic ", " bold\-italic .
 Атрибуты программы (жирный/курсив из SGR) действуют поверх.
 .TP
 .B synthetic\-bold
@@ -589,9 +589,9 @@ window:
 ui:
   scale: 1.0
 font:
-  family: Terminus (TTF)
-  size: 14
-  style: bold
+  family: DejaVu Sans Mono
+  size: 12
+  style: regular
   synthetic\-bold: auto
   zoom: 1.0
 state:

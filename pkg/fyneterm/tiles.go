@@ -118,6 +118,10 @@ type TilesConfig struct {
 type Tiles struct {
 	cfg TilesConfig
 
+	// exitUI - доставка закрытия плитки в главную горутину Fyne.
+	// nil - fyne.Do; подменяется тестами (см. Tabs.exitUI, баг 0228).
+	exitUI func(func())
+
 	mu     sync.Mutex
 	layout *Layout
 	panes  map[PaneID]*Terminal
@@ -153,6 +157,12 @@ type Tiles struct {
 	// плитки: OnEmpty пишет состояние уже с пустым контейнером, а форму
 	// раскладки нужно сохранить для следующего запуска).
 	lastRoot Node
+
+	// closed - контейнер закрыт вместе с окном (Tiles.Shutdown).
+	// Как Tabs.closed: после этого watcher сеанса не имеет права
+	// планировать ClosePane в Fyne - драйвер уже останавливается
+	// (механизм бага 0179, баг 0021).
+	closed bool
 }
 
 // NewTiles создаёт пустой контейнер плиток.
@@ -399,12 +409,13 @@ func (t *Tiles) attachAt(w *Terminal, id PaneID, o Orient,
 		}
 		term.SetCallbacks(cb)
 	}
+	// Идентификатор принадлежит ЛИСТУ: пересчёт по позиции при переносе
+	// между контейнерами не должен менять «адрес» плитки (баг 0023).
+	w.SetPaneID(id)
 	// Сторож сеанса ОБЯЗАТЕЛЕН и для новых плиток (NewPane -> attach):
 	// без него завершившийся процесс не переиспользуется (зомби), см.
-	// Test_Tiles_NewPaneWatch. AttachAll ставит сторож отдельно.
-	if sess := w.Session(); sess != nil {
-		go t.watchPane(id, sess)
-	}
+	// Test_Tiles_NewPaneWatch. Сторож один и живёт в листе (баг 0023).
+	t.adopt(w)
 	t.rebuild()
 	_ = t.Select(id)
 	return nil
@@ -663,9 +674,7 @@ func (t *Tiles) nextPaneID() PaneID {
 	defer t.mu.Unlock()
 	max := 0
 	for id := range t.panes {
-		var n int
-		if _, err := fmt.Sscanf(string(id), "pane-%d", &n); err == nil &&
-			n > max {
+		if n, ok := paneNumber(id); ok && n > max {
 			max = n
 		}
 	}
@@ -712,6 +721,12 @@ func (t *Tiles) Select(id PaneID) error {
 // закрывает приложение).
 func (t *Tiles) ClosePane(id PaneID) error {
 	t.mu.Lock()
+	if t.closed {
+		// Окно закрывается/закрыто: модель и Fyne больше не трогаем
+		// (закрытие сеансов уже сделал Shutdown, баг 0021).
+		t.mu.Unlock()
+		return nil
+	}
 	if _, ok := t.panes[id]; !ok {
 		t.mu.Unlock()
 		return fmt.Errorf("%w: %q", ErrPaneNotFound, id)
@@ -770,6 +785,130 @@ func (t *Tiles) ClosePane(id PaneID) error {
 		return nil
 	}
 	return t.Select(active)
+}
+
+// adopt подписывает плитку на завершение сеанса (баг 0023).
+//
+// Сторож сеанса один и живёт в листе (Terminal.WatchSession): контейнер
+// только указывает, куда доставить уведомление. Повторный перенос листа не
+// добавляет сторожей (раньше их число росло с каждым переключением
+// вкладки<->плитки).
+func (t *Tiles) adopt(w *Terminal) {
+	if w == nil {
+		return
+	}
+	w.SetOnSessionExit(t.onSessionExit)
+	w.WatchSession()
+}
+
+// unadopt снимает подписку на завершение сеанса (перенос листа в другой
+// контейнер): у листа нет владельца, закрывать нечего.
+func (t *Tiles) unadopt(w *Terminal) {
+	if w != nil {
+		w.SetOnSessionExit(nil)
+	}
+}
+
+// onSessionExit закрывает плитку вышедшего сеанса (SPEC U4, баг 0023).
+//
+// Вызывается из горутины сторожа листа; закрытие меняет виджеты Fyne,
+// поэтому только через главную горутину и только если контейнер не закрыт
+// (после остановки драйвера это паника NotInitialized, баг 0179). Плитка
+// ищется по виджету: номер мог смениться при переносе между контейнерами.
+func (t *Tiles) onSessionExit(w *Terminal) {
+	if t.isClosed() {
+		return
+	}
+	fn := func() {
+		if t.isClosed() {
+			return
+		}
+		_ = t.CloseWidget(w)
+	}
+	if t.exitUI != nil {
+		t.exitUI(fn)
+		return
+	}
+	fyne.Do(fn)
+}
+
+// CloseWidget закрывает плитку по её виджету (баг 0023).
+//
+// Нужно сторожу сеанса: к моменту закрытия плитка могла сменить номер, а
+// виджет листа не меняется никогда.
+func (t *Tiles) CloseWidget(w *Terminal) error {
+	if w == nil {
+		return fmt.Errorf("%w: nil terminal", ErrBadConfig)
+	}
+	t.mu.Lock()
+	var id PaneID
+	for pid, pw := range t.panes {
+		if pw == w {
+			id = pid
+			break
+		}
+	}
+	t.mu.Unlock()
+	if id == "" {
+		// Лист уже не здесь (закрыт/перенесён в вкладки): закрывать нечего.
+		return nil
+	}
+	return t.ClosePane(id)
+}
+
+// Running сообщает, сколько плиток ещё выполняет процесс (SPEC U3 п.8,
+// баг 0021). Завершившаяся плитка закрывается сама (onSessionExit), поэтому
+// вышедшие сеансы не считаются (баг 0023).
+func (t *Tiles) Running() int {
+	if t == nil {
+		return 0
+	}
+	t.mu.Lock()
+	widgets := make([]*Terminal, 0, len(t.panes))
+	for _, w := range t.panes {
+		widgets = append(widgets, w)
+	}
+	t.mu.Unlock()
+	n := 0
+	for _, w := range widgets {
+		if w != nil && w.Session() != nil && !w.Exited() {
+			n++
+		}
+	}
+	return n
+}
+
+// Shutdown закрывает плитки вместе с окном: сеансы получают SIGHUP,
+// watcher-ы больше не трогают Fyne (после остановки драйвера это паника
+// NotInitialized, баг 0179). Повторный вызов безопасен.
+func (t *Tiles) Shutdown() {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	if t.closed {
+		t.mu.Unlock()
+		return
+	}
+	t.closed = true
+	widgets := make([]*Terminal, 0, len(t.panes))
+	for _, w := range t.panes {
+		widgets = append(widgets, w)
+	}
+	// Модель плиток пустеет, как у Tabs.Shutdown: закрытые сеансы больше
+	// не считаются работающими (Running) и никто не ждёт, что плитка
+	// останется в раскладке - окно уходит.
+	t.panes = nil
+	t.mu.Unlock()
+	for _, w := range widgets {
+		if w == nil {
+			continue
+		}
+		w.SetOnFocus(nil)
+		if sess := w.Session(); sess != nil {
+			_ = sess.Close()
+		}
+	}
 }
 
 // Swap меняет плитки местами (drag&drop swap, SPEC U4/L5).

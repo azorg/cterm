@@ -268,6 +268,7 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Tabs\) Rename\(w \*Terminal, title string\) error](<#Tabs.Rename>)
   - [func \(t \*Tabs\) RequestCloseActive\(\) error](<#Tabs.RequestCloseActive>)
   - [func \(t \*Tabs\) RequestCloseTab\(index int\) error](<#Tabs.RequestCloseTab>)
+  - [func \(t \*Tabs\) Running\(\) int](<#Tabs.Running>)
   - [func \(t \*Tabs\) Select\(index int\)](<#Tabs.Select>)
   - [func \(t \*Tabs\) SetCompact\(on bool\)](<#Tabs.SetCompact>)
   - [func \(t \*Tabs\) SetConfirmClose\(fn func\(\*Terminal\) bool\)](<#Tabs.SetConfirmClose>)
@@ -298,6 +299,7 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Terminal\) Dragged\(ev \*fyne.DragEvent\)](<#Terminal.Dragged>)
   - [func \(t \*Terminal\) ExactSize\(cols, rows int\) fyne.Size](<#Terminal.ExactSize>)
   - [func \(t \*Terminal\) ExitTouchSelection\(\)](<#Terminal.ExitTouchSelection>)
+  - [func \(t \*Terminal\) Exited\(\) bool](<#Terminal.Exited>)
   - [func \(t \*Terminal\) FindNext\(text string, backward bool\) bool](<#Terminal.FindNext>)
   - [func \(t \*Terminal\) FocusGained\(\)](<#Terminal.FocusGained>)
   - [func \(t \*Terminal\) FocusLost\(\)](<#Terminal.FocusLost>)
@@ -318,6 +320,7 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Terminal\) OpacityDecrease\(\) bool](<#Terminal.OpacityDecrease>)
   - [func \(t \*Terminal\) OpacityIncrease\(\) bool](<#Terminal.OpacityIncrease>)
   - [func \(t \*Terminal\) OpacityReset\(\) bool](<#Terminal.OpacityReset>)
+  - [func \(t \*Terminal\) PaneID\(\) PaneID](<#Terminal.PaneID>)
   - [func \(t \*Terminal\) PaneNumber\(\) int](<#Terminal.PaneNumber>)
   - [func \(t \*Terminal\) Paste\(\) bool](<#Terminal.Paste>)
   - [func \(t \*Terminal\) PasteConfirmed\(text string\) bool](<#Terminal.PasteConfirmed>)
@@ -352,7 +355,9 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Terminal\) SetOnBell\(fn func\(\)\)](<#Terminal.SetOnBell>)
   - [func \(t \*Terminal\) SetOnFocus\(fn func\(\)\)](<#Terminal.SetOnFocus>)
   - [func \(t \*Terminal\) SetOnOutput\(fn func\(\)\)](<#Terminal.SetOnOutput>)
+  - [func \(t \*Terminal\) SetOnSessionExit\(fn func\(\*Terminal\)\)](<#Terminal.SetOnSessionExit>)
   - [func \(t \*Terminal\) SetOpacity\(v float64\)](<#Terminal.SetOpacity>)
+  - [func \(t \*Terminal\) SetPaneID\(id PaneID\)](<#Terminal.SetPaneID>)
   - [func \(t \*Terminal\) SetPaneNumber\(n int\)](<#Terminal.SetPaneNumber>)
   - [func \(t \*Terminal\) SetPixelScale\(scale float64\)](<#Terminal.SetPixelScale>)
   - [func \(t \*Terminal\) SetResizeHintSuppressed\(on bool\)](<#Terminal.SetResizeHintSuppressed>)
@@ -370,6 +375,7 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Terminal\) TypedKey\(ev \*fyne.KeyEvent\)](<#Terminal.TypedKey>)
   - [func \(t \*Terminal\) TypedRune\(r rune\)](<#Terminal.TypedRune>)
   - [func \(t \*Terminal\) TypedShortcut\(s fyne.Shortcut\)](<#Terminal.TypedShortcut>)
+  - [func \(t \*Terminal\) WatchSession\(\)](<#Terminal.WatchSession>)
   - [func \(t \*Terminal\) Write\(p \[\]byte\) \(int, error\)](<#Terminal.Write>)
   - [func \(t \*Terminal\) WriteString\(s string\) \(int, error\)](<#Terminal.WriteString>)
   - [func \(t \*Terminal\) ZoomIn\(\) bool](<#Terminal.ZoomIn>)
@@ -386,6 +392,7 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Tiles\) AttachAll\(items \[\]PaneItem, preset string\) error](<#Tiles.AttachAll>)
   - [func \(t \*Tiles\) ClearPaneNumbers\(\)](<#Tiles.ClearPaneNumbers>)
   - [func \(t \*Tiles\) ClosePane\(id PaneID\) error](<#Tiles.ClosePane>)
+  - [func \(t \*Tiles\) CloseWidget\(w \*Terminal\) error](<#Tiles.CloseWidget>)
   - [func \(t \*Tiles\) Container\(\) fyne.CanvasObject](<#Tiles.Container>)
   - [func \(t \*Tiles\) Count\(\) int](<#Tiles.Count>)
   - [func \(t \*Tiles\) CycleLayout\(delta int\) \(string, error\)](<#Tiles.CycleLayout>)
@@ -409,12 +416,14 @@ Config.TouchScroll включает поведение планшета/теле
   - [func \(t \*Tiles\) RefreshTitles\(\) bool](<#Tiles.RefreshTitles>)
   - [func \(t \*Tiles\) ResizeActive\(dx, dy int\) bool](<#Tiles.ResizeActive>)
   - [func \(t \*Tiles\) Restore\(root Node, newPane NewPaneFactory\) error](<#Tiles.Restore>)
+  - [func \(t \*Tiles\) Running\(\) int](<#Tiles.Running>)
   - [func \(t \*Tiles\) SavedRoot\(\) Node](<#Tiles.SavedRoot>)
   - [func \(t \*Tiles\) Select\(id PaneID\) error](<#Tiles.Select>)
   - [func \(t \*Tiles\) SetMinCells\(cols, rows int\)](<#Tiles.SetMinCells>)
   - [func \(t \*Tiles\) SetShowNumbers\(on bool\)](<#Tiles.SetShowNumbers>)
   - [func \(t \*Tiles\) SetTitleMode\(m tabtitle.Mode\)](<#Tiles.SetTitleMode>)
   - [func \(t \*Tiles\) ShowNumbers\(\) bool](<#Tiles.ShowNumbers>)
+  - [func \(t \*Tiles\) Shutdown\(\)](<#Tiles.Shutdown>)
   - [func \(t \*Tiles\) Swap\(a, b PaneID\) error](<#Tiles.Swap>)
   - [func \(t \*Tiles\) Tree\(\) Layout](<#Tiles.Tree>)
   - [func \(t \*Tiles\) Unzoom\(\) bool](<#Tiles.Unzoom>)
@@ -2085,7 +2094,7 @@ type MouseEvent struct {
 ```
 
 <a name="NewPaneFactory"></a>
-## type [NewPaneFactory](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L327>)
+## type [NewPaneFactory](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L380>)
 
 NewPaneFactory создаёт терминал с НОВЫМ сеансом для восстановленной плитки \(сеансы в состоянии не сохраняются, SPEC U4 §4.7\).
 
@@ -2165,7 +2174,7 @@ SplitPane делит плитку target на сплит o с новой пли�
 Новая плитка \- ВТОРОЙ ребёнок \(справа/снизу\), как «разбить вправо/вниз». Возвращается новый корень \(дерево не мутируется на месте\) и ошибка, если плитки нет или newID уже занят.
 
 <a name="TreeFromItems"></a>
-### func [TreeFromItems](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L271>)
+### func [TreeFromItems](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L324>)
 
 ```go
 func TreeFromItems(items []PaneItem, preset string) Node
@@ -2287,7 +2296,7 @@ type PaneID string
 ```
 
 <a name="PaneItem"></a>
-## type [PaneItem](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L29-L45>)
+## type [PaneItem](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L27-L43>)
 
 PaneItem \- лист раскладки, переносимый между Tabs и Tiles.
 
@@ -2689,7 +2698,7 @@ type Session interface {
 ```
 
 <a name="StartPTY"></a>
-### func [StartPTY](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/session_pty.go#L63>)
+### func [StartPTY](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/session_pty.go#L74>)
 
 ```go
 func StartPTY(opts PTYOptions) (Session, error)
@@ -2748,7 +2757,7 @@ const (
 ```
 
 <a name="Tabs"></a>
-## type [Tabs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L193-L262>)
+## type [Tabs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L198-L278>)
 
 Tabs \- контейнер вкладок терминала \(SPEC U3\).
 
@@ -2761,7 +2770,7 @@ type Tabs struct {
 ```
 
 <a name="NewTabs"></a>
-### func [NewTabs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L265>)
+### func [NewTabs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L281>)
 
 ```go
 func NewTabs(cfg TabsConfig) (*Tabs, error)
@@ -2770,7 +2779,7 @@ func NewTabs(cfg TabsConfig) (*Tabs, error)
 NewTabs создаёт пустой контейнер вкладок.
 
 <a name="Tabs.Active"></a>
-### func \(\*Tabs\) [Active](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L366>)
+### func \(\*Tabs\) [Active](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L382>)
 
 ```go
 func (t *Tabs) Active() *Terminal
@@ -2779,7 +2788,7 @@ func (t *Tabs) Active() *Terminal
 Active возвращает активный виджет терминала \(nil \- вкладок нет\).
 
 <a name="Tabs.ActiveIndex"></a>
-### func \(\*Tabs\) [ActiveIndex](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L359>)
+### func \(\*Tabs\) [ActiveIndex](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L375>)
 
 ```go
 func (t *Tabs) ActiveIndex() int
@@ -2788,7 +2797,7 @@ func (t *Tabs) ActiveIndex() int
 ActiveIndex возвращает индекс активной вкладки \(\-1 \- вкладок нет\).
 
 <a name="Tabs.ActiveTerminal"></a>
-### func \(\*Tabs\) [ActiveTerminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L376>)
+### func \(\*Tabs\) [ActiveTerminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L392>)
 
 ```go
 func (t *Tabs) ActiveTerminal() *vt.Terminal
@@ -2797,7 +2806,7 @@ func (t *Tabs) ActiveTerminal() *vt.Terminal
 ActiveTerminal возвращает активный движок \(nil \- вкладок нет\).
 
 <a name="Tabs.AttachAll"></a>
-### func \(\*Tabs\) [AttachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L90>)
+### func \(\*Tabs\) [AttachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L137>)
 
 ```go
 func (t *Tabs) AttachAll(items []PaneItem) error
@@ -2806,7 +2815,7 @@ func (t *Tabs) AttachAll(items []PaneItem) error
 AttachAll принимает листы \(обратный переход tiles\-\>tabs\): вкладки идут в порядке DFS, сеансы не пересоздаются.
 
 <a name="Tabs.AttachTab"></a>
-### func \(\*Tabs\) [AttachTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L471-L472>)
+### func \(\*Tabs\) [AttachTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L488-L489>)
 
 ```go
 func (t *Tabs) AttachTab(term *vt.Terminal, widget *Terminal, sess Session) (int, error)
@@ -2817,7 +2826,7 @@ AttachTab добавляет УЖЕ созданную вкладку \(движ
 Нужен приложению для первой вкладки: окно должно получить окончательный размер до старта процесса \(баг 0001\), поэтому первый виджет и сеанс создаются снаружи, а контейнер их принимает.
 
 <a name="Tabs.BarSize"></a>
-### func \(\*Tabs\) [BarSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L339>)
+### func \(\*Tabs\) [BarSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L355>)
 
 ```go
 func (t *Tabs) BarSize() fyne.Size
@@ -2828,7 +2837,7 @@ BarSize возвращает размер панели вкладок \(нуле
 Приложению нужен он при подгонке размера окна: видимая панель занимает место, и целевой размер окна = сетка \+ панель, иначе при появлении панели у активной вкладки пропадали бы строки.
 
 <a name="Tabs.CloseActive"></a>
-### func \(\*Tabs\) [CloseActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L703>)
+### func \(\*Tabs\) [CloseActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L773>)
 
 ```go
 func (t *Tabs) CloseActive() error
@@ -2839,7 +2848,7 @@ CloseActive закрывает активную вкладку без подтв
 Используется, когда согласие уже получено \(например, после диалога\).
 
 <a name="Tabs.CloseOthers"></a>
-### func \(\*Tabs\) [CloseOthers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L820>)
+### func \(\*Tabs\) [CloseOthers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L890>)
 
 ```go
 func (t *Tabs) CloseOthers(w *Terminal) error
@@ -2850,7 +2859,7 @@ CloseOthers закрывает все вкладки, кроме указанн�
 Подтверждение закрытия не спрашивается: пункт меню «Закрыть другие» \- явное согласие пользователя закрыть остальные вкладки.
 
 <a name="Tabs.CloseTab"></a>
-### func \(\*Tabs\) [CloseTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L857>)
+### func \(\*Tabs\) [CloseTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L927>)
 
 ```go
 func (t *Tabs) CloseTab(index int) error
@@ -2859,7 +2868,7 @@ func (t *Tabs) CloseTab(index int) error
 CloseTab закрывает вкладку index \(сеанс закрывается, вкладка удаляется\).
 
 <a name="Tabs.CloseWidget"></a>
-### func \(\*Tabs\) [CloseWidget](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L746>)
+### func \(\*Tabs\) [CloseWidget](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L816>)
 
 ```go
 func (t *Tabs) CloseWidget(w *Terminal) error
@@ -2870,7 +2879,7 @@ CloseWidget закрывает вкладку по её виджету.
 Нужно приложению: диалог подтверждения закрытия асинхронный, и по согласию пользователя вкладку закрывают уже из обработчика диалога.
 
 <a name="Tabs.Compact"></a>
-### func \(\*Tabs\) [Compact](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L950>)
+### func \(\*Tabs\) [Compact](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1021>)
 
 ```go
 func (t *Tabs) Compact() bool
@@ -2879,7 +2888,7 @@ func (t *Tabs) Compact() bool
 Compact сообщает, включён ли компактный режим панели.
 
 <a name="Tabs.Container"></a>
-### func \(\*Tabs\) [Container](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L325>)
+### func \(\*Tabs\) [Container](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L341>)
 
 ```go
 func (t *Tabs) Container() fyne.CanvasObject
@@ -2888,7 +2897,7 @@ func (t *Tabs) Container() fyne.CanvasObject
 Container возвращает объект Fyne для окна.
 
 <a name="Tabs.Count"></a>
-### func \(\*Tabs\) [Count](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L328>)
+### func \(\*Tabs\) [Count](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L344>)
 
 ```go
 func (t *Tabs) Count() int
@@ -2897,7 +2906,7 @@ func (t *Tabs) Count() int
 Count возвращает число вкладок.
 
 <a name="Tabs.DetachAll"></a>
-### func \(\*Tabs\) [DetachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L58>)
+### func \(\*Tabs\) [DetachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L56>)
 
 ```go
 func (t *Tabs) DetachAll() []PaneItem
@@ -2906,7 +2915,7 @@ func (t *Tabs) DetachAll() []PaneItem
 DetachAll изымает ВСЕ вкладки из панели, не закрывая сеансы \(переход tabs\-\>tiles, SPEC U4/L1\). Контейнер остаётся пустым, OnEmpty не вызывается: приложение само решает, что делать с листами.
 
 <a name="Tabs.IndexOf"></a>
-### func \(\*Tabs\) [IndexOf](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L776>)
+### func \(\*Tabs\) [IndexOf](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L846>)
 
 ```go
 func (t *Tabs) IndexOf(w *Terminal) int
@@ -2915,7 +2924,7 @@ func (t *Tabs) IndexOf(w *Terminal) int
 IndexOf возвращает индекс вкладки по виджету \(\-1 \- нет такой\).
 
 <a name="Tabs.LabelSize"></a>
-### func \(\*Tabs\) [LabelSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L975>)
+### func \(\*Tabs\) [LabelSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1046>)
 
 ```go
 func (t *Tabs) LabelSize() float32
@@ -2924,7 +2933,7 @@ func (t *Tabs) LabelSize() float32
 LabelSize возвращает действующий кегль подписи вкладок \(0 \- из темы\).
 
 <a name="Tabs.MoveTab"></a>
-### func \(\*Tabs\) [MoveTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L995>)
+### func \(\*Tabs\) [MoveTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1066>)
 
 ```go
 func (t *Tabs) MoveTab(from, to int) error
@@ -2935,7 +2944,7 @@ MoveTab перемещает вкладку from на место to \(SPEC U3 п
 Активная вкладка остаётся активной \(индекс следует за ней\), а заголовки и кнопки перестраиваются в новом порядке.
 
 <a name="Tabs.NewTab"></a>
-### func \(\*Tabs\) [NewTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L408>)
+### func \(\*Tabs\) [NewTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L424>)
 
 ```go
 func (t *Tabs) NewTab() (*Terminal, error)
@@ -2944,7 +2953,7 @@ func (t *Tabs) NewTab() (*Terminal, error)
 NewTab создаёт вкладку и делает её активной \(SPEC U3 п.3\).
 
 <a name="Tabs.Next"></a>
-### func \(\*Tabs\) [Next](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L678>)
+### func \(\*Tabs\) [Next](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L748>)
 
 ```go
 func (t *Tabs) Next()
@@ -2953,7 +2962,7 @@ func (t *Tabs) Next()
 Next переключает на следующую вкладку по кругу \(SPEC U3 п.5\).
 
 <a name="Tabs.Position"></a>
-### func \(\*Tabs\) [Position](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L985>)
+### func \(\*Tabs\) [Position](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1056>)
 
 ```go
 func (t *Tabs) Position() TabBarPosition
@@ -2962,7 +2971,7 @@ func (t *Tabs) Position() TabBarPosition
 Position возвращает положение панели вкладок.
 
 <a name="Tabs.Prev"></a>
-### func \(\*Tabs\) [Prev](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L682>)
+### func \(\*Tabs\) [Prev](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L752>)
 
 ```go
 func (t *Tabs) Prev()
@@ -2971,7 +2980,7 @@ func (t *Tabs) Prev()
 Prev переключает на предыдущую вкладку. На первой вкладке остаётся на месте: переключение НЕ по кругу.
 
 <a name="Tabs.RefreshBar"></a>
-### func \(\*Tabs\) [RefreshBar](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1518>)
+### func \(\*Tabs\) [RefreshBar](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1589>)
 
 ```go
 func (t *Tabs) RefreshBar()
@@ -2980,7 +2989,7 @@ func (t *Tabs) RefreshBar()
 RefreshBar пересобирает панель вкладок \(например, после смены темы\): цвета плашек берутся из темы терминала.
 
 <a name="Tabs.RefreshTitles"></a>
-### func \(\*Tabs\) [RefreshTitles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1248>)
+### func \(\*Tabs\) [RefreshTitles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1319>)
 
 ```go
 func (t *Tabs) RefreshTitles() bool
@@ -2991,7 +3000,7 @@ RefreshTitles обновляет заголовки вкладок по foregrou
 Вызывается приложением по таймеру \(раз в секунду\): cd и запуск/выход программы меняют имя процесса и рабочий каталог, а хуков на это в pty нет. Читаются два файла /proc \(или платформенный эквивалент\) на вкладку, поэтому чаще не нужно.
 
 <a name="Tabs.Rename"></a>
-### func \(\*Tabs\) [Rename](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L792>)
+### func \(\*Tabs\) [Rename](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L862>)
 
 ```go
 func (t *Tabs) Rename(w *Terminal, title string) error
@@ -3002,7 +3011,7 @@ Rename задаёт заголовок вкладки вручную \(SPEC U1 �
 Заголовок, заданный пользователем, важнее OSC 0/2: программа больше не перебивает его \(иначе переименование «отскакивало» бы на каждом обновлении заголовка оболочкой\). Пустой заголовок \- ошибка.
 
 <a name="Tabs.RequestCloseActive"></a>
-### func \(\*Tabs\) [RequestCloseActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L712>)
+### func \(\*Tabs\) [RequestCloseActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L782>)
 
 ```go
 func (t *Tabs) RequestCloseActive() error
@@ -3011,7 +3020,7 @@ func (t *Tabs) RequestCloseActive() error
 RequestCloseActive закрывает активную вкладку, спрашивая приложение о подтверждении \(SPEC U3 п.4\).
 
 <a name="Tabs.RequestCloseTab"></a>
-### func \(\*Tabs\) [RequestCloseTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L725>)
+### func \(\*Tabs\) [RequestCloseTab](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L795>)
 
 ```go
 func (t *Tabs) RequestCloseTab(index int) error
@@ -3021,8 +3030,19 @@ RequestCloseTab закрывает вкладку index, но только ес�
 
 Если сеанс ещё работает и приложение вернуло false, вкладка остаётся открытой: диалог подтверждения покажет приложение, а по согласию закроет вкладку через CloseWidget/CloseTab.
 
+<a name="Tabs.Running"></a>
+### func \(\*Tabs\) [Running](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L613>)
+
+```go
+func (t *Tabs) Running() int
+```
+
+Running сообщает, сколько вкладок ещё выполняет процесс \(SPEC U3 п.8, баг 0021\).
+
+Завершённые сеансы не считаются \(tab.alive\): вкладка с вышедшей программой закрывается без подтверждения \(SPEC U3 п.4\). Нужно приложению: закрытие ОКНА спрашивает, если есть что терять.
+
 <a name="Tabs.Select"></a>
-### func \(\*Tabs\) [Select](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L635>)
+### func \(\*Tabs\) [Select](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L700>)
 
 ```go
 func (t *Tabs) Select(index int)
@@ -3031,7 +3051,7 @@ func (t *Tabs) Select(index int)
 Select делает вкладку активной \(0 \<= i \< Count\).
 
 <a name="Tabs.SetCompact"></a>
-### func \(\*Tabs\) [SetCompact](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L938>)
+### func \(\*Tabs\) [SetCompact](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1009>)
 
 ```go
 func (t *Tabs) SetCompact(on bool)
@@ -3040,7 +3060,7 @@ func (t *Tabs) SetCompact(on bool)
 SetCompact включает или выключает компактный режим панели \(SPEC U3 п.2\).
 
 <a name="Tabs.SetConfirmClose"></a>
-### func \(\*Tabs\) [SetConfirmClose](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L850>)
+### func \(\*Tabs\) [SetConfirmClose](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L920>)
 
 ```go
 func (t *Tabs) SetConfirmClose(fn func(*Terminal) bool)
@@ -3049,7 +3069,7 @@ func (t *Tabs) SetConfirmClose(fn func(*Terminal) bool)
 SetConfirmClose задаёт обработчик подтверждения закрытия вкладки \(nil \- закрывать без вопросов\); применяется на ходу из окна настроек.
 
 <a name="Tabs.SetLabelSize"></a>
-### func \(\*Tabs\) [SetLabelSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L961>)
+### func \(\*Tabs\) [SetLabelSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1032>)
 
 ```go
 func (t *Tabs) SetLabelSize(size float32)
@@ -3060,7 +3080,7 @@ SetLabelSize задаёт кегль подписи на кнопке вклад
 Приложение передаёт шрифт терминала \(pt \-\> px\), чтобы надпись на вкладке была примерно равна тексту терминала \(баг 0122\). 0 \- из темы приложения. Панель пересобирается сразу: размер подписи входит в высоту панели.
 
 <a name="Tabs.SetMinTabs"></a>
-### func \(\*Tabs\) [SetMinTabs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L906>)
+### func \(\*Tabs\) [SetMinTabs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L977>)
 
 ```go
 func (t *Tabs) SetMinTabs(n int)
@@ -3069,7 +3089,7 @@ func (t *Tabs) SetMinTabs(n int)
 SetMinTabs задаёт порог показа панели вкладок.
 
 <a name="Tabs.SetPosition"></a>
-### func \(\*Tabs\) [SetPosition](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L920>)
+### func \(\*Tabs\) [SetPosition](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L991>)
 
 ```go
 func (t *Tabs) SetPosition(pos TabBarPosition)
@@ -3078,7 +3098,7 @@ func (t *Tabs) SetPosition(pos TabBarPosition)
 SetPosition меняет положение панели вкладок \(сверху/снизу, SPEC U3 п.2\).
 
 <a name="Tabs.SetTheme"></a>
-### func \(\*Tabs\) [SetTheme](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1504>)
+### func \(\*Tabs\) [SetTheme](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1575>)
 
 ```go
 func (t *Tabs) SetTheme(th vt.Theme)
@@ -3089,7 +3109,7 @@ SetTheme задаёт тему оформления панели вкладок 
 Вызывается приложением при смене темы \(окно настроек\): панель не должна ждать перезапуска. Цвета плашек/заголовков берутся из этой темы.
 
 <a name="Tabs.SetTitleMode"></a>
-### func \(\*Tabs\) [SetTitleMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1188>)
+### func \(\*Tabs\) [SetTitleMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1259>)
 
 ```go
 func (t *Tabs) SetTitleMode(m tabtitle.Mode)
@@ -3100,7 +3120,7 @@ SetTitleMode задаёт режим подписи вкладок \(SPEC U3 п.
 Вызывается приложением при старте и по «Применить» окна настроек: без пересчёта новые правила подействовали бы только на следующие OSC\-заголовки, и панель оставалась бы с прежними подписями.
 
 <a name="Tabs.SetTitleNumber"></a>
-### func \(\*Tabs\) [SetTitleNumber](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1205>)
+### func \(\*Tabs\) [SetTitleNumber](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L1276>)
 
 ```go
 func (t *Tabs) SetTitleNumber(on bool)
@@ -3109,7 +3129,7 @@ func (t *Tabs) SetTitleNumber(on bool)
 SetTitleNumber включает/выключает префикс номера вкладки в подписи \(«2 · htop», ключ tabs.title\-number\).
 
 <a name="Tabs.Shutdown"></a>
-### func \(\*Tabs\) [Shutdown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L571>)
+### func \(\*Tabs\) [Shutdown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L586>)
 
 ```go
 func (t *Tabs) Shutdown()
@@ -3118,7 +3138,7 @@ func (t *Tabs) Shutdown()
 Shutdown закрывает контейнер вместе с окном: watcher\-ы сеансов больше не должны планировать CloseTab/updateBar в Fyne \(после завершения GLFW это даёт панику NotInitialized, баг 0179\). Сеансы закрываются, чтобы их Wait вернулся; повторный вызов безопасен.
 
 <a name="Tabs.Titles"></a>
-### func \(\*Tabs\) [Titles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L397>)
+### func \(\*Tabs\) [Titles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L413>)
 
 ```go
 func (t *Tabs) Titles() []string
@@ -3127,7 +3147,7 @@ func (t *Tabs) Titles() []string
 Titles возвращает заголовки вкладок \(копия среза\).
 
 <a name="Tabs.Widgets"></a>
-### func \(\*Tabs\) [Widgets](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L386>)
+### func \(\*Tabs\) [Widgets](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tabs.go#L402>)
 
 ```go
 func (t *Tabs) Widgets() []*Terminal
@@ -3217,7 +3237,7 @@ type TabsConfig struct {
 ```
 
 <a name="Terminal"></a>
-## type [Terminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L34-L243>)
+## type [Terminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L34-L260>)
 
 Terminal \- виджет терминала Fyne.
 
@@ -3231,7 +3251,7 @@ type Terminal struct {
 ```
 
 <a name="NewTerminal"></a>
-### func [NewTerminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L250>)
+### func [NewTerminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L267>)
 
 ```go
 func NewTerminal(cfg Config) (*Terminal, error)
@@ -3262,7 +3282,7 @@ func (t *Terminal) Actions() *Registry
 Actions возвращает реестр действий терминала: в нём встроенные действия \(с обработчиками этого виджета\) и добавленные приложением \(вкладки, настройки\). Меню и окно настроек работают с ним \(SPEC U1\-U2\).
 
 <a name="Terminal.CellSize"></a>
-### func \(\*Terminal\) [CellSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L561>)
+### func \(\*Terminal\) [CellSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L646>)
 
 ```go
 func (t *Terminal) CellSize() (w, h float64)
@@ -3271,7 +3291,7 @@ func (t *Terminal) CellSize() (w, h float64)
 CellSize возвращает размер клетки в пикселях.
 
 <a name="Terminal.Clear"></a>
-### func \(\*Terminal\) [Clear](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1430>)
+### func \(\*Terminal\) [Clear](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1515>)
 
 ```go
 func (t *Terminal) Clear()
@@ -3289,7 +3309,7 @@ func (t *Terminal) ClearFind()
 ClearFind снимает выделение, поставленное поиском.
 
 <a name="Terminal.ClearSelection"></a>
-### func \(\*Terminal\) [ClearSelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1422>)
+### func \(\*Terminal\) [ClearSelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1507>)
 
 ```go
 func (t *Terminal) ClearSelection()
@@ -3298,7 +3318,7 @@ func (t *Terminal) ClearSelection()
 ClearSelection снимает выделение.
 
 <a name="Terminal.Config"></a>
-### func \(\*Terminal\) [Config](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L543>)
+### func \(\*Terminal\) [Config](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L628>)
 
 ```go
 func (t *Terminal) Config() Config
@@ -3307,7 +3327,7 @@ func (t *Terminal) Config() Config
 Config возвращает действующую конфигурацию виджета.
 
 <a name="Terminal.CopySelection"></a>
-### func \(\*Terminal\) [CopySelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1219>)
+### func \(\*Terminal\) [CopySelection](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1304>)
 
 ```go
 func (t *Terminal) CopySelection() bool
@@ -3325,7 +3345,7 @@ func (t *Terminal) CreateRenderer() fyne.WidgetRenderer
 CreateRenderer реализует fyne.Widget.
 
 <a name="Terminal.CursorBlinkEnabled"></a>
-### func \(\*Terminal\) [CursorBlinkEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1676>)
+### func \(\*Terminal\) [CursorBlinkEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1761>)
 
 ```go
 func (t *Terminal) CursorBlinkEnabled() bool
@@ -3334,7 +3354,7 @@ func (t *Terminal) CursorBlinkEnabled() bool
 CursorBlinkEnabled сообщает, включено ли мигание курсора.
 
 <a name="Terminal.CursorStyleSetting"></a>
-### func \(\*Terminal\) [CursorStyleSetting](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1669>)
+### func \(\*Terminal\) [CursorStyleSetting](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1754>)
 
 ```go
 func (t *Terminal) CursorStyleSetting() CursorStyle
@@ -3361,7 +3381,7 @@ func (t *Terminal) Dragged(ev *fyne.DragEvent)
 Dragged реализует fyne.Draggable: перетаскивание бегунка полосы, прокрутка истории пальцем \(TouchScroll\) или выделение мышью с автопрокруткой.
 
 <a name="Terminal.ExactSize"></a>
-### func \(\*Terminal\) [ExactSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L547>)
+### func \(\*Terminal\) [ExactSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L632>)
 
 ```go
 func (t *Terminal) ExactSize(cols, rows int) fyne.Size
@@ -3377,6 +3397,15 @@ func (t *Terminal) ExitTouchSelection()
 ```
 
 ExitTouchSelection выходит из режима выделения \(для приложения: Esc, смена листа, закрытие overlay\).
+
+<a name="Terminal.Exited"></a>
+### func \(\*Terminal\) [Exited](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L528>)
+
+```go
+func (t *Terminal) Exited() bool
+```
+
+Exited сообщает, что процесс сеанса листа завершился.
 
 <a name="Terminal.FindNext"></a>
 ### func \(\*Terminal\) [FindNext](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/find.go#L12>)
@@ -3408,7 +3437,7 @@ func (t *Terminal) FocusLost()
 FocusLost реализует fyne.Focusable.
 
 <a name="Terminal.GridSize"></a>
-### func \(\*Terminal\) [GridSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L564>)
+### func \(\*Terminal\) [GridSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L649>)
 
 ```go
 func (t *Terminal) GridSize() (cols, rows int)
@@ -3417,7 +3446,7 @@ func (t *Terminal) GridSize() (cols, rows int)
 GridSize возвращает текущий размер сетки в знаках.
 
 <a name="Terminal.HasWallpaper"></a>
-### func \(\*Terminal\) [HasWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L975>)
+### func \(\*Terminal\) [HasWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1060>)
 
 ```go
 func (t *Terminal) HasWallpaper() bool
@@ -3464,7 +3493,7 @@ func (t *Terminal) LastOSCTitle() string
 LastOSCTitle возвращает последний заголовок, присланный программой \(OSC 0/2\); "" \- программа его не задавала.
 
 <a name="Terminal.LinkAt"></a>
-### func \(\*Terminal\) [LinkAt](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1900>)
+### func \(\*Terminal\) [LinkAt](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1985>)
 
 ```go
 func (t *Terminal) LinkAt(x, y int) string
@@ -3475,7 +3504,7 @@ LinkAt возвращает гиперссылку \(OSC 8\) клетки \(x, y
 История сохраняет только клетки \(без ссылок\), поэтому для строк прокрученной истории возвращается пустая строка.
 
 <a name="Terminal.MinSize"></a>
-### func \(\*Terminal\) [MinSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1795>)
+### func \(\*Terminal\) [MinSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1880>)
 
 ```go
 func (t *Terminal) MinSize() fyne.Size
@@ -3564,6 +3593,15 @@ func (t *Terminal) OpacityReset() bool
 
 OpacityReset возвращает прозрачность, с которой терминал запущен \(значение из флагов или файла состояния окна\).
 
+<a name="Terminal.PaneID"></a>
+### func \(\*Terminal\) [PaneID](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L542>)
+
+```go
+func (t *Terminal) PaneID() PaneID
+```
+
+PaneID возвращает идентификатор листа в контейнере плиток \(SPEC U4/L1\). Пустая строка \- лист ещё не был плиткой.
+
 <a name="Terminal.PaneNumber"></a>
 ### func \(\*Terminal\) [PaneNumber](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/panenumber.go#L105>)
 
@@ -3574,7 +3612,7 @@ func (t *Terminal) PaneNumber() int
 PaneNumber возвращает порядковый номер плитки \(0 \- не рисуется\).
 
 <a name="Terminal.Paste"></a>
-### func \(\*Terminal\) [Paste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1232>)
+### func \(\*Terminal\) [Paste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1317>)
 
 ```go
 func (t *Terminal) Paste() bool
@@ -3583,7 +3621,7 @@ func (t *Terminal) Paste() bool
 Paste вставляет содержимое CLIPBOARD в программу. Если программа включила bracketed paste \(режим 2004\), текст оборачивается в ESC\[200\~ .. ESC\[201\~, чтобы редакторы не воспринимали его как команды.
 
 <a name="Terminal.PasteConfirmed"></a>
-### func \(\*Terminal\) [PasteConfirmed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1342>)
+### func \(\*Terminal\) [PasteConfirmed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1427>)
 
 ```go
 func (t *Terminal) PasteConfirmed(text string) bool
@@ -3592,7 +3630,7 @@ func (t *Terminal) PasteConfirmed(text string) bool
 PasteConfirmed вставляет текст после подтверждения пользователем \(SPEC U8\): проверка безопасности уже пройдена, диалог не повторяется.
 
 <a name="Terminal.PrewarmWallpaper"></a>
-### func \(\*Terminal\) [PrewarmWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L873>)
+### func \(\*Terminal\) [PrewarmWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L958>)
 
 ```go
 func (t *Terminal) PrewarmWallpaper()
@@ -3605,7 +3643,7 @@ PrewarmWallpaper заранее готовит подложку \(масштаб
 Работа идёт в горутине; кадр может посчитать то же самое параллельно \(результат одинаковый\), оба пишут кэш под wallMu. Прогрев ничего не рисует и на видимый кадр не влияет.
 
 <a name="Terminal.ProcInfo"></a>
-### func \(\*Terminal\) [ProcInfo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L528>)
+### func \(\*Terminal\) [ProcInfo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L613>)
 
 ```go
 func (t *Terminal) ProcInfo() (proc.Info, error)
@@ -3616,7 +3654,7 @@ ProcInfo возвращает сведения о foreground\-процессе �
 Если сеанс не умеет этого \(PipeSession, платформа без слоя\) \- proc.ErrUnsupportedPlatform.
 
 <a name="Terminal.Resize"></a>
-### func \(\*Terminal\) [Resize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1781>)
+### func \(\*Terminal\) [Resize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1866>)
 
 ```go
 func (t *Terminal) Resize(size fyne.Size)
@@ -3625,7 +3663,7 @@ func (t *Terminal) Resize(size fyne.Size)
 Resize реализует fyne.CanvasObject: сериализуется с перерисовкой, потому что Fyne кэширует рендерер при изменении размера.
 
 <a name="Terminal.ScrollBy"></a>
-### func \(\*Terminal\) [ScrollBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1438>)
+### func \(\*Terminal\) [ScrollBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1523>)
 
 ```go
 func (t *Terminal) ScrollBy(lines int)
@@ -3634,7 +3672,7 @@ func (t *Terminal) ScrollBy(lines int)
 ScrollBy прокручивает историю на lines строк \(положительное \- вверх\).
 
 <a name="Terminal.ScrollOffset"></a>
-### func \(\*Terminal\) [ScrollOffset](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1455>)
+### func \(\*Terminal\) [ScrollOffset](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1540>)
 
 ```go
 func (t *Terminal) ScrollOffset() int
@@ -3643,7 +3681,7 @@ func (t *Terminal) ScrollOffset() int
 ScrollOffset возвращает текущее смещение прокрутки в строках.
 
 <a name="Terminal.ScrollTo"></a>
-### func \(\*Terminal\) [ScrollTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1447>)
+### func \(\*Terminal\) [ScrollTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1532>)
 
 ```go
 func (t *Terminal) ScrollTo(off int)
@@ -3674,7 +3712,7 @@ Scrolled реализует fyne.Scrollable.
 Дельта колеса приходит в «пиксельных» единицах Fyne \(щелчок = WheelNotch\), а не в строках, поэтому она переводится в строки функцией WheelLines: один щелчок \- WheelScrollLines строк, как в VTE. До бага 0215 дельта трактовалась как строки и ещё умножалась на 3 \- одно деление колеса улетало на 75 строк истории.
 
 <a name="Terminal.SelectAll"></a>
-### func \(\*Terminal\) [SelectAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1413>)
+### func \(\*Terminal\) [SelectAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1498>)
 
 ```go
 func (t *Terminal) SelectAll()
@@ -3683,7 +3721,7 @@ func (t *Terminal) SelectAll()
 SelectAll выделяет весь экран и историю.
 
 <a name="Terminal.SelectionText"></a>
-### func \(\*Terminal\) [SelectionText](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1362>)
+### func \(\*Terminal\) [SelectionText](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1447>)
 
 ```go
 func (t *Terminal) SelectionText() string
@@ -3703,7 +3741,7 @@ SendKey отправляет НАЗВАННУЮ клавишу с модифик
 Нужен экранной клавиатуре: она не знает режимов программы, а mc ждёт SS3 \(\\x1bOA\) после \\x1b\[?1h — жёсткие CSI\-последовательности он игнорирует \(баг 0145\).
 
 <a name="Terminal.Session"></a>
-### func \(\*Terminal\) [Session](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L459>)
+### func \(\*Terminal\) [Session](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L476>)
 
 ```go
 func (t *Terminal) Session() Session
@@ -3712,7 +3750,7 @@ func (t *Terminal) Session() Session
 Session возвращает текущий сеанс \(может быть nil\).
 
 <a name="Terminal.SetAllowOSC52"></a>
-### func \(\*Terminal\) [SetAllowOSC52](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1271>)
+### func \(\*Terminal\) [SetAllowOSC52](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1356>)
 
 ```go
 func (t *Terminal) SetAllowOSC52(on bool)
@@ -3723,7 +3761,7 @@ SetAllowOSC52 разрешает или запрещает запись в бу�
 Deprecated: используйте SetOSC52Policy.
 
 <a name="Terminal.SetAlternateScroll"></a>
-### func \(\*Terminal\) [SetAlternateScroll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L826>)
+### func \(\*Terminal\) [SetAlternateScroll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L911>)
 
 ```go
 func (t *Terminal) SetAlternateScroll(on bool)
@@ -3732,7 +3770,7 @@ func (t *Terminal) SetAlternateScroll(on bool)
 SetAlternateScroll включает/выключает alternate scroll: колесо в alternate screen без отчёта мыши отправляет стрелки ↑/↓ \(SPEC I7\).
 
 <a name="Terminal.SetBackspace"></a>
-### func \(\*Terminal\) [SetBackspace](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1247>)
+### func \(\*Terminal\) [SetBackspace](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1332>)
 
 ```go
 func (t *Terminal) SetBackspace(code byte)
@@ -3741,7 +3779,7 @@ func (t *Terminal) SetBackspace(code byte)
 SetBackspace задаёт код клавиши Backspace \(0x7f \- xterm, 0x08 \- VT100\); применяется на ходу \(SPEC U2 «Совместимость»\).
 
 <a name="Terminal.SetBellMode"></a>
-### func \(\*Terminal\) [SetBellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1239>)
+### func \(\*Terminal\) [SetBellMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1324>)
 
 ```go
 func (t *Terminal) SetBellMode(mode BellMode)
@@ -3750,7 +3788,7 @@ func (t *Terminal) SetBellMode(mode BellMode)
 SetBellMode задаёт поведение при BEL \(SPEC T13\); применяется на ходу из окна настроек.
 
 <a name="Terminal.SetBracketedPaste"></a>
-### func \(\*Terminal\) [SetBracketedPaste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1293>)
+### func \(\*Terminal\) [SetBracketedPaste](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1378>)
 
 ```go
 func (t *Terminal) SetBracketedPaste(on bool)
@@ -3759,7 +3797,7 @@ func (t *Terminal) SetBracketedPaste(on bool)
 SetBracketedPaste включает или выключает оборачивание вставки в ESC\[200\~..201\~ \(SPEC U2, «Совместимость»\): некоторые программы плохо переносят bracketed paste, и его можно отключить настройкой.
 
 <a name="Terminal.SetCopyOnSelect"></a>
-### func \(\*Terminal\) [SetCopyOnSelect](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L785>)
+### func \(\*Terminal\) [SetCopyOnSelect](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L870>)
 
 ```go
 func (t *Terminal) SetCopyOnSelect(on bool)
@@ -3768,7 +3806,7 @@ func (t *Terminal) SetCopyOnSelect(on bool)
 SetCopyOnSelect включает/выключает копирование выделения в X11 PRIMARY при отпускании мыши \(SPEC I5\).
 
 <a name="Terminal.SetCopyOnSelectTarget"></a>
-### func \(\*Terminal\) [SetCopyOnSelectTarget](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L793>)
+### func \(\*Terminal\) [SetCopyOnSelectTarget](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L878>)
 
 ```go
 func (t *Terminal) SetCopyOnSelectTarget(target string)
@@ -3777,7 +3815,7 @@ func (t *Terminal) SetCopyOnSelectTarget(target string)
 SetCopyOnSelectTarget задаёт режим copy\-on\-select: off|primary|clipboard| both \("" \- legacy CopyOnSelect\). Применяется на ходу из настроек.
 
 <a name="Terminal.SetCursorBlink"></a>
-### func \(\*Terminal\) [SetCursorBlink](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1648>)
+### func \(\*Terminal\) [SetCursorBlink](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1733>)
 
 ```go
 func (t *Terminal) SetCursorBlink(on bool)
@@ -3786,7 +3824,7 @@ func (t *Terminal) SetCursorBlink(on bool)
 SetCursorBlink включает или выключает мигание курсора \(SPEC W4\). При выключении курсор рисуется постоянно; перерисовка не нужна \- кадр с постоянным курсором рисуется при любом blinkOn.
 
 <a name="Terminal.SetCursorStyle"></a>
-### func \(\*Terminal\) [SetCursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1661>)
+### func \(\*Terminal\) [SetCursorStyle](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1746>)
 
 ```go
 func (t *Terminal) SetCursorStyle(style CursorStyle)
@@ -3795,7 +3833,7 @@ func (t *Terminal) SetCursorStyle(style CursorStyle)
 SetCursorStyle задаёт форму курсора \(auto/block/negative/underline/bar, SPEC W4\) и перерисовывает виджет.
 
 <a name="Terminal.SetDragToWheel"></a>
-### func \(\*Terminal\) [SetDragToWheel](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L818>)
+### func \(\*Terminal\) [SetDragToWheel](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L903>)
 
 ```go
 func (t *Terminal) SetDragToWheel(on bool)
@@ -3804,7 +3842,7 @@ func (t *Terminal) SetDragToWheel(on bool)
 SetDragToWheel включает/выключает преобразование вертикальной протяжки в колесо 64/65 при захваченной программой мыши \(SPEC I14\).
 
 <a name="Terminal.SetFocusOnPointer"></a>
-### func \(\*Terminal\) [SetFocusOnPointer](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L810>)
+### func \(\*Terminal\) [SetFocusOnPointer](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L895>)
 
 ```go
 func (t *Terminal) SetFocusOnPointer(on bool)
@@ -3813,7 +3851,7 @@ func (t *Terminal) SetFocusOnPointer(on bool)
 SetFocusOnPointer задаёт фокус плитки от действия указателя: нажатие ЛКМ и колесо делают её активной \(SPEC U4\). false \- фокус ставит только клик \(tmux/Terminator\). Применяется на ходу из настроек.
 
 <a name="Terminal.SetFont"></a>
-### func \(\*Terminal\) [SetFont](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L604>)
+### func \(\*Terminal\) [SetFont](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L689>)
 
 ```go
 func (t *Terminal) SetFont(cfg FontConfig) error
@@ -3824,7 +3862,7 @@ SetFont меняет шрифт терминала \(размер, семейс�
 При изменении размера шрифта показывается плашка с новым размером \(SPEC W10\).
 
 <a name="Terminal.SetFontSize"></a>
-### func \(\*Terminal\) [SetFontSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L581>)
+### func \(\*Terminal\) [SetFontSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L666>)
 
 ```go
 func (t *Terminal) SetFontSize(size float64, hint bool) error
@@ -3835,7 +3873,7 @@ SetFontSize устанавливает РАЗМЕР шрифта size пункт
 hint=false \- не показывать плашку: глобальный масштаб приложения меняет шрифт ВО ВСЕХ вкладках и плитках, поэтому плашку показывает только активный лист, а остальные получают размер молча.
 
 <a name="Terminal.SetMinGrid"></a>
-### func \(\*Terminal\) [SetMinGrid](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L758>)
+### func \(\*Terminal\) [SetMinGrid](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L843>)
 
 ```go
 func (t *Terminal) SetMinGrid(cols, rows int)
@@ -3846,7 +3884,7 @@ SetMinGrid задаёт минимальный размер виджета в з
 По умолчанию минимум равен сетке на момент создания виджета \- так окно не «прыгает» на минимальный размер до того, как ему задали настоящий \(баг 0001\). Приложение может разрешить уменьшать окно до 1x1, вызвав SetMinGrid\(1, 1\) после того, как окно получило размер.
 
 <a name="Terminal.SetMouseReporting"></a>
-### func \(\*Terminal\) [SetMouseReporting](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L801>)
+### func \(\*Terminal\) [SetMouseReporting](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L886>)
 
 ```go
 func (t *Terminal) SetMouseReporting(on bool)
@@ -3855,7 +3893,7 @@ func (t *Terminal) SetMouseReporting(on bool)
 SetMouseReporting разрешает/запрещает программам включать отчёт мыши \(SPEC I7\).
 
 <a name="Terminal.SetOSC52Policy"></a>
-### func \(\*Terminal\) [SetOSC52Policy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1255>)
+### func \(\*Terminal\) [SetOSC52Policy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1340>)
 
 ```go
 func (t *Terminal) SetOSC52Policy(policy string)
@@ -3864,7 +3902,7 @@ func (t *Terminal) SetOSC52Policy(policy string)
 SetOSC52Policy задаёт политику OSC 52 \(deny|ask|allow, SPEC S3\); применяется на ходу. Пустое/неизвестное значение \- deny.
 
 <a name="Terminal.SetOnBell"></a>
-### func \(\*Terminal\) [SetOnBell](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L503>)
+### func \(\*Terminal\) [SetOnBell](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L588>)
 
 ```go
 func (t *Terminal) SetOnBell(fn func())
@@ -3875,7 +3913,7 @@ SetOnBell задаёт уведомление «программа подала 
 Вызывается до обработки звонка \(rate limit не влияет\): индикатор на вкладке должен появиться и при подавленном сигнале. nil \- отключить.
 
 <a name="Terminal.SetOnFocus"></a>
-### func \(\*Terminal\) [SetOnFocus](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L515>)
+### func \(\*Terminal\) [SetOnFocus](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L600>)
 
 ```go
 func (t *Terminal) SetOnFocus(fn func())
@@ -3886,7 +3924,7 @@ SetOnFocus задаёт уведомление «плитка получила �
 Нужно контейнеру плиток: клик по плитке или переход фокуса делает её активной. Вызывается из главной горутины Fyne; nil \- отключить.
 
 <a name="Terminal.SetOnOutput"></a>
-### func \(\*Terminal\) [SetOnOutput](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L491>)
+### func \(\*Terminal\) [SetOnOutput](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L576>)
 
 ```go
 func (t *Terminal) SetOnOutput(fn func())
@@ -3896,14 +3934,34 @@ SetOnOutput задаёт уведомление «пришёл вывод про
 
 Нужно контейнеру вкладок: активность неактивной вкладки показывается на её кнопке. Вызывается из горутины чтения pty, поэтому обработчик обязан быть дешёвым и потокобезопасным. nil \- отключить.
 
+<a name="Terminal.SetOnSessionExit"></a>
+### func \(\*Terminal\) [SetOnSessionExit](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L518>)
+
+```go
+func (t *Terminal) SetOnSessionExit(fn func(*Terminal))
+```
+
+SetOnSessionExit задаёт обработчик завершения сеанса листа.
+
+Вызывается контейнером при подключении листа; nil \- отписка при переносе в другой контейнер \(баг 0023\). Если процесс уже завершился, пока лист был без владельца, обработчик вызывается сразу.
+
 <a name="Terminal.SetOpacity"></a>
-### func \(\*Terminal\) [SetOpacity](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L843>)
+### func \(\*Terminal\) [SetOpacity](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L928>)
 
 ```go
 func (t *Terminal) SetOpacity(v float64)
 ```
 
 SetOpacity задаёт псевдопрозрачность фона \(1.0 \- непрозрачный, 0 \- полностью прозрачный\).
+
+<a name="Terminal.SetPaneID"></a>
+### func \(\*Terminal\) [SetPaneID](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L550>)
+
+```go
+func (t *Terminal) SetPaneID(id PaneID)
+```
+
+SetPaneID запоминает идентификатор листа в контейнере плиток. Пустая строка \- лист больше не плитка \(перенос в вкладки\).
 
 <a name="Terminal.SetPaneNumber"></a>
 ### func \(\*Terminal\) [SetPaneNumber](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/panenumber.go#L52>)
@@ -3915,7 +3973,7 @@ func (t *Terminal) SetPaneNumber(n int)
 SetPaneNumber задаёт порядковый номер плитки \(0 \- не рисовать\).
 
 <a name="Terminal.SetPixelScale"></a>
-### func \(\*Terminal\) [SetPixelScale](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L750>)
+### func \(\*Terminal\) [SetPixelScale](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L835>)
 
 ```go
 func (t *Terminal) SetPixelScale(scale float64)
@@ -3935,7 +3993,7 @@ func (t *Terminal) SetResizeHintSuppressed(on bool)
 SetResizeHintSuppressed включает/выключает плашку размера. Контейнеры плиток вызывают его на время ПРОГРАММНЫХ перестроек раскладки \(перенос, перестановка, смена раскладки\): размер плитки тогда меняется не по желанию пользователя, и плашка не нужна \(баг 2026.11.20\).
 
 <a name="Terminal.SetResizeIndicator"></a>
-### func \(\*Terminal\) [SetResizeIndicator](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L834>)
+### func \(\*Terminal\) [SetResizeIndicator](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L919>)
 
 ```go
 func (t *Terminal) SetResizeIndicator(on bool)
@@ -3962,20 +4020,16 @@ func (t *Terminal) SetScrollbar(mode ScrollbarMode)
 SetScrollbar включает режим полосы прокрутки \(SPEC W12\); применяется на ходу из окна настроек.
 
 <a name="Terminal.SetSession"></a>
-### func \(\*Terminal\) [SetSession](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L471>)
+### func \(\*Terminal\) [SetSession](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L556>)
 
 ```go
 func (t *Terminal) SetSession(sess Session)
 ```
 
-SetSession подключает сеанс к уже созданному виджету.
 
-Нужен, когда процесс запускается ПОСЛЕ того, как окно получило окончательный размер: иначе первая раскладка Fyne \(минимальный размер 80x24\) успевает сжать pty до старта программы, а SIGWINCH после настоящего ресайза теряется \- и полноэкранные приложения \(mc, vim\) рисуют в старом размере \(баг 0001\).
-
-Размер pty выставляется по текущей сетке виджета. Повторный вызов заменяет сеанс \(старый не закрывается\).
 
 <a name="Terminal.SetTheme"></a>
-### func \(\*Terminal\) [SetTheme](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L567>)
+### func \(\*Terminal\) [SetTheme](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L652>)
 
 ```go
 func (t *Terminal) SetTheme(th vt.Theme)
@@ -3984,7 +4038,7 @@ func (t *Terminal) SetTheme(th vt.Theme)
 SetTheme применяет новую цветовую тему.
 
 <a name="Terminal.SetWallpaper"></a>
-### func \(\*Terminal\) [SetWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L855>)
+### func \(\*Terminal\) [SetWallpaper](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L940>)
 
 ```go
 func (t *Terminal) SetWallpaper(img image.Image, blur int)
@@ -3995,7 +4049,7 @@ SetWallpaper задаёт подложку псевдопрозрачности 
 Картинка масштабируется «заполнить окно» \(WallpaperFill\): так ведёт себя произвольный файл, не связанный с фоном рабочего стола.
 
 <a name="Terminal.SetWallpaperDarken"></a>
-### func \(\*Terminal\) [SetWallpaperDarken](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L907>)
+### func \(\*Terminal\) [SetWallpaperDarken](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L992>)
 
 ```go
 func (t *Terminal) SetWallpaperDarken(v float64)
@@ -4006,7 +4060,7 @@ SetWallpaperDarken задаёт затемнение подложки \(0..1\) �
 Кэш подготовленного фона сбрасывается: иначе затемнение применялось бы только после перезапуска \(баг 0146\).
 
 <a name="Terminal.SetWallpaperMode"></a>
-### func \(\*Terminal\) [SetWallpaperMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L943-L944>)
+### func \(\*Terminal\) [SetWallpaperMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1028-L1029>)
 
 ```go
 func (t *Terminal) SetWallpaperMode(img image.Image, mode WallpaperMode, style DesktopStyle, blur int)
@@ -4041,7 +4095,7 @@ Fyne НЕ фокусирует Focusable\-виджет по клику авто�
 Двойной клик распознаётся ЗДЕСЬ, а не через fyne.DoubleTappable: драйвер Fyne, увидев DoubleTappable, откладывает одиночный клик до истечения окна двойного клика, и выбор плитки кликом запаздывал на 300\-500 мс \(замечание пользователя 2026.11.20\). Так фокус ставится сразу, а выделение слова/строки \- по второму/третьему клику \(баг 0146\).
 
 <a name="Terminal.Terminal"></a>
-### func \(\*Terminal\) [Terminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L456>)
+### func \(\*Terminal\) [Terminal](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L473>)
 
 ```go
 func (t *Terminal) Terminal() *vt.Terminal
@@ -4078,8 +4132,23 @@ TypedShortcut реализует fyne.Shortcutable: сочетания клав�
 
 Терминал забирает себе только «свои» сочетания; остальные, которые Fyne считает стандартными \(Ctrl\+C и т.п.\), передаются программе как управляющие символы \- иначе нельзя было бы прервать процесс по Ctrl\+C.
 
+<a name="Terminal.WatchSession"></a>
+### func \(\*Terminal\) [WatchSession](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L499>)
+
+```go
+func (t *Terminal) WatchSession()
+```
+
+SetSession подключает сеанс к уже созданному виджету.
+
+Нужен, когда процесс запускается ПОСЛЕ того, как окно получило окончательный размер: иначе первая раскладка Fyne \(минимальный размер 80x24\) успевает сжать pty до старта программы, а SIGWINCH после настоящего ресайза теряется \- и полноэкранные приложения \(mc, vim\) рисуют в старом размере \(баг 0001\).
+
+Размер pty выставляется по текущей сетке виджета. Повторный вызов заменяет сеанс \(старый не закрывается\). WatchSession запускает единственный сторож сеанса листа \(SPEC U3 п.9, баг 0023\).
+
+Сторож ждёт завершения процесса и уведомляет ТЕКУЩЕГО подписчика \(SetOnSessionExit\) из своей горутины: обработчик обязан быть дешёвым и потокобезопасным, а изменения Fyne делать через fyne.Do. Повторный вызов безопасен \- сторож один на лист.
+
 <a name="Terminal.Write"></a>
-### func \(\*Terminal\) [Write](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1207>)
+### func \(\*Terminal\) [Write](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1292>)
 
 ```go
 func (t *Terminal) Write(p []byte) (int, error)
@@ -4088,7 +4157,7 @@ func (t *Terminal) Write(p []byte) (int, error)
 Write отправляет данные в программу \(как если бы их ввёл пользователь\).
 
 <a name="Terminal.WriteString"></a>
-### func \(\*Terminal\) [WriteString](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1216>)
+### func \(\*Terminal\) [WriteString](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/widget.go#L1301>)
 
 ```go
 func (t *Terminal) WriteString(s string) (int, error)
@@ -4126,7 +4195,7 @@ ZoomReset возвращает размер шрифта из конфигура
 Базовый размер запоминается при создании виджета и при явном вызове SetFont, поэтому серия ZoomIn/ZoomOut всегда сбрасывается к исходному.
 
 <a name="Tiles"></a>
-## type [Tiles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L118-L156>)
+## type [Tiles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L118-L166>)
 
 Tiles \- контейнер плиток терминала.
 
@@ -4139,7 +4208,7 @@ type Tiles struct {
 ```
 
 <a name="NewTiles"></a>
-### func [NewTiles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L159>)
+### func [NewTiles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L169>)
 
 ```go
 func NewTiles(cfg TilesConfig) (*Tiles, error)
@@ -4148,7 +4217,7 @@ func NewTiles(cfg TilesConfig) (*Tiles, error)
 NewTiles создаёт пустой контейнер плиток.
 
 <a name="Tiles.Active"></a>
-### func \(\*Tiles\) [Active](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L310>)
+### func \(\*Tiles\) [Active](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L320>)
 
 ```go
 func (t *Tiles) Active() *Terminal
@@ -4157,7 +4226,7 @@ func (t *Tiles) Active() *Terminal
 Active возвращает активную плитку \(nil \- плиток нет\).
 
 <a name="Tiles.ActiveID"></a>
-### func \(\*Tiles\) [ActiveID](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L317>)
+### func \(\*Tiles\) [ActiveID](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L327>)
 
 ```go
 func (t *Tiles) ActiveID() PaneID
@@ -4166,7 +4235,7 @@ func (t *Tiles) ActiveID() PaneID
 ActiveID возвращает идентификатор активной плитки \("" \- нет\).
 
 <a name="Tiles.AddPane"></a>
-### func \(\*Tiles\) [AddPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L630>)
+### func \(\*Tiles\) [AddPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L641>)
 
 ```go
 func (t *Tiles) AddPane(_ string) (*Terminal, error)
@@ -4177,7 +4246,7 @@ AddPane создаёт новую плитку В КОНЦЕ и НЕ перес�
 Ориентация сплита выбирается так, чтобы клетки оставались «альбомными» \(doc/tiles.txt: ширина терминала важнее высоты\): широкая последняя плитка делится по вертикали \(снизу\), вытянутая \- по горизонтали \(справа\). Каталог раскладок \(1|4, 1\+4, 2x2 …\) \- это Ctrl\+Shift\+L \(layout\-cycle\), а не добавление: он переставляет все плитки, и при добавлении «в конец» пользователь терял бы карту расположения \(баг 2026.11.20: после Ctrl\+Shift\+T раскладка выглядела «совсем иной»\).
 
 <a name="Tiles.AppendPane"></a>
-### func \(\*Tiles\) [AppendPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L454>)
+### func \(\*Tiles\) [AppendPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L465>)
 
 ```go
 func (t *Tiles) AppendPane(o Orient) (*Terminal, error)
@@ -4186,7 +4255,7 @@ func (t *Tiles) AppendPane(o Orient) (*Terminal, error)
 AppendPane создаёт новую плитку В КОНЦЕ раскладки \(после последней плитки в порядке обхода\) и делает её активной: то же, что новая вкладка в режиме вкладок \+ переход в плитки, но без пересоздания сеансов \(SPEC U4/L12, требование пользователя 2026.11.20: Ctrl\+Shift\+T не должен быть «разбить активную плитку» \- для этого есть Ctrl\+Shift\+E/O\).
 
 <a name="Tiles.ApplyLayout"></a>
-### func \(\*Tiles\) [ApplyLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L888>)
+### func \(\*Tiles\) [ApplyLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1027>)
 
 ```go
 func (t *Tiles) ApplyLayout(variant string) error
@@ -4195,7 +4264,7 @@ func (t *Tiles) ApplyLayout(variant string) error
 ApplyLayout перестраивает раскладку на variant, СОХРАНЯЯ плитки, их сеансы, заголовки и активную плитку \(SPEC U4/L2/L11\).
 
 <a name="Tiles.Attach"></a>
-### func \(\*Tiles\) [Attach](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L336>)
+### func \(\*Tiles\) [Attach](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L346>)
 
 ```go
 func (t *Tiles) Attach(w *Terminal, id PaneID) error
@@ -4206,7 +4275,7 @@ Attach принимает уже созданный терминал как пл
 Если плиток нет \- терминал становится корнем; иначе плитка делит активную вправо \(SplitH\). Используется приложением при переходе tabs\-\>tiles: терминалы \(и их pty\) не пересоздаются \(SPEC U4/L1\).
 
 <a name="Tiles.AttachAll"></a>
-### func \(\*Tiles\) [AttachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L217>)
+### func \(\*Tiles\) [AttachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L268>)
 
 ```go
 func (t *Tiles) AttachAll(items []PaneItem, preset string) error
@@ -4215,7 +4284,7 @@ func (t *Tiles) AttachAll(items []PaneItem, preset string) error
 AttachAll принимает листы \(переход tabs\-\>tiles\): дерево строится по пресету сетки, если число листов совпадает, иначе \- равными колонками. Сеансы и их pty сохраняются.
 
 <a name="Tiles.ClearPaneNumbers"></a>
-### func \(\*Tiles\) [ClearPaneNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L219>)
+### func \(\*Tiles\) [ClearPaneNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L229>)
 
 ```go
 func (t *Tiles) ClearPaneNumbers()
@@ -4224,7 +4293,7 @@ func (t *Tiles) ClearPaneNumbers()
 ClearPaneNumbers убирает знаки номеров у всех плиток: вызывается при переходе в режим вкладок \(там номера видны на панели, SPEC U9\).
 
 <a name="Tiles.ClosePane"></a>
-### func \(\*Tiles\) [ClosePane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L713>)
+### func \(\*Tiles\) [ClosePane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L722>)
 
 ```go
 func (t *Tiles) ClosePane(id PaneID) error
@@ -4232,8 +4301,19 @@ func (t *Tiles) ClosePane(id PaneID) error
 
 ClosePane закрывает плитку: сеанс завершается, место переходит соседу, фокус \- первой оставшейся плите. Последняя плитка \- OnEmpty \(окно закрывает приложение\).
 
+<a name="Tiles.CloseWidget"></a>
+### func \(\*Tiles\) [CloseWidget](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L839>)
+
+```go
+func (t *Tiles) CloseWidget(w *Terminal) error
+```
+
+CloseWidget закрывает плитку по её виджету \(баг 0023\).
+
+Нужно сторожу сеанса: к моменту закрытия плитка могла сменить номер, а виджет листа не меняется никогда.
+
 <a name="Tiles.Container"></a>
-### func \(\*Tiles\) [Container](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L264>)
+### func \(\*Tiles\) [Container](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L274>)
 
 ```go
 func (t *Tiles) Container() fyne.CanvasObject
@@ -4242,7 +4322,7 @@ func (t *Tiles) Container() fyne.CanvasObject
 Container возвращает объект Fyne для окна.
 
 <a name="Tiles.Count"></a>
-### func \(\*Tiles\) [Count](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L276>)
+### func \(\*Tiles\) [Count](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L286>)
 
 ```go
 func (t *Tiles) Count() int
@@ -4251,7 +4331,7 @@ func (t *Tiles) Count() int
 Count возвращает число плиток.
 
 <a name="Tiles.CycleLayout"></a>
-### func \(\*Tiles\) [CycleLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L931>)
+### func \(\*Tiles\) [CycleLayout](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1070>)
 
 ```go
 func (t *Tiles) CycleLayout(delta int) (string, error)
@@ -4260,7 +4340,7 @@ func (t *Tiles) CycleLayout(delta int) (string, error)
 CycleLayout переключает раскладку по кругу \(delta=\+1/\-1\) для текущего числа плиток и возвращает её имя. Любимая раскладка запоминается приложением \(state\).
 
 <a name="Tiles.DetachAll"></a>
-### func \(\*Tiles\) [DetachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L173>)
+### func \(\*Tiles\) [DetachAll](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L218>)
 
 ```go
 func (t *Tiles) DetachAll() []PaneItem
@@ -4269,7 +4349,7 @@ func (t *Tiles) DetachAll() []PaneItem
 DetachAll изымает ВСЕ плитки из дерева, не закрывая сеансы \(переход tiles\-\>tabs, SPEC U4/L1\). Порядок \- depth\-first.
 
 <a name="Tiles.DividerSize"></a>
-### func \(\*Tiles\) [DividerSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L253>)
+### func \(\*Tiles\) [DividerSize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L263>)
 
 ```go
 func (t *Tiles) DividerSize() float32
@@ -4278,7 +4358,7 @@ func (t *Tiles) DividerSize() float32
 DividerSize возвращает фактическую толщину разделителя: не меньше зоны захвата мышью \(DividerHit\), даже если видимая линия тоньше.
 
 <a name="Tiles.Equalize"></a>
-### func \(\*Tiles\) [Equalize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1218>)
+### func \(\*Tiles\) [Equalize](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1357>)
 
 ```go
 func (t *Tiles) Equalize()
@@ -4287,7 +4367,7 @@ func (t *Tiles) Equalize()
 Equalize выравнивает доли всех сплитов \(двойной клик по разделителю\).
 
 <a name="Tiles.FocusNeighbor"></a>
-### func \(\*Tiles\) [FocusNeighbor](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1131>)
+### func \(\*Tiles\) [FocusNeighbor](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1270>)
 
 ```go
 func (t *Tiles) FocusNeighbor(dx, dy int) bool
@@ -4296,7 +4376,7 @@ func (t *Tiles) FocusNeighbor(dx, dy int) bool
 FocusNeighbor переключает фокус на ближайшую плитку в направлении \(dx, dy\): \-1/0/1 \(SPEC U4/L10, Alt\+стрелки\). Возвращает false, если в этом направлении плиток нет.
 
 <a name="Tiles.IDs"></a>
-### func \(\*Tiles\) [IDs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L298>)
+### func \(\*Tiles\) [IDs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L308>)
 
 ```go
 func (t *Tiles) IDs() []PaneID
@@ -4305,7 +4385,7 @@ func (t *Tiles) IDs() []PaneID
 IDs возвращает идентификаторы плиток в порядке depth\-first.
 
 <a name="Tiles.LayoutVariant"></a>
-### func \(\*Tiles\) [LayoutVariant](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L825>)
+### func \(\*Tiles\) [LayoutVariant](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L964>)
 
 ```go
 func (t *Tiles) LayoutVariant() string
@@ -4314,7 +4394,7 @@ func (t *Tiles) LayoutVariant() string
 LayoutVariant возвращает имя действующей раскладки каталога \("" \- раскладка построена вручную/структура менялась\).
 
 <a name="Tiles.LayoutVariants"></a>
-### func \(\*Tiles\) [LayoutVariants](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L833>)
+### func \(\*Tiles\) [LayoutVariants](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L972>)
 
 ```go
 func (t *Tiles) LayoutVariants() []string
@@ -4323,7 +4403,7 @@ func (t *Tiles) LayoutVariants() []string
 LayoutVariants возвращает доступные раскладки для текущего числа плиток \(каталог doc/tiles.txt; \>10 \- эвристические auto\-\*\).
 
 <a name="Tiles.Move"></a>
-### func \(\*Tiles\) [Move](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L789>)
+### func \(\*Tiles\) [Move](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L928>)
 
 ```go
 func (t *Tiles) Move(from, to PaneID, zone DropZone) error
@@ -4332,7 +4412,7 @@ func (t *Tiles) Move(from, to PaneID, zone DropZone) error
 Move переносит плитку from к цели to \(SPEC U4/L4\): зона DropCenter \- обмен местами, края \- сплит цели в эту сторону.
 
 <a name="Tiles.MoveActiveBy"></a>
-### func \(\*Tiles\) [MoveActiveBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1086>)
+### func \(\*Tiles\) [MoveActiveBy](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1225>)
 
 ```go
 func (t *Tiles) MoveActiveBy(delta int) bool
@@ -4341,7 +4421,7 @@ func (t *Tiles) MoveActiveBy(delta int) bool
 MoveActiveBy сдвигает активную плитку на delta позиций \(за край \- false\).
 
 <a name="Tiles.MoveActiveTo"></a>
-### func \(\*Tiles\) [MoveActiveTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1032>)
+### func \(\*Tiles\) [MoveActiveTo](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1171>)
 
 ```go
 func (t *Tiles) MoveActiveTo(index int) bool
@@ -4350,7 +4430,7 @@ func (t *Tiles) MoveActiveTo(index int) bool
 MoveActiveTo переносит активную плитку на позицию index \(0\-based\) в порядке DFS. Активность сохраняется \(SPEC U4/L4: «те же клавиши, что и для вкладок»\). Возвращает false, если позиция недоступна.
 
 <a name="Tiles.NewPane"></a>
-### func \(\*Tiles\) [NewPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L416>)
+### func \(\*Tiles\) [NewPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L427>)
 
 ```go
 func (t *Tiles) NewPane(o Orient) (*Terminal, error)
@@ -4361,7 +4441,7 @@ NewPane создаёт новую плитку \(движок \+ pty\) и дел
 o \- SplitH \(вправо\) или SplitV \(вниз\). Возвращает новый терминал.
 
 <a name="Tiles.NextPane"></a>
-### func \(\*Tiles\) [NextPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1099>)
+### func \(\*Tiles\) [NextPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1238>)
 
 ```go
 func (t *Tiles) NextPane() bool
@@ -4370,7 +4450,7 @@ func (t *Tiles) NextPane() bool
 NextPane делает активной следующую плитку в порядке DFS \(Ctrl\+Tab, SPEC U4/L10\). Tab остаётся программе \- фокус переключается сочетанием.
 
 <a name="Tiles.PaneIndex"></a>
-### func \(\*Tiles\) [PaneIndex](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1013>)
+### func \(\*Tiles\) [PaneIndex](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1152>)
 
 ```go
 func (t *Tiles) PaneIndex(id PaneID) int
@@ -4379,7 +4459,7 @@ func (t *Tiles) PaneIndex(id PaneID) int
 PaneIndex возвращает позицию плитки в порядке DFS \(\-1 \- нет\).
 
 <a name="Tiles.Panes"></a>
-### func \(\*Tiles\) [Panes](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L284>)
+### func \(\*Tiles\) [Panes](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L294>)
 
 ```go
 func (t *Tiles) Panes() []*Terminal
@@ -4388,7 +4468,7 @@ func (t *Tiles) Panes() []*Terminal
 Panes возвращает виджеты плиток в порядке depth\-first \(порядок сборки обратно в вкладки, SPEC U4/L8\).
 
 <a name="Tiles.PrevPane"></a>
-### func \(\*Tiles\) [PrevPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1102>)
+### func \(\*Tiles\) [PrevPane](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1241>)
 
 ```go
 func (t *Tiles) PrevPane() bool
@@ -4397,7 +4477,7 @@ func (t *Tiles) PrevPane() bool
 PrevPane делает активной предыдущую плитку \(Ctrl\+Shift\+Tab\).
 
 <a name="Tiles.Refresh"></a>
-### func \(\*Tiles\) [Refresh](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1265>)
+### func \(\*Tiles\) [Refresh](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1404>)
 
 ```go
 func (t *Tiles) Refresh()
@@ -4406,7 +4486,7 @@ func (t *Tiles) Refresh()
 Refresh перекрашивает разделители и рамку активной плитки по текущей теме \(приложение вызывает после смены темы\) и перерисовывает контейнер.
 
 <a name="Tiles.RefreshColors"></a>
-### func \(\*Tiles\) [RefreshColors](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1273>)
+### func \(\*Tiles\) [RefreshColors](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1412>)
 
 ```go
 func (t *Tiles) RefreshColors()
@@ -4415,7 +4495,7 @@ func (t *Tiles) RefreshColors()
 RefreshColors перекрашивает разделители и рамку активной плитки по ТЕМЕ ТЕРМИНАЛА \(не глобальной Fyne\): рамка активной \- светлый TabActiveFg темы, видна на любой палитре \(SPEC U4/L10\).
 
 <a name="Tiles.RefreshTitles"></a>
-### func \(\*Tiles\) [RefreshTitles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L552>)
+### func \(\*Tiles\) [RefreshTitles](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L563>)
 
 ```go
 func (t *Tiles) RefreshTitles() bool
@@ -4424,7 +4504,7 @@ func (t *Tiles) RefreshTitles() bool
 RefreshTitles обновляет заголовки плиток по foreground\-процессам \(SPEC U3 п.7\): в плитках панели нет, но заголовки нужны при переходе в вкладки \(баг 2026.11.20\). Возвращает true, если что\-то изменилось.
 
 <a name="Tiles.ResizeActive"></a>
-### func \(\*Tiles\) [ResizeActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1749>)
+### func \(\*Tiles\) [ResizeActive](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1888>)
 
 ```go
 func (t *Tiles) ResizeActive(dx, dy int) bool
@@ -4433,7 +4513,7 @@ func (t *Tiles) ResizeActive(dx, dy int) bool
 ResizeActive ДВИГАЕТ границу на dx/dy КЛЕТОК в сторону стрелки: находит ближайший \(снизу вверх\) сплит нужной ориентации и сдвигает его долю на ширину/высоту клетки с учётом минимумов \(SPEC U4/L4/L12\). Signы: \+1 \- вправо/вниз, \-1 \- влево/вверх; сторона активной плитки значения не имеет \- граница уезжает туда, куда указывает стрелка \(для левой плитки Right её растит, для правой \- уменьшает\). Вкладки окна не меняются. Возвращает false, если подходящего сплита нет.
 
 <a name="Tiles.Restore"></a>
-### func \(\*Tiles\) [Restore](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L334>)
+### func \(\*Tiles\) [Restore](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/mode.go#L387>)
 
 ```go
 func (t *Tiles) Restore(root Node, newPane NewPaneFactory) error
@@ -4443,8 +4523,17 @@ Restore применяет сохранённое дерево раскладк�
 
 Существующие плитки с теми же идентификаторами переиспользуются \(их сеансы живы\), для остальных листьев вызывается newPane; плитки, которых нет в дереве, закрываются. Содержимое терминалов не восстанавливается.
 
+<a name="Tiles.Running"></a>
+### func \(\*Tiles\) [Running](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L862>)
+
+```go
+func (t *Tiles) Running() int
+```
+
+Running сообщает, сколько плиток ещё выполняет процесс \(SPEC U3 п.8, баг 0021\). Завершившаяся плитка закрывается сама \(onSessionExit\), поэтому вышедшие сеансы не считаются \(баг 0023\).
+
 <a name="Tiles.SavedRoot"></a>
-### func \(\*Tiles\) [SavedRoot](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L814>)
+### func \(\*Tiles\) [SavedRoot](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L953>)
 
 ```go
 func (t *Tiles) SavedRoot() Node
@@ -4453,7 +4542,7 @@ func (t *Tiles) SavedRoot() Node
 SavedRoot возвращает дерево для сохранения в состоянии: текущее, а если контейнер уже пуст \(закрыта последняя плитка\) \- последнее.
 
 <a name="Tiles.Select"></a>
-### func \(\*Tiles\) [Select](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L676>)
+### func \(\*Tiles\) [Select](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L685>)
 
 ```go
 func (t *Tiles) Select(id PaneID) error
@@ -4462,7 +4551,7 @@ func (t *Tiles) Select(id PaneID) error
 Select делает плитку активной и ставит ей фокус клавиатуры.
 
 <a name="Tiles.SetMinCells"></a>
-### func \(\*Tiles\) [SetMinCells](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1195>)
+### func \(\*Tiles\) [SetMinCells](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1334>)
 
 ```go
 func (t *Tiles) SetMinCells(cols, rows int)
@@ -4471,7 +4560,7 @@ func (t *Tiles) SetMinCells(cols, rows int)
 SetMinCells задаёт минимум клеток на плитку \(SPEC U4/L4\) и применяет его к существующим виджетам; раскладка пересчитывается.
 
 <a name="Tiles.SetShowNumbers"></a>
-### func \(\*Tiles\) [SetShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L210>)
+### func \(\*Tiles\) [SetShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L220>)
 
 ```go
 func (t *Tiles) SetShowNumbers(on bool)
@@ -4480,7 +4569,7 @@ func (t *Tiles) SetShowNumbers(on bool)
 SetShowNumbers включает/выключает номера плиток на ходу \(SPEC U9\) и сразу пересчитывает знаки.
 
 <a name="Tiles.SetTitleMode"></a>
-### func \(\*Tiles\) [SetTitleMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L603>)
+### func \(\*Tiles\) [SetTitleMode](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L614>)
 
 ```go
 func (t *Tiles) SetTitleMode(m tabtitle.Mode)
@@ -4491,7 +4580,7 @@ SetTitleMode задаёт режим заголовка плиток \(SPEC U3 �
 Режим общий с вкладками: при переходе tiles\<\-\>tabs подпись не меняет вид \(приложение ставит его обоим контейнерам\).
 
 <a name="Tiles.ShowNumbers"></a>
-### func \(\*Tiles\) [ShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L197>)
+### func \(\*Tiles\) [ShowNumbers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L207>)
 
 ```go
 func (t *Tiles) ShowNumbers() bool
@@ -4499,8 +4588,17 @@ func (t *Tiles) ShowNumbers() bool
 
 ShowNumbers сообщает, рисуются ли номера плиток \(SPEC U9\): выключено явно или терминал один \(нумеровать нечего\).
 
+<a name="Tiles.Shutdown"></a>
+### func \(\*Tiles\) [Shutdown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L884>)
+
+```go
+func (t *Tiles) Shutdown()
+```
+
+Shutdown закрывает плитки вместе с окном: сеансы получают SIGHUP, watcher\-ы больше не трогают Fyne \(после остановки драйвера это паника NotInitialized, баг 0179\). Повторный вызов безопасен.
+
 <a name="Tiles.Swap"></a>
-### func \(\*Tiles\) [Swap](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L776>)
+### func \(\*Tiles\) [Swap](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L915>)
 
 ```go
 func (t *Tiles) Swap(a, b PaneID) error
@@ -4509,7 +4607,7 @@ func (t *Tiles) Swap(a, b PaneID) error
 Swap меняет плитки местами \(drag&drop swap, SPEC U4/L5\).
 
 <a name="Tiles.Tree"></a>
-### func \(\*Tiles\) [Tree](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L325>)
+### func \(\*Tiles\) [Tree](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L335>)
 
 ```go
 func (t *Tiles) Tree() Layout
@@ -4518,7 +4616,7 @@ func (t *Tiles) Tree() Layout
 Tree возвращает КОПИЮ раскладки \(дерево общее \- только для чтения/ сохранения в состояние; менять через методы Tiles\).
 
 <a name="Tiles.Unzoom"></a>
-### func \(\*Tiles\) [Unzoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1244>)
+### func \(\*Tiles\) [Unzoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1383>)
 
 ```go
 func (t *Tiles) Unzoom() bool
@@ -4527,7 +4625,7 @@ func (t *Tiles) Unzoom() bool
 Unzoom возвращает обычную раскладку \(все плитки видны\) и оставляет активной прежнюю плитку. Отдельное действие с собственной горячей клавишей: «вернуть плитки» не должно требовать угадывать переключатель \(требование пользователя 2026.11.20\).
 
 <a name="Tiles.Zoom"></a>
-### func \(\*Tiles\) [Zoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1226>)
+### func \(\*Tiles\) [Zoom](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1365>)
 
 ```go
 func (t *Tiles) Zoom(id PaneID) error
@@ -4536,7 +4634,7 @@ func (t *Tiles) Zoom(id PaneID) error
 Zoom переключает зум плитки \(SPEC U4/L6\).
 
 <a name="Tiles.Zoomed"></a>
-### func \(\*Tiles\) [Zoomed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1257>)
+### func \(\*Tiles\) [Zoomed](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L1396>)
 
 ```go
 func (t *Tiles) Zoomed() PaneID

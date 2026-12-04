@@ -581,3 +581,84 @@ TODO.txt                                         Дата: 2026.12.01
              pkg/confdoc - docs_gen.go, README (регенерация); документация -
              SPEC.txt (W6), FEATURES.md, doc/configs/cterm.yaml,
              doc/ai/bugs/0020.
+
+[x] CT-0049  Закрытие окна убивает работающие сессии без подтверждения;
+             cterm живёт без окна, если окно уничтожено извне (баг 0021)
+             Заведено 2026.12.04 по инциденту Автора: при закрытии окон
+             потеряны три сессии pi (cnet). Подтверждено на стенде
+             Xvfb+xfwm4 (cterm 0.0.3): (1) закрытие окна немедленно
+             уничтожает все вкладки, диалога нет - подтверждение есть
+             только для одиночной вкладки и по умолчанию выключено
+             (tabs.confirm-close: false, 2026.11.21); (2) если окно
+             уничтожено извне (xkill, падение WM, XDestroyWindow), cterm
+             продолжает работать без окна с живыми сессиями и не
+             сохраняет состояние; (3) при завершении последней сессии в
+             этом состоянии - двойное разрушение окна в Fyne/GLFW и
+             падение SIGABRT (munmap_chunk: invalid pointer);
+             (4) ptySession.Close через 500 мс безусловно шлёт SIGKILL.
+             СДЕЛАНО 2026.12.04 (вариант A+B, одной задачей с CT-0050):
+             подтверждение закрытия ОКНА при работающих сессиях (новый
+             ключ window.confirm-close, нулевое значение - спрашивать;
+             умолчание tabs.confirm-close не менялось), потеря окна -
+             сохранение состояния и штатный выход без Close по мёртвому
+             окну и без второго glfwDestroyWindow, ptySession.Close не
+             шлёт SIGKILL процессу, вышедшему по SIGHUP (окно ожидания
+             ptyKillGrace 2 с вместо 500 мс). Стенд:
+             harness/close-window.sh - все 15 проверок OK.
+             Пакеты: cmd/cterm - main.go, closewin.go (новый), closewin.go
+             - подтверждение/потеря окна, settings.go (переключатель),
+             translations/ru.json; pkg/fyneterm - session_pty.go (Close,
+             ptyKillGrace), session_pty_test.go, tabs.go (Running,
+             isClosed), tiles.go (Running, isClosed, Shutdown); cterm -
+             config.go (window.confirm-close), config_test.go,
+             doc/configs/cterm.yaml, pkg/confdoc/docs_gen.go; документация -
+             SPEC.txt (U3), doc/ai/bugs/0021, harness/close-window.sh,
+             ChangeLog.ai.
+
+[x] CT-0050  Ctrl+D в одном листе закрывает НЕСКОЛЬКО листов (баг 0023)
+             Заведено 2026.12.04 по жалобе Автора (midipc): «закрываю
+             плитку Ctrl+D, а закрывается сразу несколько плиток».
+             Причина не в закрытии окна (это баг 0021), а в pkg/fyneterm:
+             (1) горутины-сторожа сеансов (Tabs.watch/Tiles.watchPane)
+             не отменялись при переносе листов между контейнерами и
+             размножались при каждом переключении вкладки<->плитки -
+             Tabs.DetachAll/Tiles.DetachAll переносили листы, но сторожа
+             оставались в Wait (mode.go:65,166,253,424; tabs.go:462,498;
+             tiles.go:412); (2) Tabs.DetachAll присваивал id по позиции
+             (pane-%d от индекса), поэтому сторож живого сеанса после
+             сдвига позиций закрывал ЧУЖУЮ плитку; (3) два сторожа
+             одного сеанса успевали вычислить одну и ту же позицию и
+             дважды вызвать CloseTab(pos) - вторая вкладка живая
+             (гонка; -race ловил и DATA RACE в CloseTab: t.active вне
+             мьютекса, tabs.go:921). Закрытый «не тот» лист получал
+             sess.Close() - SIGHUP и через 2 с SIGKILL: потеря работы
+             (pi/TUI), а если он последний - OnEmpty закрывал окно.
+             Воспроизведение до исправления: doc/ai/bugs/0023, пробник
+             build/0023 (3/3 детерминированно в плитках; 3/10 с -race во
+             вкладках), e2e harness/tile-exit-cascade.sh на старом
+             бинарнике («одним Ctrl+D закрыто 2 листов, ждали 1»).
+             СДЕЛАНО 2026.12.04 одной задачей с CT-0049 (решение Автора:
+             «делай хорошо и надёжно, одной задачей»), вариант 2:
+             сторож сеанса ОДИН и живёт в листе (Terminal.WatchSession,
+             SetOnSessionExit, Exited); контейнеры подписываются и
+             отписываются при переносе (Tabs.adopt/unadopt, Tiles.adopt/
+             unadopt), закрытие ищется ПО ВИДЖЕТУ (Tabs.CloseWidget,
+             новый Tiles.CloseWidget), а не по позиции; идентификатор
+             плитки принадлежит листу (Terminal.PaneID/SetPaneID,
+             Tabs.nextPaneID) и не пересчитывается по индексу; t.active
+             в CloseTab меняется только под мьютексом (selectTab).
+             Тесты: pkg/fyneterm/session_exit_test.go (6 тестов, падают на
+             коде до исправления), e2e harness/tile-exit-cascade.sh
+             (после исправления OK 3/3). Проверки: go test -race
+             pkg/fyneterm, go test ./..., go test -tags gui под xvfb-run,
+             make check, harness (tile-exit-cascade.sh, tiles.sh,
+             tab-exit.sh, close-window.sh) - зелено.
+             Пакеты: pkg/fyneterm - widget.go (WatchSession,
+             SetOnSessionExit, Exited, PaneID/SetPaneID, Session под
+             мьютексом), tabs.go (adopt/unadopt, onSessionExit,
+             selectTab, alive, paneSeq), tiles.go (adopt/unadopt,
+             onSessionExit, CloseWidget, Running по Exited), mode.go
+             (DetachAll/AttachAll/attachItem/Restore), session_exit_test.go
+             (новый); SPEC.txt (U3, U4/L1), doc/ai/bugs/0023,
+             harness/tile-exit-cascade.sh (новый), ChangeLog.ai (корень и
+             pkg/fyneterm).

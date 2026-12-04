@@ -1,1 +1,1 @@
-DONE pi 2026-12-04T16:40Z CT-0048/баг 0020: тема по умолчанию classic (палитра xfce4-terminal), mc снова #0000AA
+DONE pi-0023 CT-0049+CT-0050 (одной задачей): баг 0021 и баг 0023 исправлены; сторож сеанса один на лист, PaneID принадлежит листу, CloseTab без гонки; тесты pkg/fyneterm/session_exit_test.go + e2e harness/tile-exit-cascade.sh; make check/тесты/GUI/-race/harness зелёные; коммит не делался (ждёт указания Автора)

@@ -3,9 +3,11 @@
 package cterm
 
 import (
-	"github.com/azorg/cterm/pkg/yconf"
+	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/azorg/cterm/pkg/yconf"
 
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/testify/require"
@@ -132,6 +134,38 @@ func Test_Config_RejectPrintableBinding(t *testing.T) {
 }
 
 // EOF: "config_test.go"
+
+// Test_Config_WindowConfirmClose - подтверждение закрытия ОКНА (SPEC U3
+// п.8, баг 0021): нулевое значение - «спрашивать», чтобы старая
+// конфигурация без ключа вела себя безопасно; явный false выключает
+// вопрос. Умолчание tabs.confirm-close при этом НЕ меняется.
+func Test_Config_WindowConfirmClose(t *testing.T) {
+	c := DefaultConfig()
+	require.True(t, c.Window.ConfirmCloseMode(), "умолчание - спрашивать")
+	require.False(t, c.Tabs.ConfirmCloseMode(),
+		"умолчание закрытия ВКЛАДКИ осталось false")
+
+	// Старый конфиг без нового ключа (обратная совместимость).
+	dir := t.TempDir()
+	path := filepath.Join(dir, "cterm.yaml")
+	require.NoError(t, os.WriteFile(path, []byte(
+		"window:\n  width: 90\n  height: 30\n"), 0o600))
+	old := DefaultConfig()
+	old.Window.ConfirmClose = nil
+	require.NoError(t, yconf.Read(&old, path))
+	require.True(t, old.Window.ConfirmCloseMode(),
+		"без ключа window.confirm-close окно спрашивает")
+
+	// Явное выключение работает и переживает запись/чтение.
+	on := false
+	old.Window.ConfirmClose = &on
+	require.False(t, old.Window.ConfirmCloseMode())
+	require.NoError(t, yconf.Write(&old, path))
+	back := DefaultConfig()
+	require.NoError(t, yconf.Read(&back, path))
+	require.False(t, back.Window.ConfirmCloseMode(),
+		"явный false сохраняется в файле")
+}
 
 // Test_ExampleConfigFile - эталонный пример doc/configs/cterm.yaml (его
 // ставит инсталлятор в <docdir>/configs) читается и проходит Validate:

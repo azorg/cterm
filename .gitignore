@@ -60,3 +60,4 @@ go.work.sum
 # Артефакты Aurora RPM (make aurora-rpm) - не в git
 /dist/
 /aurora/rpm/out/
+/build/

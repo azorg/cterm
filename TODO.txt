@@ -528,3 +528,18 @@ TODO.txt                                         Дата: 2026.12.01
              стендовая проверка KDE/IceWM/Fluxbox/Blackbox и GUI-прогон
              Windows/macOS.
 
+[x] CT-0046  Запуск без дисплея: ошибка вместо паники GLFW (баг 0018)
+             Заведено и сделано 2026.12.04 (фикс подготовлен 2026.12.02,
+             доведён и внесён в HEAD): `bin/cterm` без графической сессии
+             падал паникой NotInitialized из GLFW после запуска pty, с
+             трассировкой и кодом 2. Теперь run() проверяет платформу
+             ДО создания окна и сеанса (checkDisplay, ErrNoDisplay после
+             cterm.Setup - --help/--version остаются headless), а паника
+             драйвера при показе окна возвращается ошибкой ErrDisplayFailed
+             (showAndRun), после чего сеанс закрывается и состояние
+             сохраняется штатно. SPEC X10; отчёт 0018; регресс-тесты
+             display_test.go, display_unix_test.go.
+             Пакеты: cmd/cterm - display.go, display_unix.go,
+             display_other.go, display_test.go, display_unix_test.go
+             (новые), main.go (run, runGUI); документация - SPEC.txt
+             (X10, матрица §15), doc/ai/bugs/0018.

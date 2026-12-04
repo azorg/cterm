@@ -1,4 +1,32 @@
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0018, SPEC X10, CT-0046): запуск без графической
+   сессии (`ssh`, `cron`, `su -`, консоль) падал паникой NotInitialized
+   из GLFW после того, как уже был поднят pty: Fyne лишь журналирует
+   отказ glfw.Init, а первое окно паникует. Панику заменили две
+   проверки: display.go - checkDisplay (ErrNoDisplay) вызывается в run
+   ПОСЛЕ cterm.Setup (--help/--version/--print-config остаются
+   headless) и ДО runGUI, а showAndRun превращает панику драйвера при
+   показе окна в ErrDisplayFailed, чтобы уборка (windowClosed, sess.Close,
+   сохранение состояния) шла обычным путём.
+   - display.go: ErrNoDisplay, ErrDisplayFailed, checkDisplay, showAndRun;
+   - display_unix.go: displayAvailable по DISPLAY/WAYLAND_DISPLAY/
+     FYNE_PLATFORM (linux/bsd, кроме android);
+   - display_other.go: заглушка для платформ с собственным оконным
+     менеджером (Windows/macOS/Android/iOS) - всегда true;
+   - main.go: run - checkDisplay после Warnings; runGUI - showAndRun
+     вместо win.ShowAndRun, ошибка возвращается после штатной уборки.
+ * ТЕСТЫ: display_test.go (Test_Display_ShowAndRunPanic),
+   display_unix_test.go (Test_Display_Available,
+   Test_Display_RunWithoutDisplay - run(nil) без дисплея даёт
+   ErrNoDisplay, висел на fyne.Do до фикса).
+   go test -tags gui -run Test_Display ./cmd/cterm - ok.
+ * ПРОВЕРЕНО: `env -u DISPLAY -u WAYLAND_DISPLAY bin/cterm` -
+   "cterm: no display available (set DISPLAY or WAYLAND_DISPLAY)",
+   код 1, pty не запускался; `bin/cterm --version` без дисплея - код 0.
+ * ОТЧЁТ: doc/ai/bugs/0018.no-display-panic.txt (был ошибочно заведён
+   под номером 0006, занятым паникой при завершении по сигналу).
+
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ЗАКРЫТО НА СТЕНДЕ (баг 0014): планшет NS220. Стендовый GLFW
    (/home/opt/aurora-fyne/go-glfw34) получил wl_shell_surface_set_class,
    RPM 0.0.3 собран/установлен; WAYLAND_DEBUG=1 даёт одну строку

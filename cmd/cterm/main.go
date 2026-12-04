@@ -80,6 +80,11 @@ func run(args []string) error {
 	for _, w := range appState.Warnings {
 		fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, w)
 	}
+	// Дисплей проверяется ПОСЛЕ Setup: --help, --version и прочие режимы
+	// без окна остаются доступны в headless-окружении (баг 0018).
+	if err := checkDisplay(); err != nil {
+		return err
+	}
 	return runGUI(appState)
 }
 
@@ -3010,7 +3015,10 @@ func runGUI(state *cterm.App) error {
 			})
 		}()
 	}
-	win.ShowAndRun()
+	// Паника драйвера Fyne при показе окна (битый сокет X, нет EGL) -
+	// обычная ошибка, а не трассировка: уборка ниже выполняется штатно
+	// (баг 0018).
+	showErr := showAndRun(win)
 	// Главный цикл Fyne вернул управление: драйвер разрушен, GLFW
 	// уничтожен. С этого момента окно трогать нельзя — поднимаем признак
 	// ДО остальной уборки, иначе наблюдатель сеанса/сигнал успеет вызвать
@@ -3020,6 +3028,9 @@ func runGUI(state *cterm.App) error {
 	close(stopPreload)
 	close(stopTrack)
 	_ = sess.Close()
+	if showErr != nil {
+		return showErr
+	}
 
 	// --wait: дождаться команды и вернуть её код как код завершения cterm
 	// (для скриптов). Без --wait код всегда 0, как раньше.

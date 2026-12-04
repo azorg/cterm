@@ -1,4 +1,19 @@
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0018, SPEC X10, CT-0046): cterm без графической
+   сессии падал паникой NotInitialized из GLFW, уже подняв pty.
+   Добавлена проверка платформы до создания окна и сеанса (ErrNoDisplay,
+   код возврата 1, сообщение "no display available (set DISPLAY or
+   WAYLAND_DISPLAY)") и вторая линия - паника драйвера при показе окна
+   возвращается ошибкой ErrDisplayFailed со штатной уборкой. Режимы без
+   окна (--help, --version, --print-config) работают в headless.
+   Пакеты: cmd/cterm - display.go, display_unix.go, display_other.go,
+   display_test.go, display_unix_test.go (новые), main.go (run, runGUI);
+   SPEC.txt - X10 и матрица §15; TODO.txt - CT-0046;
+   doc/ai/bugs/0018.no-display-panic.txt. Отчёт готовился 2026.12.02 и
+   лежал в рабочем дереве; под номером 0006 был ошибочно - номер занят
+   паникой при завершении по сигналу, переименован в 0018.
+
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0013): проверка GUI на стендах Windows/macOS отложена
    Автором «на будущее» (TODO.txt, план 0003/PLANS-STATUS); код не менялся.
 

@@ -136,6 +136,8 @@ TODO.txt                                         Дата: 2026.12.01
              linux/armv7 без cgo - пакеты без Fyne. Windows GUI требует
              cgo/mingw (ConPTY не реализован), macOS - cgo+SDK, Aurora -
              стенд (CT-0017a). Остаток - проверка GUI на стендах.
+             2026.12.04: отложено Автором «на будущее» - до появления
+             стендов Windows/macOS; статус [~] сохранён.
 
 
 ЭТАП 4. КАЧЕСТВО И СОПРОВОЖДЕНИЕ
@@ -495,11 +497,12 @@ TODO.txt                                         Дата: 2026.12.01
              Test_ResolveTheme_UserFileOverridesBuiltin — PASS. Отчёт 0016
              (doc/ai/bugs/0016.builtin-theme-name-shadowed.txt).
 
-[ ] CT-0043  Подтвердить у Автора 35 исправленных пунктов журнала cterm
-             Список и порядок проверки на стенде — doc/ai/qa/CONFIRM-2026-12-03.txt
-             (пункты 0082, 0091, 0115–0147, 0161, 0192, 0193, 0214, 0227/0231 и
-             др.; исходные отчёты — в clear-ssh/doc/ai/bugs/). Сам журнал
-             сохранён как история: doc/ai/qa/BUGS-journal-2026-11-27.txt.
+[x] CT-0043  Подтвердить у Автора 35 исправленных пунктов журнала cterm
+             Подтверждено Автором 2026.12.04: все 35 пунктов закрыты
+             (doc/ai/qa/CONFIRM-2026-12-03.txt, статус «закрыт»). Исходные
+             отчёты — в истории проекта-предшественника (clear-ssh/doc/ai/
+             bugs/); сам журнал сохранён как история: doc/ai/qa/
+             BUGS-journal-2026-11-27.txt.
 
 [x] CT-0044  Aurora/Wayland: app_id окна равен cterm (баг 0014)
              app.NewWithID("cterm") + wl_shell_surface_set_class в патче

@@ -1,0 +1,117 @@
+Баг 0019. После `sudo make install` пропадает ярлык на рабочем столе
+Файл: doc/ai/bugs/0019.desktop-icon-hidden.txt
+Дата: 2026.12.04. Автор: AI-ассистент (pi). Статус: исправлен.
+Происхождение: наблюдение Автора на ПК (Astra Linux 1.8 SE, fly).
+
+1.  Проявление
+
+    а) На рабочем столе лежит `~/Desktop/cterm.desktop` (файл на месте,
+       `chmod +x`, `desktop-file-validate` без замечаний), но иконки
+       «cterm» на рабочем столе НЕТ - после `sudo make install` и после
+       ручного копирования `deploy/cterm.desktop` в `~/Desktop`.
+
+    б) Ожидаемое: пункт меню и ярлык на рабочем столе запускают cterm;
+       установка (`make && sudo make install`) сама кладёт ярлык.
+
+2.  Воспроизведение
+
+    Проверено снимками экрана (`import -window root`, fly/X11):
+
+    - `~/Desktop/zz-broken.desktop` - копия `deploy/cterm.desktop`
+      (`TryExec=cterm-launcher`), файл существует;
+      снимок: иконки нет, остальные (Корзина, Мой компьютер, Помощь,
+      TrueConf, Веб-браузер) на месте;
+    - `~/Desktop/zz-valid.desktop` - та же копия с
+      `Exec=/usr/local/bin/cterm`, `TryExec=/usr/local/bin/cterm`;
+      снимок: иконка «cterm» ($_) появилась на том же месте.
+
+    Разница только в `Exec`/`TryExec`: бинарник `cterm-launcher` на
+    настольном Linux отсутствует, `/usr/local/bin/cterm` - есть.
+
+3.  Первопричина
+
+    Рабочие столы (fly на Astra, KDE Plasma folder-view, GNOME) не
+    показывают пункт `.desktop`, если программа из `TryExec` не найдена:
+    элемент молча скрывается, а не рисуется «битым». Спецификация
+    Desktop Entry (поле `TryExec`) это допускает, и это же поведение -
+    причина «ярлык пропал»: файл на месте, а отображения нет.
+
+    `make install` (Makefile, цель `install`) ставил файл Aurora -
+    `deploy/cterm.desktop` с
+
+        Exec=cterm-launcher --mobile --mobile-fullscreen
+        TryExec=cterm-launcher
+
+    Лаунчер `aurora/rpm/cterm-launcher.sh` существует только в
+    RPM-пакете Aurora/NS220 (там он нужен: EGL_PLATFORM=wayland,
+    lipstick-ключи, отказ от sailjail). На настольном Linux его нет,
+    поэтому установленный пункт меню и любой ярлык из него невидимы.
+    Дополнительно `make install` не клал ярлык на рабочий стол вообще -
+    его копировали вручную (обычно от root, что даёт невладельческий
+    файл).
+
+    Происхождение: цель `install` появилась при переносе приложения
+    (CT-0009) и использовала единственный тогда `.desktop` - Aurora-пункт;
+    варианта для настольного Linux не было.
+
+4.  Исправление
+
+    - `deploy/cterm-linux.desktop` - пункт меню для настольного Linux:
+      `Exec=@BINDIR@/cterm`, `TryExec=@BINDIR@/cterm`, `Icon=cterm`,
+      `StartupWMClass=cterm`; мобильных флагов и lipstick-ключей нет.
+      `@BINDIR@` подставляет `make install` из `PREFIX` (абсолютный путь:
+      `PREFIX` не обязан быть в `PATH` графической сессии).
+    - `Makefile`, цель `install`: ставит этот шаблон через `sed`
+      (правка `PREFIX`-пути), обновляет кэши `update-desktop-database` и
+      `gtk-update-icon-cache` (если есть) и вызывает
+      `scripts/install-desktop-icon.sh`. Цель `uninstall` удаляет ярлык.
+    - `scripts/install-desktop-icon.sh`: каталог рабочего стола из
+      `xdg-user-dir DESKTOP` (fallback `~/Desktop`, `~/Рабочий стол`),
+      владелец файла - пользователь, вызвавший `sudo` (`$SUDO_USER`),
+      чужой `cterm.desktop` не перезаписывается, при `DESTDIR` или
+      отсутствии рабочего стола - молча выходит.
+    - Aurora не затронута: `aurora/rpm/build-rpm.sh` по-прежнему ставит
+      `deploy/cterm.desktop` с лаунчером (там `TryExec` разрешается).
+
+5.  Регресс-тесты
+
+    `cmd/cterm/deploy_test.go` (тег `gui`):
+
+    - `Test_Desktop_LinuxEntry` - шаблон содержит `Exec=@BINDIR@/cterm`
+      и `TryExec=@BINDIR@/cterm`, ровно по одной такой строке, в
+      действующих строках нет `cterm-launcher`, `--mobile`,
+      `X-Nemo-Application-Type`; `Makefile` содержит
+      `DESKTOP_ENTRY ?= deploy/cterm-linux.desktop`, подстановку
+      `s|@BINDIR@|$(PREFIX)/bin|g` и вызов скрипта ярлыка, Aurora-пункт
+      через `make install` больше не ставится;
+    - `cterm-linux.desktop` включён в `Test_Desktop_NoStatePinningFlags`,
+      `Test_Desktop_StartupNotifyClass`, `Test_Desktop_AppID`;
+    - `Test_InstallDesktopIcon_Script` - установка ярлыка во временный
+      каталог (подстановка `@BINDIR@`, права 0755), удаление через
+      `--remove` при лишних пустых аргументах (регресс найденной при
+      отладке ошибки: `make uninstall` сдвигал позиции и удалял
+      `/root/Desktop/cterm.desktop`), сохранение чужого файла с тем же
+      именем.
+
+    Проверено вживую (Astra Linux 1.8, fly, X11): `make && sudo make
+    install` → иконка «cterm» на рабочем столе (снимок экрана), запуск
+    `gtk-launch cterm` открывает окно терминала, `make uninstall` ярлык
+    удаляет.
+
+6.  Пакеты
+
+    - `deploy` (файлы интеграции) - новый `cterm-linux.desktop`,
+      `README.md`: шаблон для настольного Linux, раздел «Установка» и
+      объяснение `@BINDIR@`/`TryExec`.
+    - `scripts` - новый `install-desktop-icon.sh` (ярлык на рабочий стол).
+    - корневой `Makefile` - `DESKTOP_ENTRY`/`DESKTOP_DIR`, цель
+      `install` (sed-подстановка, кэши, ярлык), `uninstall`, `help`.
+    - `cmd/cterm` - `deploy_test.go`: `Test_Desktop_LinuxEntry`, проверки
+      для нового файла; `ChangeLog.ai`.
+    - документы - `SPEC.txt` (W13a, матрица §15), `README.md` (установка),
+      `ChangeLog.ai` (корневой).
+
+    Не требует доработки: `pkg/*` (код терминала не менялся),
+    `aurora/*` (RPM ставит лаунчер, там `TryExec` разрешается).
+
+EOF: "0019.desktop-icon-hidden.txt"

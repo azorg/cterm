@@ -528,6 +528,21 @@ TODO.txt                                         Дата: 2026.12.01
              стендовая проверка KDE/IceWM/Fluxbox/Blackbox и GUI-прогон
              Windows/macOS.
 
+[x] CT-0047  Установка на ПК: `make && sudo make install` ставит
+             рабочий пункт меню и ярлык на рабочем столе (баг 0019)
+             Было: цель install ставила Aurora-пункт с
+             TryExec=cterm-launcher, которого на настольном Linux нет;
+             рабочие столы (fly/KDE/GNOME) скрывают пункт с ненайденным
+             TryExec - «ярлык пропадает». Сделано: шаблон
+             deploy/cterm-linux.desktop (абсолютный Exec/TryExec,
+             @BINDIR@ из PREFIX), scripts/install-desktop-icon.sh (ярлык
+             в рабочий стол $SUDO_USER, владелец - пользователь),
+             обновление кэшей меню/иконок, `make uninstall` убирает
+             ярлык. SPEC W13a, отчёт 0019, регресс
+             Test_Desktop_LinuxEntry. Проверено на машине Автора
+             (Astra Linux 1.8, fly): иконка на рабочем столе, запуск
+             через gtk-launch открывает окно.
+
 [x] CT-0046  Запуск без дисплея: ошибка вместо паники GLFW (баг 0018)
              Заведено и сделано 2026.12.04 (фикс подготовлен 2026.12.02,
              доведён и внесён в HEAD): `bin/cterm` без графической сессии

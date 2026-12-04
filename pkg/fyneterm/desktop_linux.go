@@ -31,24 +31,7 @@ var (
 		out, err := exec.CommandContext(ctx, name, args...).Output()
 		return string(out), err
 	}
-	// existsFile сообщает, есть ли обычный читаемый файл.
-	existsFile = func(path string) bool {
-		st, err := os.Stat(path)
-		return err == nil && st.Mode().IsRegular()
-	}
-	// homeDir возвращает домашний каталог пользователя.
-	homeDir = os.UserHomeDir
 )
-
-// wallpaperExts - расширения картинок, которые умеет декодировать
-// пакет (image/png, image/jpeg, image/gif). SVG и XML-описания
-// (desktop-background.xml) не годятся.
-var wallpaperExts = map[string]bool{
-	".png":  true,
-	".jpg":  true,
-	".jpeg": true,
-	".gif":  true,
-}
 
 // DesktopWallpaper возвращает путь к файлу обоев рабочего стола.
 //
@@ -57,20 +40,14 @@ var wallpaperExts = map[string]bool{
 // в него попадают чужие окна, и при перетаскивании терминала подложка
 // «замирает» вместе с их изображениями (баг cterm 0013).
 //
-// Источники перебираются в порядке распространённости: XFCE
-// (xfconf-query), GNOME/MATE/Cinnamon (gsettings), LXDE/LXQt (pcmanfm),
-// feh (~/.fehbg), nitrogen (bg-saved.cfg). Если ничего не найдено -
-// ErrNoDesktopWallpaper: вызывающий решает, что делать (предупредить и
-// остаться без псевдопрозрачности либо взять снимок экрана).
+// Источники перебираются по таблице wallpaperSources (см.
+// desktop_sources_linux.go): сначала источник текущего сеанса, затем
+// остальные. Если ничего не найдено - ErrNoDesktopWallpaper: вызывающий
+// решает, что делать (предупредить и остаться без псевдопрозрачности
+// либо взять снимок экрана).
 func DesktopWallpaper() (string, error) {
-	for _, find := range []func() string{
-		xfceWallpaper,
-		gsettingsWallpaper,
-		pcmanfmWallpaper,
-		fehWallpaper,
-		nitrogenWallpaper,
-	} {
-		if path := find(); path != "" {
+	for _, src := range orderedWallpaperSources() {
+		if path := src.find(); path != "" {
 			return path, nil
 		}
 	}
@@ -225,56 +202,19 @@ func iniValue(path, key string) string {
 	return ""
 }
 
-// unquote снимает кавычки GVariant и префикс file:// у URL.
-func unquote(s string) string {
-	s = strings.TrimSpace(s)
-	s = strings.Trim(s, `'"`)
-	if strings.HasPrefix(s, "file://") {
-		s = strings.TrimPrefix(s, "file://")
-	}
-	if i := strings.Index(s, "://"); i >= 0 {
-		// Прочие схемы (http, smb) локальным файлом не являются.
-		return ""
-	}
-	return s
-}
-
-// wallpaperFile возвращает путь, если это существующий файл картинки
-// поддерживаемого формата, иначе "".
-func wallpaperFile(path string) string {
-	if path == "" {
-		return ""
-	}
-	if strings.HasPrefix(path, "~/") {
-		home, err := homeDir()
-		if err != nil || home == "" {
-			return ""
-		}
-		path = filepath.Join(home, path[2:])
-	}
-	if !wallpaperExts[strings.ToLower(filepath.Ext(path))] {
-		return ""
-	}
-	if !existsFile(path) {
-		return ""
-	}
-	return path
-}
-
 // DesktopWallpaperStyle возвращает стиль раскладки обоев рабочего
 // стола: подложка должна повторять именно то, как окружение рисует
 // обои, иначе видимая под окном часть фона не совпадёт с настоящей.
 //
-// Источники: XFCE (xfconf-query, image-style: 0 none, 1 centered,
-// 2 tiled, 3 stretched, 4 scaled, 5 zoomed), GNOME/MATE/Cinnamon
-// (gsettings picture-options). Если стиль узнать не удалось -
-// DesktopZoomed: заполнить экран безопаснее, чем оставить поля.
+// Источники стиля те же, что у файла обоев (desktop_sources_linux.go).
+// Если стиль узнать не удалось - DesktopZoomed: заполнить экран
+// безопаснее, чем оставить поля.
 func DesktopWallpaperStyle() (DesktopStyle, error) {
-	for _, find := range []func() (DesktopStyle, bool){
-		xfceWallpaperStyle,
-		gsettingsWallpaperStyle,
-	} {
-		if style, ok := find(); ok {
+	for _, src := range orderedWallpaperSources() {
+		if src.style == nil {
+			continue
+		}
+		if style, ok := src.style(); ok {
 			return style, nil
 		}
 	}

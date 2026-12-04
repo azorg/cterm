@@ -948,9 +948,12 @@ var Docs = yconf.DocComments{
         },
         Fields: map[string][]string{
             "Name": {
-                "Имя встроенной темы (dark, light, green-unix, youth,",
-                "cyberpunk, dracula, gruvbox, nord, catppuccin, tokyo-night,",
-                "one-dark, one-half, gost) или тема из каталога тем по имени файла.",
+                "Имя встроенной темы (classic, dark, light, green-unix,",
+                "youth, cyberpunk, dracula, gruvbox, nord, catppuccin,",
+                "tokyo-night, one-dark, one-half, gost) или тема из каталога тем",
+                "по имени файла. Умолчание - classic: палитра классических",
+                "терминалов (xfce4-terminal, консоль Linux), привычная mc, vim,",
+                "htop (SPEC W6, баг 0020).",
             },
             "File": {
                 "Явный путь к YAML-файлу темы (перекрывает Name).",

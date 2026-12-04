@@ -1760,8 +1760,7 @@ func newPlaqueBg(th vt.Theme) *canvas.Rectangle {
 // (при создании контейнера): цвета будут заменены на тему первой вкладки
 // в updateBarNow.
 func barFallbackTheme() vt.Theme {
-	th, _ := vt.BuiltinTheme("dark")
-	_ = th.Build()
+	th := vt.DefaultTheme()
 	return th
 }
 

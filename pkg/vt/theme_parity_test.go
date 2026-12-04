@@ -162,4 +162,66 @@ func Test_Theme_OwnInvariants(t *testing.T) {
 	}
 }
 
+// classicPalette - палитра классических терминалов (VGA/ANSI): значения
+// по умолчанию xfce4-terminal 1.1.4 (Debian 13).
+//
+// Источник - свойство ColorPalette (строка
+// "#000000;#aa0000;...;#ffffff" в /usr/bin/xfce4-terminal) и
+// фактический рендер на чистом HOME (Xvfb + снимок экрана): значения
+// совпали до байта. Тот же набор - у консоли Linux и xterm в режиме
+// ANSI-цветов.
+var classicPalette = [16]uint32{
+	0x000000, 0xAA0000, 0x00AA00, 0xAA5500,
+	0x0000AA, 0xAA00AA, 0x00AAAA, 0xAAAAAA,
+	0x555555, 0xFF5555, 0x55FF55, 0xFFFF55,
+	0x5555FF, 0xFF55FF, 0x55FFFF, 0xFFFFFF,
+}
+
+// Test_Theme_ClassicParity - палитра по умолчанию совпадает с палитрой
+// классических эмуляторов (SPEC W6, баг 0020).
+//
+// Регресс: умолчанием была тема dark из Android-клиента (blue #61AFEF,
+// фон #070B0F), и mc, выбирающий цвета по НОМЕРУ (панели -
+// lightgray на blue), выходил голубым вместо привычного насыщенного
+// синего (#0000AA): расхождение видел Автор при сравнении с
+// xfce4-terminal. Тест фиксирует и значения палитры, и выбор умолчания.
+func Test_Theme_ClassicParity(t *testing.T) {
+	th, ok := BuiltinTheme("classic")
+	require.True(t, ok, "встроенная тема classic")
+	require.Equal(t, "classic", th.Name)
+	require.Equal(t, "classic", DefaultTheme().Name, "тема по умолчанию")
+	require.NotEqual(t, "", th.Description, "нужно описание для --theme-list")
+
+	// Фон, текст и курсор - как у xfce4-terminal по умолчанию
+	// (ColorBackground #000000, ColorForeground #ffffff, курсор -
+	// по тексту). Значения сверяются без альфы: в таблице выше - RGB.
+	rgb := func(c color.RGBA) uint32 { return argb(c) & 0xFFFFFF }
+	require.Equal(t, uint32(0x000000), rgb(th.Background))
+	require.Equal(t, uint32(0xFFFFFF), rgb(th.Foreground))
+	require.Equal(t, uint32(0xFFFFFF), rgb(th.Cursor))
+
+	pal := append(append([]color.RGBA{}, th.Normal...), th.Bright...)
+	require.Equal(t, 16, len(pal), "16 базовых цветов ANSI")
+	for i, want := range classicPalette {
+		require.Equal(t, want, rgb(pal[i]), "ansi[%d]", i)
+		require.Equal(t, pal[i], th.Palette[i], "palette[%d]", i)
+	}
+	// Конкретно blue: им mc рисует фон панелей (default.ini:
+	// _default_ = lightgray;blue).
+	require.Equal(t, uint32(0x0000AA), rgb(th.Palette[4]))
+
+	// Выделение - инверсия, как ColorSelectionUseDefault у
+	// xfce4-terminal: белый фон, текст на нём доводится до чёрного.
+	require.Equal(t, uint32(0xFFFFFFFF), argb(th.Selection))
+	require.Equal(t, uint32(0xFF000000), argb(th.SelectionText(th.Foreground)))
+	require.True(t, contrast(th.SelectionVisible(), th.Background) >=
+		SelectionMinContrast, "выделение видно на фоне")
+
+	// Контраст текста и курсора - требования темы (WCAG).
+	require.True(t, contrast(th.Foreground, th.Background) >=
+		4.5, "контраст текста %.2f", contrast(th.Foreground, th.Background))
+	require.True(t, contrast(th.Cursor, th.Background) >= 3.0,
+		"курсор не виден на фоне")
+}
+
 // EOF: "theme_parity_test.go"

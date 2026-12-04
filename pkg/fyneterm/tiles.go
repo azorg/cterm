@@ -178,9 +178,8 @@ func NewTiles(cfg TilesConfig) (*Tiles, error) {
 	}
 	t.highlight = canvas.NewRectangle(color.Transparent)
 	t.highlight.StrokeWidth = ActivePaneStroke
-	thDark, _ := vt.BuiltinTheme("dark")
-	_ = thDark.Build()
-	t.highlight.StrokeColor = thDark.TabActiveFg
+	thDefault := vt.DefaultTheme()
+	t.highlight.StrokeColor = thDefault.TabActiveFg
 	t.highlight.Hide()
 	t.grip = newTileGrip(t)
 	t.grip.Hide()

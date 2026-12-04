@@ -1,4 +1,16 @@
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОКУМЕНТИРОВАНО: актуализация умолчания шрифта в man и SPEC
+   (замечание Автора: «по умолчанию НЕ Terminus»). Действующее
+   умолчание — DejaVu Sans Mono 12 pt, regular (DefaultConfig, config.go,
+   SPEC W2a Debian 13 «Monospace 12»); man cterm.1 (\-\-font,
+   \-\-font\-size) и cterm.yaml.5 (секция font, пример) описывали
+   устаревший Terminus (TTF) Bold 14 из спецификации
+   проекта-предшественника. SPEC.txt W2: добавлено явное умолчание
+   (ранее было только «моноширинный по умолчанию»). В cterm.yaml.5
+   заодно убрано дублирующееся .TP. make man — обе страницы
+   отрисовываются.
+
+2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ЗАКРЫТО (баг 0014, стенд NS220): app_id окна на Aurora/Wayland.
    В стендовый GLFW (/home/opt/aurora-fyne/go-glfw34) добавлен
    wl_shell_surface_set_class; RPM 0.0.3 собран и установлен,

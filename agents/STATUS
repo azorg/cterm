@@ -1,1 +1,1 @@
-DONE pi 2026-12-03T21:19Z баг 0014 исправлен и проверен на NS220 (set_class("cterm")); 0015/0016 без правок кода
+DONE pi 2026-12-04 man cterm.1/cterm.yaml.5 + SPEC W2: умолчание шрифта DejaVu Sans Mono 12 regular (был Terminus); запись в ChangeLog.ai

@@ -131,6 +131,23 @@ type Terminal struct {
 	rectRun         bool            // горутина опроса положения окна запущена
 	closed          bool            // виджет уничтожен (фоновые горутины стоят)
 
+	// Сеанс и его завершение (SPEC U3 п.9, баг 0023).
+	//
+	// Сторож сеанса - ОДИН на лист (WatchSession): контейнеры не ждут
+	// Session.Wait сами, а подписываются на уведомление
+	// SetOnSessionExit и отписываются при переносе листа. Так
+	// завершившийся процесс не может закрыть чужой лист: количество
+	// сторожей не растёт при переключении вкладки<->плитки, а решение
+	// принимает контейнер, которому лист принадлежит СЕЙЧАС.
+	sessExited atomic.Bool     // процесс сеанса завершился (Wait вернул)
+	onExit     func(*Terminal) // обработчик завершения (nil - не подписан)
+	watchOnce  sync.Once       // сторож сеанса запускается один раз
+	// paneID - идентификатор листа в контейнере плиток (SPEC U4/L1).
+	// Живёт на ЛИСТЕ, а не вычисляется из позиции: перенос между
+	// вкладками и плитками не меняет идентификатор, поэтому запомненный
+	// где-то id не может «переехать» на другую плитку (баг 0023).
+	paneID PaneID
+
 	buf frameBuf
 
 	// Инкрементальный кадр (баг 0162 §8): снимок сетки прошлого кадра,
@@ -456,7 +473,11 @@ func (t *Terminal) refresh() {
 func (t *Terminal) Terminal() *vt.Terminal { return t.term }
 
 // Session возвращает текущий сеанс (может быть nil).
-func (t *Terminal) Session() Session { return t.sess }
+func (t *Terminal) Session() Session {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.sess
+}
 
 // SetSession подключает сеанс к уже созданному виджету.
 //
@@ -468,6 +489,70 @@ func (t *Terminal) Session() Session { return t.sess }
 //
 // Размер pty выставляется по текущей сетке виджета. Повторный вызов
 // заменяет сеанс (старый не закрывается).
+// WatchSession запускает единственный сторож сеанса листа (SPEC U3 п.9,
+// баг 0023).
+//
+// Сторож ждёт завершения процесса и уведомляет ТЕКУЩЕГО подписчика
+// (SetOnSessionExit) из своей горутины: обработчик обязан быть дешёвым и
+// потокобезопасным, а изменения Fyne делать через fyne.Do. Повторный
+// вызов безопасен - сторож один на лист.
+func (t *Terminal) WatchSession() {
+	t.watchOnce.Do(func() {
+		sess := t.Session()
+		if sess == nil {
+			return
+		}
+		go func() {
+			_ = sess.Wait()
+			t.sessExited.Store(true)
+			t.notifySessionExit()
+		}()
+	})
+}
+
+// SetOnSessionExit задаёт обработчик завершения сеанса листа.
+//
+// Вызывается контейнером при подключении листа; nil - отписка при
+// переносе в другой контейнер (баг 0023). Если процесс уже завершился,
+// пока лист был без владельца, обработчик вызывается сразу.
+func (t *Terminal) SetOnSessionExit(fn func(*Terminal)) {
+	t.mu.Lock()
+	t.onExit = fn
+	t.mu.Unlock()
+	if fn != nil && t.Exited() {
+		fn(t)
+	}
+}
+
+// Exited сообщает, что процесс сеанса листа завершился.
+func (t *Terminal) Exited() bool { return t.sessExited.Load() }
+
+// notifySessionExit передаёт уведомление текущему подписчику.
+func (t *Terminal) notifySessionExit() {
+	t.mu.Lock()
+	fn := t.onExit
+	t.mu.Unlock()
+	if fn != nil {
+		fn(t)
+	}
+}
+
+// PaneID возвращает идентификатор листа в контейнере плиток (SPEC U4/L1).
+// Пустая строка - лист ещё не был плиткой.
+func (t *Terminal) PaneID() PaneID {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	return t.paneID
+}
+
+// SetPaneID запоминает идентификатор листа в контейнере плиток.
+// Пустая строка - лист больше не плитка (перенос в вкладки).
+func (t *Terminal) SetPaneID(id PaneID) {
+	t.mu.Lock()
+	t.paneID = id
+	t.mu.Unlock()
+}
+
 func (t *Terminal) SetSession(sess Session) {
 	if sess == nil {
 		return

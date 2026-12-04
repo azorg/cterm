@@ -472,6 +472,12 @@ func runGUI(state *cterm.App) error {
 	// Спрашивать ли подтверждение при закрытии вкладки с работающим
 	// процессом (tabs.confirm-close); меняется на ходу из окна настроек.
 	var tabConfirm atomic.Bool
+	// Спрашивать ли подтверждение при закрытии ОКНА (window.confirm-close,
+	// SPEC U3 п.8, баг 0021): тоже меняется на ходу.
+	var windowConfirm atomic.Bool
+	// wclose - обработчик закрытия/потери ОКНА (closewin.go): нужен уже в
+	// OnEmpty контейнеров (баг 0021), назначается после их создания.
+	var wclose *windowCloser
 
 	snapCells := true
 	if cfg.Window.SnapToCells != nil {
@@ -1408,6 +1414,7 @@ func runGUI(state *cterm.App) error {
 				tiles.SetTitleMode(c.Tabs.TitleModeValue())
 			}
 			tabConfirm.Store(c.Tabs.ConfirmCloseMode())
+			windowConfirm.Store(c.Window.ConfirmCloseMode())
 			// Уровень журнала меняется на ходу (SPEC Q8);
 			// файл/поток/формат - только при следующем запуске.
 			if state.Log != nil {
@@ -1564,6 +1571,7 @@ func runGUI(state *cterm.App) error {
 	// процессом (tabs.confirm-close); меняется на ходу из окна настроек
 	// (объявлено выше: нужно обработчику окна настроек).
 	tabConfirm.Store(cfg.Tabs.ConfirmCloseMode())
+	windowConfirm.Store(cfg.Window.ConfirmCloseMode())
 
 	// Подтверждение закрытия вкладки с работающим процессом (SPEC U3 п.4):
 	// диалог Fyne асинхронный, поэтому Tabs спрашивает «можно?», получает
@@ -1625,6 +1633,14 @@ func runGUI(state *cterm.App) error {
 		// вкладке завершал всё приложение).
 		OnEmpty: func() {
 			fyne.Do(func() {
+				// Сеансы закрываются, состояние сохраняется, окно
+				// закрывается - через общий обработчик (closewin.go,
+				// баг 0021): после потери окна он НЕ вызывает Close
+				// (двойное разрушение окна = SIGABRT).
+				if wclose != nil {
+					wclose.Empty(cfg.Terminal.Hold)
+					return
+				}
 				tabs.Shutdown()
 				saveOSKState(oskPanelRef, oskShown)
 				if saveState != nil {
@@ -1694,6 +1710,12 @@ func runGUI(state *cterm.App) error {
 		},
 		OnEmpty: func() {
 			fyne.Do(func() {
+				// См. вкладки выше: общий обработчик окна (closewin.go,
+				// баг 0021).
+				if wclose != nil {
+					wclose.Empty(cfg.Terminal.Hold)
+					return
+				}
 				if saveState != nil {
 					saveState()
 				}
@@ -2791,10 +2813,42 @@ func runGUI(state *cterm.App) error {
 	// сохраняем состояние и выходим штатно (баг 0143). Окно и приложение
 	// обработчик не трогает — цикл останавливает драйвер Fyne, а любой
 	// Close после этого паникует NotInitialized (баг 0006).
+	// waitSessions ждёт завершения сеансов окна не дольше timeout (путь
+	// потери окна): процесс не должен уйти раньше, чем сеансы получат и
+	// отработают SIGHUP.
+	waitSessions := func(timeout time.Duration) {
+		var sessions []fyneterm.Session
+		for _, w := range sheetTargets(inTiles(), tiles, tabs, termWidget) {
+			if w == nil {
+				continue
+			}
+			if s := w.Session(); s != nil {
+				sessions = append(sessions, s)
+			}
+		}
+		if len(sessions) == 0 {
+			return
+		}
+		done := make(chan struct{})
+		go func() {
+			for _, s := range sessions {
+				_ = s.Wait()
+			}
+			close(done)
+		}()
+		select {
+		case <-done:
+		case <-time.After(timeout):
+		}
+	}
+
 	signalState = state.Log
 	var saveNow func()
 	stopSignals := installExitSignals(
-		func() { windowClosed.Store(true) },
+		func() {
+			windowClosed.Store(true)
+			wclose.MarkClosed()
+		},
 		func() {
 			if saveNow != nil {
 				saveNow()
@@ -2802,29 +2856,78 @@ func runGUI(state *cterm.App) error {
 		}, appDone)
 	defer stopSignals()
 	saveNow = saveState
-	win.SetCloseIntercept(func() {
-		tabs.Shutdown()
+	// Реакция на закрытие ОКНА (SPEC U3 п.8, баг 0021): подтверждение при
+	// работающих сессиях и защита от второго Close. Всё через windowCloser -
+	// обработчик проверен тестами без GLFW (closewin_test.go).
+	wclose = &windowCloser{
+		Log:       state.Log,
+		ConfirmOn: func() bool { return windowConfirm.Load() },
+		Running: func() int {
+			n := 0
+			if tabs != nil {
+				n += tabs.Running()
+			}
+			if tiles != nil {
+				n += tiles.Running()
+			}
+			return n
+		},
+		Confirm: func(n int, yes, no func()) {
+			showCloseWindowConfirm(win, n, yes, no)
+		},
 		// Сохраняем OSK до уничтожения окна: defer после ShowAndRun при
 		// аварийном/полноэкранном выходе может не успеть (баг 0183).
-		saveOSKState(oskPanelRef, oskShown)
-		saveState()
-		windowClosed.Store(true)
-		win.Close()
-	})
+		Save: func() {
+			saveOSKState(oskPanelRef, oskShown)
+			saveState()
+		},
+		Shutdown: func() {
+			if tabs != nil {
+				tabs.Shutdown()
+			}
+			if tiles != nil {
+				tiles.Shutdown()
+			}
+			windowClosed.Store(true)
+		},
+		Close: func() { win.Close() },
+		// Потеря окна: сеансам даём выйти по SIGHUP, чтобы процесс не
+		// завершился раньше их (иначе SIGKILL остался бы неотправленным).
+		Wait: waitSessions,
+	}
+	win.SetCloseIntercept(wclose.CloseRequested)
 	win.SetOnClosed(func() {
 		windowClosed.Store(true)
+		wclose.MarkClosed()
 		tabs.Shutdown()
+		if tiles != nil {
+			tiles.Shutdown()
+		}
 		saveOSKState(oskPanelRef, oskShown)
 	})
 	defer func() {
 		windowClosed.Store(true)
+		wclose.MarkClosed()
 		tabs.Shutdown()
+		if tiles != nil {
+			tiles.Shutdown()
+		}
 		// OSK сохраняется и здесь: по сигналу (SIGTERM/SIGINT) окно не
 		// закрывается через CloseIntercept, а состояние клавиатуры надо
 		// сохранить до разрушения окна (баг 0183).
 		saveOSKState(oskPanelRef, oskShown)
 		saveState()
 	}()
+
+	// Наблюдатель потери окна (SPEC U3 п.8, баг 0021): Fyne/GLFW не
+	// сообщают о внешнем разрушении окна (xkill, падение/перезапуск WM),
+	// а жить без окна нельзя - следующая отрисовка падает в C, а Close по
+	// уничтоженному окну даёт SIGABRT. Поэтому опрашиваем окно и уходим
+	// штатно: состояние, SIGHUP сеансам, выход.
+	stopWindowWatch := make(chan struct{})
+	go watchWindowLost(stopWindowWatch, probeWindow, func() {
+		onWindowLost(wclose, exitOptionsDefault.exit)
+	})
 
 	// Трекер «обычной» геометрии: Fyne не сообщает о перемещении окна, а
 	// сохранить позицию до разворота нужно (баг 0020). Опрос раз в
@@ -3027,6 +3130,7 @@ func runGUI(state *cterm.App) error {
 	close(appDone)
 	close(stopPreload)
 	close(stopTrack)
+	close(stopWindowWatch)
 	_ = sess.Close()
 	if showErr != nil {
 		return showErr

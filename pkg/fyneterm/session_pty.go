@@ -41,6 +41,12 @@ type PTYOptions struct {
 	Term string
 }
 
+// ptyKillGrace - сколько ждать самостоятельного выхода процесса после
+// SIGHUP, прежде чем добить группу SIGKILL (баг 0021). Прежние 500 мс
+// обрывали программы, которым нужно время на сохранение состояния
+// (pi/TUI, редакторы); 2 с покрывают штатное завершение.
+const ptyKillGrace = 2 * time.Second
+
 // ptySession - сеанс процесса в псевдотерминале (Linux/macOS/BSD).
 type ptySession struct {
 	f    *os.File
@@ -48,6 +54,11 @@ type ptySession struct {
 	once sync.Once
 	mu   sync.Mutex
 	done bool
+
+	// exited закрывается, когда процесс завершился (wait вернул
+	// управление). Нужен Close: SIGKILL группе посылается только тем,
+	// кто не вышел по SIGHUP (баг 0021).
+	exited chan struct{}
 
 	// waitOnce/waitErr кэшируют результат ожидания: Wait вызывают и
 	// приложение (--wait, SPEC C4), и контейнер вкладок (watch). Повторный
@@ -101,7 +112,7 @@ func StartPTY(opts PTYOptions) (Session, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fyneterm: start pty: %w", err)
 	}
-	return &ptySession{f: f, cmd: cmd}, nil
+	return &ptySession{f: f, cmd: cmd, exited: make(chan struct{})}, nil
 }
 
 // baseName возвращает имя файла без каталога.
@@ -176,6 +187,9 @@ func (s *ptySession) Wait() error {
 // wait выполняет собственно ожидание процесса (один раз).
 func (s *ptySession) wait() error {
 	err := s.cmd.Wait()
+	if s.exited != nil {
+		close(s.exited)
+	}
 	if err == nil {
 		return nil
 	}
@@ -210,13 +224,25 @@ func (s *ptySession) Close() error {
 	// Закрытие мастера само по себе НЕ гарантирует завершение программы:
 	// на практике интерактивный bash оставался жить сиротой (найдено
 	// e2e 2026.11.19), хотя закрытие вкладки обязано завершать процесс
-	// (SPEC U3 п.4). Явно сигналим группе процессов сеанса (Setsid:
-	// pgid == pid): SIGHUP, через паузу - SIGKILL, если не вышел.
+	// (SPEC U3 п.4). Поэтому явно сигналим группе процессов сеанса
+	// (Setsid: pgid == pid). SIGHUP отправляется СРАЗУ и синхронно:
+	// за Close может последовать немедленный выход приложения (закрытие
+	// окна), и сигнал обязан уйти до него.
+	//
+	// SIGKILL по SIGHUP-выходу НЕ посылается (баг 0021): программа,
+	// которая вышла сама, сохранила состояние; добивать её группу
+	// значит обрывать потомка, который ещё дописывал файл. Окно ожидания
+	// - ptyKillGrace, затем SIGKILL только тем, кто не вышел.
 	if s.cmd != nil && s.cmd.Process != nil {
 		pid := s.cmd.Process.Pid
+		_ = syscall.Kill(-pid, syscall.SIGHUP)
 		go func() {
-			_ = syscall.Kill(-pid, syscall.SIGHUP)
-			time.Sleep(500 * time.Millisecond)
+			select {
+			case <-s.exited:
+				// Процесс вышел сам (обычно по SIGHUP) - не трогаем.
+				return
+			case <-time.After(ptyKillGrace):
+			}
 			_ = syscall.Kill(-pid, syscall.SIGKILL)
 		}()
 	}

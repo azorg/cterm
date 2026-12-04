@@ -725,6 +725,24 @@ func tabsSettings() []Setting {
 			},
 		},
 		{
+			Key: "window.confirm-close", Group: GroupTabs,
+			Label: lang.L("Confirm closing the window"),
+			Help:  lang.L("Ask before the window with running sessions is closed"),
+			Kind:  SettingBool,
+			Get: func(cfg *Config) string {
+				return strconv.FormatBool(cfg.Window.ConfirmCloseMode())
+			},
+			Set: func(cfg *Config, v string) error {
+				b, err := strconv.ParseBool(v)
+				if err != nil {
+					return fmt.Errorf("%w: window.confirm-close: %v",
+						ErrBadConfig, err)
+				}
+				cfg.Window.ConfirmClose = boolPtr(b)
+				return nil
+			},
+		},
+		{
 			Key: "tabs.compact", Group: GroupTabs,
 			Label: lang.L("Compact tab bar"),
 			Help:  lang.L("Tighter bar: less padding, smaller icons, same font; close buttons stay"), Kind: SettingBool,

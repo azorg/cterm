@@ -1,11 +1,12 @@
 # Карта пакетов cterm (сгенерировано ctermidx, не править руками)
-# commit: 143e63c, built: 2026.12.04 11:32
+# commit: df568a6, built: 2026.12.05 00:00
 
 PACKAGE                                         FILES  TESTS  LINES
-.                                                  13     20  12078
+.                                                  13     20  12167
+build/0023                                          0      2    341
 manual                                              1      1    203
 pkg/atomicwrite                                     1      1    139
-pkg/confdoc                                         2      0   1205
+pkg/confdoc                                         2      0   1215
 pkg/duration                                        5      2    701
 pkg/expandhome                                      2      1    151
 pkg/flagoptional                                    3      1    335
@@ -13,7 +14,7 @@ pkg/fynelayout                                      1      4   1349
 pkg/fynelog                                         6      6   1344
 pkg/fynemd                                          4      2   1468
 pkg/fyneosk                                         4      4   6736
-pkg/fyneterm                                       59     51  36276
+pkg/fyneterm                                       59     52  37174
 pkg/fynetouch                                       4      3   1226
 pkg/genconf                                         2      3    928
 pkg/proc                                            3      1    341
@@ -22,7 +23,7 @@ pkg/testify                                         1      0     19
 pkg/testify/assert                                  1      0    221
 pkg/testify/require                                 1      0    141
 pkg/touchscroll                                     4      1    572
-pkg/vt                                             11     21   6930
+pkg/vt                                             11     21   7037
 pkg/yconf                                          16     11   5428
 tools/ctermidx                                      5      2    998
 tools/yamldocs                                      3      1    886

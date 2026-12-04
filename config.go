@@ -557,6 +557,13 @@ type WindowConfig struct {
 	// размера окна (SPEC W9). Указатель, чтобы отличить «не задано»
 	// (nil - включено) от явного false.
 	ResizeIndicator *bool `yaml:"resize-indicator,omitempty" json:"resize-indicator,omitempty"`
+
+	// ConfirmClose - спрашивать подтверждение, если при закрытии ОКНА в
+	// какой-нибудь вкладке/плитке ещё работает процесс (SPEC U3 п.8).
+	// Указатель: nil - спрашивать (безопасное нулевое значение, баг 0021),
+	// явный false - закрывать окно без вопроса (тогда работает только
+	// tabs.confirm-close - подтверждение одиночной вкладки).
+	ConfirmClose *bool `yaml:"confirm-close,omitempty" json:"confirm-close,omitempty"`
 }
 
 // StateConfig - что сохраняется между запусками в файле состояния окна
@@ -904,6 +911,17 @@ func (t TabsConfig) ConfirmCloseMode() bool {
 	return boolValue(t.ConfirmClose, false)
 }
 
+// ConfirmCloseMode сообщает, спрашивать ли подтверждение при закрытии
+// ОКНА, в котором работают сессии (SPEC U3 п.8, баг 0021).
+//
+// Нулевое значение - СПРАШИВАТЬ: ключ появился после инцидента
+// 2026.12.04 (закрытие окна убивало сессии без вопроса), а старая
+// конфигурация без ключа обязана вести себя по-новому, безопасно.
+// Подтверждение одиночной вкладки (tabs.confirm-close) не меняется.
+func (w WindowConfig) ConfirmCloseMode() bool {
+	return boolValue(w.ConfirmClose, true)
+}
+
 // FontConfig - параметры шрифта (см. fyneterm.FontConfig).
 type FontConfig struct {
 	Family string  `yaml:"family,omitempty" json:"family,omitempty"`
@@ -1102,6 +1120,9 @@ func DefaultConfig() Config {
 			Name:      AppName,
 			Opacity:   1,
 			Wallpaper: "desktop",
+			// Подтверждение при закрытии окна с работающими сессиями
+			// (SPEC U3 п.8, баг 0021): умолчание «спрашивать».
+			ConfirmClose: boolPtr(true),
 		},
 		// Шрифт по умолчанию - как у известных эмуляторов терминала в
 		// Debian 13 (SPEC W2a): xfce4-terminal 1.1.4 - «Monospace 12»,

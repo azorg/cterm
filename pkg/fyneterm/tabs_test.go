@@ -1675,4 +1675,30 @@ func Test_Tabs_ScrollBarReachesEnd(t *testing.T) {
 	}
 }
 
+// Test_Tabs_Running - CountRunning отличает вкладки с работающим
+// процессом от уже завершённых (SPEC U3 п.8, баг 0021): закрытие окна
+// спрашивает только про живые сеансы, а подсказка «N сессий» считает их.
+func Test_Tabs_Running(t *testing.T) {
+	tabs := newTestTabs(t)
+	require.Equal(t, 0, tabs.Running(), "пустой контейнер - нет процессов")
+
+	for i := 0; i < 2; i++ {
+		_, err := tabs.NewTab()
+		require.NoError(t, err)
+	}
+	require.Equal(t, 2, tabs.Running(), "две живые вкладки")
+
+	// Завершённый процесс (Wait вернул значение) не считается: вкладку
+	// закроет watch без вопроса - подтверждать нечего.
+	tabs.mu.Lock()
+	tabs.tabs[0].done = true
+	tabs.mu.Unlock()
+	require.Equal(t, 1, tabs.Running(), "завершённый сеанс не считается")
+
+	//Закрытый контейнер сеансов не имеет - спрашивать не о чем.
+	tabs.Shutdown()
+	require.Equal(t, 0, tabs.Running())
+	require.Equal(t, 0, (*Tabs)(nil).Running(), "nil-контейнер безопасен")
+}
+
 // EOF: "tabs_test.go"

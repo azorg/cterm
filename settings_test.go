@@ -216,13 +216,14 @@ func Test_BackspaceCode(t *testing.T) {
 }
 
 // Test_Settings_Tabs - вкладка «Вкладки»: порог показа панели, положение,
-// компактный режим и подпись вкладки (SPEC U3 п.2, п.7). Значения читаются и
-// пишутся, мусор отвергается (fail-closed), умолчания - 2/top/выключено/auto.
+// компактный режим, подтверждение закрытия вкладки и ОКНА, подпись
+// вкладки (SPEC U3 п.2, п.7, п.8). Значения читаются и пишутся, мусор
+// отвергается (fail-closed), умолчания - 2/top/выключено/включено/auto.
 func Test_Settings_Tabs(t *testing.T) {
 	rows := SettingsByGroup(GroupTabs)
-	require.Equal(t, 6, len(rows),
+	require.Equal(t, 7, len(rows),
 		"ожидались min, position, compact, confirm-close, "+
-			"title-mode, title-number")
+			"window.confirm-close, title-mode, title-number")
 
 	byKey := make(map[string]Setting)
 	for _, s := range rows {
@@ -256,6 +257,16 @@ func Test_Settings_Tabs(t *testing.T) {
 	require.NoError(t, byKey["tabs.confirm-close"].Apply(&cfg, "false"))
 	require.False(t, cfg.Tabs.ConfirmCloseMode())
 	require.Error(t, byKey["tabs.confirm-close"].Apply(&cfg, "ask"))
+
+	// Подтверждение закрытия ОКНА (SPEC U3 п.8, баг 0021): умолчание -
+	// спрашивать; явный false выключает вопрос.
+	require.Equal(t, "true", byKey["window.confirm-close"].Value(&cfg),
+		"по умолчанию закрытие окна с сессиями подтверждается")
+	require.NoError(t, byKey["window.confirm-close"].Apply(&cfg, "false"))
+	require.False(t, cfg.Window.ConfirmCloseMode())
+	require.Error(t, byKey["window.confirm-close"].Apply(&cfg, "ask"))
+	require.NoError(t, byKey["window.confirm-close"].Apply(&cfg, "true"))
+	require.True(t, cfg.Window.ConfirmCloseMode())
 
 	// Подпись вкладки (SPEC U3 п.7): режим из списка и префикс номера.
 	require.NoError(t, byKey["tabs.title-mode"].Apply(&cfg, "program"))

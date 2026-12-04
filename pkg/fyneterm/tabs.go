@@ -157,6 +157,11 @@ type tab struct {
 
 	// done - сеанс вкладки завершился (процесс вышел). Такой сеанс
 	// закрывается без подтверждения (SPEC U3 п.4).
+	//
+	// Признак принадлежит ЛИСТУ (widget.Exited), а не вкладке: сеанс
+	// живёт дольше записи о вкладке и переезжает вместе с листом между
+	// вкладками и плитками (баг 0023). hidden=false; done - принудительная
+	// отметка для тестов и встраивания.
 	done bool
 
 	// activity - в неактивной вкладке был вывод, bell - программа подала
@@ -196,12 +201,23 @@ type Tabs struct {
 	mu     sync.Mutex
 	tabs   []*tab
 	active int
+	// paneSeq - счётчик идентификаторов листов, выданных этому контейнеру
+	// при переносе в плитки (SPEC U4/L1, баг 0023). Идентификатор живёт на
+	// листе и не пересчитывается по позиции.
+	paneSeq int
 
 	// closed - контейнер закрыт вместе с окном. После этого watcher
 	// сеансов не имеет права планировать CloseTab/updateBar в Fyne:
 	// на завершении GLFW уже может быть уничтожен (баг 0179: паника
 	// NotInitialized при Ctrl+C/выходе процесса).
 	closed bool
+
+	// exitUI - доставка закрытия листа в главную горутину Fyne. nil - fyne.Do.
+	//
+	// Точка подмены для тестов: в тестовом драйвере fyne.Do выполняет замыкание
+	// в горутине сторожа сеанса, и проверки гонялись бы с перестройкой панели
+	// (баг 0228). Тест забирает замыкания и выполняет их на своей горутине.
+	exitUI func(func())
 
 	// noAsyncUI - не обновлять панель из ГОРУТИНЫ ЧТЕНИЯ pty (только для
 	// тестов, как Terminal.noScheduledRefresh).
@@ -457,9 +473,10 @@ func (t *Tabs) NewTab() (*Terminal, error) {
 	// Заголовок из foreground-процесса (SPEC U3 п.7): у pty-сеанса он
 	// известен сразу, у остальных остаётся "Tab N".
 	t.RefreshTitles()
-	// Сеанс мог завершиться сразу (команда на один запуск): закрываем
-	// вкладку, а не оставляем «мертвую» вкладку с закрытым pty.
-	go t.watch(index, sess)
+	// Сторож сеанса - на ЛИСТЕ (баг 0023): завершившийся процесс
+	// закрывает ровно свою вкладку, сколько бы раз лист ни переносили
+	// между контейнерами.
+	t.adopt(item)
 	return widget, nil
 }
 
@@ -494,9 +511,7 @@ func (t *Tabs) AttachTab(term *vt.Terminal, widget *Terminal,
 	t.mu.Unlock()
 
 	t.Select(index)
-	if sess != nil {
-		go t.watch(index, sess)
-	}
+	t.adopt(item)
 	return index, nil
 }
 
@@ -589,6 +604,27 @@ func (t *Tabs) Shutdown() {
 	}
 }
 
+// Running сообщает, сколько вкладок ещё выполняет процесс (SPEC U3 п.8,
+// баг 0021).
+//
+// Завершённые сеансы не считаются (tab.alive): вкладка с вышедшей
+// программой закрывается без подтверждения (SPEC U3 п.4). Нужно
+// приложению: закрытие ОКНА спрашивает, если есть что терять.
+func (t *Tabs) Running() int {
+	if t == nil {
+		return 0
+	}
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	n := 0
+	for _, item := range t.tabs {
+		if item.alive() {
+			n++
+		}
+	}
+	return n
+}
+
 // isClosed сообщает, что окно/контейнер закрыт.
 func (t *Tabs) isClosed() bool {
 	if t == nil {
@@ -599,40 +635,74 @@ func (t *Tabs) isClosed() bool {
 	return t.closed
 }
 
-// watch ждёт завершения сеанса вкладки и закрывает её.
-func (t *Tabs) watch(index int, sess Session) {
-	_ = sess.Wait()
-	t.mu.Lock()
-	if t.closed {
-		t.mu.Unlock()
+// adopt подписывает лист на завершение сеанса (баг 0023).
+//
+// Сторож сеанса один и живёт в виджете (Terminal.WatchSession):
+// контейнер только сообщает, куда доставить уведомление. Поэтому
+// повторный перенос листа не добавляет сторожей, а отписка (unadopt)
+// делает завершение сеанса безопасным: у листа нет владельца.
+func (t *Tabs) adopt(item *tab) {
+	if item == nil || item.widget == nil {
 		return
 	}
-	pos := -1
-	for i, item := range t.tabs {
-		if item.sess == sess {
-			pos = i
-			item.done = true
-			break
-		}
+	if item.sess != nil && item.widget.Session() == nil {
+		item.widget.SetSession(item.sess)
 	}
-	t.mu.Unlock()
-	if pos < 0 {
+	item.widget.SetOnSessionExit(t.onSessionExit)
+	item.widget.WatchSession()
+}
+
+// unadopt снимает подписку на завершение сеанса (перенос листа в другой
+// контейнер).
+func (t *Tabs) unadopt(item *tab) {
+	if item != nil && item.widget != nil {
+		item.widget.SetOnSessionExit(nil)
+	}
+}
+
+// onSessionExit закрывает вкладку вышедшего сеанса (SPEC U3 п.4, баг 0023).
+//
+// Вызывается из горутины сторожа листа; закрытие меняет виджеты Fyne,
+// поэтому только через главную горутину и только если контейнер не закрыт
+// (после остановки драйвера это паника NotInitialized, баг 0179).
+// Вкладка ищется по виджету: позиция к моменту доставки могла измениться.
+func (t *Tabs) onSessionExit(w *Terminal) {
+	if t.isClosed() {
 		return
 	}
-	// Процесс уже вышел: подтверждение закрытия не нужно (SPEC U3 п.4).
-	// Закрытие меняет виджеты Fyne, а мы в горутине ожидания сеанса -
-	// поэтому только через главную горутину. Повторно проверяем closed:
-	// окно могли закрыть между Wait и fyne.Do.
-	fyne.Do(func() {
+	t.dispatchExit(func() {
 		if t.isClosed() {
 			return
 		}
-		_ = t.CloseTab(pos)
+		_ = t.CloseWidget(w)
 	})
 }
 
+// dispatchExit передаёт закрытие листа в главную горутину Fyne (или в
+// подменённый тестом приёмник).
+func (t *Tabs) dispatchExit(fn func()) {
+	if t.exitUI != nil {
+		t.exitUI(fn)
+		return
+	}
+	fyne.Do(fn)
+}
+
+// alive сообщает, что во вкладке ещé работает процесс.
+func (i *tab) alive() bool {
+	if i == nil || i.sess == nil || i.done {
+		return false
+	}
+	return i.widget == nil || !i.widget.Exited()
+}
+
 // Select делает вкладку активной (0 <= i < Count).
-func (t *Tabs) Select(index int) {
+func (t *Tabs) Select(index int) { t.selectTab(index, false) }
+
+// selectTab делает вкладку активной; force - показать содержимое, даже если
+// активная вкладка та же (после закрытия соседней: содержимое виджета нужно
+// переустановить). t.active меняется только здесь и под мьютексом.
+func (t *Tabs) selectTab(index int, force bool) {
 	t.mu.Lock()
 	if t.closed {
 		t.mu.Unlock()
@@ -642,7 +712,7 @@ func (t *Tabs) Select(index int) {
 		t.mu.Unlock()
 		return
 	}
-	if index == t.active {
+	if index == t.active && !force {
 		t.mu.Unlock()
 		return
 	}
@@ -730,7 +800,7 @@ func (t *Tabs) RequestCloseTab(index int) error {
 	}
 	item := t.tabs[index]
 	ask := t.cfg.ConfirmClose
-	running := !item.done
+	running := item.alive()
 	t.mu.Unlock()
 
 	if ask != nil && running && !ask(item.widget) {
@@ -897,8 +967,9 @@ func (t *Tabs) CloseTab(index int) error {
 		return nil
 	}
 	// Активная вкладка та же - перерисовать содержимое и панель.
-	t.active = -1
-	t.Select(next)
+	// Принудительный выбор: t.active не трогаем вне блокировки (гонка с
+	// RequestCloseTab/Select, баг 0023).
+	t.selectTab(next, true)
 	return nil
 }
 

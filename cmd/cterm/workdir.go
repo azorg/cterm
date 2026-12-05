@@ -38,8 +38,15 @@ type procInfoer interface {
 // CTERM_WORKDIR) главнее: он описывает намерение пользователя и действует
 // для всех листов. Без него каталог наследуется от активного листа -
 // как в xfce4-terminal (баг 0220).
+//
+// Команда (--command/-e или terminal.command) НЕ наследуется: она задаёт
+// программу ПЕРВОГО листа, а новый лист - это новая оболочка (как в
+// xfce4-terminal и xterm; SPEC U3/U4). Иначе Ctrl+Shift+T в окне
+// `cterm -e pi` запускал вторую сессию pi вместо оболочки (баг 0024).
 func extraSheetOptions(cfg *cterm.Config, active procInfoer) fyneterm.PTYOptions {
 	opts := ptyOptions(cfg)
+	opts.Command = ""
+	opts.Args = nil
 	if opts.Dir == "" {
 		opts.Dir = inheritWorkDir(active)
 	}

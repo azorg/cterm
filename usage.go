@@ -94,7 +94,9 @@ Terminal:
 
 Startup:
   -e, --command <cmd...>    - command instead of the shell; everything after -e
-                              is the command (--execute, -x aliases)
+                              is the command (--execute, -x aliases). The
+                              command runs in the FIRST pane only: new tabs
+                              and panes always start a shell
   --working-directory <dir> - working directory; default: new tabs/panes start
                               where the current tab is (--workdir is an alias)
   -l, --login               - run a login shell

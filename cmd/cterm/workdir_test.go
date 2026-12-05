@@ -198,4 +198,110 @@ func Test_Tabs_NewTabInheritsWorkDir(t *testing.T) {
 		"новая вкладка должна стартовать в каталоге активной")
 }
 
+// Test_ExtraSheetOptions_NoCommand - регресс бага 0024: команда первого
+// листа (--command/-e, terminal.command) НЕ наследуется новым листом.
+// Остальные параметры запуска по-прежнему берутся из конфигурации.
+func Test_ExtraSheetOptions_NoCommand(t *testing.T) {
+	cfg := &cterm.Config{}
+	cfg.Terminal.Command = []string{"pi", "--flag"}
+	cfg.Terminal.Login = true
+	cfg.Terminal.Term = "screen"
+
+	opts := extraSheetOptions(cfg, nil)
+	require.Equal(t, "", opts.Command, "команда первого листа не наследуется")
+	require.Len(t, opts.Args, 0, "аргументы команды не наследуются")
+	require.True(t, opts.Login, "login-shell - параметр всех листов")
+	require.Equal(t, "screen", opts.Term, "TERM - параметр всех листов")
+
+	// Первый лист (ptyOptions) команду сохраняет.
+	first := ptyOptions(cfg)
+	require.Equal(t, "pi", first.Command)
+	require.Len(t, first.Args, 1)
+}
+
+// Test_NewTab_NoCommand - регресс бага 0024 на уровне контейнера: новый
+// лист получает параметры БЕЗ команды, то есть запускает оболочку.
+func Test_NewTab_NoCommand(t *testing.T) {
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+
+	cfg := &cterm.Config{}
+	cfg.Terminal.Command = []string{"pi"}
+
+	var got []fyneterm.PTYOptions
+	start := func(cols, rows int) (fyneterm.Session, error) {
+		opts := extraSheetOptions(cfg, nil)
+		opts.Cols, opts.Rows = cols, rows
+		got = append(got, opts)
+		return &blockSession{PipeSession: fyneterm.NewPipeSession(cols, rows),
+			done: make(chan struct{})}, nil
+	}
+	widgetConfig := func(term *vt.Terminal) fyneterm.Config {
+		def := cterm.DefaultConfig()
+		return fyneterm.Config{Terminal: term, Scrollback: 100,
+			Actions: def.Actions()}
+	}
+	tabs, err := fyneterm.NewTabs(fyneterm.TabsConfig{
+		WidgetConfig: widgetConfig, StartSession: start})
+	require.NoError(t, err)
+	t.Cleanup(tabs.Shutdown)
+
+	_, err = tabs.NewTab()
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	require.Equal(t, "", got[0].Command,
+		"Ctrl+Shift+T не должен повторять команду первого листа")
+}
+
+// Test_NewTab_PTYStartsShell - регресс бага 0024 на реальном pty:
+// в окне `cterm -e sleep 300` новая вкладка запускает ОБОЛОЧКУ, а не
+// повторяет команду первого листа (на коде до исправления в новой
+// вкладке работал `sleep 300` - у Автора это была вторая сессия pi).
+func Test_NewTab_PTYStartsShell(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("сведения о foreground-процессе pty есть только на Unix")
+	}
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+
+	cfg := &cterm.Config{}
+	cfg.Terminal.Command = []string{"sleep", "300"}
+
+	start := func(cols, rows int) (fyneterm.Session, error) {
+		opts := extraSheetOptions(cfg, nil)
+		opts.Cols, opts.Rows = cols, rows
+		return fyneterm.StartPTY(opts)
+	}
+	widgetConfig := func(term *vt.Terminal) fyneterm.Config {
+		def := cterm.DefaultConfig()
+		return fyneterm.Config{Terminal: term, Scrollback: 100,
+			Actions: def.Actions()}
+	}
+	tabs, err := fyneterm.NewTabs(fyneterm.TabsConfig{
+		WidgetConfig: widgetConfig, StartSession: start})
+	require.NoError(t, err)
+	t.Cleanup(tabs.Shutdown)
+
+	_, err = tabs.NewTab()
+	if err != nil {
+		t.Skipf("pty недоступен: %v", err)
+	}
+	require.Equal(t, 1, tabs.Count())
+
+	// Имя foreground-процесса новой вкладки: оболочка, но не `sleep`.
+	deadline := time.Now().Add(5 * time.Second)
+	name := ""
+	for time.Now().Before(deadline) {
+		if info, err := tabs.Active().ProcInfo(); err == nil {
+			if name = info.Name; name != "" && name != "sleep" {
+				break
+			}
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	require.NotEqual(t, "sleep", name,
+		"новая вкладка повторила команду первого листа (баг 0024)")
+	require.NotEqual(t, "", name, "у новой вкладки нет процесса")
+}
+
 // EOF: "workdir_test.go"

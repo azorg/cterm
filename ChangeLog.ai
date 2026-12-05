@@ -1,3 +1,35 @@
+2026.12.05 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0024, CT-0051: жалоба Автора «нажал Ctrl+Shift+T, а в
+   новой вкладке открылся не bash, а pi»): новый лист (вкладка в режиме
+   tabs, плитка в режиме tiles) больше не наследует команду первого листа.
+   Причина: newTabSession (общий StartSession контейнеров вкладок и плиток,
+   cmd/cterm/main.go:1565) собирал параметры тем же ptyOptions(cfg), что и
+   первый лист, а ptyOptions передаёт в pty команду из -e/--command/-x/--
+   или terminal.command. В окне `cterm -e pi` (у Автора - TUI в терминале)
+   Ctrl+Shift+T запускал вторую сессию pi вместо оболочки; то же было с
+   плитками (Tiles.AddPane/AppendPane).
+ * СДЕЛАНО: cmd/cterm/workdir.go - extraSheetOptions очищает Command/Args
+   (остальное наследуется: рабочий каталог активного листа - баг 0220,
+   login-shell, TERM, геометрия). Правило: команда задаёт программу
+   ПЕРВОГО листа, новый лист - всегда оболочка (как xfce4-terminal и
+   xterm).
+ * ТЕСТЫ: cmd/cterm/workdir_test.go - Test_ExtraSheetOptions_NoCommand
+   (параметры нового листа без команды, ptyOptions первого листа команду
+   сохраняет), Test_NewTab_NoCommand (сквозь Tabs.NewTab),
+   Test_NewTab_PTYStartsShell (реальный pty: foreground-процесс новой
+   вкладки - оболочка, а не sleep 300). На коде до правки все три падают
+   (проверено сборкой HEAD в отдельном worktree).
+ * СТЕНД: harness/new-tab-shell.sh (новый, Xvfb+xdotool): `cterm -e
+   sleep 300` -> Ctrl+Shift+T -> прямой потомок cterm в новой вкладке
+   оболочка. На старом бинарнике FAIL («новая вкладка повторила команду
+   первого листа: 'sleep 300'»), на новом PASS.
+ * ДОКУМЕНТАЦИЯ: SPEC.txt (U3 - новый лист всегда оболочка; решение
+   16.17), FEATURES.md (раздел «Вкладки и плитки»), cterm/usage.go
+   (справка -e), doc/man/cterm.1, doc/man/cterm.yaml.5, config.go
+   (комментарий ключа terminal.command) и pkg/confdoc/docs_gen.go
+   (make confdocs), doc/ai/bugs/0024, TODO.txt (CT-0051), ChangeLog.ai
+   пакета cmd/cterm и pkg/confdoc.
+
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0023 + баг 0021, CT-0050 + CT-0049; одной задачей по
    указанию Автора). Баг 0023 - «Ctrl+D в одной плитке закрывает несколько

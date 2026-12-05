@@ -1,0 +1,153 @@
+cterm                                        БАГ-ОТЧЁТ
+doc/ai/bugs/0024.cterm-new-tab-runs-command.txt
+Дата: 2026.12.05. Автор: AI-ассистент (pi).
+Статус: ЗАКРЫТ 2026.12.05 (CT-0051).
+
+Номер 0024 в локальной серии свободен. Ссылки «баг 0024» в комментариях
+pkg/fyneterm/tabs.go (окно «раздувалось и ползло», гонка RichText) ведут к
+перенесённому отчёту проекта-предшественника
+(doc/legacy/clearssh-2026-12-03/doc/ai/bugs/0024.tabs-window-creep-and-crash.txt)
+и к этому отчёту отношения не имеют.
+
+1.  Проявление
+
+    Со слов Автора (2026.12.05): «У меня был запущен pi. Я нажал
+    Ctrl+Shift+T и в новой вкладке/плитке открылась не сессия bash, а pi!»
+
+    Ожидалось: новый лист (вкладка в режиме tabs, плитка в режиме tiles) -
+    это новая ОБОЛОЧКА в рабочем каталоге активного листа (SPEC U3, как
+    xfce4-terminal).
+    Фактически: новый лист запускает ту же программу, что и первый лист,
+    если cterm запущен с командой: `cterm -e pi`, `cterm -e mc`,
+    `cterm -command <prog>` или `terminal.command: [<prog>]` в
+    конфигурации. У Автора окно запускалось командой (`-command`/`-e` с
+    TUI-программой, см. ChangeLog.ai), поэтому Ctrl+Shift+T давал вторую
+    сессию pi вместо оболочки.
+
+    Практические последствия: вторая копия TUI-программы (сессия pi, mc,
+    top) вместо приглашения; выход из такой «вкладки» закрывает её
+    (завершение сеанса закрывает свой лист, SPEC U3) - пользователь
+    видит, что вкладка исчезает сама.
+
+2.  Первопричина
+
+    2.1. Параметры нового листа собирались тем же ptyOptions(cfg), что и
+         первого: cmd/cterm/main.go:1565-1569 (newTabSession) ->
+         cmd/cterm/workdir.go:41-49 (extraSheetOptions) ->
+         cmd/cterm/main.go:3617-3631 (ptyOptions), где
+
+             if len(cfg.Terminal.Command) > 0 {
+                 opts.Command = cfg.Terminal.Command[0]
+                 opts.Args    = cfg.Terminal.Command[1:]
+             }
+
+         cfg.Terminal.Command заполняется и флагом (-e/--command/-x/--,
+         flags.go:627-629), и файлом конфигурации.
+
+    2.2. newTabSession - общий StartSession для ОБОИХ контейнеров
+         (fyneterm.TabsConfig.StartSession и TilesConfig.StartSession,
+         main.go:1593 и 1688), поэтому плитки (Ctrl+Shift+T в режиме
+         tiles, Tiles.AddPane/AppendPane) повторяли команду так же, как
+         вкладки.
+
+    2.3. Унаследованный «рабочий каталог активного листа» (баг 0220)
+         собирался там же, и правка 0220 не разделила «что наследуется, а
+         что нет»: каталог наследовать нужно, а программу - нет.
+
+3.  Воспроизведение (до исправления)
+
+    Модель/стенд под Xvfb, бинарник HEAD bdbe075:
+
+        bin/cterm -e sleep 300   ->  Ctrl+Shift+T
+        потомки cterm: sleep 300 (первый лист) + sleep 300 (новый лист)
+
+    Дословный вывод стенда на старом бинарнике:
+
+        == первый лист: sleep 300
+        == e2e: Ctrl+Shift+T в окне с командой вместо оболочки
+        FAIL: новая вкладка повторила команду первого листа: 'sleep 300 '
+
+    Для пользователя это ровно «в новой вкладке открылся pi»: `sleep` не
+    виден на экране, pi - виден.
+
+4.  Исправление
+
+    4.1. cmd/cterm/workdir.go, extraSheetOptions: команда первого листа
+         новому листу НЕ передаётся (opts.Command = "", opts.Args = nil).
+         Остальные параметры запуска (рабочий каталог активного листа,
+         login-shell, TERM, геометрия) наследуются как прежде.
+
+    4.2. Правило зафиксировано в SPEC.txt (U3 и решение 16.17): команда
+         (-e/--command/-x, terminal.command) задаёт программу ПЕРВОГО
+         листа; новый лист - всегда оболочка (как xfce4-terminal и xterm).
+
+    4.3. Комментарий ключа terminal.command (cterm/config.go) и
+         pkg/confdoc/docs_gen.go (make confdocs), справка (cterm/usage.go),
+         man-страницы (doc/man/cterm.1, doc/man/cterm.yaml.5),
+         FEATURES.md - то же правило для пользователя.
+
+    Почему не «наследовать, но спрашивать» и не «флаг для выбора»:
+    поведение новых вкладок не должно зависеть от того, как окно открыли;
+    в xfce4-terminal/xterm/konsole новая вкладка - всегда оболочка.
+    Обратное поведение (команда в каждой вкладке) пользователь получает
+    оболочкой в новой вкладке и запуском программы в ней.
+
+5.  Пакеты
+
+    - cmd/cterm - workdir.go (extraSheetOptions: команда не наследуется),
+      workdir_test.go (три регресс-теста), usage.go (справка -e);
+    - cterm - config.go (комментарий ключа terminal.command),
+      pkg/confdoc/docs_gen.go (генерация, make confdocs);
+    - harness - new-tab-shell.sh (новый e2e-стенд);
+    - документация - SPEC.txt (U3, 16.17), FEATURES.md,
+      doc/man/cterm.1, doc/man/cterm.yaml.5, doc/ai/bugs/0024 (этот
+      отчёт), TODO.txt (CT-0051), ChangeLog.ai (корень и cmd/cterm).
+
+    Не требует доработки: pkg/fyneterm (контейнеры лишь вызывают
+    StartSession; команду не знают), pkg/vt, корневой пакет cterm
+    (DefaultConfig/Validate не менялись), pkg/fyneosk, aurora/, manual/
+    (примеры `cterm -e vim file.txt` остаются верными - это первый лист).
+
+6.  Происхождение
+
+    Не регресс одного коммита: ptyOptions с командой был с самого начала
+    (перенос из проекта-предшественника), а общий newTabSession появился
+    вместе с вкладками. Правка бага 0220 (2026.11.26, каталог нового
+    листа) расширила extraSheetOptions, но команду не отфильтровала -
+    тогда же поведение стало заметным: окна с `-e`/`-command` начали
+    открывать второй экземпляр программы по Ctrl+Shift+T.
+
+7.  Регресс-тесты
+
+    - cmd/cterm Test_ExtraSheetOptions_NoCommand - параметры нового листа
+      без команды, при этом login/TERM сохраняются, а ptyOptions первого
+      листа команду сохраняет. На старом коде:
+      «команда первого листа не наследуется».
+    - cmd/cterm Test_NewTab_NoCommand - сквозь реальный
+      Tabs.NewTab: StartSession получает PTYOptions без команды. На
+      старом коде: «Ctrl+Shift+T не должен повторять команду первого
+      листа».
+    - cmd/cterm Test_NewTab_PTYStartsShell - реальный pty: в окне с
+      `terminal.command: [sleep 300]` новая вкладка запускает оболочку
+      (имя foreground-процесса не sleep). На старом коде: «новая вкладка
+      повторила команду первого листа (баг 0024)».
+    - harness/new-tab-shell.sh (e2e, Xvfb+xdotool): `cterm -e sleep 300`,
+      Ctrl+Shift+T, прямой потомок cterm в новой вкладке - оболочка. На
+      старом бинарнике FAIL (п.3), на новом PASS.
+
+8.  Проверки
+
+    - go test -tags gui -run 'Test_ExtraSheetOptions|Test_NewTab_|
+      Test_InheritWorkDir' ./cmd/cterm/ под xvfb-run - PASS (три новых
+      теста падают на коде HEAD до правки, проверено сборкой в отдельном
+      worktree);
+    - harness/new-tab-shell.sh: старый бинарник - FAIL, новый - PASS;
+      harness/new-tab-workdir.sh (баг 0220) - поведение не изменилось;
+    - make confdocs / make check, go vet, gofmt -s - см. п.9 отчёта
+      ChangeLog.ai;
+    - make doc после правки комментария config.go (README пакета cterm).
+
+9.  Статус
+
+    ЗАКРЫТ 2026.12.05. Задача CT-0051. Изменённые файлы - п.5; список
+    пакетов совпадает с git status.

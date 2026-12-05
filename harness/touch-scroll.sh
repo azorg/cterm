@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "touch-scroll.sh"
 #
 # Приёмка U-95 / SPEC-MOBILE M11a на ПК (эмуляция пальца мышью):
 # в режиме --mobile протяжка ЛКМ по терминалу ЛИСТАЕТ ИСТОРИЮ (как в
@@ -34,7 +33,7 @@
 # Запуск: bash harness/touch-scroll.sh [--keep]
 # Требуется: Xvfb, xdotool, xwd/ImageMagick (convert, compare), python3.
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${CTERM_BIN:-$ROOT/bin/cterm}
 W=800
 H=600
@@ -63,7 +62,7 @@ bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
 	echo "FAIL: нет $BIN (соберите: make cterm)" >&2
 	exit 2
 }
-for tool in Xvfb xdotool xwd convert compare; do
+for tool in Xvfb xdotool xdpyinfo xwd convert compare; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0

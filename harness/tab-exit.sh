@@ -13,7 +13,7 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 
 for tool in Xvfb xdotool xwininfo xdpyinfo pgrep; do
@@ -123,4 +123,3 @@ if [ "$rc" -eq 0 ]; then
 fi
 exit "$rc"
 
-# EOF: "tab-exit.sh"

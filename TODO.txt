@@ -691,3 +691,34 @@ TODO.txt                                         Дата: 2026.12.01
              new-tab-shell.sh (новый); документация - SPEC.txt (U3,
              16.17), FEATURES.md, doc/man/cterm.1, doc/man/cterm.yaml.5,
              doc/ai/bugs/0024, ChangeLog.ai (корень и cmd/cterm).
+
+[x] CT-0052  Доработка e2e-стендов harness: они ничего не проверяли
+             (баг 0025)
+             Заведено 2026.12.05 в ходе доработки harness после бага
+             0024: обнаружено, что все harness/*.sh молча уходят в
+             "skip" даже при собранном bin/cterm. Причина - перенос из
+             проекта-предшественника: там стенды лежали в
+             <корень>/cterm/harness и считали корень как "$here/../..";
+             в модуле это каталог ВЫШЕ корня, путь к бинарнику не
+             существовал.
+             СДЕЛАНО 2026.12.05: корень модуля во всех стендах
+             ("$here/..", в stress-find.sh - "$here"); свободный X-дисплей
+             вместо жёстких :137…:168; единый контракт (проверка
+             инструментов и бинарника -> skip, CTERM_BIN во всех стендах);
+             маркеры "# File:"/"# EOF:" из скриптов убраны; full.sh -
+             пакеты "./pkg/vt/ ./pkg/fyneterm/ ./", стресс
+             "$root/stress-find.sh", новые этапы (close-window,
+             tile-exit-cascade, new-tab-workdir, new-tab-shell);
+             selection-scroll.sh - закреплена тема dark (после бага 0020
+             умолчание classic); цели make harness / harness-full /
+             harness-list; новый harness/README.txt.
+             Тесты: harness_test.go - Test_Harness_Root (падает на
+             "../.."), Test_Harness_Syntax, Test_Harness_NoFileMarkers.
+             Проверки: все 26 стендов прогнаны на bin/cterm 0.0.3 под
+             Xvfb - PASS; make check, go vet, gofmt -s, go test ./... -
+             зелено.
+             Пакеты: harness - все *.sh, full.sh, README.txt (новый);
+             stress-find.sh (корень модуля); Makefile - цели harness,
+             harness-full, harness-list; корневой пакет - harness_test.go
+             (новый); документация - SPEC.txt (Q3), README.md, AGENTS.md,
+             doc/ai/bugs/0025, ChangeLog.ai.

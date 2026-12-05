@@ -20,12 +20,12 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 shots="${CORRIDOR_DIR:-$(mktemp -d)}"
 mkdir -p "$shots"
 
-for tool in Xvfb xdotool xwd convert; do
+for tool in Xvfb xdotool xdpyinfo xwd convert; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0
@@ -193,4 +193,3 @@ else
 fi
 exit "$rc"
 
-# EOF: "term-basics.sh"

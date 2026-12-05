@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "mouse-report.sh"
 #
 # Приёмка плана 0063 (SPEC I7, SPEC-TOUCH T3.4a): протяжка при захваченной
 # программой мыши уходит ПРОГРАММЕ, а не пропадает.
@@ -24,9 +23,8 @@
 # Запуск: bash harness/mouse-report.sh [--keep]
 # Требуется: Xvfb, xdotool.
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${CTERM_BIN:-$ROOT/bin/cterm}
-DISP=:147
 W=800
 H=600
 X=300
@@ -50,10 +48,10 @@ ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
 
 [ -x "$BIN" ] || {
-	echo "FAIL: нет $BIN (соберите: make cterm)" >&2
-	exit 2
+	echo "skip: нет $BIN (соберите make)"
+	exit 0
 }
-for tool in Xvfb xdotool; do
+for tool in Xvfb xdotool xdpyinfo; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0

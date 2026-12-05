@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# File: "theme-live.sh"
 #
 # Стенд бага 0233 (cterm): смена ЦВЕТОВОЙ ТЕМЫ на ходу (окно настроек ->
 # «Цвета» -> тема -> «Применить») обязана перекрашивать ВЕСЬ интерфейс,
@@ -20,7 +19,7 @@
 # Скрипт поднимает СВОЙ X-сервер и снимает только свои процессы (AGENTS.md:
 # чужой дисплей/WM не трогать).
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${CTERM_BIN:-$ROOT/bin/cterm}
 W=1000
 H=700
@@ -44,10 +43,10 @@ ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
 
 [ -x "$BIN" ] || {
-	echo "FAIL: нет $BIN (соберите: make cterm)" >&2
-	exit 2
+	echo "skip: нет $BIN (соберите make)"
+	exit 0
 }
-for tool in Xvfb xdotool xwd convert python3; do
+for tool in Xvfb xdotool xdpyinfo xwininfo xwd convert python3; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0

@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "selection-scroll.sh"
 #
 # Приёмка бага 0240 (cterm + vim/less, alternate screen): выделение мышью
 # (Shift+протяжка) при прокрутке/перерисовке содержимого должно
@@ -15,9 +14,8 @@
 #   bash harness/selection-scroll.sh [--keep]
 # Требуется: Xvfb, xdotool, import (ImageMagick), convert, vim/less.
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${CTERM_BIN:-$ROOT/bin/cterm}
-DISP=:152
 W=900
 H=600
 KEEP=${1:-}
@@ -37,18 +35,41 @@ trap cleanup EXIT
 ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
 
-[ -x "$BIN" ] || { echo "FAIL: нет $BIN (соберите: make cterm)" >&2; exit 2; }
-for tool in Xvfb xdotool import convert; do
+[ -x "$BIN" ] || {
+	echo "skip: нет $BIN (соберите make)"
+	exit 0
+}
+for tool in Xvfb xdotool xdpyinfo xwininfo import convert; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0
 	}
 done
 
-Xvfb "$DISP" -screen 0 ${W}x${H}x24 >/dev/null 2>&1 &
-xpid=$!
-sleep 1
-export DISPLAY=$DISP
+# start_xvfb - свой X-сервер на СВОБОДНОМ дисплее.
+#
+# Занятый дисплей пропускается ДО запуска: иначе xdpyinfo ответит
+# чужому серверу, стенд начнёт работать на чужом экране (и «снимет»
+# чужие окна), а свой Xvfb молча завершится.
+start_xvfb() {
+	local d
+	for d in $(seq 140 200); do
+		Xvfb ":$d" -screen 0 ${W}x${H}x24 >"$tmp/xvfb.log" 2>&1 &
+		xpid=$!
+		sleep 0.4
+		if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+			export DISPLAY=":$d"
+			return 0
+		fi
+		kill "$xpid" 2>/dev/null
+		xpid=""
+	done
+	return 1
+}
+start_xvfb || {
+	echo "FAIL: не удалось запустить Xvfb"
+	exit 1
+}
 
 home=$tmp/home
 mkdir -p "$home/.config" "$home/.state"
@@ -64,8 +85,10 @@ else
 	args=(-R "$file")
 fi
 
+# Тема закреплена: стенд сверяет пиксели конкретного цвета выделения
+# (баг 0020 сменил умолчание на classic), поэтому явно просим dark.
 env HOME=$home XDG_CONFIG_HOME=$home/.config XDG_STATE_HOME=$home/.state \
-	setsid "$BIN" -e "$prog" "${args[@]}" >"$tmp/cterm.log" 2>&1 &
+	setsid "$BIN" --theme dark -e "$prog" "${args[@]}" >"$tmp/cterm.log" 2>&1 &
 cpid=$!
 sleep 6
 

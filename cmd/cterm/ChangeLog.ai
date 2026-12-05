@@ -1,3 +1,21 @@
+2026.12.05 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0024, CT-0051): Ctrl+Shift+T в окне, запущенном с
+   командой (`cterm -e pi`, `-command <prog>`, terminal.command), открывал
+   новую вкладку/плитку с ТОЙ ЖЕ командой, а не с оболочкой. newTabSession
+   (main.go:1565) - общий StartSession для Tabs и Tiles - брал параметры
+   запуска из ptyOptions(cfg), где Command/Args заполняются из
+   cfg.Terminal.Command.
+ * СДЕЛАНО: workdir.go - extraSheetOptions собирает параметры нового
+   листа для pty БЕЗ команды (Command="", Args=nil); наследуются рабочий
+   каталог активного листа (баг 0220), login, TERM, геометрия. Правило
+   записано в SPEC U3/16.17 и в справке (usage.go: команда - первому
+   листу).
+ * ТЕСТЫ: workdir_test.go - Test_ExtraSheetOptions_NoCommand,
+   Test_NewTab_NoCommand, Test_NewTab_PTYStartsShell (все три падают на
+   коде до правки). Стенд: ../harness/new-tab-shell.sh (новый).
+ * ДОКУМЕНТАЦИЯ: ChangeLog.ai корня, SPEC.txt, FEATURES.md, man,
+   doc/ai/bugs/0024.
+
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (наблюдение Автора: «после sudo make install пропадает ярлык
    на рабочем столе», SPEC W13a): make install ставил пункт меню Aurora

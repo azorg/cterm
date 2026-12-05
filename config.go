@@ -1027,6 +1027,10 @@ type TerminalConfig struct {
 	WorkDir string `yaml:"workdir,omitempty" json:"workdir,omitempty"`
 
 	// Command - команда вместо shell (массив аргументов).
+	//
+	// Относится к ПЕРВОМУ листу окна: новый лист (Ctrl+Shift+T, новая
+	// плитка) всегда запускает оболочку (SPEC U3, баг 0024) - иначе команда
+	// первого листа повторялась бы в каждой вкладке.
 	Command []string `yaml:"command,omitempty" json:"command,omitempty"`
 
 	// Hold - не закрывать окно после выхода команды.

@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "icon-panel.sh"
 #
 # Регресс бага 0015: панель задач XFCE4 иногда показывала cterm
 # прямоугольником без «$_». Скрипт проверяет сторону cterm: после старта
@@ -11,8 +10,9 @@
 # Запуск: bash harness/icon-panel.sh [число запусков]
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-BIN=$ROOT/bin/cterm
-DISP=:167
+BIN=${CTERM_BIN:-$ROOT/bin/cterm}
+W=1280
+H=800
 RUNS=${1:-10}
 
 tmp=$(mktemp -d)
@@ -27,10 +27,30 @@ cleanup() {
 }
 trap cleanup EXIT
 
-Xvfb "$DISP" -screen 0 1280x800x24 >/dev/null 2>&1 &
-xpid=$!
-sleep 1
-export DISPLAY=$DISP
+# start_xvfb - свой X-сервер на СВОБОДНОМ дисплее.
+#
+# Занятый дисплей пропускается ДО запуска: иначе xdpyinfo ответит
+# чужому серверу, стенд начнёт работать на чужом экране (и «снимет»
+# чужие окна), а свой Xvfb молча завершится.
+start_xvfb() {
+	local d
+	for d in $(seq 140 200); do
+		Xvfb ":$d" -screen 0 ${W}x${H}x24 >"$tmp/xvfb.log" 2>&1 &
+		xpid=$!
+		sleep 0.4
+		if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+			export DISPLAY=":$d"
+			return 0
+		fi
+		kill "$xpid" 2>/dev/null
+		xpid=""
+	done
+	return 1
+}
+start_xvfb || {
+	echo "FAIL: не удалось запустить Xvfb"
+	exit 1
+}
 xfwm4 >"$tmp/wm.log" 2>&1 &
 wm=$!
 sleep 1
@@ -43,6 +63,17 @@ printf 'tabs:\n  confirm-close: false\n' >"$HOME/.config/cterm/cterm.yaml"
 fail=0
 ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
+
+[ -x "$BIN" ] || {
+	echo "skip: нет $BIN (соберите make)"
+	exit 0
+}
+for tool in Xvfb xdotool xdpyinfo xprop xfwm4; do
+	command -v "$tool" >/dev/null 2>&1 || {
+		echo "skip: нет $tool"
+		exit 0
+	}
+done
 
 for i in $(seq 1 "$RUNS"); do
 	setsid "$BIN" >"$tmp/run-$i.log" 2>&1 &

@@ -21,7 +21,7 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 
 for tool in Xvfb xdotool xwininfo import convert; do
@@ -179,4 +179,3 @@ awk -v m="$mean" -v s="$std" 'BEGIN{exit !(m > 0.10 && s > 0.04)}' || {
 [ "$rc" = 0 ] && echo "OK: ручка уменьшает высоту плавно, --mobile стартует с обычной клавиатурой"
 exit "$rc"
 
-# EOF: "osk-drag.sh"

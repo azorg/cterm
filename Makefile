@@ -65,6 +65,7 @@ COVER_HTML := test-cover.html
 
 .PHONY: help all check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
+	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
 	aurora-rpm aurora-rpm-install aurora-install-rpm test-aurora
 
@@ -83,6 +84,9 @@ help:
 	@echo "  make test-gui      - go test -tags $(TAGS) ./... (GUI and packaging)"
 	@echo "  make test-race     - tests under -race (non-GUI packages)"
 	@echo "  make test-race-gui - GUI packages under -race (needs Xvfb)"
+	@echo "  make harness       - e2e stand runs under own Xvfb (no stress/HiDPI)"
+	@echo "  make harness-full  - full e2e stand run: + HiDPI and find / stress (long)"
+	@echo "  make harness-list  - list e2e stands (harness/*.sh) and their purpose"
 	@echo "  make cover         - per-package and total coverage + $(COVER_HTML)"
 	@echo "  make fmt simplify vet - formatting and static checks"
 	@echo "  make doc           - package READMEs (go doc + gomarkdoc)"
@@ -171,6 +175,34 @@ test:
 
 test-gui:
 	$(GO) test -tags "$(TAGS)" -timeout $(TEST_TIMEOUT) ./...
+
+# harness - e2e-стенды окна (harness/*.sh): каждый поднимает СВОЙ Xvfb и
+# снимает только свои процессы по PID (AGENTS.md). Сначала собирается
+# $(BIN); полный набор - harness-full.
+harness: build
+	@FULL_STRESS=0 FULL_HIDPI=0 CTERM_BIN=$(CURDIR)/$(BIN) \
+		bash harness/full.sh
+
+# harness-full - то же плюс HiDPI (FYNE_SCALE=1.4) и стресс на тяжёлом
+# выводе: долго (10-15 минут), запускать отдельно.
+harness-full: build
+	@CTERM_BIN=$(CURDIR)/$(BIN) bash harness/full.sh
+
+# harness-list - перечень стендов: имя и первая фраза их заголовка.
+harness-list:
+	@for f in harness/*.sh; do \
+		[ "$$f" = "harness/full.sh" ] && continue; \
+		name="$${f#harness/}"; \
+		desc="$$(awk 'NR > 1 { \
+			if ($$0 !~ /^#/) exit; \
+			sub(/^#+ */, ""); \
+			sub(/^harness\/[a-z-]+\.sh *[-—]* */, ""); \
+			if (length($$0) == 0) next; \
+			out = (length(out) > 0 ? out " " : "") $$0; \
+			if ($$0 ~ /\.$$/) exit; \
+		} END { print out }' "$$f")"; \
+		printf '  %-24s %s\n' "$$name" "$$desc"; \
+	done
 
 # test-race - гонки в НЕ-GUI пакетах; последовательно (-p 1), чтобы не
 # упираться в память, и с явным таймаутом (TEST_TIMEOUT).

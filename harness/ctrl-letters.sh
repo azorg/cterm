@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "ctrl-letters.sh"
 #
 # Стенд бага 0232: Ctrl+буква обязана уходить ПРОГРАММЕ управляющим
 # кодом (cterm/SPEC.txt I2: Ctrl+буква -> управляющий код).
@@ -22,7 +21,7 @@
 # Запуск: bash harness/ctrl-letters.sh [--keep]
 # Требуется: Xvfb, xdotool.
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${CTERM_BIN:-$ROOT/bin/cterm}
 W=800
 H=600

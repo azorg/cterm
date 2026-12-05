@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "space-bytes.sh"
 #
 # Стенд бага 0231: пробел (и соседние клавиши) должен уходить программе
 # РОВНО ОДИН раз и с правильными модификаторами.
@@ -26,7 +25,7 @@
 # Запуск: bash harness/space-bytes.sh [--keep]
 # Требуется: Xvfb, xdotool.
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
 BIN=${CTERM_BIN:-$ROOT/bin/cterm}
 W=800
 H=600
@@ -54,7 +53,7 @@ bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
 	echo "FAIL: нет $BIN (соберите: make cterm)" >&2
 	exit 2
 }
-for tool in Xvfb xdotool; do
+for tool in Xvfb xdotool xdpyinfo; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0

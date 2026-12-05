@@ -124,4 +124,3 @@ esac
 
 exit "$rc"
 
-# EOF: "new-tab-shell.sh"

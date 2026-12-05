@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# cterm/stress-find.sh — воспроизводимый стресс-прогон cterm на тяжёлом выводе.
+# stress-find.sh — воспроизводимый стресс-прогон cterm на тяжёлом выводе.
 #
 # Что делает (SPEC Q3/T8):
 #   1. go-тесты pkg/fyneterm с реальным pty (CTERM_STRESS=1, -race):
@@ -8,16 +8,16 @@
 #      stderr на паники/фатальные ошибки.
 #
 # Использование:
-#   cterm/stress-find.sh [КОМАНДА]
-#   cterm/stress-find.sh                 # по умолчанию: find /
-#   cterm/stress-find.sh 'find / -xdev'  # только корневая ФС
+#   stress-find.sh [КОМАНДА]
+#   stress-find.sh                 # по умолчанию: find /
+#   stress-find.sh 'find / -xdev'  # только корневая ФС
 #
 # Переменные: CTERM_BIN (по умолчанию ../bin/cterm), TIMEOUT (300 c).
 # Код возврата: 0 - падений нет, 1 - найдена паника/ошибка.
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-root="$(cd "$here/.." && pwd)"
+root="$here"
 cmd="${1:-find /}"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 timeout="${TIMEOUT:-300}"
@@ -71,4 +71,3 @@ rm -rf "$tmp_home" "$out"
 
 exit "$rc"
 
-# EOF: "stress-find.sh"

@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "mobile-fit.sh"
 #
 # Приёмка U-57/U-58/U-59 на ПК для профиля NS220 (10", 1200x1920,
 # портрет):
@@ -14,9 +13,8 @@
 #
 # Запуск: bash harness/mobile-fit.sh [--keep]
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-BIN=$ROOT/bin/cterm
-DISP=:137
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BIN=${CTERM_BIN:-$ROOT/bin/cterm}
 W=1200
 H=1920
 
@@ -30,14 +28,45 @@ cleanup() {
 }
 trap cleanup EXIT
 
-export DISPLAY=$DISP
-Xvfb $DISP -screen 0 ${W}x${H}x24 >/dev/null 2>&1 &
-xpid=$!
-sleep 1
+# start_xvfb - свой X-сервер на СВОБОДНОМ дисплее.
+#
+# Занятый дисплей пропускается ДО запуска: иначе xdpyinfo ответит
+# чужому серверу, стенд начнёт работать на чужом экране (и «снимет»
+# чужие окна), а свой Xvfb молча завершится.
+start_xvfb() {
+	local d
+	for d in $(seq 140 200); do
+		Xvfb ":$d" -screen 0 ${W}x${H}x24 >"$tmp/xvfb.log" 2>&1 &
+		xpid=$!
+		sleep 0.4
+		if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+			export DISPLAY=":$d"
+			return 0
+		fi
+		kill "$xpid" 2>/dev/null
+		xpid=""
+	done
+	return 1
+}
+start_xvfb || {
+	echo "FAIL: не удалось запустить Xvfb"
+	exit 1
+}
 
 fail=0
 ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
+
+[ -x "$BIN" ] || {
+	echo "skip: нет $BIN (соберите make)"
+	exit 0
+}
+for tool in Xvfb xdotool xdpyinfo xwininfo import convert python3; do
+	command -v "$tool" >/dev/null 2>&1 || {
+		echo "skip: нет $tool"
+		exit 0
+	}
+done
 
 # osk_height <png> - высота клавиатуры по снимку: ищем верхнюю границу
 # области, где подряд (до низа экрана) много не-фоновых пикселей.

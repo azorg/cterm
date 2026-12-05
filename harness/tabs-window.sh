@@ -17,11 +17,11 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 grid="${1:-80x25}"
 
-for tool in Xvfb xdotool xwininfo; do
+for tool in Xvfb xdotool xdpyinfo xwininfo; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0
@@ -406,4 +406,3 @@ if [ "$rc" -eq 0 ]; then
 fi
 exit "$rc"
 
-# EOF: "tabs-window.sh"

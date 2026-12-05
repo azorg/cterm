@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# File: "tile-exit-cascade.sh"
 #
 # harness/tile-exit-cascade.sh - e2e бага 0023 (CT-0050): Ctrl+D в ОДНОЙ
 # плитке закрывает только её, а не соседние.
@@ -136,4 +135,3 @@ fi
 [ "$rc" -eq 0 ] && echo "OK: Ctrl+D в плитке закрывает только её ($after сеанса)"
 exit "$rc"
 
-# EOF: "tile-exit-cascade.sh"

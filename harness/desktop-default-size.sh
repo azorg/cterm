@@ -1,5 +1,4 @@
 #!/bin/bash
-# File: "desktop-default-size.sh"
 #
 # Первый запуск на десктопе (запрос пользователя 2026.11.22): главное окно
 # 800x600 при сетке 80x25 знаков; явные размеры (-g) и полный экран (-F)
@@ -7,9 +6,10 @@
 #
 # Запуск: bash harness/desktop-default-size.sh
 set -u
-ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-BIN=$ROOT/bin/cterm
-DISP=:141
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+BIN=${CTERM_BIN:-$ROOT/bin/cterm}
+W=1600
+H=1000
 
 tmp=$(mktemp -d)
 xpid=""
@@ -21,14 +21,45 @@ cleanup() {
 }
 trap cleanup EXIT
 
-Xvfb $DISP -screen 0 1600x1000x24 >/dev/null 2>&1 &
-xpid=$!
-sleep 1
-export DISPLAY=$DISP
+# start_xvfb - свой X-сервер на СВОБОДНОМ дисплее.
+#
+# Занятый дисплей пропускается ДО запуска: иначе xdpyinfo ответит
+# чужому серверу, стенд начнёт работать на чужом экране (и «снимет»
+# чужие окна), а свой Xvfb молча завершится.
+start_xvfb() {
+	local d
+	for d in $(seq 140 200); do
+		Xvfb ":$d" -screen 0 ${W}x${H}x24 >"$tmp/xvfb.log" 2>&1 &
+		xpid=$!
+		sleep 0.4
+		if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+			export DISPLAY=":$d"
+			return 0
+		fi
+		kill "$xpid" 2>/dev/null
+		xpid=""
+	done
+	return 1
+}
+start_xvfb || {
+	echo "FAIL: не удалось запустить Xvfb"
+	exit 1
+}
 
 fail=0
 ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }
+
+[ -x "$BIN" ] || {
+	echo "skip: нет $BIN (соберите make)"
+	exit 0
+}
+for tool in Xvfb xdotool xdpyinfo xwininfo; do
+	command -v "$tool" >/dev/null 2>&1 || {
+		echo "skip: нет $tool"
+		exit 0
+	}
+done
 
 # run <tag> [args...] -> geom ("WxH"), grid ("CxR"), scale, pt
 # DPI-масштаб задаётся переменной FYNE_SCALE в окружении вызова.

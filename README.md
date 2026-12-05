@@ -80,7 +80,8 @@ doc/                 стандарт кода, man-страницы, катал
 tools/yamldocs/      генератор комментариев YAML из doc-комментариев полей
 doc/ai/              планы, баг-отчёты, аудит (служебные документы AI)
 scripts/             сборка (патченный Fyne), сборка руководства
-harness/             e2e-скрипты (Xvfb, скриншоты, коридорные прогоны)
+harness/             e2e-стенды: свой Xvfb, снимки, коридорные прогоны
+                     (make harness / harness-full; правила - harness/README.txt)
 deploy/              desktop-файлы и иконки
 aurora/              сборка RPM для Aurora OS (стенд)
 ```

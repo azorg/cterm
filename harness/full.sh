@@ -19,7 +19,7 @@
 #      less под Xvfb (снимки, содержимое, сетка, отсутствие паник);
 #   4. HiDPI: corridor.sh с FYNE_SCALE=1.4 (проверка, что окно выросло в
 #      масштаб, а сетка осталась 100x30);
-#   5. cterm/stress-find.sh — `find /` под -race и в GUI (долго).
+#   5. stress-find.sh — `find /` под -race и в GUI (долго).
 #
 # Использование:
 #   harness/full.sh              # всё (10-15 минут)
@@ -33,7 +33,7 @@
 set -uo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-root="$(cd "$here/../.." && pwd)"
+root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 logs="${FULL_LOG_DIR:-$(mktemp -d)}"
 do_stress="${FULL_STRESS:-1}"
@@ -76,9 +76,9 @@ echo
 # 1. Юнит-тесты и сборка.
 stage_unit() {
 	cd "$root" || return 1
-	go vet ./pkg/vt/ ./pkg/fyneterm/ ./cterm/ || return 1
+	go vet ./pkg/vt/ ./pkg/fyneterm/ ./ || return 1
 	go vet -tags gui ./cmd/cterm/ || return 1
-	go test -race ./pkg/vt/ ./pkg/fyneterm/ ./cterm/ || return 1
+	go test -race ./pkg/vt/ ./pkg/fyneterm/ ./ || return 1
 	# GUI-тесты приложения: матрица кнопок окна настроек (SPEC U2,
 	# doc/ai/UI-TESTING.txt п.7) - в постоянном цикле проверок.
 	go test -tags gui ./cmd/cterm/ || return 1
@@ -150,6 +150,31 @@ stage_tab_exit() {
 }
 run_stage "tab-exit/single" stage_tab_exit
 
+# 2i. Закрытие окна: подтверждение, потеря окна, SIGKILL только вышедшим
+# (баг 0021, SPEC U3 п.8).
+stage_close_window() {
+	CTERM_BIN="$bin" bash "$here/close-window.sh"
+}
+run_stage "close window/confirm" stage_close_window
+
+# 2j. Ctrl+D в плитке закрывает только её (баг 0023).
+stage_tile_exit() {
+	CTERM_BIN="$bin" bash "$here/tile-exit-cascade.sh"
+}
+run_stage "tile-exit/cascade" stage_tile_exit
+
+# 2k. Новая вкладка/плитка: рабочий каталог активного листа (баг 0220) и
+# оболочка вместо повторения команды первого листа (баг 0024).
+stage_new_tab_workdir() {
+	CTERM_BIN="$bin" bash "$here/new-tab-workdir.sh"
+}
+run_stage "new-tab/workdir" stage_new_tab_workdir
+
+stage_new_tab_shell() {
+	CTERM_BIN="$bin" bash "$here/new-tab-shell.sh"
+}
+run_stage "new-tab/shell" stage_new_tab_shell
+
 # 3. Коридорные прогоны.
 stage_corridor() {
 	CTERM_BIN="$bin" CORRIDOR_DIR="$logs/shots" bash "$here/corridor.sh"
@@ -177,7 +202,7 @@ fi
 # 5. Стресс на тяжёлом выводе (долго: ~3-5 минут).
 if [ "$do_stress" != "0" ]; then
 	stage_stress() {
-		CTERM_BIN="$bin" bash "$root/cterm/stress-find.sh" "find /"
+		CTERM_BIN="$bin" bash "$root/stress-find.sh" "find /"
 	}
 	run_stage "stress find /" stage_stress
 fi
@@ -194,4 +219,3 @@ else
 fi
 exit "$rc"
 
-# EOF: "full.sh"

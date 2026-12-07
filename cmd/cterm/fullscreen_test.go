@@ -39,6 +39,23 @@ func Test_StateWithNormal_FullScreen(t *testing.T) {
 	require.Equal(t, 300, got.Y)
 }
 
+// Test_PlanFullScreenExit_Maximized - регресс бага 0029: выход из F11
+// в РАЗВЁРНУТОМ окне не навязывает геометрию обычного окна (WM вернёт
+// разворот сам), а только выравнивает канву по факту; для обычного окна -
+// прежнее восстановление геометрии.
+func Test_PlanFullScreenExit_Maximized(t *testing.T) {
+	plan := planFullScreenExit(true)
+	require.False(t, plan.restoreNormal,
+		"развёрнутое окно: обычную геометрию не навязываем")
+	require.True(t, plan.resyncCanvas,
+		"развёрнутое окно: канва выравнивается по факту")
+
+	plan = planFullScreenExit(false)
+	require.True(t, plan.restoreNormal,
+		"обычное окно: геометрия возвращается")
+	require.False(t, plan.resyncCanvas)
+}
+
 // Test_WindowSizeForGrid_TabBar - размер окна для сетки учитывает высоту
 // панели вкладок: иначе после выхода из полного экрана окно оказывалось
 // на высоту панели меньше и подгонялось бы заново (SPEC U3/W11).

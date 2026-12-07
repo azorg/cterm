@@ -198,11 +198,71 @@ func withAlpha(c color.Color, a uint8) color.Color {
 // Здесь минимум = высота ряда вкладок + толщина полосы прокрутки.
 type tabBarScroll struct {
 	*container.Scroll
+
+	// pad - раскладка содержимого с резервом под полосу прокрутки
+	// (меняется вместе со стилем панели).
+	pad *tabBarPad
+}
+
+// tabBarPad - раскладка содержимого панели вкладок: ряд вкладок сверху и
+// пустая полоса резерва под полосу прокрутки снизу.
+//
+// Зачем: Fyne рисует горизонтальную полосу прокрутки ПОВЕРХ содержимого
+// (overlay). Без резерва полупрозрачная полоса накрывает нижнюю 1 px рамку
+// плашек - линия обводки заголовков пропадает, а у кнопки «⋯» (она вне
+// прокрутки) остаётся: панель выглядит несимметричной, и отсутствие линии
+// особенно заметно рядом с кнопками панели (баг 0027).
+//
+// Резерв равен ТОЛЩИНЕ действующей полосы (4 px, у широкой - 8 px):
+// меньшее значение снова накрывало бы рамку.
+type tabBarPad struct {
+	pad float32
+}
+
+// MinSize возвращает высоту ряда плюс резерв под полосу.
+func (l *tabBarPad) MinSize(objs []fyne.CanvasObject) fyne.Size {
+	var size fyne.Size
+	for _, o := range objs {
+		m := o.MinSize()
+		if m.Width > size.Width {
+			size.Width = m.Width
+		}
+		if m.Height > size.Height {
+			size.Height = m.Height
+		}
+	}
+	size.Height += l.pad
+	return size
+}
+
+// Layout ставит ряд сверху, оставляя снизу полосу резерва.
+func (l *tabBarPad) Layout(objs []fyne.CanvasObject, size fyne.Size) {
+	h := size.Height - l.pad
+	if h < 0 {
+		h = 0
+	}
+	for _, o := range objs {
+		o.Move(fyne.NewPos(0, 0))
+		o.Resize(fyne.NewSize(size.Width, h))
+	}
 }
 
 // newTabBarScroll создаёт прокрутку панели вкладок.
 func newTabBarScroll(content fyne.CanvasObject) *tabBarScroll {
-	return &tabBarScroll{Scroll: container.NewHScroll(content)}
+	pad := &tabBarPad{pad: TabBarScrollbarSize}
+	return &tabBarScroll{
+		Scroll: container.NewHScroll(container.New(pad, content)),
+		pad:    pad,
+	}
+}
+
+// setPad задаёт толщину резерва под полосу прокрутки (стиль панели).
+func (s *tabBarScroll) setPad(p float32) {
+	if s == nil || s.pad == nil || s.pad.pad == p {
+		return
+	}
+	s.pad.pad = p
+	s.Refresh()
 }
 
 // MinSize возвращает высоту ряда + полосу прокрутки (без минимума Fyne).
@@ -218,14 +278,16 @@ func (s *tabBarScroll) MinSize() fyne.Size {
 		return fyne.Size{}
 	}
 	c := s.Content.MinSize()
-	// Резерв под полосу: минимальная толщина панели (широкая полоса
-	// рисуется поверх и высоту панели не увеличивает — иначе компактный
-	// режим «съедался» бы утолщением полосы, баг 0121).
+	// Высота содержимого уже включает резерв под полосу (tabBarPad):
+	// полоса рисуется поверх содержимого, поэтому резерв должен быть
+	// ровно её толщиной, иначе она накрывает нижнюю рамку плашек
+	// (баг 0027). Минимальная толщина панели - ряд + полоса; в компактном
+	// режиме полоса НЕ утолщается (баг 0121).
 	w := s.Scroll.MinSize().Width
 	if w <= 0 {
 		w = 1
 	}
-	return fyne.NewSize(w, c.Height+TabBarScrollbarSize)
+	return fyne.NewSize(w, c.Height)
 }
 
 // SetBarTheme перекрашивает полосу прокрутки (тема панели).

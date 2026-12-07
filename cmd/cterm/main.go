@@ -523,6 +523,15 @@ func runGUI(state *cterm.App) error {
 	var fullScreenOn atomic.Bool
 	fullScreenOn.Store(cfg.Window.FullScreen)
 
+	// preFullScreenMaximized - окно было РАЗВЁРНУТО средствами WM
+	// (кнопка разворота, двойной щелчок по заголовку) в момент входа в
+	// полный экран. После выхода WM вернёт разворот, и навязывать
+	// геометрию «обычного» окна нельзя: Resize развёрнутого окна WM
+	// игнорирует, Fyne считает запрос выполненным, канва сжимается до
+	// размера обычного окна, а само окно остаётся развёрнутым - свободная
+	// область забивается мусором прежнего кадра (баг 0029).
+	var preFullScreenMaximized bool
+
 	// windowClosed - окно закрыто/приложение выходит: отложенное
 	// восстановление геометрии и обработчики не должны обращаться к
 	// уничтоженному окну (баг 0045). Поднимается раньше всего в цепочке
@@ -654,6 +663,77 @@ func runGUI(state *cterm.App) error {
 		}()
 	}
 
+	// resyncCanvasAfterFullScreen выравнивает канву по ФАКТИЧЕСКОМУ
+	// размеру окна после выхода из полного экрана, если до F11 окно было
+	// развёрнуто (баг 0029).
+	//
+	// Геометрию в этом случае не навязываем: WM сам возвращает разворот.
+	// Но если канва отстала от окна (WM поменял размер, Fyne ещё не
+	// получил configure), она остаётся меньше окна - тот же мусор. Ждём
+	// выхода из fullscreen и совпадения канвы с окном, затем - на всякий
+	// случай - выравниваем по факту и перерисовываем.
+	resyncCanvasAfterFullScreen := func() {
+		go func() {
+			deadline := time.Now().Add(fullScreenRestoreTimeout)
+			for {
+				if windowClosed.Load() || winRef == nil ||
+					fullScreenOn.Load() {
+					return
+				}
+				ws, err := fyneterm.WindowStateOf()
+				if err == nil && ws.FullScreen &&
+					time.Now().Before(deadline) {
+					time.Sleep(fullScreenRestorePoll)
+					continue
+				}
+				if rw, rh, ok := realWindowSize(winRef); ok &&
+					time.Now().Before(deadline) {
+					cur := winRef.Canvas().Size()
+					if absFloat(float64(cur.Width-rw)) > 2 ||
+						absFloat(float64(cur.Height-rh)) > 2 {
+						// Канва ещё не догнала окно.
+						time.Sleep(fullScreenRestorePoll)
+						continue
+					}
+				}
+				break
+			}
+			fyne.Do(func() {
+				if windowClosed.Load() || winRef == nil {
+					return
+				}
+				// Окно осталось развёрнутым: если канва разошлась с
+				// ним - приводим её к факту, а не к обычной геометрии.
+				if rw, rh, ok := realWindowSize(winRef); ok {
+					cur := winRef.Canvas().Size()
+					if absFloat(float64(cur.Width-rw)) > 2 ||
+						absFloat(float64(cur.Height-rh)) > 2 {
+						if state.Log != nil {
+							state.Log.Debug("fullscreen exit: resync canvas",
+								"canvas_w", cur.Width,
+								"canvas_h", cur.Height,
+								"real_w", rw, "real_h", rh)
+						}
+						winRef.Resize(fyne.NewSize(rw, rh))
+					}
+				}
+				if c := winRef.Content(); c != nil {
+					c.Refresh()
+					winRef.Canvas().Refresh(c)
+				}
+				for _, sheet := range sheetTargets(inTiles(), tiles,
+					tabs, termWidget) {
+					if sheet != nil {
+						sheet.Refresh()
+					}
+				}
+			})
+			snapMu.Lock()
+			snapPauseUntil = time.Now()
+			snapMu.Unlock()
+		}()
+	}
+
 	// Переключение полноэкранного режима (F11, SPEC I12): общее для всех
 	// вкладок, поэтому функция объявлена до setupWidget.
 	var toggleFullScreen func()
@@ -671,6 +751,17 @@ func runGUI(state *cterm.App) error {
 		}
 		on := !fullScreenOn.Load()
 		if on {
+			// Развёрнуто ли окно ДО полного экрана: после выхода WM
+			// вернёт разворот, и навязывать обычную геометрию нельзя
+			// (баг 0029).
+			preFullScreenMaximized = false
+			if ws, err := fyneterm.WindowStateOf(); err == nil {
+				preFullScreenMaximized = ws.Maximized
+			}
+			if state.Log != nil {
+				state.Log.Debug("fullscreen on",
+					"pre_maximized", preFullScreenMaximized)
+			}
 			// Геометрию запоминаем ДО перехода: после SetFullScreen(true)
 			// размер окна уже экранный (SPEC C8: в файл идут размер и
 			// позиция, выбранные до полного экрана).
@@ -692,7 +783,17 @@ func runGUI(state *cterm.App) error {
 			return
 		}
 		// Выход из полного экрана: вернуть геометрию обычного окна
-		// (асинхронно - WM восстанавливает окно не мгновенно).
+		// (асинхронно - WM восстанавливает окно не мгновенно). Если окно
+		// было РАЗВЁРНУТО до F11, WM вернёт разворот сам, а нам остаётся
+		// только выровнять канву по факту (баг 0029).
+		if state.Log != nil {
+			state.Log.Debug("fullscreen off",
+				"restore_maximized", preFullScreenMaximized)
+		}
+		if plan := planFullScreenExit(preFullScreenMaximized); plan.resyncCanvas {
+			resyncCanvasAfterFullScreen()
+			return
+		}
 		restoreNormalGeometry()
 	}
 
@@ -3543,6 +3644,31 @@ func (g *normalGeometry) get() (cols, rows int, pos [2]int, known bool) {
 	g.mu.Lock()
 	defer g.mu.Unlock()
 	return g.cols, g.rows, g.pos, g.known
+}
+
+// fullScreenExitPlan - что делать после выхода из полного экрана.
+type fullScreenExitPlan struct {
+	// restoreNormal - вернуть геометрию обычного окна (до F11 окно не
+	// было развёрнуто).
+	restoreNormal bool
+
+	// resyncCanvas - только выровнять канву по ФАКТИЧЕСКОМУ размеру
+	// окна: до F11 окно было развёрнуто, и WM вернёт разворот сам.
+	resyncCanvas bool
+}
+
+// planFullScreenExit выбирает действия после выхода из полного экрана.
+//
+// Вход в полный экран из РАЗВЁРНУТОГО окна - особый случай: WM оставляет
+// разворот, а Resize развёрнутого окна игнорирует. Навязанная «обычная»
+// геометрия расходится с окном: канва сжимается до размера обычного окна,
+// а окно остаётся развёрнутым - свободная область забивается мусором
+// прежнего кадра (баг 0029). Поэтому в этом случае геометрию не трогаем.
+func planFullScreenExit(preMaximized bool) fullScreenExitPlan {
+	if preMaximized {
+		return fullScreenExitPlan{resyncCanvas: true}
+	}
+	return fullScreenExitPlan{restoreNormal: true}
 }
 
 // Тайминги восстановления геометрии после выхода из полного экрана

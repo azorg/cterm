@@ -54,6 +54,9 @@ trap 'cleanup; exit 1' INT TERM
 start_xvfb() {
 	local d
 	for d in $(seq 60 100); do
+		if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+			continue # дисплей уже занят (чей-то Xvfb) - не трогаем
+		fi
 		Xvfb ":$d" -screen 0 1200x800x24 >"$tmp/xvfb.log" 2>&1 &
 		xvfb_pid=$!
 		sleep 0.4

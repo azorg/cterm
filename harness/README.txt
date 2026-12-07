@@ -58,7 +58,8 @@ harness/README.txt                              Дата: 2026.12.07
     corridor.sh            | коридорные прогоны bash/vim/mc/htop/dialog/tmux/nano/less
     ctrl-letters.sh        | Ctrl+буква -> управляющий код, Ctrl+Shift+буква
     desktop-default-size.sh| первый запуск на десктопе: 800x600 при 80x25, -g/-F главнее
-    fullscreen.sh          | F11: признак fullscreen и геометрия до разворота (баг 0057)
+    fullscreen.sh          | F11: признак fullscreen, геометрия до разворота (баг 0057),
+                             F11 из развёрнутого окна (баг 0029)
     icon-panel.sh          | _NET_WM_ICON полон (панель XFCE4 рисует значок, баг 0015)
     mobile-fit.sh          | мобильная подгонка NS220: окно = экран, клавиатура ниже
     mouse-report.sh        | протяжка при захваченной мыши -> колесо/движение, alternate scroll

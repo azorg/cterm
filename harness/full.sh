@@ -175,6 +175,14 @@ stage_new_tab_shell() {
 }
 run_stage "new-tab/shell" stage_new_tab_shell
 
+# 2l. Новая вкладка показывает строку приглашения (баг 0026): гонку ловит
+# юнит-тест pkg/fyneterm/first_frame_test.go, стенд - дымовая проверка на
+# настоящих pty/оболочке/драйвере Fyne.
+stage_new_tab_prompt() {
+	CTERM_BIN="$bin" bash "$here/new-tab-prompt.sh"
+}
+run_stage "new-tab/prompt" stage_new_tab_prompt
+
 # 3. Коридорные прогоны.
 stage_corridor() {
 	CTERM_BIN="$bin" CORRIDOR_DIR="$logs/shots" bash "$here/corridor.sh"

@@ -722,3 +722,25 @@ TODO.txt                                         Дата: 2026.12.01
              harness-full, harness-list; корневой пакет - harness_test.go
              (новый); документация - SPEC.txt (Q3), README.md, AGENTS.md,
              doc/ai/bugs/0025, ChangeLog.ai.
+
+[x] CT-0053  Новая вкладка иногда без строки приглашения (баг 0026)
+             Заведено 2026.12.07 по сообщению Автора: при создании новой
+             вкладки (Ctrl+Shift+T, «+») её первая строка остаётся пустой,
+             приглашение оболочки не появляется; дефект плавающий («не
+             сразу» - у первых вкладок всё в порядке), в плитках не
+             замечен.
+             Причина - отброшенная отложенная перерисовка: вывод оболочки,
+             пришедший между снимком экрана и отметкой «кадр отрисован»,
+             не попадал ни в собранный кадр, ни в очередь кадров (виджет
+             ещё не на полотне / кадра ещё не было).
+             СДЕЛАНО 2026.12.07: Terminal.deferredReq + frameCovered,
+             renderer.drawStrip повторяет кадр, не покрывший такие
+             запросы; лишних кадров нет (проверено счётчиком в простое).
+             Тесты: pkg/fyneterm/first_frame_test.go (4 сценария);
+             стенд harness/new-tab-prompt.sh; SPEC W8a.
+             Проверки: make check, go test ./... и стенды (new-tab-prompt,
+             new-tab-shell, tabs-window) под своим Xvfb - зелено.
+             Пакеты: pkg/fyneterm (widget.go, render.go, strips.go,
+             first_frame_test.go); harness (new-tab-prompt.sh, full.sh,
+             README.txt); документация - SPEC.txt, doc/ai/bugs/0026,
+             ChangeLog.ai.

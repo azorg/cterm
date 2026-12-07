@@ -102,11 +102,21 @@ func (t *Terminal) drawFrame(w, h int) image.Image {
 
 // markPainted отмечает, что кадр виджета действительно отрисован (Fyne
 // запросил пиксели или тест вызвал drawFrame). До этого отложенные
-// перерисовки не планируются: рисовать ещё некуда (см. scheduleRefreshIn).
+// перерисовки не заказываются, а считаются (см. scheduleRefreshIn).
 func (t *Terminal) markPainted() {
 	t.mu.Lock()
 	t.painted = true
 	t.mu.Unlock()
+}
+
+// paintStale сообщает, что перерисовку просили ПОСЛЕ снимка экрана, из
+// которого собран последний кадр (см. deferredReq).
+//
+// Такой запрос не был поставлен в очередь (кадр заказать было нельзя), и сам
+// он в собранный кадр не попал - кадр нужно повторить, иначе изменения
+// останутся невидимыми (баг 0026).
+func (t *Terminal) paintStale() bool {
+	return t.deferredReq.Load() != t.frameCovered
 }
 
 // composeFrame формирует кадр: фон (или подложка), клетки, курсор.
@@ -165,6 +175,9 @@ func (t *Terminal) composeFrame(w, h int) (*image.RGBA, []image.Rectangle, bool)
 	cells, extras, cols, rows := t.term.VisibleCells(t.scrollOff,
 		t.frameCells, t.frameExtras)
 	t.frameCells, t.frameExtras = cells, extras
+	// Что кадр покрывает: запросы перерисовки до этого места уже учтены
+	// снимком (см. deferredReq/paintStale).
+	t.frameCovered = t.deferredReq.Load()
 	// Баг 0240: выделение следует за текстом (normal screen) или
 	// снимается, когда программа уничтожила текст под ним (alternate).
 	t.reconcileSelection(cells, extras, cols, rows)

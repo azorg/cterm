@@ -1,14 +1,14 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: df568a6, built: 2026.12.05 00:00
+# commit: 4e0b08a, built: 2026.12.07 21:46
 
 PATH                                                          LINES  TITLE
-AGENTS.md                                                       281  AGENTS.md
-FEATURES.md                                                     231  cterm — эмулятор терминала на Go и Fyne
-README.md                                                       160  cterm
+AGENTS.md                                                       284  AGENTS.md
+FEATURES.md                                                     233  cterm — эмулятор терминала на Go и Fyne
+README.md                                                       161  cterm
 SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
 SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        714  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        665  cterm                                            ПОРЯДОК РАБОТ
+SPEC.txt                                                        739  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+TODO.txt                                                        747  cterm                                            ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.3
 agents/tasks/0021.close-window-sessions.txt                      48  Задача отдельного агента: баг 0021 / CT-0049 проекта cterm (репозиторий ~/work/cterm).
 agents/tasks/0023.tiles-close-cascade.txt                        59  Задача: баг 0023 / CT-0050 проекта cterm («Ctrl+D в одном листе закрывает
@@ -33,13 +33,15 @@ aurora/doc/ai/bugs/README.md                                    118  Извес�
 aurora/doc/ai/bugs/osk-host-bugs.md                             154  OSK: дефекты, найденные на Debian/X11 (прогон 2026-11-21)
 aurora/doc/ai/notes/experiment-log.md                           157  Журнал экспериментов (Aurora / MVK-2020, 19–20.11.2026)
 aurora/doc/ai/plans/roadmap.md                                   62  План работ: cterm на Aurora + переиспользуемый стенд
+build/cterm-selection-scroll/report.txt                           2  before=2750 after=0 prog=vim
+build/cterm-wallpaper-maximize/report.txt                         2  geom=0 0 800 600
 cmd/cterm-demo/README.md                                         17  cterm-demo — демонстрационное приложение-хозяин
 cmd/cterm/README.md                                             256  cterm
 cmd/cterm/README.txt                                              1  
 deploy/README.md                                                 93  cterm/deploy - файлы интеграции cterm в рабочий стол
 doc/CODING-STANDARD.md                                          599  КОДИНГ-СТАНДАРТ ПРОЕКТА cterm
 doc/ai/README.txt                                                36  cterm                                            АНАЛИТИЧЕСКАЯ СЕРИЯ
-doc/ai/STATE.txt                                                122  cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/STATE.txt                                                130  cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
 doc/ai/audit/0001.threat-model.txt                               55  cterm                                             МОДЕЛЬ УГРОЗ
 doc/ai/audit/0002.attack-surface.txt                             31  cterm                                             ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.txt                          19  cterm                                             РЕЕСТР НАХОДОК
@@ -70,7 +72,10 @@ doc/ai/bugs/0018.no-display-panic.txt                           126  Баг 0018
 doc/ai/bugs/0019.desktop-icon-hidden.txt                        118  Баг 0019. После `sudo make install` пропадает ярлык на рабочем столе
 doc/ai/bugs/0020.classic-palette.txt                            125  Баг 0020. Палитра по умолчанию не совпадает с классическими терминалами
 doc/ai/bugs/0021.sessions-killed-on-window-close.txt            274  cterm                                            БАГ-ОТЧЁТ
-doc/ai/bugs/0023.tiles-close-cascade.txt                        350  cterm                                        БАГ-ОТЧЁТ
+doc/ai/bugs/0023.tiles-close-cascade.txt                        355  cterm                                        БАГ-ОТЧЁТ
+doc/ai/bugs/0024.cterm-new-tab-runs-command.txt                 154  cterm                                        БАГ-ОТЧЁТ
+doc/ai/bugs/0025.harness-root-path.txt                          136  cterm                                        БАГ-ОТЧЁТ
+doc/ai/bugs/0026.new-tab-no-prompt.txt                          145  cterm                                        БАГ-ОТЧЁТ
 doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
 doc/ai/index/DOCS.txt                                           313  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        31  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
@@ -256,18 +261,19 @@ doc/legacy/clearssh-2026-12-03/doc/ai/e2e-corridor.txt          132  ClearTERM  
 doc/legacy/clearssh-2026-12-03/doc/ai/fonts/README.txt           52  Шрифт Terminus и строчная «в» (разбор 2026.11.21)
 doc/legacy/clearssh-2026-12-03/doc/ai/xfce4-terminal-parity.txt    122  cterm: паритет с эталонным терминалом xfce4-terminal
 doc/legacy/clearssh-2026-12-03/doc/tiles.txt                    203  Раскладка плиток - несоклько идей
-doc/man/cterm.1                                                 901  .\" File: "cterm.1" (man-страница терминала cterm)
-doc/man/cterm.yaml.5                                            657  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
+doc/man/cterm.1                                                 903  .\" File: "cterm.1" (man-страница терминала cterm)
+doc/man/cterm.yaml.5                                            659  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
 doc/screenshots/README.md                                        39  Скриншоты
 doc/tiles.txt                                                   203  Раскладка плиток - несоклько идей
+harness/README.txt                                              102  cterm                                           E2E-СТЕНДЫ (harness)
 manual/README.md                                                 68  manual
 manual/README.txt                                                32  package manual // import "github.com/azorg/cterm/manual"
 manual/cterm-manual-en.md                                       416  cterm User Manual
 manual/cterm-manual-ru.md                                       441  Руководство пользователя cterm
 pkg/atomicwrite/README.md                                        32  atomicwrite
 pkg/atomicwrite/README.txt                                       14  package atomicwrite // import "github.com/azorg/cterm/pkg/atomicwrite"
-pkg/confdoc/README.md                                          1184  confdoc
-pkg/confdoc/README.txt                                         1175  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
+pkg/confdoc/README.md                                          1188  confdoc
+pkg/confdoc/README.txt                                         1179  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
 pkg/duration/README.md                                          278  duration
 pkg/duration/README.txt                                         154  package duration // import "github.com/azorg/cterm/pkg/duration"
 pkg/expandhome/README.md                                         36  expandhome

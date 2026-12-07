@@ -116,3 +116,35 @@ func Test_Harness_NoFileMarkers(t *testing.T) {
 			"%s: маркер конца файла в скрипте", path)
 	}
 }
+
+// Test_Harness_FreeDisplayBeforeStart - дисплей выбирается из свободных ДО
+// запуска Xvfb (AGENTS.md, правило изоляции; harness/README.txt п.2.1).
+//
+// Причина (баг 0028): стенд запускал Xvfb на первом номере из диапазона и
+// пробовал дисплей ПОСЛЕ запуска. Если номер уже занят чужим Xvfb
+// (параллельная сессия), проба отвечала ЧУЖИМ сервером, стенд продолжал
+// работу на чужом дисплее: поднимал там свой WM и cterm, мешая чужой
+// работе. Проверка: каждой строке запуска Xvfb предшествует проба
+// xdpyinfo с continue.
+func Test_Harness_FreeDisplayBeforeStart(t *testing.T) {
+	for _, path := range harnessScripts(t) {
+		data, err := os.ReadFile(path)
+		require.NoError(t, err)
+		lines := strings.Split(string(data), "\n")
+		for i, line := range lines {
+			if !strings.HasPrefix(strings.TrimSpace(line), `Xvfb ":$d"`) {
+				continue
+			}
+			from := i - 6
+			if from < 0 {
+				from = 0
+			}
+			before := strings.Join(lines[from:i], "\n")
+			require.Contains(t, before, "xdpyinfo",
+				"%s:%d: нет пробы свободного дисплея перед Xvfb",
+				path, i+1)
+			require.Contains(t, before, "continue",
+				"%s:%d: занятый дисплей не пропускается", path, i+1)
+		}
+	}
+}

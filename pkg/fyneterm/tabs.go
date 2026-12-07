@@ -1656,6 +1656,10 @@ func (t *Tabs) updateBarNow() {
 		}
 	}
 	t.mu.Unlock()
+	// Резерв под полосу прокрутки равен её действующей толщине: полоса
+	// рисуется ПОВЕРХ содержимого и иначе накрывает нижнюю 1 px рамку
+	// плашек (баг 0027).
+	t.bar.setPad(style.scrollbarSize())
 	if rebuild && visible {
 		t.row.Objects = t.row.Objects[:0]
 	} else if visible {

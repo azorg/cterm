@@ -1,3 +1,29 @@
+2026.12.06 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0029, CT-0056): F11 из РАЗВЁРНУТОГО окна оставлял
+   пустую область («черновщину»). main.go:
+   - preFullScreenMaximized (main.go:526..533) - признак «окно было
+     развёрнуто WM» в момент входа в полный экран; ставится в
+     toggleFullScreen до SetFullScreen(true) через
+     fyneterm.WindowStateOf().Maximized (main.go:757..760);
+   - planFullScreenExit (main.go:3667) - правило выхода: развёрнутое окно
+     - только выровнять канву, обычное - прежний restoreNormalGeometry;
+   - resyncCanvasAfterFullScreen (main.go:666..735) - ждёт снятия
+     FULLSCREEN, сравнивает канву с realWindowSize и приводит её к ФАКТУ
+     окна (Resize развёрнутого окна WM игнорирует), затем перерисовывает
+     содержимое и листы; подгонка под клетки разрешается после этого;
+   - отладочные записи "fullscreen on pre_maximized=…" и
+     "fullscreen off restore_maximized=…" (main.go:762, 790).
+ * ПРИЧИНА: rememberNormalGeometry не запоминает размер развёрнутого окна
+   (баги 0020/0057), поэтому normalPixels оставался 800x475, а
+   restoreNormalGeometry навязывал его после выхода из F11. WM Resize
+   развёрнутого окна отвергает, Fyne считает запрос выполненным и сжимает
+   канву - внутри окна 1600x974 терминал занимал 800x475.
+ * ТЕСТЫ: fullscreen_test.go - Test_PlanFullScreenExit_Maximized (GUI-тег);
+   e2e ../harness/fullscreen.sh - этап «F11 из развёрнутого окна» (на
+   старом бинарнике FAIL, на новом PASS).
+ * ДОКУМЕНТАЦИЯ: ../SPEC.txt (I12), ../doc/ai/bugs/0029, ../TODO.txt
+   (CT-0056), ChangeLog.ai корня.
+
 2026.12.05 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0024, CT-0051): Ctrl+Shift+T в окне, запущенном с
    командой (`cterm -e pi`, `-command <prog>`, terminal.command), открывал

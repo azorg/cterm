@@ -18,7 +18,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
 
-for tool in Xvfb xdotool xwininfo xdpyinfo pgrep; do
+for tool in Xvfb xdotool xwininfo xdpyinfo xprop pgrep; do
 	command -v "$tool" >/dev/null 2>&1 || {
 		echo "skip: нет $tool"
 		exit 0
@@ -29,13 +29,14 @@ done
 	exit 0
 }
 
-# Полный экран ставит оконный менеджер: без него _NET_WM_STATE не работает.
-use_wm=1
+# Полный экран и разворот ставит оконный менеджер: без него _NET_WM_STATE
+# не работает. Свой xfwm4 поднимаем ВСЕГДА на СВОЁМ дисплее: чужой WM
+# (рабочего стола или параллельной сессии) живёт на другом дисплее и
+# проверку отменять не должен.
 command -v xfwm4 >/dev/null 2>&1 || {
 	echo "skip: нет xfwm4 (полный экран требует WM)"
 	exit 0
 }
-pgrep -x xfwm4 >/dev/null 2>&1 && use_wm=0
 
 tmp="$(mktemp -d)"
 log="$tmp/cterm.log"
@@ -45,6 +46,7 @@ wm_pid=""
 cleanup() {
 	[ -n "${pid:-}" ] && kill -- -"$pid" 2>/dev/null
 	[ -n "${pid:-}" ] && kill "$pid" 2>/dev/null
+	[ -n "${wm_pid:-}" ] && kill -- -"$wm_pid" 2>/dev/null
 	[ -n "${wm_pid:-}" ] && kill "$wm_pid" 2>/dev/null
 	[ -n "${xvfb_pid:-}" ] && kill "$xvfb_pid" 2>/dev/null
 	rm -rf "$tmp"
@@ -52,6 +54,9 @@ cleanup() {
 trap cleanup EXIT
 
 for d in $(seq 90 110); do
+	if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+		continue # дисплей уже занят (чей-то Xvfb) - не трогаем
+	fi
 	Xvfb ":$d" -screen 0 1600x1000x24 >"$tmp/xvfb.log" 2>&1 &
 	xvfb_pid=$!
 	sleep 0.4
@@ -67,13 +72,11 @@ done
 	echo "FAIL: не удалось запустить Xvfb"
 	exit 1
 }
-if [ "$use_wm" = 1 ]; then
-	# Свой WM запоминаем PID и снимаем только его: pkill -x xfwm4 убил бы
-	# WM на других дисплеях (рабочий стол пользователя).
-	xfwm4 >"$tmp/wm.log" 2>&1 &
-	wm_pid=$!
-	sleep 0.6
-fi
+# Свой WM - в отдельной сессии (setsid): xfwm4 раздваивается, и снятие
+# только PID оставляло бы его копию на нашем дисплее после прогона.
+setsid xfwm4 >"$tmp/wm.log" 2>&1 &
+wm_pid=$!
+sleep 0.6
 
 mkdir -p "$tmp/cfg/cterm" "$tmp/state"
 printf 'tabs:\n  confirm-close: false\n' >"$tmp/cfg/cterm/cterm.yaml"
@@ -204,6 +207,63 @@ if [ -f "$state" ] && grep -q 'fullscreen: true' "$state"; then
 	echo "FAIL: после выхода из полного экрана fullscreen остался true"
 	rc=1
 fi
+
+# Разворот WM -> F11 -> F11 (баг 0029): окно остаётся РАЗВЁРНУТЫМ, и
+# терминал заполняет его целиком. До фикса приложение навязывало размер
+# обычного окна, WM его отвергал (окно развёрнуто), канва сжималась -
+# свободная область оставалась мусором прежнего кадра.
+echo "== e2e: F11 из развёрнутого окна (WM maximize)"
+# Состояние после предыдущего этапа хранит fullscreen: true - иначе новый
+# запуск откроется сразу полным экраном, и развернуть окно нечем.
+rm -f "$state"
+start_app "$log.max" || exit 1
+xdotool windowmove "$main" 300 200 2>/dev/null
+sleep 1
+tool_x=$(xwininfo -id "$main" | awk '/Absolute upper-left X:/{print $4}')
+tool_y=$(xwininfo -id "$main" | awk '/Absolute upper-left Y:/{print $4}')
+tool_w=$(xwininfo -id "$main" | awk '/Width:/{print $2}')
+# Кнопка разворота в заголовке xfwm4 - слева от крестика (тема по
+# умолчанию: 29 px от правого края клиента, 12 px выше него).
+xdotool mousemove "$((tool_x + tool_w - 29))" "$((tool_y - 12))" click 1
+sleep 1.2
+if ! xprop -id "$main" _NET_WM_STATE 2>/dev/null |
+	grep -q 'MAXIMIZED' ; then
+	echo "  skip: WM не развернул окно кнопкой заголовка"
+else
+	echo "  развёрнуто: $(geom)"
+	# Журнал в ANSI-цветах: перед разбором снимаем escape-последовательности.
+	count80() {
+		sed 's/\x1b\[[0-9;]*m//g' "$log.max" 2>/dev/null |
+			grep -c 'resize cols=80 rows=25' || true
+	}
+	before80=$(count80)
+	# Клавиши - настоящими событиями X (XTEST): синтетические XSendEvent
+	# после разворота до клавиатуры GLFW не доходят.
+	xdotool windowactivate --sync "$main" 2>/dev/null
+	xdotool key F11
+	sleep 1.5
+	xdotool key F11
+	sleep 2
+	after80=$(count80)
+	echo "  F11 обратно: $(geom), resize80 $before80 -> $after80"
+	if [ "$after80" -gt "$before80" ]; then
+		echo "FAIL: после F11 канва сжалась до обычного окна (мусор)"
+		rc=1
+	fi
+	xprop -id "$main" _NET_WM_STATE 2>/dev/null | grep -q 'MAXIMIZED' || {
+		echo "FAIL: после F11 окно потеряло разворот"
+		rc=1
+	}
+	last_resize=$(sed 's/\x1b\[[0-9;]*m//g' "$log.max" |
+		grep 'terminal resize' | tail -1)
+	case "$last_resize" in
+	*'cols=80 rows=25'*)
+		echo "FAIL: терминал остался размером обычного окна"
+		rc=1
+		;;
+	esac
+fi
+exit_session || true
 
 if [ "$rc" -eq 0 ]; then
 	echo "OK: F11 сохраняет признак fullscreen и геометрию до разворота"

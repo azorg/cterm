@@ -51,6 +51,9 @@ trap cleanup EXIT
 
 # Свой X-сервер: чужие дисплеи и процессы не трогаем (AGENTS.md).
 for d in $(seq 90 110); do
+	if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
+		continue # дисплей уже занят (чей-то Xvfb) - не трогаем
+	fi
 	Xvfb ":$d" -screen 0 1600x1000x24 >"$tmp/xvfb.log" 2>&1 &
 	xvfb_pid=$!
 	sleep 0.4

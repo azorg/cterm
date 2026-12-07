@@ -8,6 +8,9 @@ import (
 
 	"github.com/azorg/cterm/pkg/testify/require"
 
+	"fyne.io/fyne/v2"
+	"fyne.io/fyne/v2/canvas"
+	"fyne.io/fyne/v2/container"
 	"fyne.io/fyne/v2/theme"
 )
 
@@ -43,6 +46,52 @@ func Test_TabBarTheme_Scrollbar(t *testing.T) {
 		theme.VariantDark).RGBA()
 	require.Equal(t, wantA, bgA, "прочие цвета - из темы приложения")
 	require.Equal(t, color.Transparent, bg)
+}
+
+// Test_TabBarPad_ReservesScrollbar - регресс бага 0027: полоса прокрутки
+// Fyne рисуется ПОВЕРХ содержимого, поэтому под ней должен быть пустой
+// резерв: иначе она накрывает нижнюю 1 px рамку плашек, и линия обводки
+// заголовков вкладок пропадает (у кнопок вне прокрутки она остаётся).
+func Test_TabBarPad_ReservesScrollbar(t *testing.T) {
+	row := container.NewGridWrap(fyne.NewSize(120, 24),
+		canvas.NewRectangle(color.Transparent))
+	l := tabBarPad{pad: TabBarScrollbarWide}
+
+	min := l.MinSize([]fyne.CanvasObject{row})
+	require.Equal(t, float32(120), min.Width)
+	require.Equal(t, float32(24)+TabBarScrollbarWide, min.Height,
+		"высота = ряд + резерв под полосу")
+
+	// Резерв остаётся СНИЗУ: ряд не растягивается под полосу.
+	l.Layout([]fyne.CanvasObject{row}, fyne.NewSize(120, 32))
+	require.Equal(t, float32(24), row.Size().Height,
+		"ряд заканчивается над полосой")
+	require.Equal(t, float32(0), row.Position().Y)
+}
+
+// Test_TabBarScroll_PadMatchesStyle - регресс бага 0027: резерв под
+// полосу равен её ДЕЙСТВУЮЩЕЙ толщине (тонкая 4 px, широкая 8 px), а не
+// всегда 4 px - иначе широкая полоса снова накрывает рамку плашек.
+func Test_TabBarScroll_PadMatchesStyle(t *testing.T) {
+	row := container.NewGridWrap(fyne.NewSize(120, 24),
+		canvas.NewRectangle(color.Transparent))
+	bar := newTabBarScroll(row)
+	for _, c := range []struct {
+		name string
+		st   tabBarStyle
+	}{
+		{"few tabs", tabBarStyleFor(false, 2)},
+		{"many tabs", tabBarStyleFor(false, TabBarScrollbarAfter+2)},
+		{"compact few", tabBarStyleFor(true, 2)},
+		{"compact many", tabBarStyleFor(true, TabBarScrollbarAfter+2)},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			bar.setPad(c.st.scrollbarSize())
+			require.Equal(t, float32(24)+c.st.scrollbarSize(),
+				bar.MinSize().Height,
+				"резерв совпадает с толщиной полосы")
+		})
+	}
 }
 
 // Test_TabBarTheme_LabelSize - регресс баг 0122: кегль подписи вкладки

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"testing"
 	"time"
@@ -38,7 +39,14 @@ func Test_Lookup_Self(t *testing.T) {
 	require.True(t, info.Name != "", "имя процесса не пустое")
 	wd, err := os.Getwd()
 	require.NoError(t, err)
-	require.Equal(t, wd, info.Dir, "рабочий каталог процесса")
+	// /proc/<pid>/cwd - физический путь: если рабочий каталог
+	// достигнут через симлинк ($PWD логический), os.Getwd() может
+	// отличаться от него. Принимаем логический или физический путь.
+	phys, physErr := filepath.EvalSymlinks(wd)
+	require.True(
+		t, info.Dir == wd || (physErr == nil && info.Dir == phys),
+		"рабочий каталог процесса: %q, ожидался %q или %q",
+		info.Dir, wd, phys)
 }
 
 // Test_Lookup_BadPID - некорректный pid: ErrNoProcess без обращения к ОС.

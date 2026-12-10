@@ -814,3 +814,16 @@ TODO.txt                                         Дата: 2026.12.01
              Пакеты: harness - 22 *.sh (+ new-tab-prompt.sh при сведении
              с origin/main); корневой пакет - harness_test.go;
              документация - doc/ai/bugs/0028, ChangeLog.ai.
+
+[ ] CT-0056  Поле «UI scale» в окне настроек (паритет с ctty)
+             Заведено 2026.12.10 по замечанию товарища автора проекта:
+             масштаб всего интерфейса меняется только хоткеями
+             (Ctrl+plus/minus/0, Ctrl+колесо), в окне настроек поля нет -
+             SPEC U2 («каждое поле связано с ключом конфигурации»)
+             для ui.scale не выполнен.
+             План: doc/ai/plans/0009.plan-ui-scale-setting.txt.
+             Пакеты: cterm - settings.go (Setting "ui.scale"), settings_test.go;
+             cmd/cterm - settings.go (применение через applyUIScale),
+             main.go (отключение автоподбора), harness (снимок до/после);
+             SPEC.txt (новый пункт W2c), man/cterm.1, man/cterm.yaml.5,
+             manual/cterm-manual-ru.md и -en.md; ChangeLog.ai.

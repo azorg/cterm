@@ -1203,7 +1203,8 @@ func appearanceSettings() []Setting {
 			// клавиши, что и раньше меняли кегль, а также значение
 			// в форме. Кегль терминала = font.size * ui.scale.
 			Key: "ui.scale", Group: GroupAppearance,
-			Label: lang.L("UI scale"), Kind: SettingFloat, Min: 0.1, Max: 10,
+			Label: lang.L("UI scale (whole interface)"),
+			Kind:  SettingFloat, Min: 0.1, Max: 10,
 			Get: func(cfg *Config) string {
 				s := cfg.UI.Scale
 				if s <= 0 {
@@ -1222,7 +1223,8 @@ func appearanceSettings() []Setting {
 		},
 		{
 			Key: "font.zoom", Group: GroupAppearance,
-			Label: lang.L("Font zoom"), Kind: SettingFloat, Min: 0.5, Max: 5, Get: func(cfg *Config) string {
+			Label: lang.L("Font zoom (text only)"),
+			Kind:  SettingFloat, Min: 0.5, Max: 5, Get: func(cfg *Config) string {
 				return strconv.FormatFloat(cfg.Font.Zoom, 'f', -1, 64)
 			},
 			Set: func(cfg *Config, v string) error {

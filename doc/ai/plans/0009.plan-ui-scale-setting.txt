@@ -13,7 +13,7 @@ doc/ai/plans/0009.plan-ui-scale-setting.txt      Дата: 2026.12.10
 
     - cterm.Settings(), GroupAppearance: Setting с ключом "ui.scale"
       (settings.go:1204-1220, Kind SettingFloat, Min 0.1, Max 10,
-      Label "UI scale") - НЕ Hidden, выводится строкой формы;
+      Label "UI scale (whole interface)") - НЕ Hidden, выводится строкой формы;
     - окно настроек рисует его обычным полем ввода (cmd/cterm/
       settings.go:1303-1363, ветка default) и пишет значение в черновик
       (setValue), а «Применить»/«ОК» применяет масштаб
@@ -49,6 +49,9 @@ doc/ai/plans/0009.plan-ui-scale-setting.txt      Дата: 2026.12.10
 
     Код - БЕЗ ИЗМЕНЕНИЙ (проверено, работает и покрыто тестами).
     Документация:
+      - cterm (корневой пакет) - settings.go: подписи ui.scale и
+        font.zoom; cmd/cterm/translations/ru.json - переводы подписей
+        (иначе Test_Translations_Complete падает);
       - SPEC.txt - новый пункт W2c (требование, на которое уже
         ссылаются код/руководство/confdoc);
       - manual/cterm-manual-ru.md - раздел «Оформление»: строка
@@ -65,6 +68,10 @@ doc/ai/plans/0009.plan-ui-scale-setting.txt      Дата: 2026.12.10
        (ui.scale: 1.5), журнал второго запуска (scale=1.5).
     2. SPEC W2c - добавлен.
     3. Руководство ru/en - добавлена строка про поле настроек.
+    3a. Подписи формы уточнены: «UI scale (whole interface)» /
+        «Font zoom (text only)» (settings.go:1206,1226; переводы ru.json);
+        e2e-снимок «Внешний вид» (ru) подтверждает: «Масштаб интерфейса
+        (всё)» и «Масштаб шрифта (только текст)».
     4. Проверки: make man (если менялись man-страницы - не менялись),
        go test ./... (код не менялся, но прогон контрольный),
        полнота переводов (Test_Translations_Complete в cmd/cterm) - если

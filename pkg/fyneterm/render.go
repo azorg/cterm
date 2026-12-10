@@ -304,6 +304,21 @@ func (t *Terminal) checkFrame(got *image.RGBA, g frameGeom, ov frameOverlays,
 	}
 }
 
+// reportFrameMismatch сообщает о нарушении инварианта кадра (баг 0030):
+// длина снимка сетки меньше геометрии кадра. Паника заменена
+// диагностикой: в журнал попадает один отчёт на виджет (дальше молчим,
+// чтобы не забивать вывод), кадр будет перерисован целиком при следующей
+// смене ключа.
+func (t *Terminal) reportFrameMismatch(g frameGeom, need int) {
+	if !t.frameMismatch.CompareAndSwap(false, true) {
+		return
+	}
+	fyne.LogError("fyneterm: frame snapshot shorter than geometry",
+		fmt.Errorf("cells=%d extras=%d need=%d grid=%dx%d frame=%dx%d",
+			len(t.frameCells), len(t.frameExtras), need,
+			g.cols, g.rows, g.w, g.h))
+}
+
 // paintReferenceFrame рисует кадр с нуля в НОВЫЙ буфер: фон, все строки,
 // курсор и накладки. Используется только самопроверкой (checkFrame), на
 // состояние виджета не влияет: кэши фона/подложки только читаются, копии
@@ -491,6 +506,14 @@ func (t *Terminal) paintRow(img *image.RGBA, g frameGeom, y int,
 	}
 	cols := g.cols
 	base := y * cols
+	// Инвариант кадра: в снимке ровно cols*rows клеток (frameGeom получает
+	// cols/rows из того же снимка). Нарушение не должно случаться; раньше
+	// оно давало панику "index out of range" (баг 0030) - вместо неё
+	// печатаем диагностику и прекращаем строку.
+	if base+cols > len(t.frameCells) || base+cols > len(t.frameExtras) {
+		t.reportFrameMismatch(g, base+cols)
+		return
+	}
 	for x := 0; x < cols; x++ {
 		i := base + x
 		cell := t.frameCells[i]

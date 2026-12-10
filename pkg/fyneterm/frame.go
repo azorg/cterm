@@ -113,6 +113,13 @@ func themeStamp(th *vt.Theme) uint64 {
 // символам: true - строку надо перерисовать.
 func rowsDiffer(cur, prev []vt.Cell, curEx, prevEx []string, cols, y int) bool {
 	i := y * cols
+	// Инвариант: в снимке ровно cols*rows клеток (баг 0030). При
+	// нарушении считаем строку изменившейся - так кадр перерисуется,
+	// а не упадёт с "index out of range".
+	if i+cols > len(cur) || i+cols > len(prev) ||
+		i+cols > len(curEx) || i+cols > len(prevEx) {
+		return true
+	}
 	for x := 0; x < cols; x++ {
 		j := i + x
 		if cur[j] != prev[j] || curEx[j] != prevEx[j] {

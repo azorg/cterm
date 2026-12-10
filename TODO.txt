@@ -839,3 +839,15 @@ TODO.txt                                         Дата: 2026.12.01
              main.go (отключение автоподбора), harness (снимок до/после);
              SPEC.txt (новый пункт W2c), man/cterm.1, man/cterm.yaml.5,
              manual/cterm-manual-ru.md и -en.md; ChangeLog.ai.
+
+[!] CT-0058  Редкая паника "index out of range" в отрисовке кадра (баг 0030)
+             Заведено 2026.12.10 по падению тестов ctty
+             (widget.go:1727, "index out of range [140] with length 140").
+             Поставлен диагностический страж (pkg/fyneterm/render.go,
+             frame.go) - паники нет, в журнал идёт отчёт с числами.
+             Заблокировано: нет воспроизводимого сценария (проверено:
+             юнит-стресс 40x60, e2e 120 ресайзов, e2e 200 итераций
+             ресайз+зум+масштаб+режимы). Условие снятия: воспроизведение
+             или полный стек паники.
+             Пакеты: pkg/fyneterm - render.go, frame.go,
+             render_guard_test.go; отчёт doc/ai/bugs/0030.

@@ -153,8 +153,11 @@ type Terminal struct {
 	// Инкрементальный кадр (баг 0162 §8): снимок сетки прошлого кадра,
 	// ключ кадра и служебные срезы. Владелец - UI-поток (drawFrame),
 	// поэтому отдельного мьютекса не нужно.
-	runeCache       [128]string       // строки ASCII-рун (см. runeText)
-	runeCacheBig    map[rune]string   // строки остальных рун
+	runeCache    [128]string     // строки ASCII-рун (см. runeText)
+	runeCacheBig map[rune]string // строки остальных рун
+	// frameMismatch - отчёт о нарушении инварианта кадра уже напечатан
+	// (баг 0030): не флудим в журнал на каждый кадр.
+	frameMismatch   atomic.Bool
 	frameCells      []vt.Cell         // сетка текущего кадра
 	frameExtras     []string          // комбинирующие символы текущего кадра
 	frameCellsPrev  []vt.Cell         // сетка прошлого кадра

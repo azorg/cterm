@@ -276,6 +276,15 @@ chosen font and size right away. Each family name in the list is drawn with
 its own font, so you can see the typeface before choosing it. The separate
 "Font file" row accepts a typed path or a file picked from the file dialog
 (TTF/OTF/TTC).
+In the same "Appearance" tab there is a **"UI scale"** row
+(`ui.scale`, 0.1..10, default 1): it changes the size of the WHOLE
+interface - buttons, menus, dialogs, tab labels and the terminal font
+(font size = base size × scale). `Ctrl+plus` / `Ctrl+minus` / `Ctrl+0` and
+`Ctrl+wheel` do the same; the value is applied by "Apply"/"OK" and saved,
+so the scale survives a restart. The window SIZE does not change - only
+the terminal grid is recalculated. Next to it is **"Font zoom"**
+(`font.zoom`) - a DIFFERENT setting: it enlarges only the text, leaving
+buttons and menus untouched.
 
 ## 6. Configuration
 

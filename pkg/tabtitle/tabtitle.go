@@ -115,23 +115,32 @@ type Parts struct {
 //
 // Переименование пользователем важнее любого режима: выбранный вручную
 // заголовок не должен исчезать при cd или запуске программы. Префикс
-// номера (numberPrefix) добавляется к непустой подписи, кроме самого
-// номера, и не заменяет Default («Tab 3» не превращается в «3 · Tab 3»).
+// номера (numberPrefix) добавляется к НЕПУСТОЙ подписи - и вычисленной по
+// режиму, и заданной вручную (номер - постоянная часть подписи, SPEC U3,
+// решение 16.18: он держит подсказку Alt+1..9). Запасной текст Default
+// префикса не получает: «Tab 3» номер уже содержит.
 //
 // Возвращает пустую строку, если источников нет и Default пуст: плитка
 // без подписи (номера плиток рисуются отдельно, SPEC U9).
 func Resolve(mode Mode, p Parts, numberPrefix bool) string {
 	if p.Manual != "" {
-		return p.Manual
+		return withNumber(p.Manual, p.Number, numberPrefix)
 	}
 	title := source(mode, p)
 	if title == "" {
 		return p.Default
 	}
-	if numberPrefix && p.Number > 0 {
-		return strconv.Itoa(p.Number) + " · " + title
+	return withNumber(title, p.Number, numberPrefix)
+}
+
+// withNumber добавляет номер префиксом к подписи («2 · htop»).
+//
+// Номер неизвестен (0) или выключен - подпись не меняется.
+func withNumber(title string, number int, on bool) string {
+	if !on || number <= 0 || title == "" {
+		return title
 	}
-	return title
+	return strconv.Itoa(number) + " · " + title
 }
 
 // source возвращает подпись из источника, выбранного режимом.

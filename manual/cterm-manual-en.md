@@ -65,12 +65,16 @@ pane plus a grid) are switched by `Ctrl+Shift+L`.
 | `osc`     | only the program title (OSC 0/2)                                        |
 | `program` | only the name of the currently running program                          |
 | `cwd`     | only the working directory name                                         |
-| `number`  | only the number (`Tab 2`)                                               |
+| `number`  | only the number (`Tab 2`; no second number is added)                    |
 
 The title is polled once a second: `cd` and starting/exiting a program are
 visible without a restart (this works in `--mobile`, in tiles and on Wayland).
-`tabs.title-number: true` adds the number as a prefix - `2 · htop` (a hint for
-`Alt+1..9`). A title set manually (tab context menu) wins over any mode.
+**The tab number is shown in the title by default**, counting from 1:
+`1 · bash`, `2 · htop` - a hint for `Alt+1..9`. The number comes first and
+survives any title change; a title set manually (tab context menu) wins over
+any mode, but the number stays in front of it - `3 · build`. Hide the number
+with `tabs.title-number: false` (Settings → "Tabs" → "Tab number in the
+title") when labels are tight on a narrow bar.
 
 **One menu per mode, with a different look:**
 

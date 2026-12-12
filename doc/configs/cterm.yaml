@@ -96,9 +96,9 @@ tabs:
   title-mode: auto
   # Показывать номер вкладки в подписи («2 · htop»):
   # подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:
-  # nil - не показывать (умолчание: номер не должен отнимать ширину
-  # у подписи).
-  title-number: false
+  # nil - показывать (умолчание с 2026.12.11: номер - постоянная
+  # часть подписи, как в ctty); false - скрыть (узкая панель).
+  title-number: true
 # Параметры шрифта (см. fyneterm.FontConfig).
 font:
   family: DejaVu Sans Mono

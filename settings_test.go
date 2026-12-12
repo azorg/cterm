@@ -237,8 +237,8 @@ func Test_Settings_Tabs(t *testing.T) {
 		"по умолчанию закрытие работающей вкладки НЕ подтверждается")
 	require.Equal(t, "auto", byKey["tabs.title-mode"].Value(&cfg),
 		"по умолчанию подпись выбирается автоматически")
-	require.Equal(t, "false", byKey["tabs.title-number"].Value(&cfg),
-		"номер вкладки в подписи по умолчанию не показывается")
+	require.Equal(t, "true", byKey["tabs.title-number"].Value(&cfg),
+		"номер вкладки в подписи по умолчанию показывается (16.18)")
 
 	require.NoError(t, byKey["tabs.min"].Apply(&cfg, "1"))
 	require.Equal(t, 1, cfg.Tabs.MinTabs(), "порог 1 - панель видна всегда")
@@ -277,6 +277,9 @@ func Test_Settings_Tabs(t *testing.T) {
 
 	require.NoError(t, byKey["tabs.title-number"].Apply(&cfg, "true"))
 	require.True(t, cfg.Tabs.TitleNumberEnabled())
+	require.NoError(t, byKey["tabs.title-number"].Apply(&cfg, "false"))
+	require.False(t, cfg.Tabs.TitleNumberEnabled(),
+		"явный false скрывает номер (узкая панель)")
 	require.Error(t, byKey["tabs.title-number"].Apply(&cfg, "2"))
 }
 
@@ -292,8 +295,14 @@ func Test_Config_Tabs(t *testing.T) {
 		"nil - умолчание: НЕ подтверждать (изменено 2026.11.21)")
 	require.Equal(t, tabtitle.Auto, cfg.Tabs.TitleModeValue(),
 		"умолчание подписи - auto")
-	require.False(t, cfg.Tabs.TitleNumberEnabled())
+	require.True(t, cfg.Tabs.TitleNumberEnabled(),
+		"умолчание - номер в подписи (решение 16.18)")
 	require.NoError(t, cfg.Validate())
+
+	// Явный false из файла перекрывает умолчание (узкая панель).
+	noNumber := DefaultConfig()
+	noNumber.Tabs.TitleNumber = boolPtr(false)
+	require.False(t, noNumber.Tabs.TitleNumberEnabled())
 
 	// Неизвестный режим подписи из файла - ошибка конфигурации (C5):
 	// иначе опечатка молча превращалась бы в auto.

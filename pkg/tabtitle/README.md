@@ -48,7 +48,7 @@ var Modes = []Mode{Auto, OSC, Program, Cwd, Number}
 ```
 
 <a name="BaseName"></a>
-## func [BaseName](<https://github.com/azorg/cterm/blob/main/pkg/tabtitle/tabtitle.go#L163>)
+## func [BaseName](<https://github.com/azorg/cterm/blob/main/pkg/tabtitle/tabtitle.go#L172>)
 
 ```go
 func BaseName(dir string) string
@@ -68,7 +68,7 @@ func ModeList() string
 ModeList перечисляет допустимые значения через запятую \(для \-\-help, окна настроек и текста ошибки\).
 
 <a name="Resolve"></a>
-## func [Resolve](<https://github.com/azorg/cterm/blob/main/pkg/tabtitle/tabtitle.go#L123>)
+## func [Resolve](<https://github.com/azorg/cterm/blob/main/pkg/tabtitle/tabtitle.go#L125>)
 
 ```go
 func Resolve(mode Mode, p Parts, numberPrefix bool) string
@@ -76,7 +76,7 @@ func Resolve(mode Mode, p Parts, numberPrefix bool) string
 
 Resolve возвращает видимую подпись вкладки \(плитки\).
 
-Переименование пользователем важнее любого режима: выбранный вручную заголовок не должен исчезать при cd или запуске программы. Префикс номера \(numberPrefix\) добавляется к непустой подписи, кроме самого номера, и не заменяет Default \(«Tab 3» не превращается в «3 · Tab 3»\).
+Переименование пользователем важнее любого режима: выбранный вручную заголовок не должен исчезать при cd или запуске программы. Префикс номера \(numberPrefix\) добавляется к НЕПУСТОЙ подписи \- и вычисленной по режиму, и заданной вручную \(номер \- постоянная часть подписи, SPEC U3, решение 16.18: он держит подсказку Alt\+1..9\). Запасной текст Default префикса не получает: «Tab 3» номер уже содержит.
 
 Возвращает пустую строку, если источников нет и Default пуст: плитка без подписи \(номера плиток рисуются отдельно, SPEC U9\).
 

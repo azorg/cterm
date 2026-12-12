@@ -41,6 +41,7 @@ func harnessScripts(t *testing.T) []string {
 
 // Test_Harness_Syntax - каждый стенд разбирается bash без ошибок: иначе
 // полный прогон падает на середине, а не на проверке.
+// spec: Q1
 func Test_Harness_Syntax(t *testing.T) {
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skip("bash недоступен")
@@ -57,6 +58,7 @@ func Test_Harness_Syntax(t *testing.T) {
 //
 // Проверяется вычислением: строка объявления корня выполняется в bash, и
 // результат обязан совпасть с каталогом модуля.
+// spec: Q1
 func Test_Harness_Root(t *testing.T) {
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skip("bash недоступен")
@@ -105,6 +107,7 @@ func Test_Harness_Root(t *testing.T) {
 
 // Test_Harness_NoFileMarkers - у скриптов маркеров файлов нет
 // (CODING-STANDARD: маркеры только в исходных текстах).
+// spec: Q1
 func Test_Harness_NoFileMarkers(t *testing.T) {
 	for _, path := range harnessScripts(t) {
 		data, err := os.ReadFile(path)
@@ -126,6 +129,7 @@ func Test_Harness_NoFileMarkers(t *testing.T) {
 // работу на чужом дисплее: поднимал там свой WM и cterm, мешая чужой
 // работе. Проверка: каждой строке запуска Xvfb предшествует проба
 // xdpyinfo с continue.
+// spec: Q1
 func Test_Harness_FreeDisplayBeforeStart(t *testing.T) {
 	for _, path := range harnessScripts(t) {
 		data, err := os.ReadFile(path)

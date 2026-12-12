@@ -15,6 +15,7 @@ import (
 // Test_Paths_Platform - пути конфигурации, состояния и тем зависят от
 // платформы (SPEC X4): на Linux/BSD - XDG, на Windows - %APPDATA%/
 // %LOCALAPPDATA%, на macOS - Application Support.
+// spec: C1
 func Test_Paths_Platform(t *testing.T) {
 	// Явные переменные важнее платформы: скрипты и тесты работают всюду.
 	t.Setenv("CTERM_CONFIG", "/tmp/explicit/cterm.yaml")

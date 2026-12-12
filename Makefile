@@ -63,7 +63,7 @@ RACE_PKGS := $(filter-out $(FYNE_PKGS),$(shell $(GO) list ./...))
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all prepare check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
+.PHONY: help all prepare check api-check api-write trace trace-check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
 	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
@@ -161,7 +161,19 @@ build-gui:
 	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
 
 # check - статические проверки, страж зависимостей и документация.
-check: fmt simplify vet arch index-test confdocs-check doc
+check: fmt simplify vet arch index-test confdocs-check doc api-check trace-check
+
+api-check:
+	@bash scripts/api-snapshot.sh
+
+api-write:
+	@bash scripts/api-snapshot.sh --write
+
+trace:
+	@bash scripts/trace.sh --write
+
+trace-check:
+	@bash scripts/trace.sh
 
 build:
 	@mkdir -p bin

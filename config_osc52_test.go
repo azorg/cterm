@@ -6,6 +6,7 @@ import "testing"
 
 // Test_OSC52Policy - SPEC S3: политика deny|ask|allow, устаревший
 // allow-osc52 читается как allow, неизвестное значение - deny (fail-closed).
+// spec: S2
 func Test_OSC52Policy(t *testing.T) {
 	cases := []struct {
 		osc52  string
@@ -31,6 +32,7 @@ func Test_OSC52Policy(t *testing.T) {
 }
 
 // Test_Validate_OSC52 - неизвестная политика отвергается, умолчание deny.
+// spec: S2
 func Test_Validate_OSC52(t *testing.T) {
 	c := DefaultConfig()
 	if got := c.Terminal.OSC52Policy(); got != "deny" {

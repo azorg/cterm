@@ -12,6 +12,7 @@ import (
 // Test_ParseFontFamilies - разбор вывода fc-list: семейства через
 // запятую, дубликаты и пустые строки отбрасываются, сортировка без учёта
 // регистра (SPEC U2 п.6).
+// spec: U5
 func Test_ParseFontFamilies(t *testing.T) {
 	out := "DejaVu Sans Mono,DejaVu Sans Mono Book\n" +
 		"\n" +
@@ -33,6 +34,7 @@ func Test_ParseFontFamilies(t *testing.T) {
 
 // Test_FontFamilies_CalledOnce - системный перечислитель вызывается один
 // раз на процесс (окно настроек пересобирает форму многократно).
+// spec: U5
 func Test_FontFamilies_CalledOnce(t *testing.T) {
 	calls := 0
 	oldRun := runFontList
@@ -56,6 +58,7 @@ func Test_FontFamilies_CalledOnce(t *testing.T) {
 
 // Test_FontFileFor - путь к файлу шрифта по семейству: запрос к
 // fontconfig, кэш (на список семейств в диалоге) и пустое семейство.
+// spec: U5
 func Test_FontFileFor(t *testing.T) {
 	old := runFontMatch
 	t.Cleanup(func() { runFontMatch = old; resetFontsCache() })
@@ -82,6 +85,7 @@ func Test_FontFileFor(t *testing.T) {
 
 // Test_FontFileForStyle - файл шрифта с начертанием: образец в диалоге
 // должен быть жирным/курсивом, а не всегда regular.
+// spec: U5
 func Test_FontFileForStyle(t *testing.T) {
 	old := runFontMatch
 	t.Cleanup(func() { runFontMatch = old; resetFontsCache() })
@@ -116,12 +120,14 @@ func Test_FontFileForStyle(t *testing.T) {
 // Test_FontFileExtensions - диалог выбора файла шрифта фильтрует
 // ровно те форматы, которые разбирает загрузчик pkg/fyneterm
 // (sfnt: TTF/OTF + коллекции TTC).
+// spec: U5
 func Test_FontFileExtensions(t *testing.T) {
 	require.Equal(t, []string{".ttf", ".otf", ".ttc"}, FontFileExtensions())
 }
 
 // Test_FontFamilies_Empty - без перечислителя (не-Linux/нет fc-list)
 // список пуст: окно настроек оставляет свободный ввод семейства.
+// spec: U5
 func Test_FontFamilies_Empty(t *testing.T) {
 	oldRun := runFontList
 	runFontList = func() []string { return nil }
@@ -138,6 +144,7 @@ func Test_FontFamilies_Empty(t *testing.T) {
 
 // Test_FontFamilies_ListKind - при наличии списка поле становится
 // выпадающим списком.
+// spec: U5
 func Test_FontFamilies_ListKind(t *testing.T) {
 	oldRun := runFontList
 	runFontList = func() []string { return []string{"Mono A", "Mono B"} }

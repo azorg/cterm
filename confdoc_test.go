@@ -20,6 +20,7 @@ func genconfFormatJSON() genconf.Format { return genconf.FormatJSON }
 // TestEmitConfigCommented - --genconf-yaml для cterm пишет YAML с
 // комментариями ключей из doc-комментариев полей структуры; JSON -
 // без них (комментариев в JSON не бывает).
+// spec: C2
 func TestEmitConfigCommented(t *testing.T) {
 	dir := t.TempDir()
 	yamlPath := filepath.Join(dir, "cterm.yaml")
@@ -55,6 +56,7 @@ func TestEmitConfigCommented(t *testing.T) {
 
 // TestSaveConfigCommented - SaveConfig сохраняет комментарий
 // пользователя и добавляет комментарий новому ключу.
+// spec: C2
 func TestSaveConfigCommented(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "cterm.yaml")

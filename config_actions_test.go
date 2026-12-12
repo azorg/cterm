@@ -16,6 +16,7 @@ import (
 // Test_Config_Actions - реестр действий собирается из конфигурации:
 // привязки секции keybindings доезжают до реестра, встроенные действия
 // описаны, конфликтов нет (SPEC U1-U2).
+// spec: C1
 func Test_Config_Actions(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Keybindings.Copy = []string{"Ctrl+Insert"}
@@ -40,6 +41,7 @@ func Test_Config_Actions(t *testing.T) {
 
 // Test_Config_Actions_BadBinding - битая привязка в конфигурации: реестр
 // собирается на умолчаниях (Setup уже вернул ошибку раньше, fail-closed).
+// spec: C1
 func Test_Config_Actions_BadBinding(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Keybindings.Copy = []string{"Ctrl+NoSuchKey"}
@@ -52,6 +54,7 @@ func Test_Config_Actions_BadBinding(t *testing.T) {
 // Test_Config_ApplyBindings - правка горячих клавиш из окна настроек:
 // привязки применяются к существующему реестру, конфликт отвергается
 // (SPEC U2 п.7), пустой список отключает действие.
+// spec: C1
 func Test_Config_ApplyBindings(t *testing.T) {
 	cfg := DefaultConfig()
 	reg := cfg.Actions()
@@ -80,6 +83,7 @@ func Test_Config_ApplyBindings(t *testing.T) {
 // Test_Settings_Keyboard - вкладка «Клавиатура»: каждое действие реестра
 // (кроме вкладок, которых ещё нет) имеет строку формы, значения
 // читаются/пишутся, конфликт виден при применении.
+// spec: C1
 func Test_Settings_Keyboard(t *testing.T) {
 	rows := SettingsByGroup(GroupKeyboard)
 	require.True(t, len(rows) >= 16, "вкладка Keyboard должна быть наполнена")
@@ -117,6 +121,7 @@ func Test_Settings_Keyboard(t *testing.T) {
 // Test_Config_ValidateBindings - конфликт привязок в конфигурации
 // отвергается валидацией (SPEC U2 п.7, fail-closed): иначе окно настроек
 // сохранило бы файл, где одно сочетание делает два разных действия.
+// spec: C1
 func Test_Config_ValidateBindings(t *testing.T) {
 	cfg := DefaultConfig()
 	require.NoError(t, cfg.ValidateBindings())
@@ -139,6 +144,7 @@ func Test_Config_ValidateBindings(t *testing.T) {
 // не конфликтуют между собой, а Ctrl+Tab остаётся незанятым - его
 // перехватывают оконные менеджеры и IDE, поэтому в cterm он только
 // доступен для назначения в редакторе клавиш.
+// spec: C1
 func Test_Keybindings_TabMove(t *testing.T) {
 	kb := DefaultKeybindingsConfig()
 	require.Equal(t, []string{"Ctrl+Shift+PageUp"}, kb.TabMoveLeft)
@@ -180,6 +186,7 @@ func Test_Keybindings_TabMove(t *testing.T) {
 // Test_Config_WidgetTheme - регресс бага 0032: виджет новой вкладки
 // получает тему из КОНФИГУРАЦИИ, а не тему свежего движка (по умолчанию).
 // Иначе выбранная в настройках тема действовала только на первую вкладку.
+// spec: C1
 func Test_Config_WidgetTheme(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Theme.Name = "light"
@@ -210,6 +217,7 @@ func Test_Config_WidgetTheme(t *testing.T) {
 // Test_Config_WidgetOpacityZero - регресс бага 0042: прозрачность 0 (100%
 // прозрачности) должна доходить до виджета как есть, а не превращаться в
 // 1.0 («не задано»). Для этого WidgetConfig выставляет OpacitySet.
+// spec: C1
 func Test_Config_WidgetOpacityZero(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Window.Opacity = 0
@@ -222,6 +230,7 @@ func Test_Config_WidgetOpacityZero(t *testing.T) {
 
 // Test_Config_ScrollLineKeys - построчная прокрутка истории (SPEC W11c):
 // умолчания Shift+Up/Down и привязка действий в реестре через ApplyBindings.
+// spec: C1
 func Test_Config_ScrollLineKeys(t *testing.T) {
 	kb := DefaultKeybindingsConfig()
 	require.Equal(t, []string{"Shift+Up"}, kb.ScrollLineUp)

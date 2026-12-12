@@ -25,6 +25,7 @@ import (
 //     как в xterm/VTE: в историю уходят только прокрутки всего экрана.
 //     Android-тест ждал историю после региональной прокрутки - это
 //     расхождение Android, здесь проверяется семантика xterm.
+// spec: T1
 func Test_Conformance_PlainTextAppears(t *testing.T) {
 	// VtTest.plainTextAppears
 	term, err := New(20, 5)
@@ -36,6 +37,7 @@ func Test_Conformance_PlainTextAppears(t *testing.T) {
 	require.Contains(t, term.ScreenText(), "hello")
 }
 
+// spec: T1
 func Test_Conformance_CursorPosition(t *testing.T) {
 	// VtTest.cursorPosition
 	term, err := New(20, 5)
@@ -47,6 +49,7 @@ func Test_Conformance_CursorPosition(t *testing.T) {
 	require.Equal(t, 2, y, "строка 3 -> индекс 2")
 }
 
+// spec: T1
 func Test_Conformance_ClearDisplay(t *testing.T) {
 	// VtTest.clearDisplay
 	term, err := New(10, 3)
@@ -64,6 +67,7 @@ func Test_Conformance_ClearDisplay(t *testing.T) {
 	require.Equal(t, "", strings.TrimSpace(term.ScreenText()), "экран пуст")
 }
 
+// spec: T1
 func Test_Conformance_EraseLine(t *testing.T) {
 	// VtTest.eraseLine
 	term, err := New(10, 3)
@@ -78,6 +82,7 @@ func Test_Conformance_EraseLine(t *testing.T) {
 	}
 }
 
+// spec: T1
 func Test_Conformance_SGRForeground(t *testing.T) {
 	// VtTest.sgrForeground: в Android клетка хранит 0xFFE06C75 (тема dark).
 	term, err := New(10, 3)
@@ -93,6 +98,7 @@ func Test_Conformance_SGRForeground(t *testing.T) {
 	require.Equal(t, uint8(0x75), dark.Color(term.Cell(0, 0).FG, dark.Foreground).B)
 }
 
+// spec: T1
 func Test_Conformance_SGRBold(t *testing.T) {
 	// VtTest.sgrBold
 	term, err := New(10, 3)
@@ -101,6 +107,7 @@ func Test_Conformance_SGRBold(t *testing.T) {
 	require.True(t, term.Cell(0, 0).A&AttrBold != 0, "атрибут bold")
 }
 
+// spec: T1
 func Test_Conformance_ScrollRegion(t *testing.T) {
 	// VtTest.scrollRegion
 	term, err := New(10, 5)
@@ -119,6 +126,7 @@ func Test_Conformance_ScrollRegion(t *testing.T) {
 		"прокрутка региона не уходит в историю")
 }
 
+// spec: T1
 func Test_Conformance_AltScreen(t *testing.T) {
 	// VtTest.altScreen
 	term, err := New(10, 3)
@@ -132,6 +140,7 @@ func Test_Conformance_AltScreen(t *testing.T) {
 	require.Equal(t, 'm', term.Cell(0, 0).R, "основной экран сохранён")
 }
 
+// spec: T1
 func Test_Conformance_DSRResponse(t *testing.T) {
 	// VtTest.dsrResponse
 	term, err := New(10, 3)
@@ -151,6 +160,7 @@ func Test_Conformance_DSRResponse(t *testing.T) {
 	require.True(t, found, "курсор в 1;1: %v", replies)
 }
 
+// spec: T1
 func Test_Conformance_BracketedPasteMode(t *testing.T) {
 	// VtTest.bracketedPasteMode
 	term, err := New(10, 3)
@@ -161,6 +171,7 @@ func Test_Conformance_BracketedPasteMode(t *testing.T) {
 	require.False(t, term.Modes().BracketedPaste)
 }
 
+// spec: T1
 func Test_Conformance_BackspaceAndTab(t *testing.T) {
 	// VtTest.backspaceAndTab
 	term, err := New(20, 3)
@@ -174,6 +185,7 @@ func Test_Conformance_BackspaceAndTab(t *testing.T) {
 	require.Equal(t, 8, x, "табуляция до следующей позиции (8)")
 }
 
+// spec: T1
 func Test_Conformance_ScrollbackLimit(t *testing.T) {
 	// VtTest.scrollbackLimit
 	term, err := New(10, 3)
@@ -186,6 +198,7 @@ func Test_Conformance_ScrollbackLimit(t *testing.T) {
 		"история ограничена 5 строками, сейчас %d", term.ScrollbackLen())
 }
 
+// spec: T1
 func Test_Conformance_NewlineWraps(t *testing.T) {
 	// VtTest.newlineWraps
 	term, err := New(5, 3)

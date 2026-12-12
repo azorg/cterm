@@ -15,6 +15,7 @@ import (
 // по умолчанию Ctrl+Alt+K (аналог Win+Ctrl+O в Windows; Super на Linux
 // часто занят оконным менеджером), и перенастраивается через
 // keybindings.osk-toggle.
+// spec: U4
 func Test_Actions_OSKToggle(t *testing.T) {
 	cfg := DefaultConfig()
 	reg := cfg.Actions()
@@ -34,6 +35,7 @@ func Test_Actions_OSKToggle(t *testing.T) {
 
 // Test_Config_OSKToggleDefault - умолчание записано в конфигурации
 // (--genconf показывает keybindings.osk-toggle).
+// spec: U4
 func Test_Config_OSKToggleDefault(t *testing.T) {
 	cfg := DefaultConfig()
 	require.Equal(t, []string{"Ctrl+Alt+K"}, cfg.Keybindings.OSKToggle)
@@ -41,6 +43,7 @@ func Test_Config_OSKToggleDefault(t *testing.T) {
 
 // Test_Config_OSKKeysDefaults - высота клавиш: Ctrl+Alt+plus/minus/0,
 // одна группа с osk-toggle; reset отменяет ручной размер.
+// spec: U4
 func Test_Config_OSKKeysDefaults(t *testing.T) {
 	cfg := DefaultConfig()
 	require.Equal(t, []string{"Ctrl+Alt+plus"}, cfg.Keybindings.OSKKeysUp)
@@ -62,6 +65,7 @@ func Test_Config_OSKKeysDefaults(t *testing.T) {
 
 // Test_Config_OSKKeysDispatch - Ctrl+Alt+=/-/0 dispatch to OSK height,
 // not to layout-equalize (same KeyEqual must not steal the shortcut).
+// spec: U4
 func Test_Config_OSKKeysDispatch(t *testing.T) {
 	cfg := DefaultConfig()
 	reg := cfg.Actions()

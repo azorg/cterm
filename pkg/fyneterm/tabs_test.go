@@ -91,6 +91,7 @@ func newTestTabs(t *testing.T) *Tabs {
 }
 
 // Test_Tabs_Config - без фабрик контейнер не создаётся (fail-closed).
+// spec: U3
 func Test_Tabs_Config(t *testing.T) {
 	_, err := NewTabs(TabsConfig{})
 	require.ErrorIs(t, err, ErrBadConfig)
@@ -103,6 +104,7 @@ func Test_Tabs_Config(t *testing.T) {
 
 // Test_Tabs_BarHiddenWithOne - регресс SPEC U3 п.2: пока сеанс один,
 // панель вкладок не занимает место в окне.
+// spec: U3
 func Test_Tabs_BarHiddenWithOne(t *testing.T) {
 	tabs := newTestTabs(t)
 	require.Equal(t, 0, tabs.Count())
@@ -128,6 +130,7 @@ func Test_Tabs_BarHiddenWithOne(t *testing.T) {
 
 // Test_Tabs_Switch - переключение без круга, выбор по индексу
 // (SPEC U3 п.5; запрос 2026.11.25).
+// spec: U3
 func Test_Tabs_Switch(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -160,6 +163,7 @@ func Test_Tabs_Switch(t *testing.T) {
 
 // Test_Tabs_Close - закрытие вкладки: активной становится соседняя,
 // закрытие последней вызывает OnEmpty (SPEC U3 п.4).
+// spec: U3
 func Test_Tabs_Close(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -189,6 +193,7 @@ func Test_Tabs_Close(t *testing.T) {
 }
 
 // Test_Tabs_Title - заголовок вкладки берётся из OSC 0/2 (SPEC U3 п.7).
+// spec: U3
 func Test_Tabs_Title(t *testing.T) {
 	tabs := newTestTabs(t)
 	_, err := tabs.NewTab()
@@ -202,6 +207,7 @@ func Test_Tabs_Title(t *testing.T) {
 }
 
 // Test_Tabs_MinTabs - порог показа панели настраивается (SPEC U3 п.2).
+// spec: U3
 func Test_Tabs_MinTabs(t *testing.T) {
 	tabs := newTestTabs(t)
 	_, err := tabs.NewTab()
@@ -216,6 +222,7 @@ func Test_Tabs_MinTabs(t *testing.T) {
 
 // Test_Tabs_Position - положение панели сверху/снизу меняется на ходу
 // (SPEC U3 п.2).
+// spec: U3
 func Test_Tabs_Position(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 2; i++ {
@@ -246,6 +253,7 @@ func Test_Tabs_Position(t *testing.T) {
 
 // Test_Tabs_Compact - компактный режим: короткий заголовок и нет
 // крестика закрытия (SPEC U3 п.2).
+// spec: U3
 func Test_Tabs_Compact(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 2; i++ {
@@ -278,6 +286,7 @@ func Test_Tabs_Compact(t *testing.T) {
 
 // Test_Tabs_Move - перестановка вкладок: активная остаётся активной
 // (SPEC U3 п.6).
+// spec: U3
 func Test_Tabs_Move(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -308,6 +317,7 @@ func Test_Tabs_Move(t *testing.T) {
 
 // Test_Tabs_MiddleClick - средняя кнопка мыши закрывает вкладку
 // (SPEC U3 п.4).
+// spec: U3
 func Test_Tabs_MiddleClick(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 2; i++ {
@@ -326,6 +336,7 @@ func Test_Tabs_MiddleClick(t *testing.T) {
 }
 
 // Test_Tabs_Drag - перетаскивание вкладки меняет порядок (SPEC U3 п.6).
+// spec: U3
 func Test_Tabs_Drag(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -363,6 +374,7 @@ func Test_Tabs_Drag(t *testing.T) {
 
 // Test_Tabs_CloseButton - крестик на вкладке закрывает именно её
 // (SPEC U3 п.2, п.4).
+// spec: U3
 func Test_Tabs_CloseButton(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -381,6 +393,7 @@ func Test_Tabs_CloseButton(t *testing.T) {
 // когда панель скрыта (одна вкладка). Меню вызывается тапом (замечание
 // пользователя 2026.11.21: меню вкладок не должно занимать место в
 // рабочей области).
+// spec: U3
 func Test_Tabs_BarMenuButton(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -428,6 +441,7 @@ func Test_Tabs_BarMenuButton(t *testing.T) {
 // Test_Tabs_ConfirmClose - закрытие вкладки с работающим процессом
 // спрашивает приложение; отказ оставляет вкладку открытой, а завершённый
 // сеанс закрывается без вопроса (SPEC U3 п.4).
+// spec: U3
 func Test_Tabs_ConfirmClose(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -488,6 +502,7 @@ func Test_Tabs_ConfirmClose(t *testing.T) {
 
 // Test_Tabs_CloseWidget - закрытие по виджету: так приложение закрывает
 // вкладку из обработчика асинхронного диалога подтверждения (SPEC U3 п.4).
+// spec: U3
 func Test_Tabs_CloseWidget(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -507,6 +522,7 @@ func Test_Tabs_CloseWidget(t *testing.T) {
 // Test_Tabs_Indicators - индикаторы неактивных вкладок (SPEC U3 п.7):
 // вывод помечает вкладку «•», BEL - «!», активная вкладка меток не
 // получает, переключение метки снимает.
+// spec: U3
 func Test_Tabs_Indicators(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 2; i++ {
@@ -574,6 +590,7 @@ func Test_Tabs_Indicators(t *testing.T) {
 
 // Test_TabLabel - состав подписи кнопки вкладки: метка состояния и
 // обрезка заголовка в компактном режиме (SPEC U3 п.2, п.7).
+// spec: U3
 func Test_TabLabel(t *testing.T) {
 	item := &tab{title: "vim main.go"}
 	require.Equal(t, "", tabMarker(item, false))
@@ -600,6 +617,7 @@ func Test_TabLabel(t *testing.T) {
 // программа обновляет заголовок часто (оболочка - на каждую команду), а
 // пересборка создаёт новые кнопки, контейнеры и обёртки ThemeOverride на
 // каждую вкладку. Меняется только текст существующей кнопки.
+// spec: U3
 func Test_Tabs_TitleKeepsObjects(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -655,6 +673,7 @@ func Test_Tabs_TitleKeepsObjects(t *testing.T) {
 // До правки рамки не было вовсе: фон рисовался только у АКТИВНОЙ вкладки,
 // и у неактивных крестик визуально «висел» между заголовками - промах по
 // нему закрывал соседнюю вкладку.
+// spec: U3
 func Test_Tabs_PlaqueFrame(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 2; i++ {
@@ -765,6 +784,7 @@ func Test_Tabs_PlaqueFrame(t *testing.T) {
 // Test_Tabs_TabMenu - правый клик по кнопке вкладки открывает меню
 // заголовка у приложения (SPEC U1 п.5), средняя кнопка по-прежнему
 // закрывает вкладку.
+// spec: U3
 func Test_Tabs_TabMenu(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -809,6 +829,7 @@ func Test_Tabs_TabMenu(t *testing.T) {
 
 // Test_Tabs_Rename - переименование вкладки: заголовок задаёт
 // пользователь, OSC 0/2 его больше не перебивает (SPEC U1 п.5).
+// spec: U3
 func Test_Tabs_Rename(t *testing.T) {
 	tabs := newTestTabs(t)
 	_, err := tabs.NewTab()
@@ -832,6 +853,7 @@ func Test_Tabs_Rename(t *testing.T) {
 
 // Test_Tabs_CloseOthers - «Закрыть другие» оставляет одну вкладку и
 // делает её активной (SPEC U1 п.5).
+// spec: U3
 func Test_Tabs_CloseOthers(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -855,6 +877,7 @@ func Test_Tabs_CloseOthers(t *testing.T) {
 // фиксированный режим берёт ОДИН источник, номер вкладки - префикс
 // подписи. Регресс: на планшете подпись обязана быть содержательной
 // («htop»), а не «Tab 2» (замечание пользователя 2026.11.23).
+// spec: U3
 func Test_Tabs_TitleModes(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -954,6 +977,7 @@ func (s *procSession) setInfo(info proc.Info, err error) {
 
 // Test_Tabs_ProcTitle - заголовок вкладки из foreground-процесса и его
 // рабочего каталога, с приоритетами OSC и переименования (SPEC U3 п.7).
+// spec: U3
 func Test_Tabs_ProcTitle(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -1023,6 +1047,7 @@ func Test_Tabs_ProcTitle(t *testing.T) {
 
 // Test_Terminal_ProcInfo - сведения о процессе: pty-сеанс их отдаёт,
 // PipeSession - нет (заголовок остаётся прежним, SPEC U3 п.7).
+// spec: U3
 func Test_Terminal_ProcInfo(t *testing.T) {
 	w, _ := newTestTerminal(t, 20, 5, Config{})
 	_, err := w.ProcInfo()
@@ -1044,6 +1069,7 @@ func Test_Terminal_ProcInfo(t *testing.T) {
 // Test_Tabs_CloseNilSession - регресс: AttachTab допускает вкладку без
 // сеанса (встраивание, тесты), и CloseTab не должен на этом паниковать
 // (найдено тестом подгонки окна в cmd/cterm).
+// spec: U3
 func Test_Tabs_CloseNilSession(t *testing.T) {
 	tabs := newTestTabs(t)
 	term, err := vt.New(20, 5)
@@ -1062,6 +1088,7 @@ func Test_Tabs_CloseNilSession(t *testing.T) {
 // Test_Tabs_NewTabMinGrid - регресс бага 0024: минимальный размер новой
 // вкладки - одна клетка, а не стартовая сетка. Иначе окно нельзя
 // уменьшить, а появление панели вкладок заставляет его расти.
+// spec: U3
 func Test_Tabs_NewTabMinGrid(t *testing.T) {
 	tabs := newTestTabs(t)
 	_, err := tabs.NewTab()
@@ -1081,6 +1108,7 @@ func Test_Tabs_NewTabMinGrid(t *testing.T) {
 // "fatal error: concurrent map writes" в RichText. Тест гоняет заголовки
 // через Feed и читает состояние контейнера: под -race ловит гонку, а
 // падение процесса - саму ошибку.
+// spec: U3
 func Test_Tabs_TitleFromPumpGoroutine(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -1142,6 +1170,7 @@ func Test_Tabs_TitleFromPumpGoroutine(t *testing.T) {
 // Test_Tabs_ActiveHighlight - активная вкладка выделена сильнее неактивных
 // (HighImportance: фон/текст из темы), а не только маркером «▸»
 // (замечание пользователя 2026.11.20).
+// spec: U3
 func Test_Tabs_ActiveHighlight(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 3; i++ {
@@ -1179,6 +1208,7 @@ func Test_Tabs_ActiveHighlight(t *testing.T) {
 // использует TabActive из темы терминала (тёмная на светлом фоне), а не
 // глобальную тему Fyne: иначе фон совпадал и «X» был не виден
 // (баг 2026.11.20).
+// spec: U3
 func Test_Tabs_ThemeGOST(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -1211,6 +1241,7 @@ func Test_Tabs_ThemeGOST(t *testing.T) {
 // Test_Tabs_SetTheme - регресс 2026.11.20: смена темы не обновляла
 // оформление панели вкладок до перезапуска приложения. Tabs.SetTheme
 // передаёт тему контейнеру, и плашки пересобираются сразу.
+// spec: U3
 func Test_Tabs_SetTheme(t *testing.T) {
 	dark, ok := vt.BuiltinTheme("dark")
 	require.True(t, ok)
@@ -1259,6 +1290,7 @@ func Test_Tabs_SetTheme(t *testing.T) {
 // программа перерисовывается по SIGWINCH, и это принималось за
 // «пропущенный вывод». После подключения вкладки есть окно MarkGrace, в
 // котором активность не помечается; позже - помечается как раньше.
+// spec: U3
 func Test_Tabs_NoActivityOnAttach(t *testing.T) {
 	tabs := newTestTabs(t)
 	for i := 0; i < 2; i++ {
@@ -1303,6 +1335,7 @@ func (d dblTheme) Size(n fyne.ThemeSizeName) float32 {
 
 // Test_BarMenuSideScales - регресс баг 0087: кнопка «⋯» должна расти
 // вместе с масштабом UI, иначе иконка обрезается и «съезжает» из центра.
+// spec: U3
 func Test_BarMenuSideScales(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -1324,6 +1357,7 @@ func Test_BarMenuSideScales(t *testing.T) {
 // Test_Tabs_TouchTargets - регресс баги 0079/0080 (SPEC-MOBILE M4.3/M10.4):
 // в мобильном режиме кнопка «⋯» - тач-цель не меньше TouchTarget, иначе
 // до «Настройки» на планшете не добраться пальцем.
+// spec: U3
 func Test_Tabs_TouchTargets(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -1408,6 +1442,7 @@ func newCompactTabs(t *testing.T) *Tabs {
 // уменьшается обрезкой до CompactTitleLen, высота — за счёт уменьшенных
 // отступов и иконок; кегль подписи НЕ уменьшается (баг 0122: подпись
 // вкладки должна быть как шрифт терминала).
+// spec: U3
 func Test_Tabs_CompactShrinksBar(t *testing.T) {
 	tabs := newCompactTabs(t)
 	normal := tabs.barBox.MinSize().Height
@@ -1442,6 +1477,7 @@ func Test_Tabs_CompactShrinksBar(t *testing.T) {
 
 // Test_Tabs_CompactKeepsButtons - требование пользователя (баг 0121):
 // кнопки не убираем — крестик «×», «+» и «⋯» есть и в компактном режиме.
+// spec: U3
 func Test_Tabs_CompactKeepsButtons(t *testing.T) {
 	tabs := newCompactTabs(t)
 	tabs.SetCompact(true)
@@ -1485,6 +1521,7 @@ func newLabelTabs(t *testing.T, labelSize float32) *Tabs {
 // подписи на вкладке задаёт приложение (шрифт терминала в пересчёте
 // pt -> px), а не тема Fyne; иначе подписи вкладок заметно мельче текста
 // терминала.
+// spec: U3
 func Test_Tabs_LabelSize(t *testing.T) {
 	tabs := newLabelTabs(t, 20)
 	require.Equal(t, float32(20), tabs.LabelSize(), "кегль из конфигурации")
@@ -1506,6 +1543,7 @@ func Test_Tabs_LabelSize(t *testing.T) {
 
 // Test_Tabs_SetLabelSize - смена кегля на ходу (Ctrl+plus/minus, смена
 // шрифта в настройках) пересобирает панель: высота меняется сразу.
+// spec: U3
 func Test_Tabs_SetLabelSize(t *testing.T) {
 	tabs := newLabelTabs(t, 14)
 	before := tabs.barBox.MinSize().Height
@@ -1523,6 +1561,7 @@ func Test_Tabs_SetLabelSize(t *testing.T) {
 // Test_TabBar_ScrollbarAdaptive - регресс баг 0121: полоса прокрутки
 // панели толще и заметнее, когда вкладок много или включён компактный
 // режим; при малом числе вкладок остаётся тонкой (не закрывает кнопки).
+// spec: U3
 func Test_TabBar_ScrollbarAdaptive(t *testing.T) {
 	cases := []struct {
 		name  string
@@ -1569,6 +1608,7 @@ func Test_TabBar_ScrollbarAdaptive(t *testing.T) {
 // вкладок и длины заголовков — иначе окно расширяется с каждой вкладкой
 // вместо горизонтальной прокрутки заголовков (инвариант SPEC W11b:
 // размер окна меняет только пользователь).
+// spec: U3
 func Test_Tabs_BarMinSizeKeepsWindow(t *testing.T) {
 	tabs := newCompactTabs(t)
 
@@ -1605,6 +1645,7 @@ func Test_Tabs_BarMinSizeKeepsWindow(t *testing.T) {
 // (после уничтожения GLFW это паника NotInitialized при Ctrl+C/выходе
 // процесса). Shutdown закрывает сеансы и снимает вкладки; Count=0,
 // повторные CloseTab/Select безопасны.
+// spec: U3
 func Test_Tabs_ShutdownStopsWatchers(t *testing.T) {
 	tabs := newTestTabs(t)
 	_, err := tabs.NewTab()
@@ -1631,6 +1672,7 @@ func Test_Tabs_ShutdownStopsWatchers(t *testing.T) {
 // обрезанной. Теперь смещение считается по MinSize и доводится до конца,
 // когда активна последняя вкладка: «+» виден, полоса - в реальном
 // масштабе.
+// spec: U3
 func Test_Tabs_ScrollBarReachesEnd(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -1684,6 +1726,7 @@ func Test_Tabs_ScrollBarReachesEnd(t *testing.T) {
 // Test_Tabs_Running - CountRunning отличает вкладки с работающим
 // процессом от уже завершённых (SPEC U3 п.8, баг 0021): закрытие окна
 // спрашивает только про живые сеансы, а подсказка «N сессий» считает их.
+// spec: U3
 func Test_Tabs_Running(t *testing.T) {
 	tabs := newTestTabs(t)
 	require.Equal(t, 0, tabs.Running(), "пустой контейнер - нет процессов")

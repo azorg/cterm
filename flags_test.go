@@ -32,6 +32,7 @@ func parse(t *testing.T, args ...string) (*Flags, Config) {
 }
 
 // Test_ParseGeometry проверяет разбор геометрии в стиле X11.
+// spec: C1, E1
 func Test_ParseGeometry(t *testing.T) {
 	cases := []struct {
 		in         string
@@ -71,6 +72,7 @@ func Test_ParseGeometry(t *testing.T) {
 }
 
 // Test_Flags_Geometry проверяет, что --geometry задаёт размер окна.
+// spec: C1, E1
 func Test_Flags_Geometry(t *testing.T) {
 	_, cfg := parse(t, "--geometry", "120x40")
 	require.Equal(t, 120, cfg.Window.Width)
@@ -83,6 +85,7 @@ func Test_Flags_Geometry(t *testing.T) {
 }
 
 // Test_Flags_Traditional проверяет традиционные синонимы терминалов.
+// spec: C1, E1
 func Test_Flags_Traditional(t *testing.T) {
 	// Заголовок: -T, -t, --title.
 	for _, args := range [][]string{
@@ -122,6 +125,7 @@ func Test_Flags_Traditional(t *testing.T) {
 }
 
 // Test_Flags_Priority проверяет приоритет флагов над окружением и конфигом.
+// spec: C1, E1
 func Test_Flags_Priority(t *testing.T) {
 	t.Setenv("CTERM_TITLE", "from-env")
 	t.Setenv("CTERM_SCROLLBACK", "500")
@@ -148,6 +152,7 @@ func Test_Flags_Priority(t *testing.T) {
 }
 
 // Test_Flags_Getenv проверяет переменные окружения CTERM_*.
+// spec: C1, E1
 func Test_Flags_Getenv(t *testing.T) {
 	t.Setenv("CTERM_FONT", "DejaVu Sans Mono")
 	t.Setenv("CTERM_FONT_SIZE", "15")
@@ -171,6 +176,7 @@ func Test_Flags_Getenv(t *testing.T) {
 }
 
 // Test_Flags_Theme проверяет выбор темы: имя или файл.
+// spec: C1, E1
 func Test_Flags_Theme(t *testing.T) {
 	_, cfg := parse(t, "--theme", "gost")
 	require.Equal(t, "gost", cfg.Theme.Name)
@@ -182,6 +188,7 @@ func Test_Flags_Theme(t *testing.T) {
 }
 
 // Test_Flags_Mouse проверяет разбор --mouse и --copy-on-select.
+// spec: C1, E1
 func Test_Flags_Mouse(t *testing.T) {
 	for _, v := range []string{"off", "no", "false", "0"} {
 		_, cfg := parse(t, "--mouse", v)
@@ -214,6 +221,7 @@ func Test_Flags_Mouse(t *testing.T) {
 }
 
 // Test_Config_Path проверяет выбор пути конфигурации.
+// spec: C1, E1
 func Test_Config_Path(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", dir)
@@ -230,6 +238,7 @@ func Test_Config_Path(t *testing.T) {
 }
 
 // Test_Config_Defaults проверяет значения по умолчанию.
+// spec: C1, E1
 func Test_Config_Defaults(t *testing.T) {
 	cfg := DefaultConfig()
 	// Классический размер окна 80x25 и шрифт 14 pt (как в xfce4-terminal).
@@ -257,6 +266,7 @@ func Test_Config_Defaults(t *testing.T) {
 }
 
 // Test_Config_Validate проверяет отказ на некорректных значениях.
+// spec: C1, E1
 func Test_Config_Validate(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Window.Width = 0
@@ -277,6 +287,7 @@ func Test_Config_Validate(t *testing.T) {
 
 // Test_Flags_UIScale - масштаб всего UI (SPEC W2c): флаг, окружение,
 // приоритет флага над окружением, пределы и значение по умолчанию.
+// spec: C1, E1
 func Test_Flags_UIScale(t *testing.T) {
 	closeTo := func(want, got float64) {
 		t.Helper()
@@ -318,6 +329,7 @@ func Test_Flags_UIScale(t *testing.T) {
 }
 
 // Test_Action_GenConf проверяет --genconf-yaml и --genconf-json.
+// spec: C1, E1
 func Test_Action_GenConf(t *testing.T) {
 	dir := t.TempDir()
 	for _, tc := range []struct{ flag, target string }{
@@ -336,6 +348,7 @@ func Test_Action_GenConf(t *testing.T) {
 }
 
 // Test_Action_MkConf проверяет --mkconf и --updateconf.
+// spec: C1, E1
 func Test_Action_MkConf(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "cterm.yaml")
@@ -371,6 +384,7 @@ func Test_Action_MkConf(t *testing.T) {
 }
 
 // Test_Action_MkConfNoPath проверяет --mkconf без пути.
+// spec: C1, E1
 func Test_Action_MkConfNoPath(t *testing.T) {
 	fl, cfg := parse(t, "--mkconf")
 	_, err := fl.Action(&cfg, "")
@@ -378,6 +392,7 @@ func Test_Action_MkConfNoPath(t *testing.T) {
 }
 
 // Test_Action_ShowConf проверяет, что --showconf печатает конфигурацию.
+// spec: C1, E1
 func Test_Action_ShowConf(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "cfg.yaml")
@@ -388,6 +403,7 @@ func Test_Action_ShowConf(t *testing.T) {
 }
 
 // Test_Action_ThemeList проверяет список тем.
+// spec: C1, E1
 func Test_Action_ThemeList(t *testing.T) {
 	fl, cfg := parse(t, "--theme-list")
 	done, err := fl.Action(&cfg, "")
@@ -396,6 +412,7 @@ func Test_Action_ThemeList(t *testing.T) {
 }
 
 // Test_Action_None проверяет, что без действий приложение продолжает работу.
+// spec: C1, E1
 func Test_Action_None(t *testing.T) {
 	fl, cfg := parse(t)
 	done, err := fl.Action(&cfg, "")
@@ -404,6 +421,7 @@ func Test_Action_None(t *testing.T) {
 }
 
 // Test_ResolveTheme проверяет выбор темы по имени и файлу.
+// spec: C1, E1
 func Test_ResolveTheme(t *testing.T) {
 	th, err := resolveTheme(ThemeConfig{Name: "green-unix"})
 	require.NoError(t, err)
@@ -430,6 +448,7 @@ func Test_ResolveTheme(t *testing.T) {
 
 // Test_Usage_Modes - регресс бага 0003 / SPEC C9: -h даёт список флагов,
 // --help даёт Usage, и они не дублируют друг друга.
+// spec: C1, E1
 func Test_Usage_Modes(t *testing.T) {
 	var usageBuf, flagsBuf bytes.Buffer
 
@@ -458,6 +477,7 @@ func Test_Usage_Modes(t *testing.T) {
 }
 
 // Test_SpecialHelp проверяет распознавание опций справки (SPEC C9).
+// spec: C1, E1
 func Test_SpecialHelp(t *testing.T) {
 	for _, a := range []string{"-help", "--help", "help", "-?", "--?", "/?"} {
 		require.Equal(t, helpUsage, specialHelp([]string{a}), a)
@@ -474,6 +494,7 @@ func Test_SpecialHelp(t *testing.T) {
 // Test_Usage_Keys - справка --help перечисляет действия и их сочетания
 // (SPEC U4): список строится из реестра действий и TabActions, поэтому не
 // расходится с редактором клавиш; контекстное меню тоже упомянуто.
+// spec: C1, E1
 func Test_Usage_Keys(t *testing.T) {
 	var buf bytes.Buffer
 	Usage(&buf)
@@ -496,6 +517,7 @@ func Test_Usage_Keys(t *testing.T) {
 // Test_Flags_QuietAlias - регресс SPEC C7: справка обещает -q и --quiet,
 // оба должны работать (раньше был зарегистрирован только -q, и --quiet
 // падал с "flag provided but not defined").
+// spec: C1, E1
 func Test_Flags_QuietAlias(t *testing.T) {
 	for _, arg := range []string{"-q", "--quiet"} {
 		fs := flag.NewFlagSet(ProgName, flag.ContinueOnError)
@@ -509,6 +531,7 @@ func Test_Flags_QuietAlias(t *testing.T) {
 // Test_Flags_ThemeDir - регресс SPEC C7 (фантомная опция --theme-dir):
 // флаг задаёт каталог пользовательских тем, "~" разворачивается, значение
 // попадает в --showconf.
+// spec: C1, E1
 func Test_Flags_ThemeDir(t *testing.T) {
 	home, err := os.UserHomeDir()
 	require.NoError(t, err)
@@ -535,6 +558,7 @@ func Test_Flags_ThemeDir(t *testing.T) {
 
 // Test_Flags_Wait - --wait больше не фантомная опция: попадает в
 // конфигурацию (terminal.wait) и переживает --mkconf.
+// spec: C1, E1
 func Test_Flags_Wait(t *testing.T) {
 	fs := flag.NewFlagSet(ProgName, flag.ContinueOnError)
 	var fl Flags
@@ -559,6 +583,7 @@ func Test_Flags_Wait(t *testing.T) {
 
 // Test_Usage_WaitThemeDir - справка упоминает --wait и --theme-dir
 // (SPEC C4/C9, регресс фантомных опций C7).
+// spec: C1, E1
 func Test_Usage_WaitThemeDir(t *testing.T) {
 	var buf bytes.Buffer
 	Usage(&buf)
@@ -570,6 +595,7 @@ func Test_Usage_WaitThemeDir(t *testing.T) {
 
 // Test_Flags_Scrollbar - флаг --scrollbar (SPEC W12): режим полосы
 // прокрутки истории, мусор отвергается валидацией конфигурации.
+// spec: C1, E1
 func Test_Flags_Scrollbar(t *testing.T) {
 	fs := flag.NewFlagSet(ProgName, flag.ContinueOnError)
 	var fl Flags
@@ -589,6 +615,7 @@ func Test_Flags_Scrollbar(t *testing.T) {
 
 // Test_SaveConfig_CreatesDir - регресс бага 0039: сохранение конфигурации
 // на «чистой» системе (каталога конфигурации ещё нет) не должно падать.
+// spec: C1, E1
 func Test_SaveConfig_CreatesDir(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "cfg", "cterm", "cterm.yaml")
@@ -605,6 +632,7 @@ func Test_SaveConfig_CreatesDir(t *testing.T) {
 
 // Test_Flags_Layout - режим раскладки и сетка плиток: флаги, окружение и
 // приоритет над конфигурацией (SPEC U4/L1).
+// spec: C1, E1
 func Test_Flags_Layout(t *testing.T) {
 	_, cfg := parse(t, "--layout", "tiles")
 	require.True(t, cfg.Layout.TilesMode())
@@ -639,6 +667,7 @@ func Test_Flags_Layout(t *testing.T) {
 // Test_Flags_Mobile - --mobile включает полноэкранное мобильное
 // представление с клавиатурой; --mobile-portrait/_landscape задают
 // ориентацию; конфликт флагов - ошибка (SPEC-MOBILE M1.1).
+// spec: C1, E1
 func Test_Flags_Mobile(t *testing.T) {
 	_, cfg := parse(t, "--mobile")
 	require.True(t, cfg.Mobile)
@@ -687,6 +716,7 @@ func Test_Flags_Mobile(t *testing.T) {
 // Test_Flags_PaneNumbers - U-8-ДОП: флаги --pane-numbers/--no-pane-numbers
 // задают layout.pane-numbers (умолчание - включено; в конфиге хранится
 // признак отключения). Оба флага вместе - ошибка использования.
+// spec: C1, E1
 func Test_Flags_PaneNumbers(t *testing.T) {
 	// По умолчанию номера включены (nil = умолчание).
 	_, cfg := parse(t)
@@ -717,6 +747,7 @@ func Test_Flags_PaneNumbers(t *testing.T) {
 // Test_Flags_ScrollbackUnlimited - U-7(в): --scrollback -1 означает «без
 // ограничения» (а не «не задано»: у флага отдельный сентинел -2);
 // --scrollback 0 - без истории; значения < -1 - ошибка использования.
+// spec: C1, E1
 func Test_Flags_ScrollbackUnlimited(t *testing.T) {
 	_, cfg := parse(t, "--scrollback", "-1")
 	require.Equal(t, ScrollbackUnlimited, cfg.Terminal.Scrollback)
@@ -744,6 +775,7 @@ func Test_Flags_ScrollbackUnlimited(t *testing.T) {
 
 // Test_Usage_MobileOSK - мобильные флаги и экранная клавиатура обязаны быть
 // в полной справке (SPEC C7/C8): опция без описания в --help - дефект.
+// spec: C1, E1
 func Test_Usage_MobileOSK(t *testing.T) {
 	var buf bytes.Buffer
 	Usage(&buf)

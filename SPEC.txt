@@ -503,6 +503,17 @@ SPEC.txt                                 Дата: 2026.12.01
     X4   pkg/vt собирается без cgo на всех платформах.
     X5   make all собирает bin/cterm; кросс-сборка - make windows,
          make darwin; бинарники только в bin/.
+    X5a  Зависимости сборки ставятся целью `sudo make prepare` (только
+         root): компилятор и pkg-config, заголовки X11/OpenGL/EGL/GLES и
+         Wayland (Fyne/GLFW), Xvfb и xdotool (стенды harness), mingw-w64
+         (make windows-gui), pandoc (make doc/manual) и Go >= 1.27
+         (Go из репозиториев дистрибутива стар - ставится официальный
+         tarball в /usr/local). Цель только готовит среду: проект не
+         собирает, репозиторий не меняет; без root - отказ с подсказкой.
+         `PREPARE_ARGS="--dry-run"` печатает план без установки,
+         `--minimal` ограничивает набор сборкой (`make build`).
+         Менеджеры пакетов: apt-get (Debian/Ubuntu/Astra) и dnf
+         (Fedora/RHEL); Aurora собирается стендом aurora/ (свои Mesa).
     X6   Платформенные файлы - по суффиксу _linux/_darwin/_windows плюс
          заглушки *_other.go с ErrUnsupportedPlatform.
     X6a  Кросс-сборка проверяется автоматически: `make cross` (в CI) -

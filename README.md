@@ -97,10 +97,18 @@ cterm подключает его как модуль, локальной коп
 ## Сборка
 
 Требования: Go 1.27+, `gcc`, заголовки X11/OpenGL (зависимости Fyne).
+Ставятся одной командой (нужен root):
+
+```sh
+sudo make prepare   # gcc, X11/OpenGL/EGL/GLES/Wayland, Xvfb, mingw, pandoc, Go >= 1.27
+sudo make prepare PREPARE_ARGS='--dry-run'    # только напечатать план
+sudo make prepare PREPARE_ARGS='--minimal'    # минимум для make build
+```
 
 ```sh
 make                # = make build: bin/cterm (тег gui, версия из VERSION.txt)
 make build          # то же явно
+make prepare        # зависимости сборки (только root; см. выше)
 make ci             # build + vet + arch + test + test-gui (как в CI)
 make check          # fmt + simplify + vet + arch + doc
 make arch           # страж зависимостей (слои, без cssh/cnet)

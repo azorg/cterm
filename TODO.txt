@@ -867,3 +867,40 @@ TODO.txt                                         Дата: 2026.12.01
              PREPARE_ARGS, make help, .PHONY), cterm - prepare_test.go,
              SPEC.txt (X5a), README.md.
              План: doc/ai/plans/0010.plan-make-prepare.txt.
+[x] CT-0060  Номер вкладки в подписи (SPEC U3, решение 16.18)
+             Заведено 2026.12.11 по замечанию Автора: в подписи вкладки
+             (и плитки) виден номер, счёт от 1 - «2 · htop», как в ctty
+             (TabsConfig.TitleNumber: true). Сейчас ключ
+             tabs.title-number есть, но по умолчанию выключен, а ручной
+             заголовок показывается без номера.
+             Сделать: pkg/tabtitle.Resolve - префикс и к ручному
+             заголовку; pkg/fyneterm.TabsConfig - умолчание TitleNumber
+             true; корневой пакет - tabs.title-number по умолчанию true
+             (config.go, settings.go, doc.go, doc/configs/cterm.yaml);
+             руководство ru/en, FEATURES.md; make confdocs.
+             Тесты: pkg/tabtitle (ручной заголовок, режим number),
+             pkg/fyneterm/tabs_test.go (TitleNumber по умолчанию),
+             config_test.go, settings_test.go.
+             Пакеты: pkg/tabtitle - tabtitle.go, tabtitle_test.go;
+             pkg/fyneterm - tabs.go, tabs_test.go;
+             cterm - config.go, settings.go, doc.go, config_test.go,
+             settings_test.go; cmd/cterm - main.go (применение);
+             pkg/confdoc - docs_gen.go (только make confdocs);
+             doc/configs/cterm.yaml, manual/cterm-manual-ru.md,
+             manual/cterm-manual-en.md, FEATURES.md.
+             СДЕЛАНО 2026.12.11: pkg/tabtitle.Resolve добавляет номер и к
+             ручному заголовку (withNumber), Default («Tab N») второй
+             номер не получает; TitleNumberEnabled() - умолчание true,
+             DefaultConfig.Tabs.TitleNumber=true, подсказка настройки,
+             пример doc.go/doc/configs/cterm.yaml, руководство ru/en и
+             FEATURES обновлены; pkg/confdoc/docs_gen.go пересобран
+             (make confdocs), руками не правился.
+             Тесты: pkg/tabtitle - ручной заголовок с номером и режим
+             number; pkg/fyneterm/tabs_test.go - «1 · build» после
+             Rename; settings_test.go - умолчание true и явный false.
+             План: doc/ai/plans/0011.plan-tab-number.txt.
+             Пакеты фактические: pkg/tabtitle, pkg/fyneterm,
+             cterm (config.go, settings.go, doc.go),
+             pkg/confdoc/docs_gen.go, doc/configs/cterm.yaml, manual
+             ru/en, FEATURES.md, SPEC.txt, TODO.txt, doc/ai/plans,
+             cmd/cterm/translations/ru.json (перевод подсказки).

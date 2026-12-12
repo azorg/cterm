@@ -913,9 +913,15 @@ func Test_Tabs_TitleModes(t *testing.T) {
 	require.Equal(t, []string{"Tab 1"}, tabs.Titles())
 	tabs.SetTitleNumber(false)
 
-	// Переименование пользователем важнее любого режима.
+	// Переименование пользователем важнее любого режима; номер при
+	// этом не теряется (SPEC U3, решение 16.18).
 	require.NoError(t, tabs.Rename(tabs.Active(), "build"))
 	tabs.SetTitleMode(tabtitle.Cwd)
+	require.Equal(t, []string{"build"}, tabs.Titles())
+	tabs.SetTitleNumber(true)
+	require.Equal(t, []string{"1 · build"}, tabs.Titles(),
+		"номер - постоянная часть подписи, в т.ч. ручной")
+	tabs.SetTitleNumber(false)
 	require.Equal(t, []string{"build"}, tabs.Titles())
 
 	// Неизвестный режим трактуется как auto (заголовок не исчезает).

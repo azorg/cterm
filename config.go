@@ -859,8 +859,9 @@ type TabsConfig struct {
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
 	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:
-	// nil - не показывать (умолчание: номер не должен отнимать ширину
-	// у подписи).
+	// nil - ПОКАЗЫВАТЬ (умолчание с 2026.12.11, SPEC U3, решение 16.18:
+	// номер - постоянная часть подписи, как в ctty); false - скрыть
+	// (узкая панель, планшет); true - показать.
 	TitleNumber *bool `yaml:"title-number,omitempty" json:"title-number,omitempty"`
 }
 
@@ -899,9 +900,10 @@ func (t TabsConfig) TitleModeValue() tabtitle.Mode {
 	return m
 }
 
-// TitleNumberEnabled сообщает, показывать ли номер вкладки в подписи.
+// TitleNumberEnabled сообщает, показывать ли номер вкладки в подписи
+// (nil - показывать: умолчание с 2026.12.11, решение 16.18).
 func (t TabsConfig) TitleNumberEnabled() bool {
-	return boolValue(t.TitleNumber, false)
+	return boolValue(t.TitleNumber, true)
 }
 
 // ConfirmCloseMode сообщает, спрашивать ли подтверждение при закрытии
@@ -1103,7 +1105,7 @@ func DefaultConfig() Config {
 			Compact:      boolPtr(false),
 			ConfirmClose: boolPtr(false),
 			TitleMode:    string(tabtitle.Auto),
-			TitleNumber:  boolPtr(false),
+			TitleNumber:  boolPtr(true),
 		},
 		Layout: LayoutConfig{
 			Mode:           LayoutTabs,

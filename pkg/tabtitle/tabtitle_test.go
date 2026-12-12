@@ -96,13 +96,20 @@ func Test_TabTitle_ResolveFixed(t *testing.T) {
 }
 
 // Test_TabTitle_ResolveManual - переименование пользователем важнее
-// любого режима и не теряется при смене источника.
+// любого режима и не теряется при смене источника; номер остаётся
+// префиксом ручного заголовка (SPEC U3, решение 16.18).
 func Test_TabTitle_ResolveManual(t *testing.T) {
 	p := Parts{Manual: "сборка", OSC: "vim", Program: "vim",
 		Dir: "/home/user/legacy-project", Default: "Tab 1", Number: 1}
 	for _, m := range Modes {
 		require.Equal(t, "сборка", Resolve(m, p, false), "режим %s", m)
+		require.Equal(t, "1 · сборка", Resolve(m, p, true),
+			"режим %s: номер не теряется при переименовании", m)
 	}
+
+	// Номер неизвестен - ручной заголовок без префикса.
+	noNumber := Parts{Manual: "сборка"}
+	require.Equal(t, "сборка", Resolve(Auto, noNumber, true))
 }
 
 // Test_TabTitle_ResolveNumberPrefix - префикс номера («2 · htop»)
@@ -114,6 +121,8 @@ func Test_TabTitle_ResolveNumberPrefix(t *testing.T) {
 	// Номер вкладки - уже «3»; второй раз его не приписываем.
 	numberOnly := Parts{Default: "Tab 3", Number: 3}
 	require.Equal(t, "Tab 3", Resolve(Auto, numberOnly, true))
+	require.Equal(t, "Tab 3", Resolve(Number, numberOnly, true),
+		"режим number: «Tab N» без второго номера")
 
 	// Номер неизвестен - префикса нет.
 	noNumber := Parts{Program: "htop"}

@@ -108,7 +108,9 @@ type TabsConfig struct {
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
 	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down (ключ
-	// tabs.title-number).
+	// tabs.title-number). Приложение cterm включает номер по умолчанию
+	// (SPEC U3, решение 16.18); хозяин виджета решает сам - нулевое
+	// значение поля означает «без номера».
 	TitleNumber bool
 }
 
@@ -1272,7 +1274,8 @@ func (t *Tabs) SetTitleMode(m tabtitle.Mode) {
 }
 
 // SetTitleNumber включает/выключает префикс номера вкладки в подписи
-// («2 · htop», ключ tabs.title-number).
+// («2 · htop», ключ tabs.title-number). Действует и на переименованную
+// вкладку: номер - постоянная часть подписи (SPEC U3, решение 16.18).
 func (t *Tabs) SetTitleNumber(on bool) {
 	t.mu.Lock()
 	if t.titleNumber == on {

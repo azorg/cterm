@@ -136,7 +136,8 @@ doc/ai/terminal-emulator-research/06-cterm-cli.txt.
 		  title-mode: auto   # auto|osc|program|cwd|number - что писать на
 	                     # вкладке: auto - OSC > программа > каталог >
 	                     # номер; остальные - ОДИН источник
-		  title-number: false # префикс номера в подписи («2 · htop»)
+		  title-number: true  # префикс номера в подписи («2 · htop»);
+	                     # false - скрыть номер
 		log:
 		  level: info        # flood..silent
 		  pipe: stderr       # stdout|stderr|null

@@ -18,6 +18,38 @@
    отказ без root, --help/неизвестный аргумент, план --dry-run под root
    или через `unshare -r`). SPEC X5a, README (раздел «Сборка»),
    TODO CT-0059, PLANS-STATUS 0010.
+2026.12.11 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0060, SPEC U3, решение 16.18): номер вкладки в подписи
+   теперь по умолчанию включён и не пропадает при переименовании.
+   pkg/tabtitle: Resolve добавляет номер и к ручному заголовку
+   («3 · сборка»), withNumber; pkg/fyneterm: подпись/комментарии
+   TitleNumber и регресс в tabs_test.go («1 · build» после Rename);
+   корневой пакет: TitleNumberEnabled() - умолчание true, DefaultConfig
+   Tabs.TitleNumber=true, подсказка настройки «on by default», пример
+   doc.go и doc/configs/cterm.yaml, руководство ru/en, FEATURES.md;
+   pkg/confdoc/docs_gen.go пересобран (make confdocs), go-doc README
+   пакетов - make doc. Ключ tabs.title-number сохранён: false скрывает
+   номер (узкая панель), режим title-mode=number второй номер не
+   добавляет, плитки номер в заголовке не получают (U9). Новый журнал
+   pkg/tabtitle/ChangeLog.ai (пакет его не имел). План:
+   doc/ai/plans/0011.plan-tab-number.txt.
+ * ИСПРАВЛЕНО (перевод): cmd/cterm/translations/ru.json - подсказка
+   tabs.title-number «...on by default...» переведена; старый ключ
+   удалён (Test_Translations_Complete/NoExtra под тегом gui зелёные).
+ * ПРОВЕРЕНО: go test ./..., go vet ./..., gofmt -s, make confdocs-check,
+   make doc, make (bin/cterm 0.0.4), gui-тесты
+   Test_Translations*/Test_Tabs* под Xvfb. Коммит не делался.
+
+2026.12.11 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ДОКУМЕНТИРОВАНО (SPEC U3, решение 16.18): требование «в подписи
+   вкладки (и плитки) виден номер, счёт от 1» - формат «2 · htop».
+   Номер постоянная часть подписи: остаётся при смене источника текста
+   (OSC 0/2, программа, каталог) и при переименовании; умолчание ключа
+   tabs.title-number - включён (паритет с ctty, где TabsConfig.
+   TitleNumber: true), режим title-mode=number второй номер не
+   добавляет. Матрица §15: U3 отмечен как «в планах» - реализация
+   задачи CT-0060 (TODO.txt, раздел «Пакеты»), код этой сессией не
+   менялся. Заведено по замечанию Автора 2026.12.11.
 
 2026.12.10 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0030, частично): pkg/fyneterm - диагностический страж

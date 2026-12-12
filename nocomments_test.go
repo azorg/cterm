@@ -18,6 +18,7 @@ import (
 
 // Test_Action_NoComments - --genconf-yaml/--mkconf/--updateconf с
 // --no-comments дают YAML без комментариев.
+// spec: Q2
 func Test_Action_NoComments(t *testing.T) {
 	dir := t.TempDir()
 
@@ -65,6 +66,7 @@ func Test_Action_NoComments(t *testing.T) {
 
 // Test_Action_NoCommentsDefaultOn - без флага комментарии есть (не
 // сломано поведение по умолчанию).
+// spec: Q2
 func Test_Action_NoCommentsDefaultOn(t *testing.T) {
 	dir := t.TempDir()
 	yamlPath := filepath.Join(dir, "out.yaml")

@@ -12,6 +12,7 @@ import (
 // Test_TabTitle_Parse - разбор режима: пусто = auto, регистр/пробелы не
 // важны, неизвестное значение отвергается (конфигурация с опечаткой не
 // должна «молча» превращаться в номер).
+// spec: U3
 func Test_TabTitle_Parse(t *testing.T) {
 	cases := []struct {
 		in   string
@@ -42,6 +43,7 @@ func Test_TabTitle_Parse(t *testing.T) {
 
 // Test_TabTitle_ModeList - список допустимых значений для настроек/справки
 // содержит каждый режим ровно один раз.
+// spec: U3
 func Test_TabTitle_ModeList(t *testing.T) {
 	list := ModeList()
 	for _, m := range Modes {
@@ -52,6 +54,7 @@ func Test_TabTitle_ModeList(t *testing.T) {
 
 // Test_TabTitle_ResolveAuto - режим auto: приоритет OSC > программа >
 // каталог > номер.
+// spec: U3
 func Test_TabTitle_ResolveAuto(t *testing.T) {
 	full := Parts{OSC: "vim file.go", Program: "vim",
 		Dir: "/home/user/legacy-project", Default: "Tab 2", Number: 2}
@@ -75,6 +78,7 @@ func Test_TabTitle_ResolveAuto(t *testing.T) {
 
 // Test_TabTitle_ResolveFixed - фиксированные режимы берут ОДИН источник и
 // не подменяют его другими (на планшете подпись не «прыгает»).
+// spec: U3
 func Test_TabTitle_ResolveFixed(t *testing.T) {
 	p := Parts{OSC: "π -legacy-project", Program: "htop",
 		Dir: "/home/user/legacy-project", Default: "Tab 2", Number: 2}
@@ -98,6 +102,7 @@ func Test_TabTitle_ResolveFixed(t *testing.T) {
 // Test_TabTitle_ResolveManual - переименование пользователем важнее
 // любого режима и не теряется при смене источника; номер остаётся
 // префиксом ручного заголовка (SPEC U3, решение 16.18).
+// spec: U3
 func Test_TabTitle_ResolveManual(t *testing.T) {
 	p := Parts{Manual: "сборка", OSC: "vim", Program: "vim",
 		Dir: "/home/user/legacy-project", Default: "Tab 1", Number: 1}
@@ -114,6 +119,7 @@ func Test_TabTitle_ResolveManual(t *testing.T) {
 
 // Test_TabTitle_ResolveNumberPrefix - префикс номера («2 · htop»)
 // добавляется к содержательной подписи, но не к самому номеру.
+// spec: U3
 func Test_TabTitle_ResolveNumberPrefix(t *testing.T) {
 	p := Parts{Program: "htop", Default: "Tab 3", Number: 3}
 	require.Equal(t, "3 · htop", Resolve(Auto, p, true))
@@ -131,6 +137,7 @@ func Test_TabTitle_ResolveNumberPrefix(t *testing.T) {
 
 // Test_TabTitle_ResolveEmpty - пустая подпись допустима только у плиток
 // (там номер рисуется отдельно, SPEC U9); Default пуст - пусто.
+// spec: U3
 func Test_TabTitle_ResolveEmpty(t *testing.T) {
 	require.Equal(t, "", Resolve(Auto, Parts{}, false))
 	require.Equal(t, "", Resolve(Cwd, Parts{Program: "htop"}, false),
@@ -139,6 +146,7 @@ func Test_TabTitle_ResolveEmpty(t *testing.T) {
 
 // Test_TabTitle_BaseName - имя каталога для подписи: хвостовые слэши,
 // корень и домашний каталог не превращаются в пустую строку.
+// spec: U3
 func Test_TabTitle_BaseName(t *testing.T) {
 	cases := map[string]string{
 		"":                     "",

@@ -17,6 +17,7 @@ import (
 // Test_ParseDragToWheel - ключ terminal.drag-to-wheel (план 0063 P2):
 // auto|on|off, auto = включено только в мобильном режиме; мусор отвергается
 // (fail-closed).
+// spec: C1
 func Test_ParseDragToWheel(t *testing.T) {
 	for in, want := range map[string]DragToWheelMode{
 		"":     DragToWheelAuto,
@@ -45,6 +46,7 @@ func Test_ParseDragToWheel(t *testing.T) {
 // Test_Config_DragToWheelAlternateScroll - умолчания и валидация
 // (план 0063): drag-to-wheel=auto, alternate-scroll=true (nil), мусор в
 // drag-to-wheel - ошибка Validate.
+// spec: C1
 func Test_Config_DragToWheelAlternateScroll(t *testing.T) {
 	c := DefaultConfig()
 	require.Equal(t, "auto", c.Terminal.DragToWheel, "умолчание auto")
@@ -74,6 +76,7 @@ func Test_Config_DragToWheelAlternateScroll(t *testing.T) {
 
 // Test_Config_ErrorMessagesEnglish - SPEC Q7: сообщения об ошибках
 // конфигурации (CLI/GUI) - английские (ASCII), без русских слов.
+// spec: C1
 func Test_Config_ErrorMessagesEnglish(t *testing.T) {
 	cases := map[string]func(*Config){
 		"window size":        func(c *Config) { c.Window.Width = 0 },
@@ -98,6 +101,7 @@ func Test_Config_ErrorMessagesEnglish(t *testing.T) {
 // привязка к печатной клавише без Ctrl/Alt отвергается: символ всё равно
 // приходит отдельным TypedRune и уходит программе. Служебные клавиши и
 // сочетания с Ctrl/Alt разрешены.
+// spec: C1
 func Test_Config_RejectPrintableBinding(t *testing.T) {
 	// Интеграционно: Validate()/ValidateBindings() отвергают такую
 	// привязку в реальной конфигурации.
@@ -139,6 +143,7 @@ func Test_Config_RejectPrintableBinding(t *testing.T) {
 // п.8, баг 0021): нулевое значение - «спрашивать», чтобы старая
 // конфигурация без ключа вела себя безопасно; явный false выключает
 // вопрос. Умолчание tabs.confirm-close при этом НЕ меняется.
+// spec: C1
 func Test_Config_WindowConfirmClose(t *testing.T) {
 	c := DefaultConfig()
 	require.True(t, c.Window.ConfirmCloseMode(), "умолчание - спрашивать")
@@ -171,6 +176,7 @@ func Test_Config_WindowConfirmClose(t *testing.T) {
 // ставит инсталлятор в <docdir>/configs) читается и проходит Validate:
 // пример не должен расходиться с умолчаниями и структурой конфигурации
 // (U-8-ДОП: в примере есть layout.pane-numbers).
+// spec: C1
 func Test_ExampleConfigFile(t *testing.T) {
 	path := filepath.Join("doc", "configs", "cterm.yaml")
 	c := DefaultConfig()
@@ -181,6 +187,7 @@ func Test_ExampleConfigFile(t *testing.T) {
 
 // Test_Config_ScrollFollow - U-7б: умолчания «Scroll on output» (выкл) и
 // «Scroll on keystroke» (вкл); явные значения перекрывают умолчание.
+// spec: C1
 func Test_Config_ScrollFollow(t *testing.T) {
 	c := DefaultConfig()
 	require.False(t, c.Terminal.ScrollOnOutputEnabled(),
@@ -200,6 +207,7 @@ func Test_Config_ScrollFollow(t *testing.T) {
 // «без ограничения» (как Unlimited в xfce4-terminal): значение проходит
 // Validate, а движку передаётся очень большой предел; значения < -1 -
 // ошибка (fail-closed).
+// spec: C1
 func Test_Config_ScrollbackUnlimited(t *testing.T) {
 	c := DefaultConfig()
 	c.Terminal.Scrollback = ScrollbackUnlimited
@@ -219,6 +227,7 @@ func Test_Config_ScrollbackUnlimited(t *testing.T) {
 // Test_Config_UnsafePaste - SPEC U8: terminal.unsafe-paste = warn (умолчание)
 // | allow | block; неизвестное значение отвергается (fail-closed);
 // геттер неизвестное/пустое трактует как warn.
+// spec: C1
 func Test_Config_UnsafePaste(t *testing.T) {
 	c := DefaultConfig()
 	require.Equal(t, "warn", c.Terminal.UnsafePasteMode())

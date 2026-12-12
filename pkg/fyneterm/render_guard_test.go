@@ -17,6 +17,8 @@ import (
 // одного снимка сетки). Паника наблюдалась в ctty 2026.12.10
 // ("index out of range [140] with length 140"); воспроизвести не удалось,
 // поэтому страж проверяется искусственным нарушением инварианта.
+// spec: U3
+// origin: bugs/0030
 func Test_Render_IndexGuard(t *testing.T) {
 	term, _ := newTestTerminal(t, 14, 10, Config{})
 	// Геометрия на 12 строк (полоса строки существует), а снимок - на 10:
@@ -42,6 +44,8 @@ func Test_Render_IndexGuard(t *testing.T) {
 
 // Test_RowsDiffer_ShortSnapshot - rowsDiffer при коротком снимке считает
 // строку изменившейся (перерисовка), а не падает.
+// spec: U3
+// origin: bugs/0030
 func Test_RowsDiffer_ShortSnapshot(t *testing.T) {
 	cur := make([]vt.Cell, 14*10)
 	prev := make([]vt.Cell, 14*10)

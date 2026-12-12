@@ -15,6 +15,7 @@ import (
 
 // Test_Layout_Defaults - умолчания секции layout: вкладки, сетка 1x1,
 // минимум 2x1, перетаскивание включено (SPEC U4/L1-L4).
+// spec: L1
 func Test_Layout_Defaults(t *testing.T) {
 	cfg := DefaultConfig()
 	require.Equal(t, LayoutTabs, cfg.Layout.Mode)
@@ -50,6 +51,7 @@ func Test_Layout_Defaults(t *testing.T) {
 
 // Test_Layout_Validate - режим, пресет и минимумы проверяются
 // (fail-closed, SPEC U4).
+// spec: L1
 func Test_Layout_Validate(t *testing.T) {
 	cfg := DefaultConfig()
 	require.NoError(t, cfg.Validate())
@@ -80,6 +82,7 @@ func Test_Layout_Validate(t *testing.T) {
 
 // Test_Layout_Actions - действия раскладки объявлены один раз: подписи,
 // умолчания из keybindings и регистрация в реестре (SPEC U4/L5).
+// spec: L1
 func Test_Layout_Actions(t *testing.T) {
 	kb := DefaultKeybindingsConfig()
 	list := LayoutActions(kb)
@@ -138,6 +141,7 @@ func Test_Layout_Actions(t *testing.T) {
 
 // Test_Layout_ApplyBindings - правка сочетаний раскладки применяется, а
 // конфликт с другим действием отвергается (SPEC U2 п.7).
+// spec: L1
 func Test_Layout_ApplyBindings(t *testing.T) {
 	cfg := DefaultConfig()
 	reg := cfg.Actions()
@@ -167,6 +171,7 @@ func Test_Layout_ApplyBindings(t *testing.T) {
 
 // Test_Layout_Settings - вкладка «Раскладка»: ключи, значения и запись в
 // конфигурацию через форму (SPEC U2/U4).
+// spec: L1
 func Test_Layout_Settings(t *testing.T) {
 	rows := SettingsByGroup(GroupLayout)
 	require.Equal(t, 7, len(rows))
@@ -220,6 +225,7 @@ func Test_Layout_Settings(t *testing.T) {
 // 2026.11.20: «не сохраняется режим при выходе»). Состав листов/сеансы
 // по-прежнему не восстанавливаются: на старте одна сессия, режим плиток
 // применяется к одной плите (SPEC U4/L14).
+// spec: L1
 func Test_Layout_StateMode(t *testing.T) {
 	path := t.TempDir() + "/window.yaml"
 	st := WindowState{Width: 80, Height: 25,
@@ -250,6 +256,7 @@ func Test_Layout_StateMode(t *testing.T) {
 
 // Test_Layout_StateModeOmitEmpty - режим tabs не пишется в файл (omitempty):
 // старые версии не ломаются, а умолчание и так tabs.
+// spec: L1
 func Test_Layout_StateModeOmitEmpty(t *testing.T) {
 	path := t.TempDir() + "/window.yaml"
 	require.NoError(t, SaveState(path, WindowState{Width: 80, Height: 25,
@@ -262,6 +269,7 @@ func Test_Layout_StateModeOmitEmpty(t *testing.T) {
 
 // Test_Layout_StateFavorites - любимые раскладки по числу плиток
 // сохраняются в файле состояния отдельной картой (SPEC U4/L11).
+// spec: L1
 func Test_Layout_StateFavorites(t *testing.T) {
 	path := t.TempDir() + "/window.yaml"
 	st := WindowState{Width: 80, Height: 25,
@@ -279,6 +287,7 @@ func Test_Layout_StateFavorites(t *testing.T) {
 // Test_Layout_FocusOnPointerWidget - SPEC U4, план 0005: ключ
 // layout.focus-on-pointer доходит до виджета терминала (умолчание
 // включено, false - «фокус только по клику»).
+// spec: L1
 func Test_Layout_FocusOnPointerWidget(t *testing.T) {
 	term, err := vt.New(20, 5)
 	require.NoError(t, err)
@@ -296,6 +305,7 @@ func Test_Layout_FocusOnPointerWidget(t *testing.T) {
 // Test_Layout_FocusOnPointerYAML - ключ layout.focus-on-pointer читается
 // и пишется в cterm.yaml: отсутствие ключа - умолчание (включено),
 // false - «фокус только по клику» (SPEC U4, план 0005).
+// spec: L1
 func Test_Layout_FocusOnPointerYAML(t *testing.T) {
 	dir := t.TempDir()
 

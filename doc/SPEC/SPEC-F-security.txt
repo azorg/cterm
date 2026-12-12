@@ -1,5 +1,5 @@
 cterm                                   СПЕЦИФИКАЦИЯ: БЕЗОПАСНОСТЬ
-SPEC-F-security.txt                     Дата: 2026.12.12
+doc/SPEC/SPEC-F-security.txt                     Дата: 2026.12.12
 Автор: AI-ассистент (pi)                Статус: действует
 Ссылки: SPEC.txt §13 (S); doc/ai/audit/0001-0003
 

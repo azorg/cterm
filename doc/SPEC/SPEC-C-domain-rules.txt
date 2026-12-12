@@ -1,5 +1,5 @@
 cterm                                   СПЕЦИФИКАЦИЯ: ДОМЕННЫЕ ПРАВИЛА
-SPEC-C-domain-rules.txt                 Дата: 2026.12.12
+doc/SPEC/SPEC-C-domain-rules.txt                 Дата: 2026.12.12
 Автор: AI-ассистент (pi)                Статус: действует
 Ссылки: SPEC.txt §4-§8, §13
 

@@ -1,5 +1,5 @@
 cterm                                   СПЕЦИФИКАЦИЯ: БАЗА ТЕСТОВ
-SPEC-G-test-basis.txt                   Дата: 2026.12.12
+doc/SPEC/SPEC-G-test-basis.txt                   Дата: 2026.12.12
 Автор: AI-ассистент (pi)                Статус: действует
 Ссылки: SPEC.txt §12 (Q), §11 (X), SPEC-H
 

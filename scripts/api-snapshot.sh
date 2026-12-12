@@ -2,7 +2,7 @@
 # File: "api-snapshot.sh"
 #
 # Снимок публичного API cterm (go doc -all по пакетам).
-#   scripts/api-snapshot.sh --write   обновить SPEC-contracts.snapshot
+#   scripts/api-snapshot.sh --write   обновить doc/SPEC/SPEC-contracts.snapshot
 #   scripts/api-snapshot.sh           проверить (exit 1 при расхождении)
 #
 # Заголовок снимка (дата/ревизия) в сравнение не входит.
@@ -10,7 +10,7 @@
 set -uo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$ROOT" || exit 2
-SNAP=${SNAP:-SPEC-contracts.snapshot}
+SNAP=${SNAP:-doc/SPEC/SPEC-contracts.snapshot}
 PKGS=(
   . ./pkg/vt ./pkg/yconf ./pkg/duration ./pkg/atomicwrite
   ./pkg/expandhome ./pkg/flagoptional ./pkg/proc ./pkg/tabtitle
@@ -35,7 +35,7 @@ if [ "${1:-}" = "--write" ]; then
     gen > "$tmp" || { echo "api-snapshot: go doc failed" >&2; exit 2; }
     {
         echo "cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)"
-        echo "SPEC-contracts.snapshot                 Дата: $(date -u +%Y-%m-%d)"
+        echo "doc/SPEC/SPEC-contracts.snapshot                 Дата: $(date -u +%Y-%m-%d)"
         echo "Ревизия: $(git rev-parse --short HEAD 2>/dev/null || echo no-git)  Инструмент: go doc -all"
         echo "DO NOT EDIT: обновлять scripts/api-snapshot.sh --write."
         echo "Примечание: включает doc-текст; AST-снимок полей - отдельная задача."

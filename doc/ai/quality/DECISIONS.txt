@@ -1,7 +1,7 @@
 cterm                                   РЕШЕНИЯ (D-*)
 doc/ai/quality/DECISIONS.txt             Дата: 2026.12.12
 Автор: AI-ассистент (pi)                 Статус: действует
-Основание: SPEC.txt §16 (журнал решений), регламент ai-rnd
+Основание: doc/SPEC/SPEC.txt §16 (журнал решений), регламент ai-rnd
 
 1.  Назначение и правила
 
@@ -34,4 +34,4 @@ doc/ai/quality/DECISIONS.txt             Дата: 2026.12.12
 
 3.  Ссылки
 
-    SPEC.txt §16; AGENTS.md; doc/CODING-STANDARD.md; CR-0001.
+    doc/SPEC/SPEC.txt §16; AGENTS.md; doc/CODING-STANDARD.md; CR-0001.

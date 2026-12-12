@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
-SPEC-contracts.snapshot                 Дата: 2026-12-12
-Ревизия: ac7afa7  Инструмент: go doc -all
+doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-12
+Ревизия: 643b449  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 

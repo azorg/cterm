@@ -1,5 +1,5 @@
 cterm                                   СПЕЦИФИКАЦИЯ: ДАННЫЕ И СОСТОЯНИЕ
-SPEC-B-data-model.txt                   Дата: 2026.12.12
+doc/SPEC/SPEC-B-data-model.txt                   Дата: 2026.12.12
 Автор: AI-ассистент (pi)                Статус: действует
 Ссылки: SPEC.txt §9 (C), §7 (U/L), §14 (M)
 

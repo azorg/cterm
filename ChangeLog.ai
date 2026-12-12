@@ -1,3 +1,24 @@
+2026.12.12 [Сб] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (CT-0059, план 0010): цель `make prepare` -
+   установка зависимостей сборки по запросу Автора, только root
+   (`sudo make prepare`). Новый scripts/cterm-prepare.sh: apt-get и dnf,
+   списки по группам (base: gcc/make/pkg-config/libc6-dev/git/curl;
+   GUI: X11/OpenGL/EGL/GLES/Xcursor/Xrandr/Xinerama/Xi/xxf86vm,
+   xkbcommon(+x11), Wayland; стенды: Xvfb, xauth, x11-utils, xdotool;
+   windows-gui: mingw-w64; doc: pandoc), Go >= 1.27 официальным tarball
+   в /usr/local, если своего нет; для прочих менеджеров (zypper,
+   pacman) - печать нужных пакетов и отказ (ошибочные имена хуже
+   отказа; Aurora собирается стендом aurora/ со своими Mesa). Без root -
+   `error: prepare needs root - run 'sudo make prepare'` и ничего не
+   ставится. PREPARE_ARGS: --dry-run (только план), --minimal (минимум
+   для build), --no-go (системные библиотеки без Go). Проект цель не
+   собирает и репозиторий не меняет (root-овая сборка запрещена).
+   Makefile: PREPARE_ARGS, цель prepare, строка в make help, .PHONY.
+   Тесты: prepare_test.go (синтаксис sh -n, объявление цели и .PHONY,
+   отказ без root, --help/неизвестный аргумент, план --dry-run под root
+   или через `unshare -r`). SPEC X5a, README (раздел «Сборка»),
+   TODO CT-0059, PLANS-STATUS 0010.
+
 2026.12.10 [Чт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0030, частично): pkg/fyneterm - диагностический страж
    инварианта кадра (len(frameCells) == cols*rows) вместо паники

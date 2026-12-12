@@ -851,3 +851,19 @@ TODO.txt                                         Дата: 2026.12.01
              или полный стек паники.
              Пакеты: pkg/fyneterm - render.go, frame.go,
              render_guard_test.go; отчёт doc/ai/bugs/0030.
+
+[x] CT-0059  Цель make prepare: установка зависимостей сборки
+             СДЕЛАНО 2026.12.12 по запросу Автора: `sudo make prepare`
+             (scripts/cterm-prepare.sh, только root) ставит gcc/make/
+             pkg-config, заголовки X11/OpenGL/EGL/GLES/Wayland (Fyne),
+             Xvfb/xauth/x11-utils/xdotool (стенды), mingw-w64 (windows-gui),
+             pandoc (doc) и Go >= 1.27 из официального tarball в
+             /usr/local, если своего нет; apt-get и dnf, для прочих
+             менеджеров - список пакетов и отказ. Без root - отказ с
+             подсказкой «sudo make prepare»; PREPARE_ARGS='--dry-run'
+             печатает план без установки, '--minimal' - только сборка.
+             Проект цель не собирает и репозиторий не меняет.
+             Пакеты: scripts/cterm-prepare.sh (новый), Makefile (цель,
+             PREPARE_ARGS, make help, .PHONY), cterm - prepare_test.go,
+             SPEC.txt (X5a), README.md.
+             План: doc/ai/plans/0010.plan-make-prepare.txt.

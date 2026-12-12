@@ -1,0 +1,90 @@
+cterm                                            ПЛАН РАБОТ
+doc/ai/plans/0010.plan-make-prepare.txt          Дата: 2026.12.12
+Автор: AI-ассистент (pi)                          Статус: выполнен
+
+1.  Контекст
+
+    Запрос Автора (2026.12.12): «добавь в makefile цель prepare (должен
+    проверять root) для установки всех зависимостей и библиотек для
+    сборки».
+
+    Требования к сборке были размазаны по трём местам: README («Go 1.27+,
+    gcc, заголовки X11/OpenGL»), .github/workflows/ci.yml (точный список
+    apt-пакетов) и harness/README.txt (Xvfb, xdotool, xauth, x11-utils для
+    стендов). Новый разработчик собирал список вручную; Go из репозитория
+    Debian/Ubuntu старее 1.27, и `make build` падал на нём.
+
+2.  Цель и критерий приёмки
+
+    `make prepare` ставит всё, чего не хватает для `make build`,
+    `make test-gui`, `make harness`, `make windows-gui` и `make doc`:
+
+    - base: gcc, make, pkg-config, libc6-dev/glibc-devel, git,
+      ca-certificates, curl;
+    - GUI (Fyne/GLFW): заголовки X11, OpenGL, EGL, GLES, Xcursor/Xrandr/
+      Xinerama/Xi/xxf86vm, xkbcommon (+x11), Wayland и wayland-protocols;
+    - стенды: Xvfb, xauth, x11-utils, xdotool;
+    - Windows GUI: mingw-w64 (`make windows-gui`);
+    - документация: pandoc (`make doc`, `make manual`);
+    - Go >= 1.27: официальный tarball в /usr/local, если своего
+      подходящего нет.
+
+    Критерий приёмки: без root цель падает с подсказкой «sudo make
+    prepare» и ничего не ставит; под root `PREPARE_ARGS='--dry-run'`
+    печатает план и не исполняет команд; `--minimal` ограничивает набор
+    сборкой; проект цель не собирает и репозиторий не меняет.
+
+3.  Пакеты
+
+    - scripts/cterm-prepare.sh (новый) - установщик зависимостей:
+      проверка root, выбор менеджера (apt-get/dnf), списки пакетов по
+      группам, установка Go из tarball, --dry-run/--minimal/--no-go;
+    - Makefile - переменная PREPARE_ARGS, цель `prepare`, строка в
+      `make help`, `prepare` в .PHONY;
+    - cterm (корневой пакет) - prepare_test.go: синтаксис скрипта,
+      объявление цели, отказ без root, разбор аргументов, план --dry-run
+      (под root или в `unshare -r`);
+    - SPEC.txt - новый пункт X5a (зависимости сборки ставятся целью
+      `make prepare`, требования к поведению);
+    - README.md - раздел «Сборка»: `sudo make prepare`, --dry-run,
+      --minimal, цель в списке команд;
+    - TODO.txt - CT-0059 (сделано), doc/ai/plans/PLANS-STATUS.txt
+      (план 0010), doc/ai/plans/0010.plan-make-prepare.txt (этот файл),
+      ChangeLog.ai (корневой).
+
+    Не требует доработки: pkg/* и cmd/cterm - код приложения не меняется;
+    aurora/doc/* - сборка Aurora идёт стендом aurora/ со своими Mesa
+    (конфликт с adaptation), цель prepare туда не относится;
+    .github/workflows/ci.yml - список apt-пакетов в CI уже зафиксирован и
+    от цели не зависит (цель не запускается в CI: там нет root-нужды).
+
+4.  Работы и проверки
+
+    1. scripts/cterm-prepare.sh написан, `sh -n` чистый.
+    2. `sudo make prepare PREPARE_ARGS='--dry-run'` (Debian 13, apt-get):
+       печатает apt-get update + два install (base+gui; test+mingw+docs),
+       Go 1.27.4 найден - ok; исполнения нет.
+    3. `--dry-run --minimal --no-go`: только base+gui; Go не трогается.
+    4. Без root: `error: prepare needs root - run 'sudo make prepare'`,
+       код возврата 1 (make - 2), пакеты не ставятся.
+    5. `--help` работает без root; `--bogus` отклоняется с кодом 1.
+    6. Тесты: `go test -run Test_Prepare .` - зелёные и от пользователя
+       (dry-run через unshare -r), и под root (Test_Prepare_RootCheck
+       пропускается - отказ не проверить, это ожидаемо).
+    7. `gofmt -s`, `go vet ./...` - чистые; `make check` - статические
+       проверки без изменений в сгенерированных файлах.
+
+5.  Риски и ограничения
+
+    - Реальные установки на Debian/Ubuntu/Astra (apt-get) и
+      Fedora/RHEL/Alma/RedOS (dnf) проверены по именам пакетов, но
+      прогон установки под root на чистой машине - отдельная проверка
+      (сети и прав в тестах нет). Для прочих менеджеров (zypper, pacman)
+      скрипт печатает список пакетов и отказывается - ошибочные имена
+      хуже отказа.
+    - Go ставится официальным tarball в /usr/local/go (обновление Go -
+      замена каталога). Если Go ставится системно, --no-go оставляет
+      его как есть.
+    - Цель не собирает проект: root-овая сборка запрещена (root-овые
+      bin/, go-кэш), поэтому prepare - единственная root-цель, кроме
+      install.

@@ -63,7 +63,7 @@ RACE_PKGS := $(filter-out $(FYNE_PKGS),$(shell $(GO) list ./...))
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
+.PHONY: help all prepare check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
 	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
@@ -72,6 +72,9 @@ COVER_HTML := test-cover.html
 help:
 	@echo "cterm $(VERSION) - targets:"
 	@echo "  make               - same as 'make build' (default goal)"
+	@echo "  make prepare       - build dependencies, root only (X11/OpenGL/Wayland headers,"
+	@echo "                       Xvfb, mingw, pandoc, Go >= 1.27): sudo make prepare"
+	@echo "                       PREPARE_ARGS='--dry-run' previews, '--minimal' build only"
 	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
 	@echo "  make ci            - build + vet + arch + test + test-gui (как в CI)"
 	@echo "  make cross         - кросс-сборка: windows (nocgo), darwin/linux-armv7 (без Fyne)"
@@ -106,6 +109,15 @@ help:
 
 # all - сборка приложения (цель по умолчанию).
 all: build
+
+# prepare - зависимости СБОРКИ (root): компилятор, заголовки
+# X11/OpenGL/EGL/GLES/Wayland (Fyne/GLFW), Xvfb и xdotool (стенды), mingw-w64
+# (make windows-gui), pandoc (make doc) и Go >= 1.27, если его нет.
+# Только подготовка окружения: проект не собирается, репозиторий не
+# меняется. Аргументы скрипта - через PREPARE_ARGS (например --dry-run).
+PREPARE_ARGS ?=
+prepare:
+	@sh scripts/cterm-prepare.sh $(PREPARE_ARGS)
 
 # arch - страж зависимостей: модуль самодостаточен, слои соблюдены
 # (скрипт scripts/cterm-arch.sh; правила - SPEC 3.2).

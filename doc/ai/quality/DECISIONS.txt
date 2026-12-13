@@ -35,3 +35,18 @@ doc/ai/quality/DECISIONS.txt             Дата: 2026.12.12
 3.  Ссылки
 
     doc/SPEC/SPEC.txt §16; AGENTS.md; doc/CODING-STANDARD.md; CR-0001.
+
+    D-03  ПРИНЯТО 2026-12-13. Документы проекта ведутся в Markdown;
+          TXT - только машинные реестры/данные и сгенерированные из
+          go doc README (две формы: README.txt + README.md).
+          Основание: ai-rnd 0.2.0 - REGULATION §4.10, решения D-13
+          (формат) и D-14 (README), исследование RSCH-0001 (правки в
+          TXT дороже в 1,2-3,9 раза, неоднозначных строк 9-29 % против
+          0 %), playbook D, пилот ai-rnd 2026-12-13.
+          Источник: указание Автора 2026-12-13 (миграция cterm).
+          Границы: SPEC/IDEA/приложения, doc/ai, TODO, agents/tasks,
+          пакетные SPEC; не трогаем doc/legacy (HIST), VERSION.txt,
+          doc/ai/index, baselines/snapshot, README пакетов.
+          План: doc/ai/plans/0014.plan-md-migration.md (CT-0063).
+          Пересмотр: после завершения миграции (этап 4.8).
+

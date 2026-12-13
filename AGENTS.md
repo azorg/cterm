@@ -76,7 +76,7 @@
 - `FEATURES.md` / `FEATURES.pdf` — пользовательское описание
   возможностей; меняется вместе с поведением.
 - `README.md` — обзор, состав, сборка.
-- `doc/ai/README.txt` — соглашения аналитической серии; `doc/ai/plans/`
+- `doc/ai/README.md` — соглашения аналитической серии; `doc/ai/plans/`
   (планы), `doc/ai/bugs/` (баг-отчёты), `doc/ai/audit/` (модель угроз,
   находки). Перед аудитом сверяться с реестром, чтобы не «переоткрывать»
   закрытое.
@@ -141,7 +141,7 @@
    исторические упоминания версий не переписываются (`ChangeLog*`,
    отчёты, аудит).
 2. Содержание выпуска: `ChangeLog.ai` (корень и затронутые пакеты),
-   `TODO.txt` (статус задач), `doc/ai/STATE.txt`, при видимых
+   `TODO.txt` (статус задач), `doc/ai/STATE.md`, при видимых
    изменениях — `FEATURES.md`/`README.md` (+ `FEATURES.pdf`).
 3. Проверки: `make check` (build, vet, arch, confdocs, тесты);
    `make test-gui` при правках GUI; `make docs`/`make confdocs`, если
@@ -275,7 +275,7 @@
 2. `FEATURES.md` (+ `FEATURES.pdf` при видимых изменениях), `README.md`.
 3. `TODO.txt` — статус задачи.
 4. `doc/ai/plans/` — план (раздел «Пакеты», проверки, риски);
-   `doc/ai/plans/PLANS-STATUS.txt` — статус.
+   `doc/ai/plans/PLANS-STATUS.md` — статус.
 5. `doc/ai/bugs/` — баг-отчёт при дефекте (с «Первопричина»).
 6. `ChangeLog.ai` пакета и корневой `ChangeLog.ai`.
 7. Тесты: регресс/юнит/сценарий; `go vet`, `gofmt -s`, `-race` где нужно.

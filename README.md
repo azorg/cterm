@@ -153,8 +153,8 @@ make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не ре
 | `doc/man/`                | man-страницы: `cterm.1`, `cterm.yaml.5`                 |
 | [`manual/`](manual/)      | руководство пользователя (ru/en, встроено в бинарь)     |
 | [`doc/ai/`](doc/ai/README.md) | планы, баг-отчёты, аудит                           |
-| `ChangeLog`               | дневник Автора проекта (ведётся только Автором)         |
-| `ChangeLog.ai`            | история работ AI-сессий                                 |
+| `CHANGELOG.md`               | дневник Автора проекта (ведётся только Автором)         |
+| `AGENT-LOG.md`            | история работ AI-сессий                                 |
 
 ## Статус
 
@@ -162,7 +162,7 @@ make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не ре
 документация; пакеты и приложение перенесены из проекта-предшественника
 с сохранением истории пакетов; `make build` и `make test-gui` зелёные
 для Linux. История перенесённых пакетов сохраняется:
-`ChangeLog`/`ChangeLog.ai` каждого пакета продолжаются.
+`CHANGELOG.md`/`AGENT-LOG.md` каждого пакета продолжаются.
 
 ## Лицензия
 

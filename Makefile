@@ -28,7 +28,6 @@ DESKTOP_ENTRY ?= deploy/cterm-linux.desktop
 # Куда положить ярлык на рабочем столе. Пусто - вычислить: при
 # `sudo make install` - каталог рабочего стола пользователя $SUDO_USER.
 DESKTOP_DIR ?=
-GOMARKDOC ?= $(shell command -v gomarkdoc 2>/dev/null || echo $(HOME)/go/bin/gomarkdoc)
 MANUAL_OUT ?= doc/manual/dist
 
 LDFLAGS := -s -w \
@@ -39,15 +38,6 @@ endif
 ifneq ($(BUILD_TIME),)
 LDFLAGS += -X $(PRJ)/version.BuildTime=$(BUILD_TIME)
 endif
-
-# Пакеты, для которых генерируются README (go doc/gomarkdoc).
-DOC_PKGS := ./cmd/cterm ./manual ./version \
-	./pkg/confdoc ./pkg/genconf \
-	./pkg/atomicwrite ./pkg/duration ./pkg/expandhome ./pkg/flagoptional \
-	./pkg/fynelayout ./pkg/fynelog ./pkg/fynemd ./pkg/fyneosk ./pkg/fyneterm \
-	./pkg/fynetouch ./pkg/proc ./pkg/tabtitle ./pkg/testify \
-	./pkg/testify/assert ./pkg/testify/require ./pkg/touchscroll \
-	./pkg/vt ./pkg/yconf
 
 # Таймаут тестов: полный GUI/race-прогон cmd/cterm занимает ~10 минут.
 TEST_TIMEOUT ?= 25m
@@ -63,7 +53,7 @@ RACE_PKGS := $(filter-out $(FYNE_PKGS),$(shell $(GO) list ./...))
 COVER_FILE := test-cover.out
 COVER_HTML := test-cover.html
 
-.PHONY: help all prepare check api-check api-write trace trace-check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall \
+.PHONY: help all prepare check api-check api-write trace trace-check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall readme readme-check \
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
 	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
@@ -92,7 +82,7 @@ help:
 	@echo "  make harness-list  - list e2e stands (harness/*.sh) and their purpose"
 	@echo "  make cover         - per-package and total coverage + $(COVER_HTML)"
 	@echo "  make fmt simplify vet - formatting and static checks"
-	@echo "  make doc           - package READMEs (go doc + gomarkdoc)"
+	@echo "  make readme        - README пакетов (godocmd + go doc -all)"
 	@echo "  make man           - check man pages (render if man is installed)"
 	@echo "  make arch          - import guard (self-contained module, layers)"
 	@echo "  make index         - build code/docs index (tools/ctermidx, doc/ai/index)"
@@ -161,7 +151,7 @@ build-gui:
 	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
 
 # check - статические проверки, страж зависимостей и документация.
-check: fmt simplify vet arch index-test confdocs-check doc api-check trace-check
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check
 
 api-check:
 	@bash scripts/api-snapshot.sh
@@ -282,10 +272,28 @@ confdocs-check:
 test-confdocs:
 	$(GO) test ./tools/yamldocs ./pkg/confdoc
 
+# README пакетов из go doc (REGULATION §2.8, ai-rnd D-20):
+#   README.md  — ai-rnd/tools/godocmd;
+#   README.txt — ai-rnd/tools/readme-txt.sh (`go doc -all`).
+# Исключения и build-теги пакетов — godocmd.conf; свежесть — readme-check.
+AI_RND  ?= $(HOME)/work/ai-rnd
+GODOCMD ?= $(AI_RND)/bin/godocmd
+READMES ?= $(AI_RND)/tools/readme-txt.sh
+
+readme:
+	@test -x "$(GODOCMD)" || { echo "no $(GODOCMD): make -C $(AI_RND) godocmd"; exit 1; }
+	@$(GODOCMD) -all -outdir . -links relative
+	@bash "$(READMES)" .
+
+readme-check:
+	@test -x "$(GODOCMD)" || { echo "no $(GODOCMD): make -C $(AI_RND) godocmd"; exit 1; }
+	@$(GODOCMD) -all -outdir . -links relative -check
+	@bash "$(READMES)" --check .
+
 # doc - README пакетов + руководство (TXT/ODT/PDF, RU/EN).
 # Генерируемые PDF/ODT/TXT лежат в doc/manual/dist/ и в git не попадают.
-doc:
-	@sh scripts/build-docs.sh $(DOC_PKGS)
+doc: readme
+	@sh scripts/build-docs.sh --no-manual
 
 man:
 	@echo ">>> man pages: doc/man/*"

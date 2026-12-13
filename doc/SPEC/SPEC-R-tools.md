@@ -38,7 +38,7 @@
 | Xvfb / xvfb-run | стенды без дисплея | optional | command -v Xvfb | SKIP (harness) |
 | xdotool | ввод в стендах | optional | xdotool --version | SKIP (harness) |
 | ImageMagick (import/convert) | скриншоты стендов | optional | command -v convert | SKIP (harness) |
-| gomarkdoc | README пакетов | optional | command -v gomarkdoc | SKIP (make doc) |
+| ai-rnd/tools/godocmd | README.md пакетов | да | `make readme-check` | FAIL (make doc) |
 | pandoc | руководство/документы | optional | pandoc --version | SKIP (make manual) |
 | rpmbuild | Aurora RPM | optional | rpmbuild --version | SKIP (make aurora-rpm) |
 | x86_64-w64-mingw32-gcc | Windows GUI | optional | command -v ... | SKIP (make windows-gui) |
@@ -46,7 +46,8 @@
 ## 4. Документация
 
   - manual/*.md -> manual/{txt,odt,pdf} (pandoc; scripts/build-manual.sh);
-  - пакетные README.md/README.txt - go doc + gomarkdoc (make doc);
+  - пакетные README.md/README.txt - godocmd + go doc -all (make readme);
+    исключения и теги - godocmd.conf, гейт - make readme-check;
   - артефакты - dist/, вне git.
 
 ## 5. Стенды

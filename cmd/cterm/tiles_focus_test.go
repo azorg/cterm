@@ -17,7 +17,7 @@ import (
 
 // newFocusTilesForApp создаёт контейнер из трёх плиток столбцом (порядок
 // DFS: a, b, c) и реестр действий приложения с теми же обработчиками, что
-// в main: действия раскладки + контекст Alt+стрелок.
+// в main: действия раскладки + контекст Super+стрелок.
 func newFocusTilesForApp(t *testing.T) (*fyneterm.Tiles, *fyneterm.Registry) {
 	t.Helper()
 	app := test.NewApp()
@@ -52,8 +52,8 @@ func newFocusTilesForApp(t *testing.T) (*fyneterm.Tiles, *fyneterm.Registry) {
 }
 
 // Test_ZoomedTilesArrowsByOrder - регресс баг 0237: при РАЗВЁРНУТОЙ плите
-// раскладка не видна, поэтому Alt+Left/Right идут по ПОРЯДКУ плиток (как
-// вкладки), а Alt+Up/Down - на первую/последнюю; геометрический фокус по
+// раскладка не видна, поэтому Super+Left/Right идут по ПОРЯДКУ плиток (как
+// вкладки), а Super+Up/Down - на первую/последнюю; геометрический фокус по
 // скрытым координатам больше не запутывает пользователя.
 func Test_ZoomedTilesArrowsByOrder(t *testing.T) {
 	tiles, reg := newFocusTilesForApp(t)
@@ -63,27 +63,27 @@ func Test_ZoomedTilesArrowsByOrder(t *testing.T) {
 
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusRight))
 	require.Equal(t, fyneterm.PaneID("c"), tiles.ActiveID(),
-		"Alt+Right в зуме - следующая плитка по порядку")
+		"Super+Right в зуме - следующая плитка по порядку")
 	require.Equal(t, fyneterm.PaneID("c"), tiles.Zoomed(),
 		"разворот следует за активной плиткой")
 
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusRight))
 	require.Equal(t, fyneterm.PaneID("c"), tiles.ActiveID(),
-		"на последней Alt+Right не двигает (без круга)")
+		"на последней Super+Right не двигает (без круга)")
 
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusUp))
 	require.Equal(t, fyneterm.PaneID("a"), tiles.ActiveID(),
-		"Alt+Up в зуме - первая плитка")
+		"Super+Up в зуме - первая плитка")
 	require.Equal(t, fyneterm.PaneID("a"), tiles.Zoomed())
 
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusDown))
 	require.Equal(t, fyneterm.PaneID("c"), tiles.ActiveID(),
-		"Alt+Down в зуме - последняя плитка")
+		"Super+Down в зуме - последняя плитка")
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusLeft))
 	require.Equal(t, fyneterm.PaneID("b"), tiles.ActiveID())
 }
 
-// Test_VisibleTilesArrowsGeometry - без зума плитки видны и Alt+стрелки
+// Test_VisibleTilesArrowsGeometry - без зума плитки видны и Super+стрелки
 // остаются ГЕОМЕТРИЧЕСКИМИ: у b справа соседей нет, фокус не
 // «перескакивает» на следующую по порядку c (прежнее поведение цело).
 func Test_VisibleTilesArrowsGeometry(t *testing.T) {

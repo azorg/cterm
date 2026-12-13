@@ -86,6 +86,12 @@ func Test_BindingCapture(t *testing.T) {
 	c.FocusLost()
 	c.TypedKey(&fyne.KeyEvent{Name: fyne.KeyQ})
 	require.Equal(t, "Q", got[len(got)-1].String())
+
+	// Super (Win/Command) записывается как модификатор (CT-0061).
+	c.KeyDown(&fyne.KeyEvent{Name: desktop.KeySuperLeft})
+	c.TypedKey(&fyne.KeyEvent{Name: fyne.KeyLeft})
+	require.Equal(t, "Super+Left", got[len(got)-1].String())
+	require.False(t, c.mods.Super, "Super сбрасывается после записи")
 }
 
 // Test_AddBinding - дописывание сочетания к строке формы без дублей.

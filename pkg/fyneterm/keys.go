@@ -22,6 +22,11 @@ type Modifiers struct {
 
 	// Shift - нажат Shift.
 	Shift bool
+
+	// Super - нажат Super (Windows - Win, macOS - Command).
+	// Сочетания с Super не кодируются в терминальные последовательности:
+	// это локальные действия приложения/оконного менеджера.
+	Super bool
 }
 
 // KeyEvent - клавиатурное событие в терминах терминала.

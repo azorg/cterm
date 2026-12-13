@@ -6,10 +6,11 @@
 
 | Файл | Назначение |
 |------|------------|
-| `cterm-linux.desktop` | пункт меню настольного Linux - шаблон для `make install` (`@BINDIR@` = `PREFIX/bin`) |
+| `cterm-linux.desktop` | пункт меню настольного Linux - шаблон для `make install` (`@BINDIR@` = `PREFIX/bin`, `@ICON@` = PNG, `@HOME@` = домашний каталог ярлыка) |
 | `cterm.desktop` | пункт меню Aurora/NS220 через `cterm-launcher` (только RPM) |
 | `cterm-debian.desktop` | пункт «cterm (debian)» – сеанс Debian в chroot (только RPM) |
-| `cterm.svg` | иконка для `Icon=cterm` |
+| `cterm.svg` | иконка в тему `hicolor/scalable/apps` |
+| `cterm.png` | иконка 256x256 для `Icon=` и темы `hicolor/256x256/apps` |
 
 ## `cterm.svg` - копия, а не второй источник
 
@@ -34,11 +35,15 @@
 
 1. `bin/cterm` → `$(PREFIX)/bin/cterm`;
 2. `deploy/cterm-linux.desktop` → `$(PREFIX)/share/applications/cterm.desktop`
-   с подстановкой `@BINDIR@` = `$(PREFIX)/bin`;
-3. `deploy/cterm.svg` → тема иконок `hicolor/scalable/apps`;
+   с подстановкой `@BINDIR@` = `$(PREFIX)/bin` и `@ICON@` =
+   `$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png`; строка
+   `Path=@HOME@` из системного пункта удаляется (у каждого свой дом);
+3. `deploy/cterm.svg` и `deploy/cterm.png` → тема иконок
+   `hicolor/scalable/apps` и `hicolor/256x256/apps`;
 4. ярлык `cterm.desktop` на рабочий стол пользователя, вызвавшего sudo
    (`scripts/install-desktop-icon.sh`: каталог из `xdg-user-dir DESKTOP`,
-   владелец – пользователь, а не root);
+   `Path=` = домашний каталог пользователя, `Icon=` = абсолютный путь к
+   установленному PNG, владелец – пользователь, а не root);
 5. обновление кэшей `update-desktop-database`/`gtk-update-icon-cache`,
    если они есть в системе;
 6. man-страницы `cterm.1`, `cterm.yaml.5`.
@@ -50,10 +55,14 @@
 Системная (root), вручную:
 
     install -Dm755 bin/cterm /usr/local/bin/cterm
-    sed 's|@BINDIR@|/usr/local/bin|g' deploy/cterm-linux.desktop \
+    sed -e 's|@BINDIR@|/usr/local/bin|g' \
+        -e 's|@ICON@|/usr/local/share/icons/hicolor/256x256/apps/cterm.png|g' \
+        -e '/^Path=@HOME@$/d' deploy/cterm-linux.desktop \
         > /usr/local/share/applications/cterm.desktop
     install -Dm644 deploy/cterm.svg \
         /usr/local/share/icons/hicolor/scalable/apps/cterm.svg
+    install -Dm644 deploy/cterm.png \
+        /usr/local/share/icons/hicolor/256x256/apps/cterm.png
     gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor 2>/dev/null || true
     update-desktop-database /usr/local/share/applications 2>/dev/null || true
 
@@ -70,14 +79,22 @@
 
 Проверка файла:
 
-    sed 's|@BINDIR@|/usr/local/bin|g' deploy/cterm-linux.desktop \
-        | desktop-file-validate /dev/stdin
+    tmp=$(mktemp)
+    sed -e 's|@BINDIR@|/usr/local/bin|g' \
+        -e 's|@ICON@|/usr/local/share/icons/hicolor/256x256/apps/cterm.png|g' \
+        -e '/^Path=@HOME@$/d' deploy/cterm-linux.desktop > "$tmp"
+    desktop-file-validate "$tmp"
+    rm -f "$tmp"
 
 ## Замечания
 
-- `Icon=cterm` берётся из темы иконок по имени без расширения; PNG-версия
-  (если положить `cterm.png` в `.../icons/hicolor/256x256/apps/`) - из
-  `cmd/cterm/icon.png`.
+- `make install` ставит обе версии иконки: SVG в
+  `hicolor/scalable/apps` и PNG 256x256 в `hicolor/256x256/apps`. В
+  `.desktop` подставляется **абсолютный** путь
+  `Icon=$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png`: так
+  иконка не зависит от того, попал ли префикс в кэш темы `hicolor`
+  (раньше ставился только SVG, и на рабочем столе ярлык оставался без
+  иконки). PNG для установки - `deploy/cterm.png`.
 - Иконка также вшита в бинарник: при запуске из терминала без
   `.desktop`-файла окно всё равно получает свою иконку.
 - `StartupWMClass=cterm` совпадает с `WM_CLASS`/instance окна: cterm

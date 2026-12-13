@@ -216,6 +216,43 @@ func Test_Terminal_AltBackspace(t *testing.T) {
 	require.Equal(t, "\x1b\x7f", string(sess.Written()))
 }
 
+// Test_Terminal_AltArrowsPassThrough - регресс решения 16.19: привязка
+// фокуса переехала на Super+стрелки, а Alt+стрелки (pi, vim, readline)
+// должны уходить программе мета-последовательностями, а не поглощаться.
+func Test_Terminal_AltArrowsPassThrough(t *testing.T) {
+	reg := NewRegistry()
+	called := 0
+	reg.Add(&Action{
+		ID: "layout-focus-left", Label: "Focus Pane Left",
+		Category: CategoryLayout, Bindings: mustBind(t, "Super+Left"),
+		Handler: func() { called++ },
+	})
+	w, sess := newTestTerminal(t, 40, 6, Config{Actions: reg})
+
+	// Super+Left - локальное действие, в программу не уходит.
+	w.TypedShortcut(&desktop.CustomShortcut{
+		KeyName:  fyne.KeyLeft,
+		Modifier: fyne.KeyModifierSuper,
+	})
+	require.Equal(t, 1, called)
+	require.Equal(t, 0, len(sess.Written()))
+
+	// Alt+стрелки - программа получает CSI-последовательности.
+	w.TypedShortcut(&desktop.CustomShortcut{
+		KeyName:  fyne.KeyLeft,
+		Modifier: fyne.KeyModifierAlt,
+	})
+	require.Equal(t, "\x1b[1;3D", string(sess.Written()))
+
+	sess.reset()
+	w.TypedShortcut(&desktop.CustomShortcut{
+		KeyName:  fyne.KeyUp,
+		Modifier: fyne.KeyModifierAlt,
+	})
+	require.Equal(t, "\x1b[1;3A", string(sess.Written()))
+	require.Equal(t, 1, called, "Alt+Up не должен вызывать действие")
+}
+
 // Test_Terminal_Keys проверяет передачу клавиш в программу.
 func Test_Terminal_Keys(t *testing.T) {
 	w, sess := newTestTerminal(t, 40, 6, DefaultConfig())

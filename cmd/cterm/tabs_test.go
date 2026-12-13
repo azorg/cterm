@@ -469,7 +469,7 @@ func Test_TabActions_MoveBindings(t *testing.T) {
 }
 
 // Test_LayoutFocusKeysSwitchTabs - паритет режимов (запрос пользователя
-// 2026.11.24): Alt+Left/Alt+Right, которые в плитках двигают фокус,
+// 2026.11.24): Super+Left/Super+Right, которые в плитках двигают фокус,
 // в режиме ВКЛАДОК переключают вкладки Prev/Next. В плитках обработчик
 // остаётся прежним (tileActionEnabled/geometry).
 func Test_LayoutFocusKeysSwitchTabs(t *testing.T) {
@@ -506,11 +506,11 @@ func Test_LayoutFocusKeysSwitchTabs(t *testing.T) {
 
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusLeft))
 	require.NotEqual(t, start, tabs.ActiveIndex(),
-		"Alt+Left в вкладках переключает на предыдущую")
+		"Super+Left в вкладках переключает на предыдущую")
 	prev := tabs.ActiveIndex()
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusRight))
 	require.NotEqual(t, prev, tabs.ActiveIndex(),
-		"Alt+Right в вкладках переключает на следующую")
+		"Super+Right в вкладках переключает на следующую")
 
 	// В плитках действие по-прежнему принадлежит геометрическому фокусу:
 	// при nil Tiles оно недоступно (не должно «переключить вкладку»).
@@ -518,9 +518,9 @@ func Test_LayoutFocusKeysSwitchTabs(t *testing.T) {
 	require.False(t, reg.Get(cterm.ActionLayoutFocusLeft).Enabled())
 }
 
-// Test_LayoutFocusKeysTabsNoWrap - Alt+Left/Right не должны переключать
-// вкладки по кругу (запрос 2026.11.25): на первой Alt+Left остаётся,
-// на последней Alt+Right остаётся. Ctrl+PageUp/PageDown не меняются.
+// Test_LayoutFocusKeysTabsNoWrap - Super+Left/Right не должны переключать
+// вкладки по кругу (запрос 2026.11.25): на первой Super+Left остаётся,
+// на последней Super+Right остаётся. Ctrl+PageUp/PageDown не меняются.
 func Test_LayoutFocusKeysTabsNoWrap(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
@@ -558,12 +558,12 @@ func Test_LayoutFocusKeysTabsNoWrap(t *testing.T) {
 		func() *fyneterm.Tabs { return tabs })
 
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusLeft))
-	require.Equal(t, 0, tabs.ActiveIndex(), "на первой вкладке Alt+Left не двигает")
+	require.Equal(t, 0, tabs.ActiveIndex(), "на первой вкладке Super+Left не двигает")
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusRight))
 	require.Equal(t, 1, tabs.ActiveIndex())
 	tabs.Select(2)
 	require.True(t, reg.Invoke(cterm.ActionLayoutFocusRight))
-	require.Equal(t, 2, tabs.ActiveIndex(), "на последней Alt+Right не двигает")
+	require.Equal(t, 2, tabs.ActiveIndex(), "на последней Super+Right не двигает")
 }
 
 // EOF: "tabs_test.go"

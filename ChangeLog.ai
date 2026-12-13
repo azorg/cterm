@@ -1,3 +1,52 @@
+2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0062, SPEC W13a/16.20, баг 0031, план 0013):
+   `make install` ставит ярлык на рабочий стол с рабочим каталогом =
+   домашний каталог пользователя и с иконкой. deploy/cterm-linux.desktop:
+   Path=@HOME@, Icon=@ICON@. scripts/install-desktop-icon.sh подставляет
+   домашний каталог ($SUDO_USER/$HOME) и абсолютный путь к PNG.
+   Makefile: PNG 256x256 ставится в
+   $(PREFIX)/share/icons/hicolor/256x256/apps рядом с SVG; в системном
+   пункте меню @ICON@ подставляется абсолютным путём, строка
+   Path=@HOME@ удаляется (у каждого пользователя свой дом); uninstall
+   удаляет PNG. Причина: ярлык запускался в каталоге «Рабочий стол»
+   (в .desktop не было Path), а иконка не находилась - в PREFIX ставился
+   только SVG, Icon=cterm зависел от кэша темы hicolor. Проверено
+   контрольной установкой PREFIX=/tmp/cterm-prefix
+   DESKTOP_DIR=/tmp/cterm-desktop: ярлык получил Path=/home/user и
+   абсолютный Icon=, оба desktop-файла прошли desktop-file-validate.
+   Тесты: cmd/cterm/deploy_test.go - Test_Desktop_LinuxEntry,
+   Test_InstallDesktopIcon_Script (падали до фикса).
+   Документация: deploy/README.md, SPEC W13a/16.20, баг 0031, план 0013,
+   TODO CT-0062, PLANS-STATUS. Проверки: go test ./..., go test -tags
+   gui ./..., go vet ./..., gofmt -s, make check. Коммит не делался.
+2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0061, SPEC 16.19, план 0012): умолчания фокуса
+   плиток и навигации по вкладкам переведены с Alt+стрелок на
+   Super+стрелки (Super - Win в Windows, Command в macOS): Alt+стрелки
+   нужны программам внутри терминала (pi/vim/readline), а cterm
+   перехватывал их в обоих режимах. Alt+стрелки по умолчанию свободны
+   и уходят программе мета-последовательностями (`\x1b[1;3D` и т.п.).
+   pkg/fyneterm: Modifiers.Super, разбор Super/Win/Cmd/Command,
+   каноническая запись Super, Matches, NewBinding, modsFromFyne,
+   KeyDown/KeyUp; pkg/fynelayout: DefaultBindings - Super+Left/Right/
+   Up/Down; cmd/cterm: запись Super в настройках, комментарии;
+   корневой пакет: комментарии config.go.
+   Решение записано в SPEC 16.19 и матрице §15. Обновлены
+   doc/configs/cterm.yaml, doc/man/cterm.1, руководство ru/en,
+   FEATURES.md, TODO CT-0061, PLANS-STATUS, план 0012;
+   pkg/confdoc/docs_gen.go - make confdocs;
+   doc/SPEC/SPEC-contracts.snapshot - make api-write; README пакетов -
+   make doc для затронутых пакетов.
+   ВАЖНО: старые cterm.yaml с явными Alt+... продолжают работать и
+   перекрывают новые умолчания - их нужно поправить вручную (умолчание
+   действует только при отсутствии ключа). Рабочий конфиг Автора
+   обновлён: layout-focus-* -> Super+....
+   ТЕСТЫ: go test ./..., go test -tags gui ./... (cmd/cterm 46 с),
+   go vet ./..., gofmt для затронутых файлов, make build,
+   build-manual.sh, make man, make confdocs-check, make api-check,
+   make trace-check, make arch, make check (зелёный; служебный gofmt
+   pkg/vt/conformance_test.go после make check откатан, pkg/vt не
+   менялся), FEATURES.pdf пересобран. Коммит не делался.
 2026.12.12 [Сб] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0059, план 0010): цель `make prepare` -
    установка зависимостей сборки по запросу Автора, только root

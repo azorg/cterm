@@ -1,0 +1,122 @@
+cterm                                            ПЛАН РАБОТ
+doc/ai/plans/0012.plan-super-focus-keys.txt       Дата: 2026.12.13
+Автор: AI-ассистент (pi)                          Статус: выполнен
+
+1.  Контекст
+
+    Замечание Автора 2026.12.13: в pi (TUI) используется Alt+Up, но
+    cterm перехватывает Alt+стрелки - в плитках они двигают фокус, в
+    вкладках переключают вкладки (cmd/cterm/main.go:932). Автор
+    попросил перенести умолчания на Win+стрелки, риск конфликта с
+    оконным менеджером принят осознанно (вариант A).
+
+    Проверка показала: это не однострочная правка. Fyne 2.8.3 умеет
+    KeyModifierSuper, но pkg/fyneterm не знал модификатор Super:
+    ParseBinding("Super+Left") отвергал строку, Modifiers не хранил
+    состояние, запись сочетания и модификаторы Fyne не передавали его.
+    Кроме того, Alt+стрелки заняты в ОБОИХ режимах, а существующие
+    конфигурации содержат явные Alt+... и перекрывают умолчания.
+
+    Решение записано в SPEC.txt 16.19; задача CT-0061.
+
+2.  Цель и критерий приёмки
+
+    По умолчанию фокус плиток и навигация по вкладкам -
+    Super+Left/Right/Up/Down (Super = Win в Windows, Command в macOS).
+    Alt+Left/Right/Up/Down не заняты cterm и уходят программе
+    мета-последовательностями (pi/vim/readline). Super+стрелки можно
+    назначить и записать через окно настроек; сочетания с Super
+    разбираются из cterm.yaml, сохраняются и сравниваются нажатием.
+    Alt+стрелки в конфигурации продолжают работать (обратная
+    совместимость), но старый конфиг требует явной правки.
+    Документация предупреждает, что WM/DE может занимать Super+стрелки.
+
+3.  Пакеты
+
+    - pkg/fyneterm - keys.go: Modifiers.Super; binding.go: разбор
+      Super/Win/Cmd/Command, каноническая запись Super, KeyModifierSuper
+      в shortcut, сравнение в Matches, отказ на голый Super в
+      NewBinding; actions.go: modsFromFyne передаёт Super; input.go:
+      KeyDown/KeyUp отслеживают Super; tiles.go, tiles_test.go -
+      комментарии о Super+стрелках; README.md/README.txt - make doc;
+      binding_test.go, registry_test.go, widget_test.go - разбор,
+      сопоставление, dispatch и регресс «Alt+стрелки уходят программе».
+    - pkg/fynelayout - actions.go: умолчания layout-focus-* ->
+      Super+стрелки, комментарий о причине; focus_test.go - комментарии
+      и сообщения тестов; README.md/README.txt - make doc.
+    - cterm (корневой) - config.go: комментарии ключей; layout_test.go:
+      умолчания Super+стрелки.
+    - cmd/cterm - capture.go: запись Super; capture_test.go: Super в
+      записи сочетания; main.go, tiles.go: комментарии контекстных
+      действий; tabs_test.go, tiles_focus_test.go - комментарии/
+      сообщения.
+    - pkg/confdoc - docs_gen.go: только make confdocs, руками не править;
+      README.md/README.txt - make doc; ChangeLog.ai - запись о регенерации.
+    - Документация - doc/configs/cterm.yaml (эталонный пример),
+      doc/man/cterm.1, manual/cterm-manual-ru.md,
+      manual/cterm-manual-en.md, FEATURES.md и FEATURES.pdf,
+      doc/SPEC/SPEC.txt (16.19 и матрица §15), TODO.txt,
+      PLANS-STATUS.txt, ChangeLog.ai (корневой, pkg/fyneterm,
+      pkg/fynelayout, pkg/confdoc, cmd/cterm, manual).
+    - doc/SPEC/SPEC-contracts.snapshot - make api-write (изменился
+      публичный Modifiers).
+
+    Не требует доработки:
+    - pkg/vt - клавиатурная раскладка движка не меняется;
+    - pkg/fyneosk - экранная клавиатура отправляет именованные клавиши
+      без Super; фокус плиток ей не нужен;
+    - pkg/fynelayout - обработчики фокуса/вкладок не меняются, только
+      умолчания (BindFocusToTabs по-прежнему перекрывает действия в
+      режиме вкладок);
+    - cmd/cterm/main.go - логика обработчиков прежняя, комментарий
+      обновлён;
+    - настройки - поля layout-focus-* уже есть, меняются умолчания.
+
+4.  Шаги с проверками
+
+    1) Добавить Super в Modifiers и во все пути разбора/сопоставления.
+       Проверка: go test ./pkg/fyneterm.
+    2) Перевести умолчания fynelayout на Super+стрелки.
+       Проверка: go test ./pkg/fynelayout . ./cmd/cterm.
+    3) Обновить запись сочетания и тесты cmd/cterm.
+       Проверка: go test -tags gui ./cmd/cterm -run 'Capture|Warning'.
+    4) Обновить конфигурацию, man, руководство, FEATURES, SPEC.
+    5) Пересобрать генерируемое: make confdocs, make doc,
+       make api-write (или scripts/api-snapshot.sh --write).
+    6) Проверки: gofmt -s, go vet ./..., go test ./...,
+       make test-gui при GUI-правках, make check.
+    7) Правка рабочей конфигурации Автора (вне git): заменить Alt+... в
+       layout-focus-* на Super+..., иначе явные ключи перекроют новые
+       умолчания.
+
+5.  Тесты и доказательства
+
+    - pkg/fyneterm/binding_test.go: разбор Super/Win/Cmd/Command,
+      каноническая запись Super, отказ голого Super, Matches не
+      совпадает с Alt.
+    - pkg/fyneterm/registry_test.go: DispatchShortcut с KeyModifierSuper.
+    - pkg/fyneterm/widget_test.go: Super+Left вызывает действие и не
+      пишет в программу; Alt+Left/Up пишут CSI-последовательности.
+    - cterm/layout_test.go: умолчания layout-focus-* - Super+стрелки.
+    - cmd/cterm/capture_test.go: запись Super+Left.
+    - Прогоны: go test ./..., go vet ./..., gofmt -s, make check;
+      GUI-тесты под Xvfb.
+
+6.  Риски и совместимость
+
+    - WM/DE может занимать Super+стрелки (тайлинг/максимизация) -
+      сочетания остаются настраиваемыми, документация предупреждает.
+    - Старые cterm.yaml с явными Alt+... сохранят прежнее поведение;
+      это осознанная обратная совместимость, нужна ручная правка.
+    - Старые версии cterm не прочитают Super в конфигурации; новые
+      ключи не переносятся назад.
+    - pkg/fynelayout используется ctty: после обновления зависимости
+      умолчания изменятся и там; поведение общее по контракту пакета.
+    - systemWarning продолжает предупреждать о Super-сочетаниях: это
+      честное предупреждение о возможном перехвате WM, а не ошибка.
+
+7.  Статус
+
+    Выполнено 2026.12.13. Пакеты и тесты - см. раздел 3; проверки и
+    фактические результаты - в ChangeLog.ai сессии. Фактический список
+    изменённых файлов совпадает с разделом 3; pkg/vt не менялся.

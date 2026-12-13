@@ -302,7 +302,9 @@ type KeybindingsConfig struct {
 	// LayoutZoom - зум активной плитки (Ctrl+Shift+Z): плитка на всё окно.
 	LayoutZoom []string `yaml:"layout-zoom,omitempty" json:"layout-zoom,omitempty"`
 
-	// LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Alt+стрелки).
+	// LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Super+стрелки;
+	// Super - Win в Windows, Command в macOS). Alt+стрелки остаются
+	// программе: pi/vim/readline получают мета-последовательности.
 	LayoutFocusLeft  []string `yaml:"layout-focus-left,omitempty" json:"layout-focus-left,omitempty"`
 	LayoutFocusRight []string `yaml:"layout-focus-right,omitempty" json:"layout-focus-right,omitempty"`
 	LayoutFocusUp    []string `yaml:"layout-focus-up,omitempty" json:"layout-focus-up,omitempty"`

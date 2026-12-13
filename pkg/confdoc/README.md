@@ -495,7 +495,9 @@ var Docs = yconf.DocComments{
                 "Зум активной плитки (Ctrl+Shift+Z): плитка на всё окно.",
             },
             "LayoutFocusLeft": {
-                "LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Alt+стрелки).",
+                "LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Super+стрелки;",
+                "Super - Win в Windows, Command в macOS). Alt+стрелки остаются",
+                "программе: pi/vim/readline получают мета-последовательности.",
             },
             "LayoutEqualize": {
                 "Выровнять доли плиток (Ctrl+Shift+0).",

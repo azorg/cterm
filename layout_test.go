@@ -120,7 +120,12 @@ func Test_Layout_Actions(t *testing.T) {
 	require.Equal(t, []string{"Ctrl+Shift+L"}, kb.LayoutCycle)
 	require.Equal(t, []string{"Ctrl+Shift+Left"}, kb.LayoutResizeLeft)
 	require.Equal(t, []string{"Ctrl+Shift+Right"}, kb.LayoutResizeRight)
-	require.Equal(t, []string{"Alt+Left"}, kb.LayoutFocusLeft)
+	// Фокус: Super+стрелки (Win/Command), Alt+стрелки свободны для
+	// программы (pi/vim/readline; решение 16.19, CT-0061).
+	require.Equal(t, []string{"Super+Left"}, kb.LayoutFocusLeft)
+	require.Equal(t, []string{"Super+Right"}, kb.LayoutFocusRight)
+	require.Equal(t, []string{"Super+Up"}, kb.LayoutFocusUp)
+	require.Equal(t, []string{"Super+Down"}, kb.LayoutFocusDown)
 
 	// Реестр: действия есть, категория Layout, привязки из конфигурации,
 	// обработчиков нет (их задаёт приложение).

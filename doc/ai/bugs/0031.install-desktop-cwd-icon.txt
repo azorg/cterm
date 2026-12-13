@@ -1,0 +1,83 @@
+cterm                                            БАГ-ОТЧЁТ
+doc/ai/bugs/0031.install-desktop-cwd-icon.txt     Дата: 2026.12.13
+Автор: AI-ассистент (pi)                          Статус: исправлен
+
+1.  Проявление
+
+    После `make && sudo make install` ярлык cterm на рабочем столе
+    (у Автора - `~/Рабочий стол/cterm.desktop`) запускает терминал с
+    рабочим каталогом «Рабочий стол», а не домашним каталогом
+    пользователя. У ярлыка не отображается иконка cterm (пустой/типовой
+    значок).
+
+    Ожидалось: терминал стартует в `$HOME`; ярлык показывает иконку
+    cterm, как пункт меню.
+
+2.  Первопричина и происхождение
+
+    `deploy/cterm-linux.desktop` (создан 2026.12.04, коммит c37ce6b,
+    CT-0047) не содержал `Path=`: при запуске из folder-view XFCE
+    рабочий каталог процесса - каталог ярлыка, то есть «Рабочий стол».
+    `scripts/install-desktop-icon.sh` подставлял только `@BINDIR@` и
+    не мог задать домашний каталог.
+
+    `Icon=cterm` рассчитывал на поиск в теме hicolor. `make install`
+    ставил только `deploy/cterm.svg` в
+    `$(PREFIX)/share/icons/hicolor/scalable/apps`; PNG-версии в
+    `hicolor/256x256/apps` не было. В `$(PREFIX)/share/icons/hicolor`
+    нет `index.theme`, а кэш темы в PREFIX на XFCE не даёт ярлыку
+    иконку. В Aurora RPM ставит обе версии (`build-rpm.sh:46-49`), но
+    настольная цель `make install` - только SVG.
+
+3.  Пакеты
+
+    - `Makefile` - install/uninstall: PNG в hicolor/256x256/apps,
+      подстановка `@ICON@`, удаление `Path=@HOME@` из системного
+      пункта меню, передача пути к PNG в установщик ярлыка.
+    - `deploy/cterm-linux.desktop` - `Path=@HOME@`, `Icon=@ICON@`,
+      комментарии о подстановках.
+    - `scripts/install-desktop-icon.sh` - подстановка `@HOME@` и
+      `@ICON@` в ярлык, экранирование значений для sed.
+    - `cmd/cterm/deploy_test.go` - регресс-тесты (падали до фикса).
+    - `deploy/README.md`, `README.md`, `doc/SPEC/SPEC.txt`
+      (W13a, 16.20) - документация.
+    - `TODO.txt`, `doc/ai/plans/0013...`, `ChangeLog.ai`.
+
+4.  Исправление
+
+    - В шаблон добавлены `Path=@HOME@` и `Icon=@ICON@`.
+    - Установщик ярлыка подставляет домашний каталог пользователя
+      (`$SUDO_USER`/`$HOME`) и абсолютный путь к PNG.
+    - `make install` ставит PNG 256x256 рядом с SVG; системный пункт
+      меню получает абсолютный `Icon=` и не содержит `Path` (у каждого
+      пользователя свой дом).
+    - `make uninstall` удаляет PNG.
+
+5.  Регресс-тест
+
+    `cmd/cterm/deploy_test.go`:
+    - `Test_Desktop_LinuxEntry` - шаблон содержит `Path=@HOME@`,
+      `Icon=@ICON@`; Makefile подставляет PNG и удаляет Path из
+      системного пункта.
+    - `Test_InstallDesktopIcon_Script` - ярлык получает
+      `Path=<домашний каталог>` и
+      `Icon=/opt/share/icons/hicolor/256x256/apps/cterm.png`, ни одного
+      плейсхолдера не остаётся.
+
+    До фикса оба теста падали (запуск
+    `go test -tags gui ./cmd/cterm -run 'Test_Desktop_LinuxEntry|Test_InstallDesktopIcon_Script'`),
+    после - проходят.
+
+6.  Проверки
+
+    - `go test -tags gui ./cmd/cterm -run 'Test_Desktop_LinuxEntry|Test_InstallDesktopIcon_Script'`;
+    - `make install PREFIX=/tmp/cterm-prefix DESKTOP_DIR=/tmp/cterm-desktop`
+      (ярлык без изменения домашнего каталога): в системном пункте нет
+      Path, Icon абсолютный; в ярлыке `Path=/home/user`; PNG установлен;
+    - `desktop-file-validate` обоих файлов - OK;
+    - `go test ./...`, `go test -tags gui ./...`, `go vet ./...`,
+      `gofmt -s`, `make check`.
+
+7.  Статус
+
+    Исправлено 2026.12.13; план 0013, задача CT-0062.

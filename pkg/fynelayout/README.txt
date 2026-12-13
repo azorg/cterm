@@ -64,7 +64,7 @@ FUNCTIONS
 
 func BindFocusToTabs(reg *fyneterm.Registry, mode func() string,
 	tabs func() *fyneterm.Tabs)
-    BindFocusToTabs делает Alt+стрелки контекстными: в режиме вкладок они
+    BindFocusToTabs делает Super+стрелки контекстными: в режиме вкладок они
     переключают ВКЛАДКИ (Left/Right - соседняя, Up/Down - первая/последняя),
     в плитках остаётся фокус плиток (в зуме - по порядку, см. TileHandler).
 

@@ -75,7 +75,7 @@ func newFocusTerminal(t *testing.T) *fyneterm.Terminal {
 	return w
 }
 
-// Test_Tiles_FocusOrderedWhenZoomed - в РАЗВЁРНУТОЙ плите Alt+стрелки
+// Test_Tiles_FocusOrderedWhenZoomed - в РАЗВЁРНУТОЙ плите Super+стрелки
 // идут по ПОРЯДКУ depth-first, а не по скрытой геометрии (баг 0237):
 // Left/Right - соседняя плитка без круга, Up/Down - первая/последняя;
 // зум переносится на выбранную плитку.
@@ -137,8 +137,8 @@ func Test_Tiles_FocusGeometricWhenVisible(t *testing.T) {
 	require.Equal(t, fyneterm.PaneID("b"), tiles.ActiveID())
 }
 
-// Test_Tabs_FocusFirstLast - в режиме ВКЛАДОК Alt+Up/Alt+Down - первая и
-// последняя вкладка (паритет режимов, баг 0237), Alt+Left/Right - соседняя
+// Test_Tabs_FocusFirstLast - в режиме ВКЛАДОК Super+Up/Super+Down - первая и
+// последняя вкладка (паритет режимов, баг 0237), Super+Left/Right - соседняя
 // без круга.
 func Test_Tabs_FocusFirstLast(t *testing.T) {
 	app := test.NewApp()
@@ -181,14 +181,14 @@ func Test_Tabs_FocusFirstLast(t *testing.T) {
 
 	tabs.Select(1)
 	require.True(t, reg.Invoke(ActionLayoutFocusUp))
-	require.Equal(t, 0, tabs.ActiveIndex(), "Alt+Up - первая вкладка")
+	require.Equal(t, 0, tabs.ActiveIndex(), "Super+Up - первая вкладка")
 	require.True(t, reg.Invoke(ActionLayoutFocusUp))
-	require.Equal(t, 0, tabs.ActiveIndex(), "на первой вкладке Alt+Up не двигает")
+	require.Equal(t, 0, tabs.ActiveIndex(), "на первой вкладке Super+Up не двигает")
 
 	require.True(t, reg.Invoke(ActionLayoutFocusDown))
-	require.Equal(t, 2, tabs.ActiveIndex(), "Alt+Down - последняя вкладка")
+	require.Equal(t, 2, tabs.ActiveIndex(), "Super+Down - последняя вкладка")
 	require.True(t, reg.Invoke(ActionLayoutFocusDown))
-	require.Equal(t, 2, tabs.ActiveIndex(), "на последней Alt+Down не двигает")
+	require.Equal(t, 2, tabs.ActiveIndex(), "на последней Super+Down не двигает")
 
 	require.True(t, reg.Invoke(ActionLayoutFocusLeft))
 	require.Equal(t, 1, tabs.ActiveIndex())

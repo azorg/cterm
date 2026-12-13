@@ -239,7 +239,12 @@ func Test_Desktop_LinuxEntry(t *testing.T) {
 		"мобильный режим - только для Aurora/NS220")
 	require.NotContains(t, live, "X-Nemo-Application-Type",
 		"ключи lipstick нужны только на Aurora")
-	require.Contains(t, live, "Icon=cterm")
+	require.Contains(t, live, "Path=@HOME@",
+		"рабочий каталог ярлыка подставляет make install: иначе запуск "+
+			"с рабочего стола получает каталог рабочего стола")
+	require.Contains(t, live, "Icon=@ICON@",
+		"иконка подставляется абсолютным путём: тема hicolor в "+
+			"$(PREFIX)/share может не находиться")
 	require.Contains(t, live, "Categories=System;TerminalEmulator;")
 
 	// Ровно по одной строке Exec/TryExec: разбор ОС берёт первую.
@@ -263,6 +268,13 @@ func Test_Desktop_LinuxEntry(t *testing.T) {
 		"install берёт десктопный шаблон, а не Aurora-пункт")
 	require.Contains(t, mk, "s|@BINDIR@|$(PREFIX)/bin|g",
 		"@BINDIR@ подставляется из PREFIX")
+	require.Contains(t, mk,
+		"s|@ICON@|$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png|g",
+		"@ICON@ подставляется абсолютным путём к PNG")
+	require.Contains(t, mk, "/^Path=@HOME@$$/d",
+		"в системном пункте меню Path удаляется: у каждого свой дом")
+	require.Contains(t, mk, "install -m 0644 deploy/cterm.png",
+		"PNG ставится в hicolor/256x256/apps")
 	require.Contains(t, mk, "scripts/install-desktop-icon.sh",
 		"ярлык на рабочем столе ставится скриптом")
 	require.NotContains(t, mk,
@@ -282,16 +294,24 @@ func Test_InstallDesktopIcon_Script(t *testing.T) {
 	script := filepath.Join("..", "..", "scripts", "install-desktop-icon.sh")
 	entry := filepath.Join("..", "..", "deploy", "cterm-linux.desktop")
 	target := filepath.Join(dir, "cterm.desktop")
-
-	out, err := exec.Command("sh", script, entry, "/opt/bin", dir, "", "").
-		CombinedOutput()
+	home := t.TempDir()
+	cmd := exec.Command("sh", script, entry, "/opt/bin", dir, "", "")
+	cmd.Env = append(os.Environ(), "HOME="+home)
+	out, err := cmd.CombinedOutput()
 	require.NoError(t, err, "install: %s", out)
 
 	data, err := os.ReadFile(target)
 	require.NoError(t, err, "ярлык не создан")
 	require.Contains(t, string(data), "Exec=/opt/bin/cterm",
 		"@BINDIR@ подставлен из аргумента")
+	require.Contains(t, string(data), "Path="+home,
+		"@HOME@ подставлен: терминал стартует в домашнем каталоге")
+	require.Contains(t, string(data),
+		"Icon=/opt/share/icons/hicolor/256x256/apps/cterm.png",
+		"@ICON@ подставлен абсолютным путём (тема hicolor может не найтись)")
 	require.NotContains(t, string(data), "@BINDIR@", "плейсхолдеров не осталось")
+	require.NotContains(t, string(data), "@HOME@", "плейсхолдеров не осталось")
+	require.NotContains(t, string(data), "@ICON@", "плейсхолдеров не осталось")
 	info, err := os.Stat(target)
 	require.NoError(t, err)
 	require.Equal(t, os.FileMode(0755), info.Mode().Perm(),

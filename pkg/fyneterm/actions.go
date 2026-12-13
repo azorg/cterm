@@ -174,6 +174,7 @@ func modsFromFyne(m fyne.KeyModifier) Modifiers {
 		Ctrl:  m&fyne.KeyModifierControl != 0,
 		Alt:   m&fyne.KeyModifierAlt != 0,
 		Shift: m&fyne.KeyModifierShift != 0,
+		Super: m&fyne.KeyModifierSuper != 0,
 	}
 }
 

@@ -884,7 +884,7 @@ DesktopWallpaper возвращает путь к файлу обоев рабо
 Источники перебираются по таблице wallpaperSources \(см. desktop\_sources\_linux.go\): сначала источник текущего сеанса, затем остальные. Если ничего не найдено \- ErrNoDesktopWallpaper: вызывающий решает, что делать \(предупредить и остаться без псевдопрозрачности либо взять снимок экрана\).
 
 <a name="EncodeKey"></a>
-## func [EncodeKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L85>)
+## func [EncodeKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L90>)
 
 ```go
 func EncodeKey(ev KeyEvent) []byte
@@ -1253,7 +1253,7 @@ type Binding struct {
 ```
 
 <a name="NewBinding"></a>
-### func [NewBinding](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L154>)
+### func [NewBinding](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L159>)
 
 ```go
 func NewBinding(key fyne.KeyName, mods Modifiers) (Binding, error)
@@ -1274,10 +1274,10 @@ func ParseBinding(s string) (Binding, error)
 
 ParseBinding разбирает строку сочетания: "Ctrl\+Shift\+C", "Shift\+PageUp", "Ctrl\+plus", "Ctrl\+=", "F11".
 
-Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl, Meta/Alt, Option/Alt.
+Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl, Meta/Alt, Option/Alt, Super/Win/Cmd/Command.
 
 <a name="ParseBindings"></a>
-### func [ParseBindings](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L359>)
+### func [ParseBindings](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L372>)
 
 ```go
 func ParseBindings(list []string) ([]Binding, error)
@@ -1286,7 +1286,7 @@ func ParseBindings(list []string) ([]Binding, error)
 ParseBindings разбирает список строк сочетаний \(для конфигурации\). Пустые строки пропускаются; ошибка содержит исходную строку.
 
 <a name="Binding.Matches"></a>
-### func \(Binding\) [Matches](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L253>)
+### func \(Binding\) [Matches](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L265>)
 
 ```go
 func (b Binding) Matches(key fyne.KeyName, mods Modifiers) bool
@@ -1295,7 +1295,7 @@ func (b Binding) Matches(key fyne.KeyName, mods Modifiers) bool
 Matches сообщает, что событие клавиши соответствует сочетанию.
 
 <a name="Binding.String"></a>
-### func \(Binding\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L198>)
+### func \(Binding\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L204>)
 
 ```go
 func (b Binding) String() string
@@ -1842,7 +1842,7 @@ func (s FontStyle) String() string
 String возвращает строку начертания.
 
 <a name="KeyEvent"></a>
-## type [KeyEvent](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L28-L45>)
+## type [KeyEvent](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L33-L50>)
 
 KeyEvent \- клавиатурное событие в терминах терминала.
 
@@ -1868,7 +1868,7 @@ type KeyEvent struct {
 ```
 
 <a name="Keybindings"></a>
-## type [Keybindings](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L267-L336>)
+## type [Keybindings](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L280-L349>)
 
 
 
@@ -1946,7 +1946,7 @@ type Keybindings struct {
 ```
 
 <a name="DefaultKeybindings"></a>
-### func [DefaultKeybindings](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L380>)
+### func [DefaultKeybindings](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L393>)
 
 ```go
 func DefaultKeybindings() Keybindings
@@ -1957,7 +1957,7 @@ DefaultKeybindings возвращает сочетания по умолчани
 Источник умолчаний \- DefaultActions \(registry.go\): одно описание действия на всех потребителей \(горячие клавиши, контекстное меню, окно настроек \- SPEC U1\-U2\).
 
 <a name="Keybindings.String"></a>
-### func \(Keybindings\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L407>)
+### func \(Keybindings\) [String](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/binding.go#L420>)
 
 ```go
 func (k Keybindings) String() string
@@ -2049,7 +2049,7 @@ type MenuEntry struct {
 ```
 
 <a name="Modifiers"></a>
-## type [Modifiers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L16-L25>)
+## type [Modifiers](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/keys.go#L16-L30>)
 
 Modifiers \- состояние модификаторов клавиатуры.
 
@@ -2065,6 +2065,11 @@ type Modifiers struct {
 
     // Shift - нажат Shift.
     Shift bool
+
+    // Super - нажат Super (Windows - Win, macOS - Command).
+    // Сочетания с Super не кодируются в терминальные последовательности:
+    // это локальные действия приложения/оконного менеджера.
+    Super bool
 }
 ```
 
@@ -3275,7 +3280,7 @@ AcceptsTab реализует fyne.Tabbable.
 Без этого метода Fyne забирает Tab себе \(переход фокуса между виджетами\) и в программу он не попадает: в шелле и редакторах автодополнение/отступ по Tab не работали.
 
 <a name="Terminal.Actions"></a>
-### func \(\*Terminal\) [Actions](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/actions.go#L202>)
+### func \(\*Terminal\) [Actions](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/actions.go#L203>)
 
 ```go
 func (t *Terminal) Actions() *Registry
@@ -3365,7 +3370,7 @@ func (t *Terminal) CursorStyleSetting() CursorStyle
 CursorStyleSetting возвращает действующую форму курсора.
 
 <a name="Terminal.DragEnd"></a>
-### func \(\*Terminal\) [DragEnd](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1075>)
+### func \(\*Terminal\) [DragEnd](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1079>)
 
 ```go
 func (t *Terminal) DragEnd()
@@ -3374,7 +3379,7 @@ func (t *Terminal) DragEnd()
 DragEnd реализует fyne.Draggable.
 
 <a name="Terminal.Dragged"></a>
-### func \(\*Terminal\) [Dragged](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1023>)
+### func \(\*Terminal\) [Dragged](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1027>)
 
 ```go
 func (t *Terminal) Dragged(ev *fyne.DragEvent)
@@ -3477,7 +3482,7 @@ KeyDown реализует desktop.Keyable: отслеживание модиф�
 Fyne присылает нажатия самих клавиш\-модификаторов отдельными событиями, поэтому состояние Ctrl/Alt/Shift хранит виджет. Здесь же запоминается keyCode последней НЕ модификаторной клавиши: по нему Terminal.TypedShortcut берёт символ из раскладки \(баг 0227\).
 
 <a name="Terminal.KeyUp"></a>
-### func \(\*Terminal\) [KeyUp](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L197>)
+### func \(\*Terminal\) [KeyUp](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L199>)
 
 ```go
 func (t *Terminal) KeyUp(ev *fyne.KeyEvent)
@@ -3515,7 +3520,7 @@ func (t *Terminal) MinSize() fyne.Size
 MinSize реализует fyne.Widget: минимальный размер \- исходная сетка. Сериализуется с перерисовкой, т.к. Fyne кэширует рендерер.
 
 <a name="Terminal.MouseDown"></a>
-### func \(\*Terminal\) [MouseDown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L825>)
+### func \(\*Terminal\) [MouseDown](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L829>)
 
 ```go
 func (t *Terminal) MouseDown(ev *desktop.MouseEvent)
@@ -3524,7 +3529,7 @@ func (t *Terminal) MouseDown(ev *desktop.MouseEvent)
 MouseDown реализует desktop.Mouseable.
 
 <a name="Terminal.MouseIn"></a>
-### func \(\*Terminal\) [MouseIn](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1015>)
+### func \(\*Terminal\) [MouseIn](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1019>)
 
 ```go
 func (t *Terminal) MouseIn(*desktop.MouseEvent)
@@ -3533,7 +3538,7 @@ func (t *Terminal) MouseIn(*desktop.MouseEvent)
 MouseIn реализует desktop.Hoverable.
 
 <a name="Terminal.MouseMoved"></a>
-### func \(\*Terminal\) [MouseMoved](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L998>)
+### func \(\*Terminal\) [MouseMoved](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1002>)
 
 ```go
 func (t *Terminal) MouseMoved(ev *desktop.MouseEvent)
@@ -3542,7 +3547,7 @@ func (t *Terminal) MouseMoved(ev *desktop.MouseEvent)
 MouseMoved реализует desktop.Hoverable: движение мыши без нажатия.
 
 <a name="Terminal.MouseOut"></a>
-### func \(\*Terminal\) [MouseOut](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1018>)
+### func \(\*Terminal\) [MouseOut](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1022>)
 
 ```go
 func (t *Terminal) MouseOut()
@@ -3551,7 +3556,7 @@ func (t *Terminal) MouseOut()
 MouseOut реализует desktop.Hoverable.
 
 <a name="Terminal.MouseUp"></a>
-### func \(\*Terminal\) [MouseUp](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L945>)
+### func \(\*Terminal\) [MouseUp](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L949>)
 
 ```go
 func (t *Terminal) MouseUp(ev *desktop.MouseEvent)
@@ -3701,7 +3706,7 @@ func (t *Terminal) Scrollbar() ScrollbarMode
 Scrollbar возвращает действующий режим полосы прокрутки.
 
 <a name="Terminal.Scrolled"></a>
-### func \(\*Terminal\) [Scrolled](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L556>)
+### func \(\*Terminal\) [Scrolled](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L560>)
 
 ```go
 func (t *Terminal) Scrolled(ev *fyne.ScrollEvent)
@@ -3732,7 +3737,7 @@ func (t *Terminal) SelectionText() string
 SelectionText возвращает выделенный текст \("" если выделения нет\). Хвостовые пробелы строк отбрасываются, строки разделяются "\\n".
 
 <a name="Terminal.SendKey"></a>
-### func \(\*Terminal\) [SendKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L237>)
+### func \(\*Terminal\) [SendKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L241>)
 
 ```go
 func (t *Terminal) SendKey(name fyne.KeyName, mods Modifiers) bool
@@ -4084,7 +4089,7 @@ ShowTransparencyHint показывает плашку с действующей
 Приложение меняет псевдопрозрачность сразу у ВСЕХ листов \(фон окна общий\), поэтому плашку показывает только активный лист \- так же, как у глобального размера шрифта. Без этого вызова плашка прозрачности исчезла при переходе на общий обработчик \(регресс 2026.11.20\).
 
 <a name="Terminal.Tapped"></a>
-### func \(\*Terminal\) [Tapped](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1265>)
+### func \(\*Terminal\) [Tapped](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L1269>)
 
 ```go
 func (t *Terminal) Tapped(ev *fyne.PointEvent)
@@ -4106,7 +4111,7 @@ func (t *Terminal) Terminal() *vt.Terminal
 Terminal возвращает движок терминала \(для прямого доступа к экрану и истории, например для поиска\).
 
 <a name="Terminal.TypedKey"></a>
-### func \(\*Terminal\) [TypedKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L302>)
+### func \(\*Terminal\) [TypedKey](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L306>)
 
 ```go
 func (t *Terminal) TypedKey(ev *fyne.KeyEvent)
@@ -4115,7 +4120,7 @@ func (t *Terminal) TypedKey(ev *fyne.KeyEvent)
 TypedKey реализует fyne.Focusable: служебная клавиша.
 
 <a name="Terminal.TypedRune"></a>
-### func \(\*Terminal\) [TypedRune](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L261>)
+### func \(\*Terminal\) [TypedRune](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L265>)
 
 ```go
 func (t *Terminal) TypedRune(r rune)
@@ -4124,7 +4129,7 @@ func (t *Terminal) TypedRune(r rune)
 TypedRune реализует fyne.Focusable: печатный символ.
 
 <a name="Terminal.TypedShortcut"></a>
-### func \(\*Terminal\) [TypedShortcut](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L379>)
+### func \(\*Terminal\) [TypedShortcut](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/input.go#L383>)
 
 ```go
 func (t *Terminal) TypedShortcut(s fyne.Shortcut)
@@ -4375,7 +4380,7 @@ Equalize выравнивает доли всех сплитов \(двойно�
 func (t *Tiles) FocusNeighbor(dx, dy int) bool
 ```
 
-FocusNeighbor переключает фокус на ближайшую плитку в направлении \(dx, dy\): \-1/0/1 \(SPEC U4/L10, Alt\+стрелки\). Возвращает false, если в этом направлении плиток нет.
+FocusNeighbor переключает фокус на ближайшую плитку в направлении \(dx, dy\): \-1/0/1 \(SPEC U4/L10, Super\+стрелки\). Возвращает false, если в этом направлении плиток нет.
 
 <a name="Tiles.IDs"></a>
 ### func \(\*Tiles\) [IDs](<https://github.com/azorg/cterm/blob/main/pkg/fyneterm/tiles.go#L308>)

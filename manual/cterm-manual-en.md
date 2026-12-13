@@ -38,8 +38,8 @@ restarting sessions. Both modes share the same keyboard:
 | close tab / pane                | `Ctrl+Shift+W`                      |
 | select tab / pane N             | `Alt+1`..`Alt+9`, `Alt+0` - last    |
 | switch focus                    | `Ctrl+PageDown` / `Ctrl+PageUp` (tabs — no wrap, tiles — cyclic) |
-| previous/next tab               | `Alt+Left` / `Alt+Right` (no wrap)  |
-| first/last tab                  | `Alt+Up` / `Alt+Down`               |
+| previous/next tab               | `Super+Left` / `Super+Right` (no wrap) |
+| first/last tab                  | `Super+Up` / `Super+Down`              |
 | move by one position            | `Ctrl+Shift+PgDown` / `PgUp`        |
 | move to first / last            | `Ctrl+Shift+Home` / `Ctrl+Shift+End`|
 | move to position N              | `Ctrl+Shift+1`..`9`, `Ctrl+Alt+Shift+0` |
@@ -48,9 +48,15 @@ restarting sessions. Both modes share the same keyboard:
 | next layout                     | `Ctrl+Shift+L`                      |
 
 While a pane is zoomed (`Ctrl+Shift+Z`) the layout is hidden, so
-`Alt+Left`/`Alt+Right` walk the panes **by order** (number, like tabs) and
-`Alt+Up`/`Alt+Down` jump to the first/last one; in the normal view the panes
-are visible and the Alt+arrows stay a geometric pane focus.
+`Super+Left`/`Super+Right` walk the panes **by order** (number, like tabs)
+and `Super+Up`/`Super+Down` jump to the first/last one; in the normal view
+the panes are visible and the Super+arrows stay a geometric pane focus.
+
+`Super` is the Win key on PC keyboards (Command on macOS). Some window
+managers and desktop environments reserve `Super+arrows` (window tiling or
+maximizing); if focus does not move, assign other keys in
+`keybindings.layout-focus-*`. `Alt+arrows` are free by default and go to the
+program (pi, vim, readline).
 
 A new pane is **added at the end**, existing panes stay in place; the last pane
 is split so that cells stay wider than tall. Layouts from the catalog (main

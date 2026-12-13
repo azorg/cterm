@@ -790,7 +790,7 @@ func ParseBinding(s string) (Binding, error)
     "Ctrl+plus", "Ctrl+=", "F11".
 
     Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl,
-    Meta/Alt, Option/Alt.
+    Meta/Alt, Option/Alt, Super/Win/Cmd/Command.
 
 func ParseBindings(list []string) ([]Binding, error)
     ParseBindings разбирает список строк сочетаний (для конфигурации). Пустые
@@ -1385,6 +1385,11 @@ type Modifiers struct {
 
 	// Shift - нажат Shift.
 	Shift bool
+
+	// Super - нажат Super (Windows - Win, macOS - Command).
+	// Сочетания с Super не кодируются в терминальные последовательности:
+	// это локальные действия приложения/оконного менеджера.
+	Super bool
 }
     Modifiers - состояние модификаторов клавиатуры.
 
@@ -2623,9 +2628,9 @@ func (t *Tiles) Equalize()
     Equalize выравнивает доли всех сплитов (двойной клик по разделителю).
 
 func (t *Tiles) FocusNeighbor(dx, dy int) bool
-    FocusNeighbor переключает фокус на ближайшую плитку в направлении (dx, dy):
-    -1/0/1 (SPEC U4/L10, Alt+стрелки). Возвращает false, если в этом направлении
-    плиток нет.
+    FocusNeighbor переключает фокус на ближайшую плитку в направлении (dx,
+    dy): -1/0/1 (SPEC U4/L10, Super+стрелки). Возвращает false, если в этом
+    направлении плиток нет.
 
 func (t *Tiles) IDs() []PaneID
     IDs возвращает идентификаторы плиток в порядке depth-first.

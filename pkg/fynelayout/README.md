@@ -101,16 +101,16 @@ var ErrNoLayout = errors.New("fynelayout: no layout containers")
 ```
 
 <a name="BindFocusToTabs"></a>
-## func [BindFocusToTabs](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L621-L622>)
+## func [BindFocusToTabs](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L625-L626>)
 
 ```go
 func BindFocusToTabs(reg *fyneterm.Registry, mode func() string, tabs func() *fyneterm.Tabs)
 ```
 
-BindFocusToTabs делает Alt\+стрелки контекстными: в режиме вкладок они переключают ВКЛАДКИ \(Left/Right \- соседняя, Up/Down \- первая/последняя\), в плитках остаётся фокус плиток \(в зуме \- по порядку, см. TileHandler\).
+BindFocusToTabs делает Super\+стрелки контекстными: в режиме вкладок они переключают ВКЛАДКИ \(Left/Right \- соседняя, Up/Down \- первая/последняя\), в плитках остаётся фокус плиток \(в зуме \- по порядку, см. TileHandler\).
 
 <a name="LockTabActions"></a>
-## func [LockTabActions](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L599>)
+## func [LockTabActions](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L603>)
 
 ```go
 func LockTabActions(reg *fyneterm.Registry, mode func() string)
@@ -119,7 +119,7 @@ func LockTabActions(reg *fyneterm.Registry, mode func() string)
 LockTabActions отключает действия вкладок в режиме плиток, кроме закрытия и выбора по номеру \(они работают с плитками\).
 
 <a name="MoveActiveTab"></a>
-## func [MoveActiveTab](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L317>)
+## func [MoveActiveTab](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L321>)
 
 ```go
 func MoveActiveTab(tabs *fyneterm.Tabs, delta int)
@@ -128,7 +128,7 @@ func MoveActiveTab(tabs *fyneterm.Tabs, delta int)
 MoveActiveTab сдвигает активную вкладку на delta.
 
 <a name="MoveActiveTo"></a>
-## func [MoveActiveTo](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L305>)
+## func [MoveActiveTo](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L309>)
 
 ```go
 func MoveActiveTo(tabs *fyneterm.Tabs, index int)
@@ -137,7 +137,7 @@ func MoveActiveTo(tabs *fyneterm.Tabs, index int)
 MoveActiveTo перемещает активную вкладку на позицию index \(0\-based\).
 
 <a name="NewPaneOrTab"></a>
-## func [NewPaneOrTab](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L506-L508>)
+## func [NewPaneOrTab](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L510-L512>)
 
 ```go
 func NewPaneOrTab(tabs *fyneterm.Tabs, tiles *fyneterm.Tiles, inTiles func() bool, variant func(n int) string, onLayout func(string)) error
@@ -146,7 +146,7 @@ func NewPaneOrTab(tabs *fyneterm.Tabs, tiles *fyneterm.Tiles, inTiles func() boo
 NewPaneOrTab \- «новый лист»: вкладка/плитка в конец.
 
 <a name="SwitchMode"></a>
-## func [SwitchMode](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L534-L536>)
+## func [SwitchMode](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L538-L540>)
 
 ```go
 func SwitchMode(target, preset string, tabs *fyneterm.Tabs, tiles *fyneterm.Tiles, minCols, minRows int, allowSingle bool) (string, error)
@@ -157,7 +157,7 @@ SwitchMode переносит терминалы между вкладками �
 target \- ModeTabs|ModeTiles; preset \- сетка для плиток; allowSingle разрешает плитки при одном листе \(восстановление режима\).
 
 <a name="TabEnabled"></a>
-## func [TabEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L271>)
+## func [TabEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L275>)
 
 ```go
 func TabEnabled(tabs *fyneterm.Tabs, id fyneterm.ActionID) bool
@@ -166,7 +166,7 @@ func TabEnabled(tabs *fyneterm.Tabs, id fyneterm.ActionID) bool
 TabEnabled сообщает, доступно ли действие вкладки.
 
 <a name="TabHandler"></a>
-## func [TabHandler](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L227>)
+## func [TabHandler](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L231>)
 
 ```go
 func TabHandler(id fyneterm.ActionID) func(*fyneterm.Tabs)
@@ -175,7 +175,7 @@ func TabHandler(id fyneterm.ActionID) func(*fyneterm.Tabs)
 TabHandler возвращает обработчик действия вкладки.
 
 <a name="TabMovePos"></a>
-## func [TabMovePos](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L327>)
+## func [TabMovePos](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L331>)
 
 ```go
 func TabMovePos(id fyneterm.ActionID) (int, bool)
@@ -184,7 +184,7 @@ func TabMovePos(id fyneterm.ActionID) (int, bool)
 TabMovePos разбирает tab\-move\-to\-N \(N=1..10\) в 0\-based позицию.
 
 <a name="TileEnabled"></a>
-## func [TileEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L479>)
+## func [TileEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L483>)
 
 ```go
 func TileEnabled(id fyneterm.ActionID, t *fyneterm.Tiles, mode string) bool
@@ -193,7 +193,7 @@ func TileEnabled(id fyneterm.ActionID, t *fyneterm.Tiles, mode string) bool
 TileEnabled сообщает, доступно ли действие раскладки.
 
 <a name="TileHandler"></a>
-## func [TileHandler](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L353>)
+## func [TileHandler](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L357>)
 
 ```go
 func TileHandler(id fyneterm.ActionID, c TileCallbacks) func()
@@ -202,7 +202,7 @@ func TileHandler(id fyneterm.ActionID, c TileCallbacks) func()
 TileHandler возвращает обработчик действия раскладки.
 
 <a name="TileMove"></a>
-## func [TileMove](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L696>)
+## func [TileMove](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L700>)
 
 ```go
 func TileMove(t *fyneterm.Tiles, id fyneterm.ActionID)
@@ -211,7 +211,7 @@ func TileMove(t *fyneterm.Tiles, id fyneterm.ActionID)
 TileMove перемещает активную плитку действием перемещения вкладок.
 
 <a name="TileMoveEnabled"></a>
-## func [TileMoveEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L670>)
+## func [TileMoveEnabled](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L674>)
 
 ```go
 func TileMoveEnabled(t *fyneterm.Tiles, id fyneterm.ActionID) bool
@@ -233,7 +233,7 @@ type Action struct {
 ```
 
 <a name="LayoutActions"></a>
-### func [LayoutActions](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L192>)
+### func [LayoutActions](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L196>)
 
 ```go
 func LayoutActions(kb Bindings) []Action
@@ -242,7 +242,7 @@ func LayoutActions(kb Bindings) []Action
 LayoutActions возвращает действия раскладки в порядке меню/справки.
 
 <a name="TabActions"></a>
-### func [TabActions](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L148>)
+### func [TabActions](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L152>)
 
 ```go
 func TabActions(kb Bindings) []Action
@@ -296,7 +296,7 @@ func DefaultBindings() Bindings
 DefaultBindings \- умолчания cterm/ctty \(SPEC SESS\-06\).
 
 <a name="TileCallbacks"></a>
-## type [TileCallbacks](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L343-L350>)
+## type [TileCallbacks](<https://github.com/azorg/cterm/blob/main/pkg/fynelayout/actions.go#L347-L354>)
 
 TileCallbacks \- то, что нужно обработчику раскладки от приложения.
 

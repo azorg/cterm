@@ -91,7 +91,7 @@ func init() {
 // "Ctrl+plus", "Ctrl+=", "F11".
 //
 // Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl,
-// Meta/Alt, Option/Alt.
+// Meta/Alt, Option/Alt, Super/Win/Cmd/Command.
 func ParseBinding(s string) (Binding, error) {
 	s = strings.TrimSpace(s)
 	if s == "" {
@@ -114,6 +114,11 @@ func ParseBinding(s string) (Binding, error) {
 			continue
 		case "shift":
 			mods.Shift = true
+			continue
+		case "super", "win", "cmd", "command":
+			// Win - имя клавиши на PC, Command - на macOS; в Fyne и
+			// конфигурации каноническое имя - Super.
+			mods.Super = true
 			continue
 		}
 		// Последний непустой элемент - клавиша.
@@ -158,7 +163,8 @@ func NewBinding(key fyne.KeyName, mods Modifiers) (Binding, error) {
 	switch key {
 	case desktop.KeyControlLeft, desktop.KeyControlRight,
 		desktop.KeyAltLeft, desktop.KeyAltRight,
-		desktop.KeyShiftLeft, desktop.KeyShiftRight:
+		desktop.KeyShiftLeft, desktop.KeyShiftRight,
+		desktop.KeySuperLeft, desktop.KeySuperRight:
 		return Binding{}, fmt.Errorf("%w: %q is a modifier", ErrBadBinding, key)
 	}
 	// Fyne может прислать ":" как отдельный rune; физически это
@@ -206,6 +212,9 @@ func (b Binding) String() string {
 	if b.Mods.Shift {
 		parts = append(parts, "Shift")
 	}
+	if b.Mods.Super {
+		parts = append(parts, "Super")
+	}
 	parts = append(parts, keyDisplayName(b.Key))
 	return strings.Join(parts, "+")
 }
@@ -246,6 +255,9 @@ func (b Binding) shortcut() *desktop.CustomShortcut {
 	if b.Mods.Shift {
 		mod |= fyne.KeyModifierShift
 	}
+	if b.Mods.Super {
+		mod |= fyne.KeyModifierSuper
+	}
 	return &desktop.CustomShortcut{KeyName: b.Key, Modifier: mod}
 }
 
@@ -254,7 +266,8 @@ func (b Binding) Matches(key fyne.KeyName, mods Modifiers) bool {
 	if b.Key != key {
 		return false
 	}
-	if b.Mods.Ctrl != mods.Ctrl || b.Mods.Alt != mods.Alt {
+	if b.Mods.Ctrl != mods.Ctrl || b.Mods.Alt != mods.Alt ||
+		b.Mods.Super != mods.Super {
 		return false
 	}
 	// Для "+" (KeyEqual) Shift не обязателен: Ctrl++ и Ctrl+= - одно и то же.

@@ -1339,7 +1339,7 @@ func waitTabTitle(t *testing.T, cond func() bool) {
 // Test_Tiles_ZoomSemantics - поведение «Увеличить плитку» (SPEC U4/L6):
 //   - Zoom разворачивает плитку на всё окно, повторный Zoom её уменьшает;
 //   - Unzoom возвращает все плитки (отдельное действие «Уменьшить плитку»);
-//   - переключение фокуса (Ctrl+PageUp/Down, Alt+стрелки) при зуме ПЕРЕНОСИТ
+//   - переключение фокуса (Ctrl+PageUp/Down, Super+стрелки) при зуме ПЕРЕНОСИТ
 //     разворот на выбранную плитку, а не снимает его.
 func Test_Tiles_ZoomSemantics(t *testing.T) {
 	tiles := newTestTiles(t)

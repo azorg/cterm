@@ -1,3 +1,7 @@
+# AGENT-LOG — журнал ИИ-агента (pkg/testify)
+
+До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
+
 2026.10.20 [ВТ] (модель deepseek-v4.1-flash, opencode)
  * ИСПРАВЛЕНО: в подпакет require добавлены Contains/NotContains
    (реализованы в assert, но отсутствовали в require); разблокирован

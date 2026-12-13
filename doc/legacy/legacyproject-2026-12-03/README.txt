@@ -16,7 +16,7 @@ doc/legacy/legacyproject-2026-12-03/README.txt
                                                 текущим SPEC.txt в корне;
     TODO.txt                                    порядок работ той эпохи
                                                 (199 КБ), заменён TODO.txt;
-    ChangeLog, ChangeLog.ai                     журналы cterm за период,
+    ChangeLog, AGENT-LOG.md                     журналы cterm за период,
                                                 когда код жил в legacy-project;
                                                 текущие - в корне;
     FEATURES.md, FEATURES.pdf                   описание возможностей версии

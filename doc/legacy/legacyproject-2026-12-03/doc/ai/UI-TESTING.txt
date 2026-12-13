@@ -111,7 +111,7 @@ cterm/doc/ai/UI-TESTING.txt              Дата: 2026.11.19
          go test -race -run Test_Stress
          github.com/azorg/cterm/pkg/fyneterm (или cterm/stress-find.sh —
          он же проверяет GUI под Xvfb).
-    5.4. Перед завершением задачи: make man, make doc, ChangeLog.ai
+    5.4. Перед завершением задачи: make man, make doc, AGENT-LOG.md
          пакетов и корня, баг-отчёт (если был дефект).
 
 6.  Изоляция и чистота прогонов

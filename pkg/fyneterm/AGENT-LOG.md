@@ -1,3 +1,7 @@
+# AGENT-LOG — журнал ИИ-агента (pkg/fyneterm)
+
+До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
+
 2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0061, SPEC 16.19, план 0012): поддержка модификатора
    Super в сочетаниях. Modifiers.Super; ParseBinding принимает

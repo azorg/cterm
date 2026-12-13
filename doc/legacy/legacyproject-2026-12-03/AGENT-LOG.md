@@ -1,3 +1,7 @@
+# AGENT-LOG — журнал ИИ-агента (doc/legacy/legacyproject-2026-12-03)
+
+До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
+
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * УДАЛЕНЫ ЛОКАЛЬНЫЕ КОПИИ (TD-065, план 0065): `cterm/*.go`, `cmd/cterm`,
    `cterm/Makefile`, `cterm/aurora`; терминальные `pkg/*` и `pkg/xlog`

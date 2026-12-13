@@ -330,3 +330,14 @@
 - [~] **CT-0063** — Перевод документов проекта на Markdown (ai-rnd §4.10)
 
   Заведено 2026.12.13 по указанию Автора: SPEC/IDEA/приложения, doc/ai (планы, баги, аудит, долг, quality), TODO, agents/tasks, пакетные SPEC - в .md; TXT остаётся только у машинных реестров/данных и сгенерированных README (README.txt + README.md, D-14). Основание: решение D-03, исследование RSCH-0001, playbook D ai-rnd. Смысл/ID/формулировки MUST не меняются - только формат. Пакеты: doc/SPEC/*.txt, doc/ai/**, TODO.md, agents/tasks/*.txt, pkg/fynemd/SPEC.md, pkg/fyneosk/{OSK-SPEC,TODO}.txt, doc/tiles.txt, AGENTS.md, doc/ai/README.md, Makefile/scripts (ссылки), ChangeLog.ai. Тесты: make check (doc, api-check, trace-check, confdocs-check, index-test), make test; git grep остатков \.txt; doc-metrics до/после. План: doc/ai/plans/0014.plan-md-migration.md.
+
+             Сделано 2026.12.13 (планы 0014, D-03/D-04): SPEC/IDEA/
+             приложения (15), doc/ai (65), TODO, agents/tasks, пакетные
+             SPEC/harness/tools — в .md; ссылки обновлены, смысл/ID
+             сохранены (эквивалентность слов проверена). Не конвертированы:
+             рукописный doc/tiles.txt (перенесён в doc/history/
+             tiles-layouts/ с README), история doc/legacy, реестры/
+             baselines/index, README пакетов (две формы, D-14).
+             Проверено: make check PASS (doc, api-check, trace-check,
+             confdocs-check, index-test), make test PASS; снимок
+             контрактов перезаписан осознанно (make api-write).

@@ -80,6 +80,15 @@
   (планы), `doc/ai/bugs/` (баг-отчёты), `doc/ai/audit/` (модель угроз,
   находки). Перед аудитом сверяться с реестром, чтобы не «переоткрывать»
   закрытое.
+- **Формат документов** (D-03/D-04, ai-rnd §4.10): все документы
+  (SPEC/приложения, `doc/ai/**`, `TODO.md`, пакетные SPEC) — **Markdown**.
+  TXT остаётся только у: `VERSION.txt`, `doc/ai/index/*.txt`,
+  `doc/ai/quality/*BASELINE*.txt`/`METRICS-HISTORY.txt`,
+  `SPEC-contracts.snapshot` и README пакетов — они генерируются из go doc
+  **в двух видах** (`README.txt` + `README.md`, D-14 ai-rnd).
+  История (`doc/legacy/`, `doc/history/`) и рукописные черновики **не
+  конвертируются** (например, `doc/history/tiles-layouts/tiles.txt`).
+  Мигрируют только нормативные документы и артефакты ИИ.
 - `ChangeLog` — **дневник Автора**, агентами не правится.
   `ChangeLog.ai` — история AI-сессий; в перенесённых пакетах продолжается.
 

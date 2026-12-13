@@ -1,4 +1,23 @@
 2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ДОКУМЕНТАЦИЯ: миграция cterm на Markdown (CT-0063, план 0014,
+   решения D-03/D-04): SPEC/IDEA/приложения (15 файлов), doc/ai (65:
+   планы, баги, аудит+findings, долг, исследования, quality, qa, cr),
+   TODO, agents/tasks, пакетные SPEC (pkg/fynemd, pkg/fyneosk),
+   harness/README, tools/yamldocs/USAGE — в .md. Смысл, ID и MUST не
+   менялись (проверка эквивалентности слов); ссылки обновлены, AGENTS/
+   README/FEATURES/PLAN согласованы.
+ * ИСПРАВЛЕНО (урок): рукописный doc/tiles.txt был ошибочно переведён в
+   MD и потерял смысл — возвращён в plain-text и перенесён по конвенции
+   дерева в doc/history/tiles-layouts/ с README; правило уточнено
+   (ai-rnd D-15: мигрируют нормативные документы и артефакты ИИ, не
+   рукописи и не история).
+ * НЕ КОНВЕРТИРОВАНО: doc/legacy (HIST), VERSION.txt, doc/ai/index,
+   baselines/metrics, README пакетов (go doc, обе формы).
+ * ПРОВЕРЕНО: make check (fmt/simplify/vet/arch/confdocs/doc/api-check/
+   trace-check/index-test) и make test — PASS; api-write осознанно
+   (снимок отражает правку doc-ссылок в комментариях).
+
+2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (CT-0062, SPEC W13a/16.20, баг 0031, план 0013):
    `make install` ставит ярлык на рабочий стол с рабочим каталогом =
    домашний каталог пользователя и с иконкой. deploy/cterm-linux.desktop:

@@ -3,7 +3,7 @@
 package fyneterm
 
 /*
-Каталог раскладок плиток по числу (doc/tiles.txt, SPEC U4/L2/L11).
+Каталог раскладок плиток по числу (doc/history/tiles-layouts/tiles.txt, SPEC U4/L2/L11).
 
 Пользовательские требования:
   - первая плитка (по порядку DFS) имеет приоритет по площади;
@@ -16,7 +16,7 @@ package fyneterm
 
 Классика (tmux tiled/main-*, Terminator/Tilix presets): «главная» плитка
 занимает целую сторону/полосу, остальные - сетка. Имена раскладок -
-как в doc/tiles.txt: "1|4" (главная слева, 4 справа),
+как в doc/history/tiles-layouts/tiles.txt: "1|4" (главная слева, 4 справа),
 "1+4" (главная сверху), "2x3" (2 колонки x 3 строки) и т.п.
 */
 
@@ -69,7 +69,7 @@ func lcGrid(nodes []Node, cols int) Node {
 }
 
 // layoutCatalog - варианты раскладок по числу плиток (порядок - порядок
-// переключения; первый - по умолчанию). Числа/схемы - doc/tiles.txt.
+// переключения; первый - по умолчанию). Числа/схемы - doc/history/tiles-layouts/tiles.txt.
 var layoutCatalog = map[int][]layoutDef{
 	1: {{"1x1", func(ids []PaneID) Node { return lcLeaf(ids, 0) }}},
 	2: {

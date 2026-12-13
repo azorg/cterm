@@ -16,4 +16,4 @@
 
 ## Ссылки
 
-TODO.txt, doc/ai/STATE.txt, doc/SPEC/SPEC.txt.
+TODO.md, doc/ai/STATE.md, doc/SPEC/SPEC.md.

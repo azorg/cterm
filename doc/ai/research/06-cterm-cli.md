@@ -93,64 +93,71 @@
 
 1) Управление конфигурацией (соглашения cnet/cchat, менять нельзя)
 
--c, --config <path>      - полный путь YAML/JSON конфига
---config-file <file>     - имя файла конфига (ищется в --config-dir)
---config-dir <dir>       - каталог(и) поиска конфига
---genconf                - печать конфига (YAML/JSON по расширению -c)
---genconf-yaml[=FILE]    - печать YAML-шаблона в stdout или FILE
---genconf-json[=FILE]    - печать JSON-шаблона в stdout или FILE
---showconf               - печать действующей конфигурации
---mkconf                 - записать конфиг в файл, сохранив комментарии
---updateconf             - дополнить файл ключами новой версии
---backup                 - с --mkconf/--updateconf: сохранить <file>.bak
---theme-list             - список доступных тем (вшитых и внешних)
+```
+    -c, --config <path>      - полный путь YAML/JSON конфига
+    --config-file <file>     - имя файла конфига (ищется в --config-dir)
+    --config-dir <dir>       - каталог(и) поиска конфига
+    --genconf                - печать конфига (YAML/JSON по расширению -c)
+    --genconf-yaml[=FILE]    - печать YAML-шаблона в stdout или FILE
+    --genconf-json[=FILE]    - печать JSON-шаблона в stdout или FILE
+    --showconf               - печать действующей конфигурации
+    --mkconf                 - записать конфиг в файл, сохранив комментарии
+    --updateconf             - дополнить файл ключами новой версии
+    --backup                 - с --mkconf/--updateconf: сохранить <file>.bak
+    --theme-list             - список доступных тем (вшитых и внешних)
+```
 
 2) Окно (традиционные имена, «позиция только флагами») -g, --geometry <КОЛxСТРОК[+X+Y]> - размер в знаках; +X+Y — позиция
 
---position <X,Y>         - позиция окна (только флаг, в конфиге нет)
---maximize               - развернуть окно
--F, --full-screen, --fullscreen - на весь экран
-
---role <role>            - роль окна для WM (X11)
---name <name>, --class <name>   - имя/класс окна (WM_CLASS)
--I, --icon <file>        - иконка окна (png/svg)
---opacity <0.0..1.0>     - псевдопрозрачность фона терминала
---wallpaper <auto|none|FILE>    - подложка: снимок рабочего стола,
-без подложки, или файл-картинка
-
---wallpaper-blur <N>     - размытие подложки (CPU, 0 = без размытия)
---wallpaper-darken <0.0..1.0>   - затемнение подложки (читаемость)
+```
+    --position <X,Y>         - позиция окна (только флаг, в конфиге нет)
+    --maximize               - развернуть окно
+    -F, --full-screen, --fullscreen - на весь экран
+    --role <role>            - роль окна для WM (X11)
+    --name <name>, --class <name>   - имя/класс окна (WM_CLASS)
+    -I, --icon <file>        - иконка окна (png/svg)
+    --opacity <0.0..1.0>     - псевдопрозрачность фона терминала
+    --wallpaper <auto|none|FILE>    - подложка: снимок рабочего стола,
+                               без подложки, или файл-картинка
+    --wallpaper-blur <N>     - размытие подложки (CPU, 0 = без размытия)
+    --wallpaper-darken <0.0..1.0>   - затемнение подложки (читаемость)
+```
 
 3) Терминал (традиционные имена + наши темы)
 
--T, -t, --title <text>   - заголовок терминала (по умолчанию — от shell)
---font <family>          - семейство моноширинного шрифта
---font-size <pt>         - размер шрифта
---font-file <path>       - явный файл шрифта (перекрывает --font)
---zoom <factor>          - масштаб поверх --font-size (1.0 = как задано)
---theme <name|FILE>      - цветовая тема (вшитая или YAML-файл)
---scrollback <N>         - глубина истории в строках (0 = без истории)
---mouse [auto|on|off]    - mouse reporting: auto = как просит программа
---copy-on-select [on|off] - копировать выделение в PRIMARY (по умолч. on)
+```
+    -T, -t, --title <text>   - заголовок терминала (по умолчанию — от shell)
+    --font <family>          - семейство моноширинного шрифта
+    --font-size <pt>         - размер шрифта
+    --font-file <path>       - явный файл шрифта (перекрывает --font)
+    --zoom <factor>          - масштаб поверх --font-size (1.0 = как задано)
+    --theme <name|FILE>      - цветовая тема (вшитая или YAML-файл)
+    --scrollback <N>         - глубина истории в строках (0 = без истории)
+    --mouse [auto|on|off]    - mouse reporting: auto = как просит программа
+    --copy-on-select [on|off] - копировать выделение в PRIMARY (по умолч. on)
+```
 
 4) Запуск (как у всех)
 
--e, --command <cmd...>   - команда вместо shell; -e/--execute синоним
--x                       - синоним -e (совместимость с xfce4-terminal)
---working-directory <dir>, --workdir <dir> - рабочий каталог
-
--l, --login              - запустить login-shell (с «-» в argv[0])
--H, --hold, --noclose    - не закрывать окно после выхода команды
---wait                   - ждать завершения дочернего процесса (для скриптов)
--- <cmd...>              - всё после «--» — команда (как у gnome-terminal)
+```
+    -e, --command <cmd...>   - команда вместо shell; -e/--execute синоним
+    -x                       - синоним -e (совместимость с xfce4-terminal)
+    --working-directory <dir>, --workdir <dir> - рабочий каталог
+    -l, --login              - запустить login-shell (с «-» в argv[0])
+    -H, --hold, --noclose    - не закрывать окно после выхода команды
+    --wait                   - ждать завершения дочернего процесса (для скриптов)
+    -- <cmd...>              - всё после «--» — команда (как у gnome-terminal)
+```
 
 5) Служебное
 
--h, --help               - справка (полная; --help-all — с примерами)
--v, -V, --version        - версия и состав сборки (GUI-тулкит, движок)
---verbose / -q, --quiet  - уровень диагностики (как в cnet: --verbose)
---log-level <level>      - flood/trace/debug/info/notice/warn/error/crit
---log-file <path>        - файл журнала
+```
+    -h, --help               - справка (полная; --help-all — с примерами)
+    -v, -V, --version        - версия и состав сборки (GUI-тулкит, движок)
+    --verbose / -q, --quiet  - уровень диагностики (как в cnet: --verbose)
+    --log-level <level>      - flood/trace/debug/info/notice/warn/error/crit
+    --log-file <path>        - файл журнала
+```
 
 ## Приоритет источников (соблюдаем как в cnet/cchat)
 
@@ -166,8 +173,7 @@
 
 Пример:
 
-~/.config/cterm/cterm.yaml:  window: {width: 100, height: 30}
-CTERM_WINDOW_WIDTH=120 cterm --geometry 80x24 итог: 80x24 (флаг), хотя в конфиге 100x30 и в env 120.
+~/.config/cterm/cterm.yaml: window: {width: 100, height: 30} CTERM_WINDOW_WIDTH=120 cterm --geometry 80x24 итог: 80x24 (флаг), хотя в конфиге 100x30 и в env 120.
 
 Позиция окна — исключение: её НЕТ в конфиге, только --geometry/--position и CTERM_POSITION. Так просил владелец проекта: конфиг переносим между машинами и мониторами, а координаты — нет.
 

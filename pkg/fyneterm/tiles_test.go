@@ -1143,7 +1143,7 @@ func Test_Tiles_AppendPaneEnd(t *testing.T) {
 // Test_Tiles_AddPane - Ctrl+Shift+T в плитках: новая плитка В КОНЦЕ,
 // существующая раскладка НЕ пересобирается (плитки остаются на местах,
 // добавляется одна), каталог раскладок - это Ctrl+Shift+L (SPEC U4/L13,
-// doc/tiles.txt).
+// doc/history/tiles-layouts/tiles.txt).
 func Test_Tiles_AddPane(t *testing.T) {
 	tiles := newTestTiles(t)
 	require.NoError(t, tiles.Attach(newTileTerminal(t, 20, 10), "pane-1"))

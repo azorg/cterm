@@ -23,36 +23,34 @@
 
 ## 2. Что сделано (после 0.0.1)
 
-CT-0019   ссылки OSC 8: Ctrl+клик, allowlist http/https/file, диалог
-CT-0020   OSC 52 deny|ask|allow (+ диалог, настройка, man)
-CT-0021   SPEC-MOBILE/SPEC-TOUCH сверены; в --help добавлены mobile/OSK
-CT-0022   tools/ctermidx (search/sym/refs/map/docs/stats) + doc/ai/index
-CT-0024   scripts/cterm-arch.sh + make arch (в check)
-CT-0014   GitHub Actions CI + make ci (badge)
-CT-0015-2 fuzz: FuzzConfigRead, FuzzPasteRisks (vt уже был)
-
-CT-0016   руководство RU/EN: новые возможности; make manual ок
-CT-0013   make cross; GUI под Windows кросс-сборкой (mingw), 53 МБ;
-fyneterm стал платформенно-нейтральным (ErrNoWindow в config.go, SetPrimaryLogger-заглушка)
-
-CT-0027   покрытие: fynelayout 49->64 %, ctermidx 24->56 %
-баг 0003  golden-тест схем OSK больше не зависит от локали (CI)
-баг 0007  строки журнала не налезают (rowLayout по фактическим текстам)
-баг 0008  UTF-8 не рвётся на границах порций pty (parser + pty-тест)
-баг 0009  флейк TestKey_AutoRepeat (барьер fyne.DoAndWait в тесте)
-баг 0010  флейки кадра/прокрутки на CI (таймер плашки, ожидание вывода)
-CT-0033   фокус плитки от нажатия и колеса: layout.focus-on-pointer
-(умолчание вкл.; false - только клик), галочка в настройках
-
-CT-0036   пакет версии - корневой version (был pkg/version)
-CT-0037   старт: кэш путей шрифтов + параллельный fc-match, обои -
-в фоновом preload (1.5 -> 0.58 с; новая вкладка 200 -> 17 мс)
-
-CT-0040   меню/панель: busy-курсор 10 с -> 0.8 с (startup notification
-закрывается после Show), WM_CLASS = window.name (баг 0012)
-
-баг 0026  новая вкладка: отложенная перерисовка не теряется - кадр,
-собранный до вывода, повторяется (SPEC W8a, CT-0053)
+```
+    CT-0019   ссылки OSC 8: Ctrl+клик, allowlist http/https/file, диалог
+    CT-0020   OSC 52 deny|ask|allow (+ диалог, настройка, man)
+    CT-0021   SPEC-MOBILE/SPEC-TOUCH сверены; в --help добавлены mobile/OSK
+    CT-0022   tools/ctermidx (search/sym/refs/map/docs/stats) + doc/ai/index
+    CT-0024   scripts/cterm-arch.sh + make arch (в check)
+    CT-0014   GitHub Actions CI + make ci (badge)
+    CT-0015-2 fuzz: FuzzConfigRead, FuzzPasteRisks (vt уже был)
+    CT-0016   руководство RU/EN: новые возможности; make manual ок
+    CT-0013   make cross; GUI под Windows кросс-сборкой (mingw), 53 МБ;
+              fyneterm стал платформенно-нейтральным (ErrNoWindow в
+              config.go, SetPrimaryLogger-заглушка)
+    CT-0027   покрытие: fynelayout 49->64 %, ctermidx 24->56 %
+    баг 0003  golden-тест схем OSK больше не зависит от локали (CI)
+    баг 0007  строки журнала не налезают (rowLayout по фактическим текстам)
+    баг 0008  UTF-8 не рвётся на границах порций pty (parser + pty-тест)
+    баг 0009  флейк TestKey_AutoRepeat (барьер fyne.DoAndWait в тесте)
+    баг 0010  флейки кадра/прокрутки на CI (таймер плашки, ожидание вывода)
+    CT-0033   фокус плитки от нажатия и колеса: layout.focus-on-pointer
+              (умолчание вкл.; false - только клик), галочка в настройках
+    CT-0036   пакет версии - корневой version (был pkg/version)
+    CT-0037   старт: кэш путей шрифтов + параллельный fc-match, обои -
+              в фоновом preload (1.5 -> 0.58 с; новая вкладка 200 -> 17 мс)
+    CT-0040   меню/панель: busy-курсор 10 с -> 0.8 с (startup notification
+              закрывается после Show), WM_CLASS = window.name (баг 0012)
+    баг 0026  новая вкладка: отложенная перерисовка не теряется - кадр,
+              собранный до вывода, повторяется (SPEC W8a, CT-0053)
+```
 
 ## 3. CI: ЗЕЛЁНЫЙ
 
@@ -80,11 +78,16 @@ LANG=C RU-схемы печатались как EN - для дампа беру
 
 ## 5. Полезные команды
 
-make ci                 # локальный аналог CI (build+vet+arch+test+gui)
-make index              # индекс + doc/ai/index
-make arch               # страж зависимостей
-go test -race -timeout 15m ./...   # проблемный шаг CI
-Виджет Aurora: CTERM_BIN=/usr/local/bin/cterm CTERM_GPU=auto \ sh aurora/scripts/run-cterm-hw.sh --mobile --mobile-fullscreen --osk Скриншот планшета: aurora/scripts/screenshot.sh /home/user/shot.png (после req_display_state_on/req_tklock_mode_change unlocked).
+```
+    make ci                 # локальный аналог CI (build+vet+arch+test+gui)
+    make index              # индекс + doc/ai/index
+    make arch               # страж зависимостей
+    go test -race -timeout 15m ./...   # проблемный шаг CI
+    Виджет Aurora: CTERM_BIN=/usr/local/bin/cterm CTERM_GPU=auto \
+      sh aurora/scripts/run-cterm-hw.sh --mobile --mobile-fullscreen --osk
+    Скриншот планшета: aurora/scripts/screenshot.sh /home/user/shot.png
+      (после req_display_state_on/req_tklock_mode_change unlocked).
+```
 
 ## 6. Ключевые факты
 

@@ -8,7 +8,7 @@
 
 Статус: ИНФОРМАТИВНЫЙ
 
-Основание: SPEC.md §1, §14, §16; AGENTS.md; doc/ai/STATE.txt
+Основание: SPEC.md §1, §14, §16; AGENTS.md; doc/ai/STATE.md
 
 ## 0. Место в жизненном цикле и статус
 

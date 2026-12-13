@@ -418,7 +418,7 @@ func Test_Layout_MovePane(t *testing.T) {
 }
 
 // Test_Layout_VariantsCatalog - каталог раскладок 1..10 из
-// doc/tiles.txt: у каждого числа есть варианты, дерево строится по
+// doc/history/tiles-layouts/tiles.txt: у каждого числа есть варианты, дерево строится по
 // идентификаторам БЕЗ потери и в порядке DFS (первый - «главный»).
 func Test_Layout_VariantsCatalog(t *testing.T) {
 	for n := 1; n <= 10; n++ {
@@ -443,7 +443,7 @@ func Test_Layout_VariantsCatalog(t *testing.T) {
 }
 
 // Test_Layout_VariantsKnownShapes - форма нескольких раскладок совпадает
-// со схемами doc/tiles.txt (2x2, 1|4, 3x3).
+// со схемами doc/history/tiles-layouts/tiles.txt (2x2, 1|4, 3x3).
 func Test_Layout_VariantsKnownShapes(t *testing.T) {
 	ids := func(n int) []PaneID {
 		out := make([]PaneID, n)

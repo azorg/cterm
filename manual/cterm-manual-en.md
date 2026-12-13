@@ -366,7 +366,7 @@ In mobile mode Preferences (`Ctrl+,`) and this manual (`F1`) open **inside the
 main window** - over the terminal, with a title and a "Back" button; they are
 closed by the button, `Esc` or `X`, and focus returns to the terminal. No
 separate OS windows are created; only one screen is open at a time. This is
-described in `cterm/SPEC-MOBILE.txt` (P3).
+described in `cterm/SPEC-MOBILE.md` (P3).
 
 ## 9. State and reset
 
@@ -400,7 +400,7 @@ state right after installation.
 - `cterm --help` - list of actions and paths to configuration, state, themes
   and the log;
 - `cterm --showconf` - the effective configuration and its source;
-- `cterm/SPEC-MOBILE.txt` - mobile presentation requirements;
+- `cterm/SPEC-MOBILE.md` - mobile presentation requirements;
 - this manual is also shipped as ODT/PDF (`cterm-manual-en.*`).
 
 ## 12. Troubleshooting

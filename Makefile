@@ -151,7 +151,11 @@ build-gui:
 	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
 
 # check - статические проверки, страж зависимостей и документация.
-check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external
+
+# Реестр внешних модулей (REGULATION §2.10).
+check-external:
+	@./scripts/check-external.sh
 
 api-check:
 	@bash scripts/api-snapshot.sh

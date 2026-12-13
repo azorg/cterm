@@ -11,21 +11,23 @@
 
 ## 2. Узлы
 
-SPEC.md            нормативное ядро (разделы 1-16)
-SPEC-MOBILE.md     требования мобильного/тач-режима (нормативное)
-SPEC-TOUCH.md      требования тач-жестов (нормативное)
-IDEA.md            замысел (информативный)
-AGENTS.md           правила работы агента (операционные)
-doc/CODING-STANDARD.md  стандарт кода
-doc/ai/             рабочие документы агента:
-plans/ bugs/ audit/ debt/ quality/ qa/ index/ STATE.txt
-
-doc/man/            man-страницы (если есть)
-manual/             руководство пользователя (ru/en, go:embed)
-FEATURES.md/.pdf    пользовательское описание возможностей
-README.md           обзор, сборка
-ChangeLog           дневник Автора (агент не пишет)
-ChangeLog.ai        журнал AI-сессий
+```
+    SPEC.md            нормативное ядро (разделы 1-16)
+    SPEC-MOBILE.md     требования мобильного/тач-режима (нормативное)
+    SPEC-TOUCH.md      требования тач-жестов (нормативное)
+    IDEA.md            замысел (информативный)
+    AGENTS.md           правила работы агента (операционные)
+    doc/CODING-STANDARD.md  стандарт кода
+    doc/ai/             рабочие документы агента:
+                        plans/ bugs/ audit/ debt/ quality/ qa/ index/
+                        STATE.txt
+    doc/man/            man-страницы (если есть)
+    manual/             руководство пользователя (ru/en, go:embed)
+    FEATURES.md/.pdf    пользовательское описание возможностей
+    README.md           обзор, сборка
+    ChangeLog           дневник Автора (агент не пишет)
+    ChangeLog.ai        журнал AI-сессий
+```
 
 ## 3. Статусы
 

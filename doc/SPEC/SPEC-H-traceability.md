@@ -13,9 +13,12 @@
 
 В Go-тесте над функцией:
 
-// spec: W3, U4        (локальные ID SPEC)
-// spec: REQ-UI-012    (новые требования)
-В bash-сценарии: # spec: W3, harness/close-window
+```
+        // spec: W3, U4        (локальные ID SPEC)
+        // spec: REQ-UI-012    (новые требования)
+    В bash-сценарии:
+        # spec: W3, harness/close-window
+```
 
 Регресс на дефект: // origin: bugs/0030 // origin: CT-0057
 

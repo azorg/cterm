@@ -93,6 +93,25 @@ func Test_Registry_AppAction(t *testing.T) {
 	require.Equal(t, 1, called, "действие приложения должно сработать")
 }
 
+// Test_Registry_DispatchSuper - сочетание с Super находит действие
+// (Alt+стрелки при этом остаются программе, решение 16.19).
+func Test_Registry_DispatchSuper(t *testing.T) {
+	reg := NewRegistry()
+	called := 0
+	reg.Add(&Action{
+		ID: "layout-focus-left", Label: "Focus Pane Left",
+		Category: CategoryLayout, Bindings: mustBind(t, "Super+Left"),
+		Handler: func() { called++ },
+	})
+
+	sc := desktopShortcut(fyne.KeyLeft, fyne.KeyModifierSuper)
+	require.True(t, reg.DispatchShortcut(&sc))
+	require.Equal(t, 1, called)
+	require.False(t, reg.Dispatch(fyne.KeyLeft, Modifiers{Alt: true}),
+		"Alt+Left не должен совпадать с Super+Left")
+	require.False(t, reg.Dispatch(fyne.KeyLeft, Modifiers{}))
+}
+
 // Test_Registry_Enabled - недоступное действие не выполняется, но
 // сочетание всё равно поглощается (не уходит программе).
 func Test_Registry_Enabled(t *testing.T) {

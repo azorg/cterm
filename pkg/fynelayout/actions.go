@@ -128,11 +128,15 @@ func DefaultBindings() Bindings {
 		LayoutResizeUp:    []string{"Ctrl+Shift+Up"},
 		LayoutResizeDown:  []string{"Ctrl+Shift+Down"},
 		LayoutZoom:        []string{"Ctrl+Shift+Z"},
-		LayoutFocusLeft:   []string{"Alt+Left"},
-		LayoutFocusRight:  []string{"Alt+Right"},
-		LayoutFocusUp:     []string{"Alt+Up"},
-		LayoutFocusDown:   []string{"Alt+Down"},
-		LayoutEqualize:    []string{"Ctrl+Shift+0"},
+		// Фокус плиток/вкладок: Super+стрелки (Win в Windows, Command в
+		// macOS), чтобы Alt+стрелки уходили программе (pi, vim, readline).
+		// Некоторые WM/DE занимают Super+стрелки - сочетания настраиваются
+		// в keybindings.layout-focus-*.
+		LayoutFocusLeft:  []string{"Super+Left"},
+		LayoutFocusRight: []string{"Super+Right"},
+		LayoutFocusUp:    []string{"Super+Up"},
+		LayoutFocusDown:  []string{"Super+Down"},
+		LayoutEqualize:   []string{"Ctrl+Shift+0"},
 	}
 }
 
@@ -615,7 +619,7 @@ func LockTabActions(reg *fyneterm.Registry, mode func() string) {
 	}
 }
 
-// BindFocusToTabs делает Alt+стрелки контекстными: в режиме вкладок они
+// BindFocusToTabs делает Super+стрелки контекстными: в режиме вкладок они
 // переключают ВКЛАДКИ (Left/Right - соседняя, Up/Down - первая/последняя),
 // в плитках остаётся фокус плиток (в зуме - по порядку, см. TileHandler).
 func BindFocusToTabs(reg *fyneterm.Registry, mode func() string,

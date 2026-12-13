@@ -30,6 +30,11 @@ func Test_ParseBinding(t *testing.T) {
 		{"Ctrl+Shift+:", fyne.KeySemicolon, Modifiers{Ctrl: true, Shift: true}},
 		{"Ctrl+Shift+colon", fyne.KeySemicolon, Modifiers{Ctrl: true, Shift: true}},
 		{"Alt+Enter", fyne.KeyReturn, Modifiers{Alt: true}},
+		{"Super+Left", fyne.KeyLeft, Modifiers{Super: true}},
+		{"Win+Up", fyne.KeyUp, Modifiers{Super: true}},
+		{"Cmd+Down", fyne.KeyDown, Modifiers{Super: true}},
+		{"Command+Right", fyne.KeyRight, Modifiers{Super: true}},
+		{"Super+Ctrl+Left", fyne.KeyLeft, Modifiers{Ctrl: true, Super: true}},
 		{"F11", fyne.KeyF11, Modifiers{}},
 		{"Meta+1", fyne.Key1, Modifiers{Alt: true}},
 	}
@@ -50,7 +55,7 @@ func Test_ParseBinding(t *testing.T) {
 // Test_ParseBinding_Bad проверяет отказ на некорректных сочетаниях.
 func Test_ParseBinding_Bad(t *testing.T) {
 	for _, in := range []string{"", "Ctrl+", "Ctrl+NoSuchKey", "Shift+Ctrl",
-		"Ctrl+C+Shift"} {
+		"Ctrl+C+Shift", "Super", "Win"} {
 		t.Run(in, func(t *testing.T) {
 			_, err := ParseBinding(in)
 			require.ErrorIs(t, err, ErrBadBinding)
@@ -68,6 +73,12 @@ func Test_Binding_String(t *testing.T) {
 
 	b, _ = ParseBinding("Ctrl+0")
 	require.Equal(t, "Ctrl+0", b.String())
+
+	// Win/Cmd - синонимы Super, каноническая запись - Super+.
+	b, _ = ParseBinding("Win+Left")
+	require.Equal(t, "Super+Left", b.String())
+	b, _ = ParseBinding("Ctrl+Command+Left")
+	require.Equal(t, "Ctrl+Super+Left", b.String())
 }
 
 // Test_Keybindings_Default проверяет умолчания (SPEC I10): привычные для
@@ -112,6 +123,13 @@ func Test_Keybindings_Match(t *testing.T) {
 	c, _ := ParseBinding("Ctrl+Shift+A")
 	require.True(t, c.Matches(fyne.KeyA, Modifiers{Ctrl: true, Shift: true}))
 	require.False(t, c.Matches(fyne.KeyA, Modifiers{Ctrl: true}))
+
+	// Super+Left не должен совпадать с Left/Alt+Left: Alt+стрелки
+	// остаются программе (pi/vim/readline, решение 16.19).
+	s, _ := ParseBinding("Super+Left")
+	require.True(t, s.Matches(fyne.KeyLeft, Modifiers{Super: true}))
+	require.False(t, s.Matches(fyne.KeyLeft, Modifiers{}))
+	require.False(t, s.Matches(fyne.KeyLeft, Modifiers{Alt: true}))
 }
 
 // Test_ParseBindings проверяет разбор списка (nil и пустые строки).
@@ -143,6 +161,7 @@ func Test_NewBinding(t *testing.T) {
 		{fyne.KeyEqual, Modifiers{Ctrl: true}, "Ctrl+Equal"},
 		{fyne.KeyTab, Modifiers{Ctrl: true, Shift: true}, "Ctrl+Shift+Tab"},
 		{fyne.KeyReturn, Modifiers{Alt: true}, "Alt+Enter"},
+		{fyne.KeyLeft, Modifiers{Super: true}, "Super+Left"},
 		{fyne.Key0, Modifiers{Ctrl: true}, "Ctrl+0"},
 		{fyne.KeySpace, Modifiers{}, "Space"},
 		{fyne.KeyName(":"), Modifiers{Ctrl: true}, "Ctrl+Shift+;"},
@@ -164,7 +183,8 @@ func Test_NewBinding(t *testing.T) {
 	_, err := NewBinding("", Modifiers{})
 	require.ErrorIs(t, err, ErrBadBinding)
 	for _, k := range []fyne.KeyName{desktop.KeyControlLeft,
-		desktop.KeyAltRight, desktop.KeyShiftLeft} {
+		desktop.KeyAltRight, desktop.KeyShiftLeft,
+		desktop.KeySuperLeft} {
 		_, err = NewBinding(k, Modifiers{Ctrl: true})
 		require.ErrorIs(t, err, ErrBadBinding, "клавиша %q", k)
 	}

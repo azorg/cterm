@@ -13,8 +13,10 @@
 
 Отдельно предупреждаем о сочетаниях, которые обычно заняты оконным
 менеджером или рабочим окружением (Alt+Tab, Ctrl+Alt+T, Super+...):
-перехватить их приложение не сможет, и настройка окажется «фантомной»
-(SPEC C7) - пользователь должен узнать об этом в момент записи.
+если WM их перехватывает, настройка окажется «фантомной» (SPEC C7) -
+пользователь должен узнать об этом в момент записи. Это же относится
+к Super+стрелкам: они стоят в умолчаниях фокуса, но многие WM/DE
+занимают их для тайлинга окон.
 */
 package main
 
@@ -111,6 +113,8 @@ func (c *bindingCapture) KeyDown(ev *fyne.KeyEvent) {
 		c.mods.Alt = true
 	case desktop.KeyShiftLeft, desktop.KeyShiftRight:
 		c.mods.Shift = true
+	case desktop.KeySuperLeft, desktop.KeySuperRight:
+		c.mods.Super = true
 	}
 }
 
@@ -123,6 +127,8 @@ func (c *bindingCapture) KeyUp(ev *fyne.KeyEvent) {
 		c.mods.Alt = false
 	case desktop.KeyShiftLeft, desktop.KeyShiftRight:
 		c.mods.Shift = false
+	case desktop.KeySuperLeft, desktop.KeySuperRight:
+		c.mods.Super = false
 	}
 }
 
@@ -134,7 +140,8 @@ func (c *bindingCapture) TypedKey(ev *fyne.KeyEvent) {
 	switch ev.Name {
 	case desktop.KeyControlLeft, desktop.KeyControlRight,
 		desktop.KeyAltLeft, desktop.KeyAltRight,
-		desktop.KeyShiftLeft, desktop.KeyShiftRight:
+		desktop.KeyShiftLeft, desktop.KeyShiftRight,
+		desktop.KeySuperLeft, desktop.KeySuperRight:
 		return
 	}
 	c.capture(ev.Name)

@@ -325,15 +325,18 @@ keybindings:
   # Зум активной плитки (Ctrl+Shift+Z): плитка на всё окно.
   layout-zoom:
     - Ctrl+Shift+Z
-  # LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Alt+стрелки).
+  # LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Super+стрелки;
+  # Super - Win в Windows, Command в macOS). Alt+стрелки по умолчанию
+  # свободны и уходят программе (pi/vim/readline). Некоторые WM/DE
+  # занимают Super+стрелки (тайлинг окон) - тогда назначьте другие.
   layout-focus-left:
-    - Alt+Left
+    - Super+Left
   layout-focus-right:
-    - Alt+Right
+    - Super+Right
   layout-focus-up:
-    - Alt+Up
+    - Super+Up
   layout-focus-down:
-    - Alt+Down
+    - Super+Down
   # Выровнять доли плиток (Ctrl+Shift+0).
   layout-equalize:
     - Ctrl+Shift+0

@@ -1,1 +1,1 @@
-DONE pi-0030 CT-0059: цель make prepare (scripts/cterm-prepare.sh) — установка зависимостей сборки под root: apt-get/dnf, заголовки X11/OpenGL/Wayland, Xvfb, mingw, pandoc, Go>=1.27; PREPARE_ARGS (--dry-run/--minimal/--no-go); prepare_test.go, SPEC X5a, README, TODO, план 0010, ChangeLog.ai
+DONE pi-0032 CT-0062: make install — ярлык запускается в $HOME (Path=@HOME@), иконка: PNG 256x256 + абсолютный Icon= в .desktop, установщик подставляет @HOME@/@ICON@; баг 0031, план 0013, тесты deploy_test.go, make check зелёный

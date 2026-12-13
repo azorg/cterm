@@ -204,7 +204,7 @@ func tileActionEnabled(id fyneterm.ActionID, t *fyneterm.Tiles,
 	return fynelayout.TileEnabled(id, t, mode)
 }
 
-// bindLayoutFocusToTabs - общий контекст Alt+стрелок (вкладки/плитки).
+// bindLayoutFocusToTabs - общий контекст Super+стрелок (вкладки/плитки).
 func bindLayoutFocusToTabs(reg *fyneterm.Registry, mode func() string,
 	tabs func() *fyneterm.Tabs) {
 	fynelayout.BindFocusToTabs(reg, mode, tabs)

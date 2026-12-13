@@ -312,13 +312,17 @@ manual:
 # кэш go и файлы репозитория). Сначала - `make build` от пользователя,
 # затем `sudo make install`; без root: `make install PREFIX=$HOME/.local`.
 #
-# Пункт меню берётся из $(DESKTOP_ENTRY) с подстановкой @BINDIR@ = $(PREFIX)/bin:
-# абсолютный путь в Exec/TryExec. Рабочие столы скрывают пункт, если
-# TryExec не найден (ярлык «пропадал» с лаунчером Aurora на десктопе),
-# поэтому путь обязан указывать на установленный бинарник.
+# Пункт меню берётся из $(DESKTOP_ENTRY) с подстановкой @BINDIR@ = $(PREFIX)/bin
+# и @ICON@ = $(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png: абсолютные
+# пути в Exec/TryExec/Icon. Рабочие столы скрывают пункт, если TryExec не
+# найден (ярлык «пропадал» с лаунчером Aurora на десктопе), поэтому путь
+# обязан указывать на установленный бинарник. Строка Path=@HOME@ из
+# системного пункта удаляется: у каждого пользователя свой домашний каталог.
 #
 # Ярлык на рабочем столе ставится в $(DESKTOP_DIR); пусто - вычисляется:
 # при sudo - ~/Desktop пользователя $SUDO_USER (иначе ~/Desktop вызывающего).
+# Скрипт подставляет Path=домашний каталог (иначе folder-view запускает
+# терминал в каталоге рабочего стола) и абсолютный Icon= к установленному PNG.
 # Пакетная установка (DESTDIR) чужой домашний каталог не трогает.
 install:
 	@test -x $(BIN) || { \
@@ -328,11 +332,15 @@ install:
 	install -d $(DESTDIR)$(PREFIX)/bin
 	install -m 0755 $(BIN) $(DESTDIR)$(PREFIX)/bin/cterm
 	install -d $(DESTDIR)$(PREFIX)/share/applications
-	sed 's|@BINDIR@|$(PREFIX)/bin|g' $(DESKTOP_ENTRY) > \
-		$(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
+	sed -e 's|@BINDIR@|$(PREFIX)/bin|g' \
+		-e 's|@ICON@|$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png|g' \
+		-e '/^Path=@HOME@$$/d' \
+		$(DESKTOP_ENTRY) > $(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
 	chmod 0644 $(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
 	install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps
 	install -m 0644 deploy/cterm.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/cterm.svg
+	install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps
+	install -m 0644 deploy/cterm.png $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png
 	install -d $(DESTDIR)$(PREFIX)/share/man/man1 $(DESTDIR)$(PREFIX)/share/man/man5
 	install -m 0644 doc/man/cterm.1 $(DESTDIR)$(PREFIX)/share/man/man1/
 	install -m 0644 doc/man/cterm.yaml.5 $(DESTDIR)$(PREFIX)/share/man/man5/
@@ -341,17 +349,20 @@ install:
 	@if [ -z "$(DESTDIR)" ] && command -v gtk-update-icon-cache >/dev/null 2>&1; \
 	then gtk-update-icon-cache -f -t $(PREFIX)/share/icons/hicolor >/dev/null 2>&1 || true; fi
 	@sh scripts/install-desktop-icon.sh "$(DESKTOP_ENTRY)" "$(PREFIX)/bin" \
-		"$(DESKTOP_DIR)" "$(DESTDIR)" "$(SUDO_USER)"
+		"$(DESKTOP_DIR)" "$(DESTDIR)" "$(SUDO_USER)" \
+		"$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png"
 	@echo ">>> done"
 
 uninstall:
 	rm -f $(DESTDIR)$(PREFIX)/bin/cterm
 	rm -f $(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
 	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/cterm.svg
+	rm -f $(DESTDIR)$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png
 	rm -f $(DESTDIR)$(PREFIX)/share/man/man1/cterm.1
 	rm -f $(DESTDIR)$(PREFIX)/share/man/man5/cterm.yaml.5
 	@sh scripts/install-desktop-icon.sh --remove "" "" \
-		"$(DESKTOP_DIR)" "$(DESTDIR)" "$(SUDO_USER)"
+		"$(DESKTOP_DIR)" "$(DESTDIR)" "$(SUDO_USER)" \
+		"$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png"
 aurora:
 	@if [ ! -x aurora/build.sh ]; then \
 		echo "error: aurora/build.sh not found" >&2; exit 1; \

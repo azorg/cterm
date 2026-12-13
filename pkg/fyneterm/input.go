@@ -186,6 +186,8 @@ func (t *Terminal) KeyDown(ev *fyne.KeyEvent) {
 		t.mods.Alt = true
 	case desktop.KeyShiftLeft, desktop.KeyShiftRight:
 		t.mods.Shift = true
+	case desktop.KeySuperLeft, desktop.KeySuperRight:
+		t.mods.Super = true
 	default:
 		if ev.Physical.ScanCode > 0 {
 			t.keyCode = ev.Physical.ScanCode
@@ -202,6 +204,8 @@ func (t *Terminal) KeyUp(ev *fyne.KeyEvent) {
 		t.mods.Alt = false
 	case desktop.KeyShiftLeft, desktop.KeyShiftRight:
 		t.mods.Shift = false
+	case desktop.KeySuperLeft, desktop.KeySuperRight:
+		t.mods.Super = false
 	}
 }
 

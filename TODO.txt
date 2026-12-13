@@ -904,3 +904,54 @@ TODO.txt                                         Дата: 2026.12.01
              pkg/confdoc/docs_gen.go, doc/configs/cterm.yaml, manual
              ru/en, FEATURES.md, SPEC.txt, TODO.txt, doc/ai/plans,
              cmd/cterm/translations/ru.json (перевод подсказки).
+[x] CT-0061  Фокус плиток/вкладок: Super+стрелки вместо Alt+стрелок
+             Заведено 2026.12.13 по замечанию Автора: в pi (TUI)
+             используется Alt+Up, а cterm перехватывает Alt+стрелки -
+             в плитках для фокуса, в вкладках для навигации. Решение:
+             умолчания layout-focus-left/right/up/down - Super+Left/
+             Right/Up/Down (Super = Win в Windows, Command в macOS);
+             Alt+стрелки свободны и уходят программе. Риск конфликта
+             с WM/DE, занимающим Super+стрелки, принят Автором.
+             Сделать: pkg/fyneterm - Modifiers.Super, разбор
+             Super/Win/Cmd/Command, каноническая запись, Matches,
+             modsFromFyne, запись сочетания; pkg/fynelayout - умолчания;
+             корневой пакет - комментарии config.go; cmd/cterm -
+             capture.go и комментарии; документация - SPEC 16.19,
+             doc/configs/cterm.yaml, doc/man/cterm.1, manual ru/en,
+             FEATURES.md; make confdocs, make doc, make api-write.
+             Тесты: pkg/fyneterm (разбор, Matches, DispatchShortcut,
+             Alt+стрелки уходят программе), cterm/layout_test.go,
+             cmd/cterm/capture_test.go.
+             Пакеты: pkg/fyneterm - keys.go, binding.go, actions.go,
+             input.go, tiles.go, binding_test.go, registry_test.go,
+             widget_test.go, tiles_test.go;
+             pkg/fynelayout - actions.go, focus_test.go;
+             cterm - config.go, layout_test.go;
+             cmd/cterm - capture.go, capture_test.go, main.go, tiles.go,
+             tabs_test.go, tiles_focus_test.go;
+             pkg/confdoc - docs_gen.go, README.md/README.txt (make);
+             doc/SPEC/SPEC.txt, doc/SPEC/SPEC-contracts.snapshot,
+             doc/configs/cterm.yaml, doc/man/cterm.1,
+             manual/cterm-manual-ru.md, manual/cterm-manual-en.md,
+             FEATURES.md, FEATURES.pdf, TODO.txt,
+             doc/ai/plans/0012*.txt, PLANS-STATUS.txt, ChangeLog.ai
+             (корневой, pkg/fyneterm, pkg/fynelayout, pkg/confdoc,
+             cmd/cterm, manual); README пакетов - make doc.
+             План: doc/ai/plans/0012.plan-super-focus-keys.txt.
+[x] CT-0062  make install: рабочий каталог ярлыка и иконка (баг 0031)
+             Заведено 2026.12.13 по замечанию Автора: ярлык на рабочем
+             столе запускает cterm в каталоге «Рабочий стол», иконка не
+             отображается. Сделать: deploy/cterm-linux.desktop -
+             Path=@HOME@ и Icon=@ICON@; scripts/install-desktop-icon.sh -
+             подстановка домашнего каталога и абсолютного PNG;
+             Makefile - PNG 256x256 в hicolor/256x256/apps, @ICON@ в
+             системном пункте, удаление Path=@HOME@ из системного
+             пункта, uninstall PNG; deploy/README.md, SPEC W13a и
+             решение 16.20; баг-отчёт 0031, план 0013.
+             Тесты: cmd/cterm/deploy_test.go - Test_Desktop_LinuxEntry,
+             Test_InstallDesktopIcon_Script (падали до фикса).
+             Пакеты: Makefile, deploy/cterm-linux.desktop,
+             scripts/install-desktop-icon.sh, cmd/cterm/deploy_test.go,
+             deploy/README.md, README.md, doc/SPEC/SPEC.txt, TODO.txt,
+             doc/ai/plans/0013*.txt, PLANS-STATUS.txt, ChangeLog.ai.
+             План: doc/ai/plans/0013.plan-install-desktop-cwd-icon.txt.

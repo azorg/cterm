@@ -690,7 +690,7 @@ func (t *Tiles) Select(id PaneID) error {
 	}
 	t.layout.Active = id
 	// Переключение при РАЗВЁРНУТОЙ плите ПЕРЕНОСИТ зум на выбранную:
-	// Ctrl+PageUp/Down и Alt+стрелки должны переключать плитки, а
+	// Ctrl+PageUp/Down и Super+стрелки должны переключать плитки, а
 	// выбранная - разворачиваться на всё окно (требование пользователя
 	// 2026.11.20). Обратная операция - отдельное действие «Уменьшить
 	// плитку» (layout-unzoom).
@@ -1265,7 +1265,7 @@ func (t *Tiles) cyclePane(delta int) bool {
 }
 
 // FocusNeighbor переключает фокус на ближайшую плитку в направлении
-// (dx, dy): -1/0/1 (SPEC U4/L10, Alt+стрелки). Возвращает false, если в
+// (dx, dy): -1/0/1 (SPEC U4/L10, Super+стрелки). Возвращает false, если в
 // этом направлении плиток нет.
 func (t *Tiles) FocusNeighbor(dx, dy int) bool {
 	t.mu.Lock()

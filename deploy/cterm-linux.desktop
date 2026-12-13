@@ -8,6 +8,13 @@
 # пункт работал и из меню ОС, и с рабочего стола, и не зависел от PATH
 # графической сессии.
 #
+# @HOME@ / @ICON@ подставляет установщик ярлыка (scripts/install-desktop-icon.sh):
+# Path= - рабочий каталог при запуске с рабочего стола (иначе xfce/desktop
+# folder-view запускает cterm в каталоге «Рабочий стол»); Icon= - абсолютный
+# путь к PNG, чтобы иконка не зависела от кэша темы hicolor в PREFIX.
+# В системном пункте меню `make install` строку Path удаляет: у каждого
+# пользователя свой домашний каталог.
+#
 # TryExec обязан указывать на существующий файл: рабочие столы (fly на
 # Astra, KDE, GNOME folder-view) СКРЫВАЮТ пункт, если программа не
 # найдена - именно поэтому ярлык «пропадал» при установке варианта для
@@ -21,7 +28,8 @@ Comment=Terminal emulator with tabs and tiled panes
 Comment[ru]=Эмулятор терминала с вкладками и плитками
 Exec=@BINDIR@/cterm
 TryExec=@BINDIR@/cterm
-Icon=cterm
+Path=@HOME@
+Icon=@ICON@
 Terminal=false
 Categories=System;TerminalEmulator;
 Keywords=terminal;console;shell;tabs;tiles;cterm;

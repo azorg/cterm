@@ -9,14 +9,17 @@
 # root-овый файл, который рабочий стол не запускает.
 #
 # Использование:
-#   install-desktop-icon.sh ENTRY DESKBIN DIR DESTDIR SUDO_USER
-#   install-desktop-icon.sh --remove "" "" DIR DESTDIR SUDO_USER
+#   install-desktop-icon.sh ENTRY DESKBIN DIR DESTDIR SUDO_USER [ICON]
+#   install-desktop-icon.sh --remove "" "" DIR DESTDIR SUDO_USER [ICON]
 #
-#   ENTRY     шаблон .desktop с @BINDIR@ (deploy/cterm-linux.desktop)
+#   ENTRY     шаблон .desktop с @BINDIR@, @HOME@ и @ICON@
+#             (deploy/cterm-linux.desktop)
 #   DESKBIN   каталог с бинарником, подставляется вместо @BINDIR@
 #   DIR       каталог ярлыка; пусто - вычислить по SUDO_USER/вызывающему
 #   DESTDIR   непустой - пакетная установка: домашний каталог не трогаем
 #   SUDO_USER пользователь, от имени которого вызван sudo (может быть пуст)
+#   ICON      абсолютный путь к PNG; пусто - вывести из каталога DESKBIN
+#             (<dirname DESKBIN>/share/icons/hicolor/256x256/apps/cterm.png)
 #
 # Молча выходит успешно, если рабочего стола нет (сервер, контейнер,
 # установка без HOME): отсутствие ярлыка не должно валить установку.
@@ -35,6 +38,10 @@ deskbin=$2
 dir=$3
 destdir=$4
 sudo_user=$5
+icon=${6:-}
+if [ -z "$icon" ]; then
+	icon=$(dirname "$deskbin")/share/icons/hicolor/256x256/apps/cterm.png
+fi
 
 # Пакетная установка (make install DESTDIR=...) чужой каталог не трогает.
 if [ -n "$destdir" ]; then
@@ -86,7 +93,18 @@ if [ -f "$target" ] && ! grep -q '^Name=cterm$' "$target"; then
 	exit 0
 fi
 
-sed 's|@BINDIR@|'"$deskbin"'|g' "$entry" > "$target.tmp"
+# Значения подставляются в sed: экранируем символы, значимые для шаблона
+# замены (разделитель |, & и обратная косая черта). Пути берутся из
+# аргументов/домашнего каталога, но имя пользователя может содержать их.
+escape_sed() { printf '%s' "$1" | sed 's/[\\&|]/\\&/g'; }
+bindir_esc=$(escape_sed "$deskbin")
+home_esc=$(escape_sed "$home")
+icon_esc=$(escape_sed "$icon")
+
+sed -e "s|@BINDIR@|$bindir_esc|g" \
+	-e "s|@HOME@|$home_esc|g" \
+	-e "s|@ICON@|$icon_esc|g" \
+	"$entry" > "$target.tmp"
 chmod 0755 "$target.tmp"
 mv -f "$target.tmp" "$target"
 

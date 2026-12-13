@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
-doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-12
-Ревизия: 643b449  Инструмент: go doc -all
+doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-13
+Ревизия: ece8b51  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 
@@ -1142,7 +1142,9 @@ type KeybindingsConfig struct {
 	// LayoutZoom - зум активной плитки (Ctrl+Shift+Z): плитка на всё окно.
 	LayoutZoom []string `yaml:"layout-zoom,omitempty" json:"layout-zoom,omitempty"`
 
-	// LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Alt+стрелки).
+	// LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Super+стрелки;
+	// Super - Win в Windows, Command в macOS). Alt+стрелки остаются
+	// программе: pi/vim/readline получают мета-последовательности.
 	LayoutFocusLeft  []string `yaml:"layout-focus-left,omitempty" json:"layout-focus-left,omitempty"`
 	LayoutFocusRight []string `yaml:"layout-focus-right,omitempty" json:"layout-focus-right,omitempty"`
 	LayoutFocusUp    []string `yaml:"layout-focus-up,omitempty" json:"layout-focus-up,omitempty"`
@@ -3965,7 +3967,9 @@ var Docs = yconf.DocComments{
 				"Зум активной плитки (Ctrl+Shift+Z): плитка на всё окно.",
 			},
 			"LayoutFocusLeft": {
-				"LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Alt+стрелки).",
+				"LayoutFocusLeft/Right/Up/Down - фокус по геометрии (Super+стрелки;",
+				"Super - Win в Windows, Command в macOS). Alt+стрелки остаются",
+				"программе: pi/vim/readline получают мета-последовательности.",
 			},
 			"LayoutEqualize": {
 				"Выровнять доли плиток (Ctrl+Shift+0).",
@@ -5635,7 +5639,7 @@ func ParseBinding(s string) (Binding, error)
     "Ctrl+plus", "Ctrl+=", "F11".
 
     Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl,
-    Meta/Alt, Option/Alt.
+    Meta/Alt, Option/Alt, Super/Win/Cmd/Command.
 
 func ParseBindings(list []string) ([]Binding, error)
     ParseBindings разбирает список строк сочетаний (для конфигурации). Пустые
@@ -6230,6 +6234,11 @@ type Modifiers struct {
 
 	// Shift - нажат Shift.
 	Shift bool
+
+	// Super - нажат Super (Windows - Win, macOS - Command).
+	// Сочетания с Super не кодируются в терминальные последовательности:
+	// это локальные действия приложения/оконного менеджера.
+	Super bool
 }
     Modifiers - состояние модификаторов клавиатуры.
 
@@ -7468,9 +7477,9 @@ func (t *Tiles) Equalize()
     Equalize выравнивает доли всех сплитов (двойной клик по разделителю).
 
 func (t *Tiles) FocusNeighbor(dx, dy int) bool
-    FocusNeighbor переключает фокус на ближайшую плитку в направлении (dx, dy):
-    -1/0/1 (SPEC U4/L10, Alt+стрелки). Возвращает false, если в этом направлении
-    плиток нет.
+    FocusNeighbor переключает фокус на ближайшую плитку в направлении (dx,
+    dy): -1/0/1 (SPEC U4/L10, Super+стрелки). Возвращает false, если в этом
+    направлении плиток нет.
 
 func (t *Tiles) IDs() []PaneID
     IDs возвращает идентификаторы плиток в порядке depth-first.
@@ -7767,7 +7776,7 @@ FUNCTIONS
 
 func BindFocusToTabs(reg *fyneterm.Registry, mode func() string,
 	tabs func() *fyneterm.Tabs)
-    BindFocusToTabs делает Alt+стрелки контекстными: в режиме вкладок они
+    BindFocusToTabs делает Super+стрелки контекстными: в режиме вкладок они
     переключают ВКЛАДКИ (Left/Right - соседняя, Up/Down - первая/последняя),
     в плитках остаётся фокус плиток (в зуме - по порядку, см. TileHandler).
 

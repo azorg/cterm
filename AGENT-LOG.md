@@ -3,6 +3,20 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
+
+- ПЕРЕВЕДЕНО (ai-rnd D-20): README.md пакетов генерирует
+  ai-rnd/tools/godocmd вместо gomarkdoc (23 файла перегенерированы,
+  cmd/cterm — с `-tags=gui`); README.txt — ai-rnd/tools/readme-txt.sh.
+  Новые README появились у tools/ctermidx, tools/yamldocs,
+  pkg/fyneosk/cmd/osk-shot.
+- Makefile: цели `readme`/`readme-check` (в `check` вместо `doc`),
+  `DOC_PKGS`/`GOMARKDOC` убраны — перечень берётся из `go list ./...`,
+  исключения (`.: skip`, `cmd/cterm-demo: skip`) — `godocmd.conf`;
+  scripts/build-docs.sh — godocmd + readme-txt.sh; version/Makefile — тоже.
+- ДОКУМЕНТЫ: doc/CODING-STANDARD.md (README пакетов),
+  doc/SPEC/SPEC-R-tools.md (утилита, раздел «Документация»).
+
 ## 2026.12.13 [Сб] (модель AI-ассистент, pi) <AI/pi>
 
 - ИСПРАВЛЕНО (миграция журналов, ai-rnd D-09/D-16): 20 `ChangeLog.ai`

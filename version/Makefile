@@ -2,7 +2,7 @@
 # Last changes:
 #  - 2026.03.13: add test cover
 
-.PHONY: all fmt simplify vet test clean doc
+.PHONY: all fmt simplify vet test clean doc readme readme-check
 
 all: fmt simplify vet test doc
 
@@ -27,14 +27,20 @@ clean:
 	rm -f test-cover.out
 	rm -f test-cover.html
 
-doc: README.txt README.md
+# README пакета из go doc (REGULATION §2.8, ai-rnd D-20):
+# README.md — ai-rnd/tools/godocmd, README.txt — go doc -all.
+AI_RND  ?= $(HOME)/work/ai-rnd
+GODOCMD ?= $(AI_RND)/bin/godocmd
 
-README.txt: *.go
-	go doc -all > README.txt
+doc: readme
 
-README.md: *.go ~/go/bin/gomarkdoc
-	~/go/bin/gomarkdoc -o README.md
+readme:
+	@test -x "$(GODOCMD)" || { echo "no $(GODOCMD): make -C $(AI_RND) godocmd"; exit 1; }
+	@"$(GODOCMD)" -o README.md
+	@go doc -all . > README.txt
 
-~/go/bin/gomarkdoc:
-	go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@latest
+readme-check:
+	@test -x "$(GODOCMD)" || { echo "no $(GODOCMD): make -C $(AI_RND) godocmd"; exit 1; }
+	@"$(GODOCMD)" -o README.md -check
+	@go doc -all . | cmp -s - README.txt || { echo "README.txt устарел (make readme)"; exit 1; }
 

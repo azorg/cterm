@@ -292,8 +292,11 @@
     вниз.
   - По завершении сессии - краткая запись в корневом AGENT-LOG.md (тег
     модели, например `<AI/pi>`).
-  - Пакетные README.md (gomarkdoc) и README.txt (go doc) - ГЕНЕРИРУЮТСЯ
-    (make doc); руками не правятся; источник правок - go-doc комментарии.
+  - Пакетные README.md (ai-rnd/tools/godocmd) и README.txt (go doc -all)
+    - ГЕНЕРИРУЮТСЯ (`make readme`, `make doc`); руками не правятся;
+    источник правок - go-doc комментарии. Исключения и build-теги -
+    godocmd.conf; свежесть обоих файлов проверяет `make readme-check`
+    (входит в `make check`). gomarkdoc выведен (ai-rnd D-20).
   - Файлы с заголовком "DO NOT EDIT" не править - править генератор.
   - Изменения, вносимые в каждый пакет, сохраняются в ChangeLog (вручную
     автором) и в AGENT-LOG.md (агентом LLM).

@@ -176,9 +176,9 @@ func Test_AppendixA_MatchesDump(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	spec, err := os.ReadFile("OSK-SPEC.txt")
+	spec, err := os.ReadFile("OSK-SPEC.md")
 	if err != nil {
-		t.Fatalf("OSK-SPEC.txt: %v", err)
+		t.Fatalf("OSK-SPEC.md: %v", err)
 	}
 	s := string(spec)
 	a := strings.Index(s, "ПРИЛОЖЕНИЕ A.")

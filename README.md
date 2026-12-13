@@ -147,12 +147,12 @@ make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не ре
 | [`SPEC-MOBILE.md`](SPEC-MOBILE.md) | мобильное представление                       |
 | [`SPEC-TOUCH.md`](SPEC-TOUCH.md)   | работа с сенсорным экраном                    |
 | [`FEATURES.md`](FEATURES.md) | возможности для пользователя (+ PDF)                 |
-| [`TODO.txt`](TODO.txt)    | актуальный порядок работ                                |
+| [`TODO.md`](TODO.md)    | актуальный порядок работ                                |
 | [`AGENTS.md`](AGENTS.md)  | правила работы AI-агентов                               |
 | [`doc/CODING-STANDARD.md`](doc/CODING-STANDARD.md) | обязательный кодинг-стандарт |
 | `doc/man/`                | man-страницы: `cterm.1`, `cterm.yaml.5`                 |
 | [`manual/`](manual/)      | руководство пользователя (ru/en, встроено в бинарь)     |
-| [`doc/ai/`](doc/ai/README.txt) | планы, баг-отчёты, аудит                           |
+| [`doc/ai/`](doc/ai/README.md) | планы, баг-отчёты, аудит                           |
 | `ChangeLog`               | дневник Автора проекта (ведётся только Автором)         |
 | `ChangeLog.ai`            | история работ AI-сессий                                 |
 

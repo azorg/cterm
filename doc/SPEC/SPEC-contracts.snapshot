@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
 doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-13
-Ревизия: ece8b51  Инструмент: go doc -all
+Ревизия: aabdc66  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 
@@ -1969,7 +1969,7 @@ type WindowState struct {
 	Settings SettingsGeometry `yaml:"settings,omitempty" json:"settings,omitempty"`
 
 	// Layouts - любимая раскладка плиток для каждого числа (SPEC U4/L11,
-	// doc/tiles.txt): ключ - число плиток, значение - имя варианта
+	// doc/history/tiles-layouts/tiles.txt): ключ - число плиток, значение - имя варианта
 	// ("2x1", "1|4", ...). Сохраняется независимо от того, включено ли
 	// восстановление дерева раскладки.
 	Layouts map[string]string `yaml:"layouts,omitempty" json:"layouts,omitempty"`
@@ -4624,7 +4624,7 @@ var Docs = yconf.DocComments{
 			},
 			"Layouts": {
 				"Любимая раскладка плиток для каждого числа (SPEC U4/L11,",
-				"doc/tiles.txt): ключ - число плиток, значение - имя варианта",
+				"doc/history/tiles-layouts/tiles.txt): ключ - число плиток, значение - имя варианта",
 				"(\"2x1\", \"1|4\", ...). Сохраняется независимо от того, включено ли",
 				"восстановление дерева раскладки.",
 			},
@@ -7409,12 +7409,12 @@ func (t *Tiles) AddPane(_ string) (*Terminal, error)
     существующие плитки остаются на своих местах (SPEC U4/L13).
 
     Ориентация сплита выбирается так, чтобы клетки оставались «альбомными»
-    (doc/tiles.txt: ширина терминала важнее высоты): широкая последняя плитка
-    делится по вертикали (снизу), вытянутая - по горизонтали (справа).
-    Каталог раскладок (1|4, 1+4, 2x2 …) - это Ctrl+Shift+L (layout-cycle),
-    а не добавление: он переставляет все плитки, и при добавлении «в конец»
-    пользователь терял бы карту расположения (баг 2026.11.20: после Ctrl+Shift+T
-    раскладка выглядела «совсем иной»).
+    (doc/history/tiles-layouts/tiles.txt: ширина терминала важнее высоты):
+    широкая последняя плитка делится по вертикали (снизу), вытянутая -
+    по горизонтали (справа). Каталог раскладок (1|4, 1+4, 2x2 …) - это
+    Ctrl+Shift+L (layout-cycle), а не добавление: он переставляет все плитки,
+    и при добавлении «в конец» пользователь терял бы карту расположения (баг
+    2026.11.20: после Ctrl+Shift+T раскладка выглядела «совсем иной»).
 
 func (t *Tiles) AppendPane(o Orient) (*Terminal, error)
     AppendPane создаёт новую плитку В КОНЦЕ раскладки (после последней плитки
@@ -7490,7 +7490,7 @@ func (t *Tiles) LayoutVariant() string
 
 func (t *Tiles) LayoutVariants() []string
     LayoutVariants возвращает доступные раскладки для текущего числа плиток
-    (каталог doc/tiles.txt; >10 - эвристические auto-*).
+    (каталог doc/history/tiles-layouts/tiles.txt; >10 - эвристические auto-*).
 
 func (t *Tiles) Move(from, to PaneID, zone DropZone) error
     Move переносит плитку from к цели to (SPEC U4/L4): зона DropCenter - обмен

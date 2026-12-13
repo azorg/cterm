@@ -327,7 +327,7 @@ func TreeFromItems(items []PaneItem, preset string) Node {
 		return nil
 	}
 	var root Node
-	// Каталог раскладок (doc/tiles.txt): точная схема по числу
+	// Каталог раскладок (doc/history/tiles-layouts/tiles.txt): точная схема по числу
 	// плиток и выбранному имени. Старые grid-пресеты - запасной путь.
 	ids := make([]PaneID, n)
 	for i, it := range items {

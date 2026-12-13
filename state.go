@@ -79,7 +79,7 @@ type WindowState struct {
 	Settings SettingsGeometry `yaml:"settings,omitempty" json:"settings,omitempty"`
 
 	// Layouts - любимая раскладка плиток для каждого числа (SPEC U4/L11,
-	// doc/tiles.txt): ключ - число плиток, значение - имя варианта
+	// doc/history/tiles-layouts/tiles.txt): ключ - число плиток, значение - имя варианта
 	// ("2x1", "1|4", ...). Сохраняется независимо от того, включено ли
 	// восстановление дерева раскладки.
 	Layouts map[string]string `yaml:"layouts,omitempty" json:"layouts,omitempty"`

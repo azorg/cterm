@@ -150,7 +150,7 @@ type Tiles struct {
 	// из TilesConfig и меняются на ходу (SetTitleMode).
 	titleMode tabtitle.Mode
 
-	// variant - действующая раскладка каталога (doc/tiles.txt).
+	// variant - действующая раскладка каталога (doc/history/tiles-layouts/tiles.txt).
 	// Пусто - раскладка не из каталога/структура менялась.
 	variant string
 	// lastRoot - последнее дерево (сохраняется при закрытии ПОСЛЕДНЕЙ
@@ -632,7 +632,7 @@ func (t *Tiles) SetTitleMode(m tabtitle.Mode) {
 // существующие плитки остаются на своих местах (SPEC U4/L13).
 //
 // Ориентация сплита выбирается так, чтобы клетки оставались «альбомными»
-// (doc/tiles.txt: ширина терминала важнее высоты): широкая последняя
+// (doc/history/tiles-layouts/tiles.txt: ширина терминала важнее высоты): широкая последняя
 // плитка делится по вертикали (снизу), вытянутая - по горизонтали
 // (справа). Каталог раскладок (1|4, 1+4, 2x2 …) - это Ctrl+Shift+L
 // (layout-cycle), а не добавление: он переставляет все плитки, и при
@@ -652,7 +652,7 @@ func (t *Tiles) AddPane(_ string) (*Terminal, error) {
 	t.mu.Unlock()
 	if last != nil {
 		// Выбираем ось, при которой клетки ближе к «альбомной» форме
-		// (4:3..16:9, doc/tiles.txt: ширина важнее высоты).
+		// (4:3..16:9, doc/history/tiles-layouts/tiles.txt: ширина важнее высоты).
 		size := last.Size()
 		if size.Width > 0 && size.Height > 0 {
 			w, h := float64(size.Width), float64(size.Height)
@@ -968,7 +968,7 @@ func (t *Tiles) LayoutVariant() string {
 }
 
 // LayoutVariants возвращает доступные раскладки для текущего числа
-// плиток (каталог doc/tiles.txt; >10 - эвристические auto-*).
+// плиток (каталог doc/history/tiles-layouts/tiles.txt; >10 - эвристические auto-*).
 func (t *Tiles) LayoutVariants() []string {
 	t.mu.Lock()
 	n := len(t.panes)

@@ -25,6 +25,7 @@ import (
 //     как в xterm/VTE: в историю уходят только прокрутки всего экрана.
 //     Android-тест ждал историю после региональной прокрутки - это
 //     расхождение Android, здесь проверяется семантика xterm.
+//
 // spec: T1
 func Test_Conformance_PlainTextAppears(t *testing.T) {
 	// VtTest.plainTextAppears

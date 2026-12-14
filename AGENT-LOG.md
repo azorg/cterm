@@ -16,6 +16,13 @@
   переписываются), `doc/ai/STATE.md` §6, индекс пересобран (`make index`).
 - ПРОВЕРКИ: `git ls-tree main -- doc/legacy` пусто; `doc/ai/index/DOCS.txt`
   без записей об архиве; `.git` 19 МБ -> 11 МБ; `make index` - ok.
+- ЗЕРКАЛО `cwi` (GitLab `go/cterm`): force-push ветки `main` отклонялся
+  защитой (`allow_force_push=false`); по указанию Автора настройка
+  временно включена через API (`PATCH /projects/1872/protected_branches/
+  main`), push выполнен, настройка ВОЗВРАЩЕНА в `false`. Отправка -
+  `https://oauth2:<token>@...`, токен - файл Автора `~/.cwi/git-token`
+  (в репозиторий и журнал не попадает). Оба remotes совпадают: `main`
+  `a0f3d71`, `v0.0.4` `dbde259`, теги `v0.0.1`-`v0.0.3` не менялись.
 
 
 ## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>

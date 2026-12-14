@@ -1,1 +1,1 @@
-DONE pi 2026-12-14T12:20Z doc/legacy удалён (дерево+история, D-06); origin обновлён force; cwi main ждёт снятия защиты ветки (force-push отклонён), тег v0.0.4 залит
+DONE pi 2026-12-14T12:35Z doc/legacy удалён (дерево+история, D-06); origin и cwi совпадают: main a0f3d71, v0.0.4 dbde259; allow_force_push возвращён в false

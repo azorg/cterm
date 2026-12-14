@@ -1,6 +1,22 @@
 # AGENT-LOG — журнал ИИ-агента (cterm)
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
+## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>
+
+- УДАЛЕНО (D-06, указание Автора): архив предшественника `doc/legacy/`
+  (198 файлов, ~2,3 МБ) - из дерева И из истории. Перезапись коммитов
+  после `be62751` (`git filter-branch --index-filter 'git rm -r --cached
+  --ignore-unmatch doc/legacy'`, диапазон `386fd91..main`); тег `v0.0.4`
+  переставлен на перезаписанный коммит `dbde259`, теги `v0.0.1`-`v0.0.3`
+  и корневой (подписанный GitHub) коммит не менялись. Перед перезаписью -
+  бандл `/tmp/cterm-pre-legacy-2026-12-14.bundle` и локальный тег
+  `backup/pre-legacy-purge` (в remotes не пушатся).
+- ДОКУМЕНТЫ: решение D-06 (`doc/ai/quality/DECISIONS.md`), `AGENTS.md`
+  (архива в репозитории нет; ссылки в исторических текстах не
+  переписываются), `doc/ai/STATE.md` §6, индекс пересобран (`make index`).
+- ПРОВЕРКИ: `git ls-tree main -- doc/legacy` пусто; `doc/ai/index/DOCS.txt`
+  без записей об архиве; `.git` 19 МБ -> 11 МБ; `make index` - ok.
+
 
 ## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>
 

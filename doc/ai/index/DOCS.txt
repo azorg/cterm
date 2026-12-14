@@ -1,17 +1,17 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 4e0b08a, built: 2026.12.07 21:46
+# commit: 7a78e39, built: 2026.12.14 15:04
 
 PATH                                                          LINES  TITLE
-AGENTS.md                                                       284  AGENTS.md
-FEATURES.md                                                     233  cterm — эмулятор терминала на Go и Fyne
-README.md                                                       161  cterm
-SPEC-MOBILE.txt                                                 804  SPEC-MOBILE — мобильное («планшетное») представление cterm
-SPEC-TOUCH.txt                                                  280  Проект cterm                                СПЕЦИФИКАЦИЯ
-SPEC.txt                                                        739  cterm                                    СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-TODO.txt                                                        747  cterm                                            ПОРЯДОК РАБОТ
-VERSION.txt                                                       2  0.0.3
-agents/tasks/0021.close-window-sessions.txt                      48  Задача отдельного агента: баг 0021 / CT-0049 проекта cterm (репозиторий ~/work/cterm).
-agents/tasks/0023.tiles-close-cascade.txt                        59  Задача: баг 0023 / CT-0050 проекта cterm («Ctrl+D в одном листе закрывает
+AGENT-LOG.md                                                   2709  AGENT-LOG — журнал ИИ-агента (cterm)
+AGENTS.md                                                       306  AGENTS.md
+CHANGELOG.md                                                     44  CHANGELOG — журнал выпусков (cterm)
+FEATURES.md                                                     241  cterm — эмулятор терминала на Go и Fyne
+PLAN.md                                                          20  PLAN — направления и этапы (не список задач)
+README.md                                                       170  cterm
+TODO.md                                                          49  cterm — ПОРЯДОК РАБОТ
+VERSION.txt                                                       2  0.0.4
+agents/tasks/0021.close-window-sessions.md                       38  Задача отдельного агента: баг 0021 / CT-0049 проекта cterm (репозиторий ~/work/cterm).
+agents/tasks/0023.tiles-close-cascade.md                         50  Задача: баг 0023 / CT-0050 проекта cterm («Ctrl+D в одном листе закрывает
 aurora/doc/00-INDEX.md                                           69  Aurora: индекс документации (cterm/aurora)
 aurora/doc/01-ARCHITECTURE.md                                   114  01. Архитектура решения и почему именно так
 aurora/doc/02-GLFW-PATCH.md                                     187  02. Патч GLFW: fallback на wl_shell
@@ -33,286 +33,177 @@ aurora/doc/ai/bugs/README.md                                    118  Извес�
 aurora/doc/ai/bugs/osk-host-bugs.md                             154  OSK: дефекты, найденные на Debian/X11 (прогон 2026-11-21)
 aurora/doc/ai/notes/experiment-log.md                           157  Журнал экспериментов (Aurora / MVK-2020, 19–20.11.2026)
 aurora/doc/ai/plans/roadmap.md                                   62  План работ: cterm на Aurora + переиспользуемый стенд
-build/cterm-selection-scroll/report.txt                           2  before=2750 after=0 prog=vim
-build/cterm-wallpaper-maximize/report.txt                         2  geom=0 0 800 600
+cmd/cterm-demo/AGENT-LOG.md                                      11  AGENT-LOG — журнал ИИ-агента (cmd/cterm-demo)
 cmd/cterm-demo/README.md                                         17  cterm-demo — демонстрационное приложение-хозяин
-cmd/cterm/README.md                                             256  cterm
+cmd/cterm/AGENT-LOG.md                                          298  AGENT-LOG — журнал ИИ-агента (cmd/cterm)
+cmd/cterm/README.md                                             440  cterm
 cmd/cterm/README.txt                                              1  
-deploy/README.md                                                 93  cterm/deploy - файлы интеграции cterm в рабочий стол
-doc/CODING-STANDARD.md                                          599  КОДИНГ-СТАНДАРТ ПРОЕКТА cterm
-doc/ai/README.txt                                                36  cterm                                            АНАЛИТИЧЕСКАЯ СЕРИЯ
-doc/ai/STATE.txt                                                130  cterm                                       СОСТОЯНИЕ РАЗРАБОТКИ
-doc/ai/audit/0001.threat-model.txt                               55  cterm                                             МОДЕЛЬ УГРОЗ
-doc/ai/audit/0002.attack-surface.txt                             31  cterm                                             ПОВЕРХНОСТЬ АТАКИ
-doc/ai/audit/0003.findings-register.txt                          19  cterm                                             РЕЕСТР НАХОДОК
-doc/ai/audit/0004.precommit-audit.txt                            84  cterm                                   АУДИТ ПЕРЕД КОММИТОМ 0.0.1
-doc/ai/audit/0005.startup-size.txt                              163  Находка 0005. Размер бинарника и задержка старта cterm
-doc/ai/audit/README.txt                                          33  cterm                                            АУДИТ
-doc/ai/audit/findings/0001.unsafe-paste.txt                      19  Находка 0001: вставка из буфера не подтверждается
-doc/ai/audit/findings/0002.hyperlink-policy.txt                  20  Находка 0002: ссылки OSC 8 не открываются и не валидируются
-doc/ai/audit/findings/0003.osc52-ask.txt                         20  Находка 0003: политика OSC 52 "ask" не реализована
-doc/ai/bugs/0001.flaky-bell-off.txt                              61  Баг 0001. Нестабильный Test_Terminal_BellOff
-doc/ai/bugs/0002.osk-overflow.txt                                64  Баг 0002. Экранная клавиатура выходит за границы экрана (Aurora NS220)
-doc/ai/bugs/0003.osk-appendix-locale.txt                         36  Баг 0003. Golden-тест схем OSK зависит от локали (CI красный)
-doc/ai/bugs/0004.proc-ofterminal-flake.txt                       39  Баг 0004. Test_OfTerminal плавающе падал (гонка pty.Start)
-doc/ai/bugs/0005.tablet-dialogs.txt                              49  Баг 0005. Диалоги на планшете: OSC 52 во весь экран, кнопки обрезаны
-doc/ai/bugs/0006.glfw-notinitialized.txt                        120  Баг 0006. panic: NotInitialized: The GLFW library is not initialized
-doc/ai/bugs/0007.journal-row-overlap.txt                        110  Баг 0007. Строки формы журнала налезают друг на друга (cterm-demo)
-doc/ai/bugs/0008.utf8-chunk-question-marks.txt                  160  Баг 0008. В терминале вместо символов появляются «?» / «??»
-doc/ai/bugs/0009.flaky-osk-autorepeat.txt                        69  Баг 0009. Флейк TestKey_AutoRepeat (автоповтор OSK)
-doc/ai/bugs/0010.flaky-frame-scroll.txt                         107  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
-doc/ai/bugs/0011.settings-resets-ui-scale.txt                    69  Баг 0011. Смена типа звонка сбрасывает масштаб UI и кегль шрифта
-doc/ai/bugs/0012.startup-notify-busy-cursor.txt                 124  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
-doc/ai/bugs/0013.aurora-rpm-root.txt                            140  cterm                                            БАГ-ОТЧЁТ 0013
-doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt                 158  cterm                                            БАГ-ОТЧЁТ 0014
-doc/ai/bugs/0015.taskbar-icon-rectangle-x11.txt                 114  cterm                                            БАГ-ОТЧЁТ 0015
-doc/ai/bugs/0016.builtin-theme-name-shadowed.txt                107  cterm                                            БАГ-ОТЧЁТ 0016
-doc/ai/bugs/0017.astra-fly-wallpaper.txt                        110  cterm                                            БАГ-ОТЧЁТ
-doc/ai/bugs/0018.no-display-panic.txt                           126  Баг 0018. Запуск без дисплея: паника GLFW вместо сообщения об ошибке
-doc/ai/bugs/0019.desktop-icon-hidden.txt                        118  Баг 0019. После `sudo make install` пропадает ярлык на рабочем столе
-doc/ai/bugs/0020.classic-palette.txt                            125  Баг 0020. Палитра по умолчанию не совпадает с классическими терминалами
-doc/ai/bugs/0021.sessions-killed-on-window-close.txt            274  cterm                                            БАГ-ОТЧЁТ
-doc/ai/bugs/0023.tiles-close-cascade.txt                        355  cterm                                        БАГ-ОТЧЁТ
-doc/ai/bugs/0024.cterm-new-tab-runs-command.txt                 154  cterm                                        БАГ-ОТЧЁТ
-doc/ai/bugs/0025.harness-root-path.txt                          136  cterm                                        БАГ-ОТЧЁТ
-doc/ai/bugs/0026.new-tab-no-prompt.txt                          145  cterm                                        БАГ-ОТЧЁТ
-doc/ai/bugs/README.txt                                           29  cterm                                            БАГ-ОТЧЁТЫ
-doc/ai/index/DOCS.txt                                           313  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+deploy/README.md                                                110  cterm/deploy - файлы интеграции cterm в рабочий стол
+doc/CODING-STANDARD.md                                          606  КОДИНГ-СТАНДАРТ ПРОЕКТА cterm
+doc/SPEC/IDEA.md                                                108  cterm — ИДЕЯ (ИНФОРМАТИВНЫЙ ДОКУМЕНТ)
+doc/SPEC/SPEC-A-architecture.md                                  33  cterm — СПЕЦИФИКАЦИЯ: АРХИТЕКТУРА
+doc/SPEC/SPEC-B-data-model.md                                    25  cterm — СПЕЦИФИКАЦИЯ: ДАННЫЕ И СОСТОЯНИЕ
+doc/SPEC/SPEC-C-domain-rules.md                                  33  cterm — СПЕЦИФИКАЦИЯ: ДОМЕННЫЕ ПРАВИЛА
+doc/SPEC/SPEC-D-interfaces.md                                    31  cterm — СПЕЦИФИКАЦИЯ: ИНТЕРФЕЙСЫ
+doc/SPEC/SPEC-E-nfr.md                                           29  cterm — СПЕЦИФИКАЦИЯ: NFR
+doc/SPEC/SPEC-F-security.md                                      29  cterm — СПЕЦИФИКАЦИЯ: БЕЗОПАСНОСТЬ
+doc/SPEC/SPEC-G-test-basis.md                                    29  cterm — СПЕЦИФИКАЦИЯ: БАЗА ТЕСТОВ
+doc/SPEC/SPEC-H-traceability.md                                  44  cterm — СПЕЦИФИКАЦИЯ: ТРАССИРОВКА
+doc/SPEC/SPEC-MOBILE.md                                         482  SPEC-MOBILE — мобильное («планшетное») представление cterm
+doc/SPEC/SPEC-N-doc-tree.md                                      45  cterm — СПЕЦИФИКАЦИЯ: ДЕРЕВО ДОКУМЕНТОВ
+doc/SPEC/SPEC-R-tools.md                                         67  cterm — СПЕЦИФИКАЦИЯ: ИНСТРУМЕНТЫ
+doc/SPEC/SPEC-S-certification.md                                 31  cterm — СПЕЦИФИКАЦИЯ: СЕРТИФИКАЦИЯ
+doc/SPEC/SPEC-TOUCH.md                                           98  Проект cterm — СПЕЦИФИКАЦИЯ
+doc/SPEC/SPEC.md                                                777  cterm — СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+doc/ai/README.md                                                 38  cterm — АНАЛИТИЧЕСКАЯ СЕРИЯ
+doc/ai/STATE.md                                                 117  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/audit/0001.threat-model.md                                68  cterm — МОДЕЛЬ УГРОЗ
+doc/ai/audit/0002.attack-surface.md                              23  cterm — ПОВЕРХНОСТЬ АТАКИ
+doc/ai/audit/0003.findings-register.md                           17  cterm — РЕЕСТР НАХОДОК
+doc/ai/audit/0004.precommit-audit.md                             62  cterm — АУДИТ ПЕРЕД КОММИТОМ 0.0.1
+doc/ai/audit/0005.startup-size.md                               115  Находка 0005. Размер бинарника и задержка старта cterm
+doc/ai/audit/README.md                                           39  cterm — АУДИТ
+doc/ai/audit/findings/0001.unsafe-paste.md                       12  Находка 0001: вставка из буфера не подтверждается
+doc/ai/audit/findings/0002.hyperlink-policy.md                   18  Находка 0002: ссылки OSC 8 не открываются и не валидируются
+doc/ai/audit/findings/0003.osc52-ask.md                          16  Находка 0003: политика OSC 52 "ask" не реализована
+doc/ai/bugs/0001.flaky-bell-off.md                               55  Баг 0001. Нестабильный Test_Terminal_BellOff
+doc/ai/bugs/0002.osk-overflow.md                                 46  Баг 0002. Экранная клавиатура выходит за границы экрана (Aurora NS220)
+doc/ai/bugs/0003.osk-appendix-locale.md                          35  Баг 0003. Golden-тест схем OSK зависит от локали (CI красный)
+doc/ai/bugs/0004.proc-ofterminal-flake.md                        32  Баг 0004. Test_OfTerminal плавающе падал (гонка pty.Start)
+doc/ai/bugs/0005.tablet-dialogs.md                               39  Баг 0005. Диалоги на планшете: OSC 52 во весь экран, кнопки обрезаны
+doc/ai/bugs/0006.glfw-notinitialized.md                          86  Баг 0006. panic: NotInitialized: The GLFW library is not initialized
+doc/ai/bugs/0007.journal-row-overlap.md                          79  Баг 0007. Строки формы журнала налезают друг на друга (cterm-demo)
+doc/ai/bugs/0008.utf8-chunk-question-marks.md                    88  Баг 0008. В терминале вместо символов появляются «?» / «??»
+doc/ai/bugs/0009.flaky-osk-autorepeat.md                         46  Баг 0009. Флейк TestKey_AutoRepeat (автоповтор OSK)
+doc/ai/bugs/0010.flaky-frame-scroll.md                           55  Баг 0010. Флейки pkg/fyneterm на CI: кадр и прокрутка
+doc/ai/bugs/0011.settings-resets-ui-scale.md                     42  Баг 0011. Смена типа звонка сбрасывает масштаб UI и кегль шрифта
+doc/ai/bugs/0012.startup-notify-busy-cursor.md                   78  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
+doc/ai/bugs/0013.aurora-rpm-root.md                             108  cterm — БАГ-ОТЧЁТ 0013
+doc/ai/bugs/0014.wayland-appid-taskbar-icon.md                  101  cterm — БАГ-ОТЧЁТ 0014
+doc/ai/bugs/0015.taskbar-icon-rectangle-x11.md                   93  cterm — БАГ-ОТЧЁТ 0015
+doc/ai/bugs/0016.builtin-theme-name-shadowed.md                  83  cterm — БАГ-ОТЧЁТ 0016
+doc/ai/bugs/0017.astra-fly-wallpaper.md                          74  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0018.no-display-panic.md                             83  Баг 0018. Запуск без дисплея: паника GLFW вместо сообщения об ошибке
+doc/ai/bugs/0019.desktop-icon-hidden.md                          86  Баг 0019. После `sudo make install` пропадает ярлык на рабочем столе
+doc/ai/bugs/0020.classic-palette.md                             103  Баг 0020. Палитра по умолчанию не совпадает с классическими терминалами
+doc/ai/bugs/0021.sessions-killed-on-window-close.md             197  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0023.tiles-close-cascade.md                         244  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0024.cterm-new-tab-runs-command.md                  103  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0025.harness-root-path.md                            99  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0026.new-tab-no-prompt.md                            87  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0027.tabbar-scrollbar-over-frame.md                  78  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0028.harness-foreign-display.md                      70  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0029.fullscreen-from-maximized.md                   101  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0030.render-index-out-of-range.md                    58  cterm — БАГ-ОТЧЁТ 0030
+doc/ai/bugs/0031.install-desktop-cwd-icon.md                     73  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/README.md                                            25  cterm — БАГ-ОТЧЁТЫ
+doc/ai/debt/README.md                                            30  cterm — СОГЛАШЕНИЯ: ТЕХНИЧЕСКИЙ ДОЛГ
+doc/ai/debt/TECH-DEBT.md                                         58  cterm — РЕЕСТР ТЕХНИЧЕСКОГО ДОЛГА
+doc/ai/index/DOCS.txt                                           319  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        31  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
-doc/ai/plans/0001.plan-bootstrap.txt                             54  План 0001. Старт проекта: спецификация, стандарт, документация
-doc/ai/plans/0002.plan-port.txt                                  69  План 0002. Перенос документации, пакетов и приложения
-doc/ai/plans/0003.plan-port-final.txt                            96  План 0003. Перенос финальных правок cterm из проекта-предшественника
-doc/ai/plans/0004.plan-ci-green.txt                              79  План 0004. Довести CI GitHub Actions до зелёного
-doc/ai/plans/0005.plan-pane-focus-pointer.txt                   230  План 0005. Фокус плитки по указателю: настраиваемое поведение
-doc/ai/plans/0006.plan-version-to-root.txt                      126  План 0006. Перенос пакета pkg/version в корень: version
-doc/ai/plans/0007.plan-startup-size.txt                         132  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
-doc/ai/plans/0008.plan-wallpaper-sources.txt                    109  cterm                                            ПЛАН РАБОТ
-doc/ai/plans/PLANS-STATUS.txt                                    34  cterm                                            СТАТУС ПЛАНОВ
-doc/ai/plans/README.txt                                          27  cterm                                            ПЛАНЫ РАБОТ
-doc/ai/qa/BUGS-journal-2026-11-27.txt                           121  Короткий список найденных ошибок, требующий разбора
-doc/ai/qa/CONFIRM-2026-12-03.txt                                 79  cterm                                            СПИСОК ПОДТВЕРЖДЕНИЯ
+doc/ai/index/TRACE.txt                                          185  cterm — матрица трассировки (сгенерировано scripts/trace.sh; DO NOT EDIT)
+doc/ai/plans/0001.plan-bootstrap.md                              41  План 0001. Старт проекта: спецификация, стандарт, документация
+doc/ai/plans/0002.plan-port.md                                   57  План 0002. Перенос документации, пакетов и приложения
+doc/ai/plans/0003.plan-port-final.md                             89  План 0003. Перенос финальных правок cterm из проекта-предшественника
+doc/ai/plans/0004.plan-ci-green.md                               48  План 0004. Довести CI GitHub Actions до зелёного
+doc/ai/plans/0005.plan-pane-focus-pointer.md                    151  План 0005. Фокус плитки по указателю: настраиваемое поведение
+doc/ai/plans/0006.plan-version-to-root.md                       106  План 0006. Перенос пакета pkg/version в корень: version
+doc/ai/plans/0007.plan-startup-size.md                          105  План 0007. Ускорить старт cterm и дать опцию лёгкой сборки
+doc/ai/plans/0008.plan-wallpaper-sources.md                      97  cterm — ПЛАН РАБОТ
+doc/ai/plans/0009.plan-ui-scale-setting.md                       72  cterm — ПЛАН РАБОТ
+doc/ai/plans/0010.plan-make-prepare.md                           88  cterm — ПЛАН РАБОТ
+doc/ai/plans/0011.plan-tab-number.md                             72  cterm — ПЛАН РАБОТ
+doc/ai/plans/0012.plan-super-focus-keys.md                       95  cterm — ПЛАН РАБОТ
+doc/ai/plans/0013.plan-install-desktop-cwd-icon.md               62  cterm — ПЛАН РАБОТ
+doc/ai/plans/0014.plan-md-migration.md                          130  План 0014. Перевод документов проекта на Markdown
+doc/ai/plans/PLANS-STATUS.md                                     28  cterm — СТАТУС ПЛАНОВ
+doc/ai/plans/README.md                                           21  cterm — ПЛАНЫ РАБОТ
+doc/ai/qa/BUGS-journal-2026-11-27.md                             98  Короткий список найденных ошибок, требующий разбора
+doc/ai/qa/CONFIRM-2026-12-03.md                                  70  cterm — СПИСОК ПОДТВЕРЖДЕНИЯ
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
+doc/ai/quality/CHANGE-CONTROL.md                                 29  cterm — УПРАВЛЕНИЕ ИЗМЕНЕНИЯМИ
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
+doc/ai/quality/DECISIONS.md                                      88  D-04
 doc/ai/quality/METRICS-HISTORY.txt                               11  cterm                                        ИСТОРИЯ МЕТРИК
-doc/ai/research/06-cterm-cli.txt                                222  CLI CTERM: ТРАДИЦИОННЫЕ ОПЦИИ (СВОДКА И РЕШЕНИЕ)
-doc/legacy/legacyproject-2026-12-03/FEATURES.md                      198  ClearTERM (cterm) - ключевые особенности
-doc/legacy/legacyproject-2026-12-03/README.txt                        45  doc/legacy/legacyproject-2026-12-03/README.txt
-doc/legacy/legacyproject-2026-12-03/SPEC-MOBILE.txt                  806  SPEC-MOBILE — мобильное («планшетное») представление ClearTERM
-doc/legacy/legacyproject-2026-12-03/SPEC-TOUCH.txt                   282  Проект legacyproject / ClearTERM                                СПЕЦИФИКАЦИЯ
-doc/legacy/legacyproject-2026-12-03/SPEC.txt                        2357  legacyproject / ClearTERM                  СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
-doc/legacy/legacyproject-2026-12-03/TODO.txt                        1771  cterm/TODO.txt - задачи по ClearTERM, одна задача = одна строка.
-doc/legacy/legacyproject-2026-12-03/doc/ai/README.txt                 72  legacyproject / ClearTERM                       ИНДЕКС ДОКУМЕНТОВ AI
-doc/legacy/legacyproject-2026-12-03/doc/ai/THEMES.txt                114  ClearTERM                                    ВСТРОЕННЫЕ ЦВЕТОВЫЕ ТЕМЫ
-doc/legacy/legacyproject-2026-12-03/doc/ai/UI-STYLE.txt              166  ClearTERM                                        РЕГЛАМЕНТ UI-СТИЛЯ (эстетика)
-doc/legacy/legacyproject-2026-12-03/doc/ai/UI-TESTING.txt            181  ClearTERM                                ПРАКТИКИ UI-ТЕСТИРОВАНИЯ
-doc/legacy/legacyproject-2026-12-03/doc/ai/audits/CHECKLIST.txt      230  ClearTERM                      ЧЕК-ЛИСТ ЭКСПЕРТНОЙ ОЦЕНКИ (usability-аудит)
-doc/legacy/legacyproject-2026-12-03/doc/ai/audits/README.txt          61  ClearTERM                             АУДИТЫ УДОБСТВА (реестр и правила)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0001.mc-resize-on-start.txt     98  ClearTERM - баг 0001
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0003.help-modes.txt     61  ClearTERM - баг 0003
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0004.deadlock-and-scale.txt     76  ClearTERM - баг 0004
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0005.ui-thread-refresh.txt     70  ClearTERM - баг 0005
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0006.psevdographics-seams.txt     99  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0006
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0007.hidpi-scale-window.txt    132  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0007
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0008.opacity-silent.txt     93  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0008
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0009.themes-not-applied.txt     86  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0009
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0010.wallpaper-scale.txt    106  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0010
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0011.config-none-and-e.txt     92  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0011
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0012.alpha-premultiplied.txt     91  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0012
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0013.wallpaper-screen-not-desktop.txt     99  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0013
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0014.screen-capture-timeout.txt     81  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0014
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0015.wallpaper-not-aligned.txt    114  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0015
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0016.tab-and-snap-resize.txt     99  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0016
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0017.window-state-not-restored.txt    118  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0017
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0018.white-strips-on-resize.txt     77  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0018
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0019.opacity-hotkeys-and-state.txt     73  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0019
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0020.fullscreen-state.txt     71  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0020
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0021.state-atomic-write.txt     53  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0021
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0022.state-lost-on-session-exit.txt     61  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0022
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0023.pty-race-resize-close.txt     71  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0023
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0024.tabs-window-creep-and-crash.txt    100  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0024
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0025.opacity-percent.txt     58  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0025
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0026.opacity-inverted.txt     63  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0026
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0027.opacity-scale.txt     54  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0027
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0028.settings-window-resizes-main.txt     46  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0028
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0029.tab-switch-intercepted.txt     43  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0029
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0030.theme-selection.txt     47  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0030
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0031.settings-open-errors.txt     53  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0031
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0032.new-tab-theme.txt     42  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0032
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0033.transparency-scale.txt     52  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0033
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0034.settings-window-jumps.txt     51  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0034
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0035.tab-titles-and-bar-scroll.txt     45  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0035
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0036.bar-height-strip.txt     41  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0036
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0037.theme-select-hang.txt     40  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0037
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0038.theme-fyne-colors.txt     40  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0038
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0039.save-config-no-dir.txt     32  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0039
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0040.scrollbar-auto.txt     40  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0040
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0041.live-settings-not-applied.txt     50  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0041
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0042.transparency-restore.txt     38  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0042
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0043.colors-theme-not-saved.txt     34  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0043
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0045.xlib-exit-on-closed-window.txt     46  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0045
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0046.middle-click-paste.txt     46  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0046
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0047.platform-paths-and-build.txt     66  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0047
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0048.i18n-tab-groups.txt     39  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0048
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0049.settings-cancel.txt     49  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0049
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0050.font-zoom-shrinks-window.txt     43  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0050
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0051.settings-applied-without-apply.txt     63  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0051
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0052.menu-columns.txt     51  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0052
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0053.menu-overflow.txt     76  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0053
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0054.menu-highlight-keyboard.txt     84  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0054
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0055.focus-before-setcontent.txt     56  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0055
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0056.settings-second-tab.txt     83  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0056
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0057.fullscreen-geometry.txt    103  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0057
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0058.menu-submenu-hover.txt     71  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0058
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0059.session-close-orphan.txt     62  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0059
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0060.tiles-mode-switch-stale.txt     49  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0060
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0061.tiles-second-pane-blank.txt     62  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0061
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0062.menu-steals-keyboard-focus.txt     58  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0062
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0063.pane-click-no-focus.txt     58  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0063
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0064.tab-exit-closes-app.txt     52  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0064
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0065.theme-tabs-colors.txt     60  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0065
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0066.tab-close-detached.txt     52  Проект ClearTERM (cterm)                                        БАГ-ОТЧЁТ 0066
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0067.vim-and-prompt-render.txt     53  0067. Отрисовка Vim и строки приглашения в cterm (по скриншотам)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0068.mc-colors.txt     43  0068. Цвета mc на скриншотах cterm («вырви глаз»)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0069.pseudo-transparency-render.txt     40  0069. Скриншоты с небольшой прозрачностью: артефакты отрисовки
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0070.snap-tabs-bar-height.txt     75  0070. snap/tabs: высота панели вкладок 36 px против фактических 32
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0071.osk-autorepeat-self-excitation.txt     65  0071. OSK: самовозбуждение и «мигание» клавиатуры (автоповтор)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0072.osk-key-gap-lost.txt     53  0072. OSK: зазор между клавишами не применяется (правка потеряна слиянием)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0073.osk-extra-char-after-hold.txt     54  0073. OSK: лишний символ после удержания; Enter без автоповтора
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0074.osk-toggle-window-size.txt     56  0074. OSK: включение/выключение меняет размер окна; fullscreen «съедает» высоту
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0075.mc-resize-ctrl-o-garbage.txt     52  0075. mc: после resize + Ctrl+O остаётся «мусор» (логотип mc) на экране
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0076.nvim-e1568-background-color.txt     38  0076. nvim завершается: E1568 Terminal did not respond to DSR request for 'background'
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0077.window-collapse-font-decrease.txt     31  0077. Окно «схлопывается» при уменьшении шрифта (регресс)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0078.pane-frame-overlap.txt     52  0078. Рамка активной плитки перекрывает символы у края
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0079.osk-invisible-saved-keyscale.txt     96  0079. Экранная клавиатура не показывается при сохранённом key-scale
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0080.mobile-settings-reach.txt     68  0080. В --mobile до настроек/справки не добраться пальцем (тач-цели)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0081.help-window-scale-layout.txt     49  0081. Окно справки при смене размера шрифта/масштаба UI
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0082.help-window-esc-keys.txt     44  0082. Из окна справки нельзя выйти по Esc; нет прокрутки клавишами
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0083.osk-symbol-page-shift.txt     55  0083. Экранная клавиатура при Alt+Shift: дубли клавиш на ?123, нет Shift+Alt+- / Shift+Alt+=
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0084.osk-key-step.txt     38  0084. Шаг изменения размера клавиш экранной клавиатуры слишком грубый
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0085.osk-fn-keys-app-first.txt     45  0085. F1 и F11 с экранной клавиатуры не работают
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0086.osk-keys-ceiling.txt     43  0086. Потолок роста клавиш экранной клавиатуры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0087.bar-menu-grip-scale.txt     40  0087. При большом масштабе UI иконки «три точки» и «четыре плитки» отображаются некорректно (не центрируются)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0088.osk-landscape-restored.txt     45  0088. Потеряна АЛЬБОМНАЯ раскладка экранной клавиатуры (--osk-landscape)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0089.f11-focus-overlay.txt     48  0089. F11 (и F1) не обрабатываются, когда фокус у экранной клавиатуры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0090.fullscreen-restore-garbage.txt     40  0090. Выход из восстановленного полного экрана (F11) даёт «мусор»
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0091.help-keys-in-mobile.txt     38  0091. В мобильном режиме в окне справки не работают стрелки и PgUp/PgDn физической клавиатуры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0092.osk-oneshot-fn-sticky.txt     38  0092. Однократное нажатие Fn «залипает» после Ctrl+Z / Ctrl+D и др.
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0093.osk-hard-sign-soft-sign.txt     38  0093. «ъ»/«э» вводятся только долгим тапом и дают ДВЕ буквы
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0094.mobile-settings-not-open.txt     35  0094. --mobile: окно настроек не открывается (ничего не происходит)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0095.f11-focus-lost.txt     43  0095. Физическая F11 (и F1) не работает, когда фокус не на терминале
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0096.mobile-settings-tab-keys.txt     43  0096. В мобильном режиме в настройках не работают Alt+1..9 и Ctrl+PageUp/PageDown (переключение вкладок окна настроек)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0097.settings-overlay-over-keyboard.txt     43  0097. В --mobile окно настроек ЗАКРЫВАЕТ экранную клавиатуру (планировочный просчёт: как вводить значения?)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0098.settings-compact-bottom.txt     37  0098. В окне настроек перед кнопками ОК/Применить много пустого места (на планшете съедает площадь из-за клавиатуры)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0099.osk-shortcut-repeat.txt     42  0099. OSK Ctrl(1) + «,» открывает настройки, а после закрытия в терминале появляются «,,,»
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0100.settings-empty-status-strip.txt     35  0100. Над кнопками [Сброс][Отмена][Применить][OK] пустая полоса высотой с ещё один ряд кнопок
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0101.osk-special-keys-entry.txt     47  0101. С экранной клавиатуры не работают СТРЕЛКИ и Backspace в поле ввода (при вводе в настройки); фокус поля теряется
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0102.osk-tap-keeps-focus.txt     43  0102. Нажатие клавиши экранной клавиатуры СБРАСЫВАЕТ фокус виджета Fyne; с клавиатуры нельзя перейти Tab-ом на другое поле
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0103.osk-keep-focus-on-tap.txt     49  0103. Тап по экранной клавиатуре СНИМАЕТ фокус с поля (пропадает каретка и обводка) - нужна БЕЗФОКУСНАЯ клавиатура
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0104.osk-landscape-language-comma.txt     55  0104. Альбомная (landscape) экранная клавиатура: НЕТ кнопки EN/RU и ДВАЖДЫ показаны «,» и «.»
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0105.osk-hard-soft-sign-hints.txt     53  0105. «ъ»/«э» остались ПОДСКАЗКАМИ в углу «х»/«ж» (данные layouts/ru.json) и могли попасть в EN-раскладку; устаревшие схемы в OSK-SPEC (RU/EN в верхнем ряду, 11 колонок)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0106.osk-setlanguage-rebuild.txt     33  0106. SetLanguage(Russian) на свежей панели не перестраивал клавиатуру (скриншоты RU получались в EN)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0107.osk-shift-labels-bottom-row.txt     35  0107. В нижнем ряду подписи «,»/«.» (и «ъ»/«э» в портрете) не менялись при Shift — подпись не совпадала с вводимым символом
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0108.osk-hide-expand-width.txt     34  0108. «Скрыть» и «▴» были одного весового множителя, но РАЗНОЙ ширины на экране (разный состав рядов)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0109.osk-shots-fn-layer.txt     36  0109. Скриншоты *-fn.png показывали БУКВЕННЫЙ слой (не Fn)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0110.osk-real-vs-screenshots.txt     48  0110. Реальные --osk / --osk-landscape НЕ совпадали со скриншотами и OSK-SPEC (язык подписей, подсказки цифр, раскладки из JSON)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0111.scrollbar-zone-centered-grid.txt     38  0111. Полоса прокрутки терминала НЕ управляется мышью (даже always); колесо работает
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0112.aurora-desktop-mobile.txt     37  0112. На Aurora 4 справка/настройки открываются отдельными окнами не на весь экран; справку нельзя закрыть, прокрутки нет
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0113.fynepatch-normal-build.txt     55  0113. ТЕХДОЛГ — безфокусная клавиатура не работала в обычной сборке (--mobile терял фокус и каретку в полях ввода)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0114.mobile-settings-scrollbar-gutter.txt     33  0114. В мобильных настройках полоса прокрутки перекрывает поля
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0115.aurora-menu-launch.txt     76  0115. На планшете NS220 (Aurora 4) ClearTERM из меню ОС не запускается (вероятно, падает при старте)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0116.tiles-tabs-window-jump.txt     63  0116. После плиток и возврата во вкладки окно «прыгает» на высоту панели
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0117.terminal-bottom-stick-on-grow.txt     83  0117. При росте области последняя строка не «прилипает» к низу (нет предыстории)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0118.settings-arrow-scroll.txt     44  0118. В окне настроек стрелки Up/Down не прокручивают форму
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0119.settings-enter-keeps-main-window.txt     52  0119. Enter в окне настроек не должен «схлопывать» главное окно
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0120.shift-scroll-physical-keys.txt     71  0120. Shift+Up/Down и Shift+PgUp/PgDn: прокрутка с физической клавиатуры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0121.compact-tabs-invisible-and-thin-scrollbar.txt    211  0121. «Компактная панель вкладок» визуально неотличима от обычной; полоса
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0122.tab-label-font-too-small.txt     96  ПРОЕКТ ClearTERM (cterm)                                  БАГ-ОТЧЁТ 0122
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0123.single-pane-fullsize.txt     52  0123. Одна плитка ≠ одна вкладка: при Ctrl+Shift+\ менялись строки/столбцы и полосы
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0124.osk-escape-overlay.txt     59  0124. Esc с экранной клавиатуры не закрывал справку/настройки; после
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0125.osk-keys-keep-pane-focus.txt     41  0125. Смена размера клавиш / показ клавиатуры переключали активную плитку на первую
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0126.osk-hide-show-same-size.txt     43  0126. Кнопки «Скрыть» и «▴» экранной клавиатуры разного размера
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0127.settings-apply-slow-mobile.txt     53  0127. «ОК»/Enter в настройках (--mobile) срабатывает с заметной задержкой
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0128.mobile-menu-parity.txt     42  0128. Паритет меню: в мобильном режиме убраны подсказки сочетаний
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0129.tabs-grow-window-width.txt     57  0129. Добавление вкладок расширяет ОКНО по горизонтали вместо прокрутки панели
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0130.mobile-pane-resize-grows-window.txt     58  0130. На планшете «увеличить плитку» растит ОКНО за пределы экрана
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0131.start-from-icon-hangs-invoker.txt     57  0131. ClearTERM «не стартует» из меню ОС: запуск уходит в invoker/booster
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0132.mobile-start-without-osk.txt     49  0132. В режиме --mobile cterm стартует БЕЗ экранной клавиатуры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0133.osk-window-off-screen.txt     54  0133. После --reset с опцией --osk окно «улетает» с рабочего стола
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0134.osk-ctrl-pgup-tabs.txt     50  0134. Ctrl+PgUp/PgDn с экранной клавиатуры не переключает вкладки/плитки
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0135.color-picker-clipped-tablet.txt     46  0135. Диалог выбора цвета на планшете: обрезается ползунок RGB
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0136.start-after-reset-race.txt     53  0136. Старт после --reset: гонка и промаргивание (окно не 800x600)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0137.theme-saved-under-builtin-name.txt     54  0137. Тема, сохранённая под именем встроенной, не применяется после старта
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0138.window-jumps-after-reset-mobile.txt     57  0138. После --reset и запуска --mobile окно прыгает и его не видно
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0139.dialogs-unusable-on-tablet.txt     66  0139. Диалоги (шрифт, цвет, файл) непригодны на планшете: обрезка и размеры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0140.osk-state-not-saved-without-flag.txt     63  0140. Состояние экранной клавиатуры не сохраняется без флага --osk
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0141.font-dialog-small-sample.txt     51  0141. Диалог шрифта занимает малую часть экрана, образец мелкий
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0142.file-dialog-small-on-tablet.txt     54  0142. Диалог выбора файла занимает мало места, шрифт мелкий (системно)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0143.font-scale-not-saved-on-tablet.txt     61  0143. На планшете не сохраняется масштаб шрифта (в т.ч. при выходе из chroot)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0144.ctrl-a-select-all.txt     48  0144. Ctrl+A выделяет всё вместо «в начало строки» (bash)
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0145.mc-arrow-keys-osk.txt     61  0145. В mc не работают стрелки Up/Down с экранной клавиатуры
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0146.shift-mouse-selection-parity.txt    142  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0146
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0147.help-text-selection.txt    118  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0147
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0148.race-refresh-vs-test-driver.txt     83  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0148
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0149.launcher-startup-notification.txt    109  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0149
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/0150.help-list-linebreak.txt     99  Проект ClearTERM / cterm                                     БАГ-ОТЧЁТ 0150
-doc/legacy/legacyproject-2026-12-03/doc/ai/bugs/README.txt           988  ClearTERM                                БАГ-ОТЧЁТЫ (реестр)
-doc/legacy/legacyproject-2026-12-03/doc/ai/e2e-corridor.txt          132  ClearTERM                                e2e: КОРИДОРНЫЕ ПРОГОНЫ (SPEC Q3)
-doc/legacy/legacyproject-2026-12-03/doc/ai/fonts/README.txt           52  Шрифт Terminus и строчная «в» (разбор 2026.11.21)
-doc/legacy/legacyproject-2026-12-03/doc/ai/xfce4-terminal-parity.txt    122  cterm: паритет с эталонным терминалом xfce4-terminal
-doc/legacy/legacyproject-2026-12-03/doc/tiles.txt                    203  Раскладка плиток - несоклько идей
-doc/man/cterm.1                                                 903  .\" File: "cterm.1" (man-страница терминала cterm)
+doc/ai/quality/cr/CR-0001.md                                     41  cterm — ЗАПРОС НА ИЗМЕНЕНИЕ CR-0001
+doc/ai/research/06-cterm-cli.md                                 235  CLI CTERM: ТРАДИЦИОННЫЕ ОПЦИИ (СВОДКА И РЕШЕНИЕ)
+doc/history/tiles-layouts/README.md                              35  Архив: идеи раскладки плиток (tiles)
+doc/history/tiles-layouts/tiles.txt                             203  Раскладка плиток - несоклько идей
+doc/man/cterm.1                                                 907  .\" File: "cterm.1" (man-страница терминала cterm)
 doc/man/cterm.yaml.5                                            659  .\" File: "cterm.yaml.5" (man-страница формата конфигурации cterm)
 doc/screenshots/README.md                                        39  Скриншоты
-doc/tiles.txt                                                   203  Раскладка плиток - несоклько идей
-harness/README.txt                                              102  cterm                                           E2E-СТЕНДЫ (harness)
-manual/README.md                                                 68  manual
+harness/README.md                                                92  cterm — E2E-СТЕНДЫ (harness)
+manual/AGENT-LOG.md                                              42  AGENT-LOG — журнал ИИ-агента (manual)
+manual/README.md                                                 73  manual
 manual/README.txt                                                32  package manual // import "github.com/azorg/cterm/manual"
-manual/cterm-manual-en.md                                       416  cterm User Manual
-manual/cterm-manual-ru.md                                       441  Руководство пользователя cterm
-pkg/atomicwrite/README.md                                        32  atomicwrite
+manual/cterm-manual-en.md                                       435  cterm User Manual
+manual/cterm-manual-ru.md                                       460  Руководство пользователя cterm
+pkg/EXTERNAL.md                                                  43  Реестр внешних модулей cterm
+pkg/atomicwrite/AGENT-LOG.md                                      9  AGENT-LOG — журнал ИИ-агента (pkg/atomicwrite)
+pkg/atomicwrite/README.md                                        30  atomicwrite
 pkg/atomicwrite/README.txt                                       14  package atomicwrite // import "github.com/azorg/cterm/pkg/atomicwrite"
-pkg/confdoc/README.md                                          1188  confdoc
-pkg/confdoc/README.txt                                         1179  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
-pkg/duration/README.md                                          278  duration
+pkg/confdoc/AGENT-LOG.md                                         46  AGENT-LOG — журнал ИИ-агента (pkg/confdoc)
+pkg/confdoc/README.md                                          1201  confdoc
+pkg/confdoc/README.txt                                         1182  package confdoc // import "github.com/azorg/cterm/pkg/confdoc"
+pkg/duration/AGENT-LOG.md                                        10  AGENT-LOG — журнал ИИ-агента (pkg/duration)
+pkg/duration/README.md                                          291  duration
 pkg/duration/README.txt                                         154  package duration // import "github.com/azorg/cterm/pkg/duration"
-pkg/expandhome/README.md                                         36  expandhome
+pkg/expandhome/README.md                                         39  expandhome
 pkg/expandhome/README.txt                                        16  package expandhome // import "github.com/azorg/cterm/pkg/expandhome"
-pkg/flagoptional/README.md                                      131  flagoptional
+pkg/flagoptional/README.md                                      149  flagoptional
 pkg/flagoptional/README.txt                                      81  package flagoptional // import "github.com/azorg/cterm/pkg/flagoptional"
-pkg/fynelayout/README.md                                        315  fynelayout
+pkg/fynelayout/AGENT-LOG.md                                      43  AGENT-LOG — журнал ИИ-агента (pkg/fynelayout)
+pkg/fynelayout/README.md                                        356  fynelayout
 pkg/fynelayout/README.txt                                       175  package fynelayout // import "github.com/azorg/cterm/pkg/fynelayout"
-pkg/fynelog/README.md                                           449  fynelog
+pkg/fynelog/AGENT-LOG.md                                         54  AGENT-LOG — журнал ИИ-агента (pkg/fynelog)
+pkg/fynelog/README.md                                           475  fynelog
 pkg/fynelog/README.txt                                          213  package fynelog // import "github.com/azorg/cterm/pkg/fynelog"
-pkg/fynemd/README.md                                            385  fynemd
+pkg/fynemd/AGENT-LOG.md                                          29  AGENT-LOG — журнал ИИ-агента (pkg/fynemd)
+pkg/fynemd/README.md                                            466  fynemd
 pkg/fynemd/README.txt                                           305  package fynemd // import "github.com/azorg/cterm/pkg/fynemd"
-pkg/fynemd/SPEC.txt                                             179  Проект legacyproject / cterm                                СПЕЦИФИКАЦИЯ
-pkg/fyneosk/OSK-SPEC.txt                                       1327  OSK-SPEC — экранная клавиатура cterm (Aurora / киоски)
-pkg/fyneosk/README.md                                           827  fyneosk
+pkg/fynemd/SPEC.md                                              164  Проект legacyproject / cterm — СПЕЦИФИКАЦИЯ
+pkg/fyneosk/AGENT-LOG.md                                        635  AGENT-LOG — журнал ИИ-агента (pkg/fyneosk)
+pkg/fyneosk/OSK-SPEC.md                                        1317  OSK-SPEC — экранная клавиатура cterm (Aurora / киоски)
+pkg/fyneosk/README.md                                           955  fyneosk
 pkg/fyneosk/README.txt                                          462  package fyneosk // import "github.com/azorg/cterm/pkg/fyneosk"
-pkg/fyneosk/TODO.txt                                            185  pkg/fyneosk/TODO.txt — остаток работ по экранной клавиатуре cterm.
-pkg/fyneterm/README.md                                         4774  fyneterm
-pkg/fyneterm/README.txt                                        2852  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
-pkg/fynetouch/README.md                                         351  fynetouch
+pkg/fyneosk/TODO.md                                              76  # pkg/fyneosk/TODO.md — остаток работ по экранной клавиатуре cterm.
+pkg/fyneosk/cmd/osk-shot/README.md                               28  osk-shot
+pkg/fyneterm/AGENT-LOG.md                                      1372  AGENT-LOG — журнал ИИ-агента (pkg/fyneterm)
+pkg/fyneterm/README.md                                         5783  fyneterm
+pkg/fyneterm/README.txt                                        2860  package fyneterm // import "github.com/azorg/cterm/pkg/fyneterm"
+pkg/fynetouch/AGENT-LOG.md                                       61  AGENT-LOG — журнал ИИ-агента (pkg/fynetouch)
+pkg/fynetouch/README.md                                         432  fynetouch
 pkg/fynetouch/README.txt                                        210  package fynetouch // import "github.com/azorg/cterm/pkg/fynetouch"
-pkg/genconf/README.md                                           288  genconf
+pkg/genconf/AGENT-LOG.md                                         74  AGENT-LOG — журнал ИИ-агента (pkg/genconf)
+pkg/genconf/README.md                                           333  genconf
 pkg/genconf/README.txt                                          180  package genconf // import "github.com/azorg/cterm/pkg/genconf"
-pkg/proc/README.md                                              104  proc
+pkg/proc/AGENT-LOG.md                                            22  AGENT-LOG — журнал ИИ-агента (pkg/proc)
+pkg/proc/README.md                                              117  proc
 pkg/proc/README.txt                                              71  package proc // import "github.com/azorg/cterm/pkg/proc"
-pkg/tabtitle/README.md                                          154  tabtitle
-pkg/tabtitle/README.txt                                         112  package tabtitle // import "github.com/azorg/cterm/pkg/tabtitle"
-pkg/testify/README.md                                            27  testify
+pkg/tabtitle/AGENT-LOG.md                                        19  AGENT-LOG — журнал ИИ-агента (pkg/tabtitle)
+pkg/tabtitle/README.md                                          179  tabtitle
+pkg/tabtitle/README.txt                                         114  package tabtitle // import "github.com/azorg/cterm/pkg/tabtitle"
+pkg/testify/AGENT-LOG.md                                         31  AGENT-LOG — журнал ИИ-агента (pkg/testify)
+pkg/testify/README.md                                            25  testify
 pkg/testify/README.txt                                           16  package testify // import "github.com/azorg/cterm/pkg/testify"
-pkg/testify/assert/README.md                                    186  assert
+pkg/testify/assert/README.md                                    185  assert
 pkg/testify/assert/README.txt                                    59  package assert // import "github.com/azorg/cterm/pkg/testify/assert"
 pkg/testify/require/README.md                                   156  require
 pkg/testify/require/README.txt                                   51  package require // import "github.com/azorg/cterm/pkg/testify/require"
-pkg/touchscroll/README.md                                       101  touchscroll
+pkg/touchscroll/README.md                                       128  touchscroll
 pkg/touchscroll/README.txt                                       70  package touchscroll // import "github.com/azorg/cterm/pkg/touchscroll"
-pkg/vt/README.md                                               1095  vt
+pkg/vt/AGENT-LOG.md                                             223  AGENT-LOG — журнал ИИ-агента (pkg/vt)
+pkg/vt/README.md                                               1294  vt
 pkg/vt/README.txt                                               672  package vt // import "github.com/azorg/cterm/pkg/vt"
-pkg/yconf/README.md                                             379  yconf
+pkg/yconf/AGENT-LOG.md                                          103  AGENT-LOG — журнал ИИ-агента (pkg/yconf)
+pkg/yconf/README.md                                             480  yconf
 pkg/yconf/README.txt                                            274  package yconf // import "github.com/azorg/cterm/pkg/yconf"
-tools/yamldocs/USAGE.txt                                         83  yamldocs — комментарии ключей YAML из doc-комментариев Go-структур
-version/README.md                                                69  version
+tools/ctermidx/README.md                                        103  ctermidx
+tools/ctermidx/README.txt                                        64  Command ctermidx - индекс кода и документации cterm для AI-агентов (аналог
+tools/yamldocs/README.md                                         32  yamldocs
+tools/yamldocs/README.txt                                        20  Command yamldocs извлекает комментарии ключей из doc-комментариев Go-структур
+tools/yamldocs/USAGE.md                                          73  yamldocs — комментарии ключей YAML из doc-комментариев Go-структур
+version/AGENT-LOG.md                                             43  AGENT-LOG — журнал ИИ-агента (version)
+version/README.md                                                76  version
 version/README.txt                                               46  package version // import "github.com/azorg/cterm/version"

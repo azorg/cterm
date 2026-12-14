@@ -438,3 +438,8 @@ commit-local:
 commit: commit-local
 	git push
 
+# Справка для первой реплики агента (ai-rnd §5.1): TODO, долг, планы,
+# аудиты, ADR; порядок работ — §5.14b.
+.PHONY: brief
+brief:
+	@bash scripts/brief.sh .

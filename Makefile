@@ -151,6 +151,22 @@ build-gui:
 	CGO_ENABLED=1 $(GO) build -tags "$(TAGS)" ./...
 
 # check - статические проверки, страж зависимостей и документация.
+# Хуки коммита и размера push (ai-rnd §5.11, §5.12.1): опция, ставятся явно.
+.PHONY: hooks audit
+hooks:
+	@chmod +x templates/githooks/*
+	@git config core.hooksPath templates/githooks
+	@echo "hooks: core.hooksPath=templates/githooks"
+
+# Аудит по комплекту ai-rnd: отчёт и JSON (SKIP без комплекта).
+AI_RND ?= $(HOME)/work/ai-rnd
+audit:
+	@if [ ! -x "$(AI_RND)/tools/ai-rnd-check.sh" ]; then \
+	  echo "audit: SKIP — нет $(AI_RND)/tools/ai-rnd-check.sh (AI_RND=...)"; exit 0; fi
+	@mkdir -p dist/audit
+	@"$(AI_RND)/tools/ai-rnd-check.sh" --report dist/audit/report.md --json . > dist/audit/report.json
+	@echo "audit: dist/audit/report.md"
+
 check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external
 
 # Реестр внешних модулей (REGULATION §2.10).

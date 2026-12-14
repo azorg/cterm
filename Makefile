@@ -467,7 +467,7 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check
+process-check: change-check plan-check decisions evidence-check changelog-check qa-check
 
 change-check: ## пакеты изменения SPEC
 	@if [ -f "$(AI_RND)/tools/change_check.py" ]; then \
@@ -488,3 +488,13 @@ evidence-check: ## пакет доказательств и STALE
 	@if [ -f "$(AI_RND)/tools/evidence.py" ]; then \
 	  python3 "$(AI_RND)/tools/evidence.py" check --root .; \
 	else echo "evidence-check: SKIP (no ai-rnd)"; fi
+
+qa-check: ## протоколы qa/: обязательные поля (QA-01)
+	@if [ -d doc/ai/qa ] && [ -f "$(AI_RND)/tools/protocol_check.py" ]; then \
+	  python3 "$(AI_RND)/tools/protocol_check.py" --check --root .; \
+	else echo "qa-check: SKIP (no qa/ai-rnd)"; fi
+
+changelog-check: ## CHANGELOG.md: новые записи сверху (CL-01)
+	@if [ -f CHANGELOG.md ] && [ -f "$(AI_RND)/tools/check_changelog_order.py" ]; then \
+	  python3 "$(AI_RND)/tools/check_changelog_order.py" --check CHANGELOG.md; \
+	else echo "changelog-check: SKIP (no CHANGELOG/ai-rnd)"; fi

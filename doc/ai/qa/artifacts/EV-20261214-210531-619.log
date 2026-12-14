@@ -1,0 +1,11 @@
+$ bash -c make process-check && "$HOME/work/ai-rnd/tools/ai-rnd-check.sh" --strict .
+exit=2 duration=0.347s
+--- stdout ---
+change-check: packages=0, findings=0
+plan-check: checked=2, findings=0
+decisions: none
+EV-03 STALE EV-20261214-184423-441 (AC-0016-1)
+EV-03 STALE EV-20261214-184430-526 (AC-0016-2)
+evidence-check: rows=5, findings=2
+--- stderr ---
+make: *** [Makefile:488: evidence-check] Ошибка 1

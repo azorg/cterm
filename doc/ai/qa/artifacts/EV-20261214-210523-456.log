@@ -1,0 +1,27 @@
+$ make check
+exit=2 duration=7.074s
+--- stdout ---
+go fmt ./...
+gofmt -l -w -s .
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+ok  	github.com/azorg/cterm/tools/ctermidx	(cached)
+>>> check generated YAML key comments
+readme-txt: packages=24 written=0 up-to-date=24 stale=0 skipped=1 errors=0 in 1s
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+md-list-check: files=153, findings=0
+docs-check: ok
+change-check: packages=0, findings=0
+plan-check: checked=2, findings=0
+decisions: none
+EV-03 STALE EV-20261214-184423-441 (AC-0016-1)
+EV-03 STALE EV-20261214-184430-526 (AC-0016-2)
+evidence-check: rows=4, findings=2
+--- stderr ---
+godocmd: packages=27 written=0 up-to-date=26 stale=0 skipped=1 errors=0 in 478ms
+make: *** [Makefile:488: evidence-check] Ошибка 1

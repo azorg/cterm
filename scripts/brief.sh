@@ -46,13 +46,22 @@ for f in doc/ai/debt/TECH-DEBT.md doc/ai/debt/TECH-DEBT.txt doc/ai/debt/*.md; do
 	break
 done
 
-plans=0; plans_ids=""
+plans=0; plans_ids=""; drafts=0
 for f in doc/ai/plans/*.md; do
 	[ -f "$f" ] || continue
-	case "$(basename "$f")" in README*) continue ;; esac
-	if grep -qE 'В РАБОТЕ|В работе|ОЖИДАНИЕ|ОЖИДАЕТ|ИДЁТ' "$f" 2>/dev/null; then
+	case "$(basename "$f")" in README*|PLANS-STATUS*|INDEX*) continue ;; esac
+	# статус — в шапке; отдельно «в работе» и «черновик»
+	frag=$(head -10 "$f" 2>/dev/null | grep -m1 -i 'статус' \
+		| sed 's/.*[Сс]татус//' | sed 's/^[[:space:]:|]*//' | cut -d'|' -f1 | cut -d';' -f1 | cut -d',' -f1)
+	[ -z "${frag// /}" ] && continue
+	if printf '%s' "$frag" | grep -qiE 'исполнен|выполнен|закрыт|заверш|отмен|принят|действует'; then
+		continue
+	fi
+	if printf '%s' "$frag" | grep -qiE 'в работе|ожида|идёт|идет'; then
 		plans=$((plans + 1))
 		plans_ids="$plans_ids$(basename "$f" | grep -oE '^[0-9]+' || true) "
+	elif printf '%s' "$frag" | grep -qiE 'черновик|предложен|согласован'; then
+		drafts=$((drafts + 1))
 	fi
 done
 
@@ -76,7 +85,7 @@ for f in doc/ai/adr/*.md; do
 done
 
 echo "[BRIEF] TODO: $todo${todo_top:+ (${todo_top% })} | долг: $debt${debt_ids:+ [${debt_ids% }]}"
-echo "Планы: $plans${plans_ids:+ [${plans_ids% }]} | аудиты: $audits | ADR: $adr${adr_ids:+ [${adr_ids% }]}"
+echo "Планы: $plans${plans_ids:+ [${plans_ids% }]}${drafts:+ +${drafts} черновик} | аудиты: $audits | ADR: $adr${adr_ids:+ [${adr_ids% }]}"
 if [ "$todo" -gt 6 ]; then
 	echo "Внимание: открытых пунктов больше 6 — §5.14a (список стал хранилищем)"
 fi

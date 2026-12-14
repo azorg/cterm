@@ -38,7 +38,8 @@ jobs:
             gcc libc6-dev pkg-config \
             libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev \
             xorg-dev libxkbcommon-dev libxkbcommon-x11-dev \
-            libwayland-dev wayland-protocols xvfb
+            libwayland-dev wayland-protocols xvfb \
+            gcc-mingw-w64-x86-64 python3
 
       - name: go build
         run: |
@@ -63,6 +64,11 @@ jobs:
         run: |
           make arch
           go test ./tools/ctermidx
+
+      - name: static gates (gofmt, confdocs, api, trace)
+        run: |
+          out=$(gofmt -s -l .); [ -z "$out" ] || { echo "$out"; exit 1; }
+          make index-test confdocs-check api-check trace-check
 
       - name: unit tests
         run: |
@@ -89,7 +95,7 @@ jobs:
       - name: cross-build (windows nocgo, darwin/linux-armv7 non-Fyne)
         run: make cross
 
+      # mingw ставится выше, до тестов: регресс-тест Test_BuildWindowsGUI
+      # (баг 0032) собирает GUI под Windows там же.
       - name: windows GUI build (mingw)
-        run: |
-          sudo apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64
-          make windows-gui
+        run: make windows-gui

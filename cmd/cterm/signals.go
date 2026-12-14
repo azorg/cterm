@@ -38,8 +38,6 @@ import (
 	"sync"
 	"syscall"
 	"time"
-
-	"fyne.io/fyne/v2"
 )
 
 // exitSignals - сигналы, по которым надо сохранить состояние и выйти.
@@ -51,29 +49,10 @@ import (
 var exitSignals = []os.Signal{syscall.SIGTERM, syscall.SIGINT,
 	syscall.SIGHUP, syscall.SIGQUIT}
 
-// exitSignalGrace - сколько ждать штатного завершения после сохранения
-// состояния. Драйвер Fyne останавливает цикл по SIGTERM/SIGINT за
-// миллисекунды; остальное время нужно на уборку (закрытие сеансов).
-// Если за это время приложение не вышло (SIGHUP/SIGQUIT драйвер не
-// обрабатывает), обработчик завершает процесс сам.
-// exitOptions - как реагировать на сигнал: точка выполнения работы в
-// главном потоке Fyne, задержка ожидания штатного выхода и аварийный
-// выход, если драйвер сигнал не обрабатывает. Отдельная структура нужна,
-// чтобы тесты не меняли общие переменные пакета (гонка с уже запущенным
-// обработчиком).
-type exitOptions struct {
-	doAndWait func(func())   // выполнить работу в главном потоке Fyne
-	grace     time.Duration  // сколько ждать штатного выхода
-	exit      func(code int) // выход, если драйвер сигнал не обработал
-}
-
-// exitOptionsDefault - рабочая настройка: главный поток Fyne, секунда
-// ожидания, обычный выход процесса.
-var exitOptionsDefault = exitOptions{
-	doAndWait: fyne.DoAndWait,
-	grace:     1 * time.Second,
-	exit:      os.Exit,
-}
+// Настройка (exitOptions, exitOptionsDefault: главный поток Fyne,
+// секунда ожидания, выход процесса) - в exitopts.go с тегом только `gui`:
+// ею пользуется main.go, общий для всех платформ (баг 0032 - на
+// `gui && windows` сборка падала `undefined: exitOptionsDefault`).
 
 // installExitSignals подписывается на сигналы завершения и возвращает
 // функцию отписки (вызывается при нормальном выходе, чтобы не держать
@@ -83,7 +62,7 @@ var exitOptionsDefault = exitOptions{
 // выходит» (windowClosed), чтобы отложенные обработчики не трогали окно
 // (баг 0006/0179). save - сохранение состояния. done закрывается сразу
 // после возврата из ShowAndRun: пока он не закрыт, приложение живо и
-// обработчик ждёт (не дольше exitSignalGrace).
+// обработчик ждёт (не дольше opt.grace).
 func installExitSignals(mark, save func(), done <-chan struct{}) func() {
 	if save == nil {
 		return func() {}

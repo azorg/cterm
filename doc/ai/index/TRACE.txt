@@ -184,3 +184,4 @@ U5 | fonts_test.go:Test_FontFileExtensions | -
 U5 | fonts_test.go:Test_FontFileFor | -
 U5 | fonts_test.go:Test_FontFileForStyle | -
 U5 | fonts_test.go:Test_ParseFontFamilies | -
+X2 | windows_build_test.go:Test_BuildWindowsGUI | -

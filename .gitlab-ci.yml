@@ -1,0 +1,81 @@
+# CI cterm (GitLab) - зеркало .github/workflows/ci.yml.
+#
+# Тот же набор проверок, что на GitHub: сборка (обычная и с тегом gui),
+# vet, страж импортов, репозиторные гейты (gofmt/confdocs/api/trace),
+# юнит-тесты, GUI-тесты под Xvfb, -race на не-GUI пакетах, кросс-сборка и
+# сборка Windows GUI через mingw.
+#
+# Особенности площадки: раннеры instance-типа с тегом k8s-infra
+# (run_untagged=false), поэтому тег обязателен. mingw ставится ДО тестов:
+# регресс-тест Test_BuildWindowsGUI (баг 0032) собирает GUI под Windows.
+#
+# Проверки с внешними инструментами (godocmd/readme-txt из ai-rnd) здесь
+# не запускаются: в CI нет каталога ai-rnd, гейты репозитория - локальные.
+
+stages:
+  - check
+
+variables:
+  GOFLAGS: "-buildvcs=false"
+  GOTOOLCHAIN: local
+  DEBIAN_FRONTEND: noninteractive
+
+.go-cache: &go-cache
+  key:
+    files:
+      - go.sum
+  paths:
+    - .cache/go-build
+    - .cache/gomod
+
+ci:
+  stage: check
+  image: golang:1.27-bookworm
+  tags: [k8s-infra]
+  timeout: 60m
+  interruptible: true
+  cache: *go-cache
+  before_script:
+    - export GOCACHE="$CI_PROJECT_DIR/.cache/go-build"
+    - export GOMODCACHE="$CI_PROJECT_DIR/.cache/gomod"
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends
+        gcc libc6-dev pkg-config git ca-certificates python3
+        libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev
+        xorg-dev libxkbcommon-dev libxkbcommon-x11-dev
+        libwayland-dev wayland-protocols xvfb
+        gcc-mingw-w64-x86-64
+    - go version
+  script:
+    - echo "=== build ==="
+    - go build ./...
+    - go build -tags gui ./...
+
+    - echo "=== vet ==="
+    - go vet ./...
+    - go vet -tags gui ./...
+
+    - echo "=== gates ==="
+    - out=$(gofmt -s -l .); [ -z "$out" ] || { echo "$out"; exit 1; }
+    - make arch
+    - make index-test confdocs-check api-check trace-check
+
+    - echo "=== unit tests ==="
+    - go test -timeout 15m ./...
+
+    - echo "=== GUI tests (Xvfb) ==="
+    - xvfb-run -a -s "-screen 0 1280x1024x24" go test -tags gui -timeout 25m ./...
+
+    - echo "=== race (non-GUI) ==="
+    - make test-race
+
+    - echo "=== cross ==="
+    - make cross
+
+    - echo "=== windows GUI ==="
+    - make windows-gui
+  artifacts:
+    when: always
+    expire_in: 1 week
+    paths:
+      - bin/cterm.exe

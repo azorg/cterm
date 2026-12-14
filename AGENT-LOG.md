@@ -24,6 +24,34 @@
   (в репозиторий и журнал не попадает). Оба remotes совпадают: `main`
   `a0f3d71`, `v0.0.4` `dbde259`, теги `v0.0.1`-`v0.0.3` не менялись.
 
+## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>
+
+- ИСПРАВЛЕНО (баг 0032): сборка `-tags gui` под Windows падала
+  `undefined: exitOptionsDefault` - тип и значение жили в signals.go
+  (`gui && !windows`), а main.go (`gui`) ими пользовался (наблюдатель
+  потери окна, баг 0021). CI GitHub был красным с прогона #66
+  (2026.12.04), падал только шаг «windows GUI build (mingw)».
+  `exitOptions`/`exitOptionsDefault` вынесены в `cmd/cterm/exitopts.go`
+  (тег `gui`), в signals.go снят лишний импорт fyne и заменён висячий
+  комментарий про несуществующий `exitSignalGrace`.
+- РЕГРЕСС-ТЕСТ: `windows_build_test.go` (Test_BuildWindowsGUI, spec X2) -
+  `go build -tags gui` с GOOS=windows/CGO/mingw; без mingw пропускается.
+  Проверено на коде до фикса (падает `undefined: exitOptionsDefault`) и
+  после (pass, bin/cterm.exe 29 МБ). mingw поставлен локально
+  (gcc-mingw-w64-x86-64) для проверки `make windows-gui`.
+- CI GITHUB (`.github/workflows/ci.yml`): mingw ставится до тестов (чтобы
+  регресс-тест реально собирал Windows), добавлен шаг локальных гейтов
+  (gofmt -s -l, confdocs-check, api-check, trace-check), шаг windows GUI
+  оставлен явным гейтом.
+- CI GITLAB (`.gitlab-ci.yml`, новый): зеркало GitHub-набора - один job
+  `ci`, тег раннера k8s-infra (run_untagged=false), образ
+  golang:1.27-bookworm, Xvfb, mingw до тестов, кэш go-build/gomod,
+  артефакт bin/cterm.exe. Гейты с ai-rnd (readme-check) не запускаются:
+  каталога ai-rnd в CI нет.
+- ВЫПУСК 0.0.5: `VERSION.txt` -> 0.0.5 (литералов версии в коде нет),
+  `make` -> `bin/cterm --version` печатает `cterm 0.0.5` и `build: ...`;
+  `make check` зелёный; `doc/ai/STATE.md` (§1, §3) обновлён.
+
 
 ## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>
 

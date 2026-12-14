@@ -65,8 +65,15 @@ exitOptions/exitOptionsDefault вынесена в `cmd/cterm/exitopts.go` (те
 `gui`); регресс-тест `windows_build_test.go` (spec X2) собирает GUI под
 Windows при наличии mingw, иначе пропускается - поэтому mingw в обоих CI
 ставится ДО тестов. В GitHub-workflow добавлен шаг локальных гейтов
-(gofmt, confdocs, api, trace). Для зеркала GitLab добавлен `.gitlab-ci.yml`
-(раннер k8s-infra, golang:1.27-bookworm, тот же набор шагов).
+(gofmt, confdocs, api, trace).
+
+GitLab (зеркало cwi): добавлен `.gitlab-ci.yml`, но площадка не даёт
+полного набора - замер 2026.12.14 на раннере k8s-infra: выхода в интернет
+нет (apt не получает индексы deb.debian.org, proxy.golang.org таймаутит,
+внутренние зеркала недоступны), поэтому Go-модули не скачать, GL/X11,
+Xvfb и mingw не поставить. В GitLab идут только проверки, которым хватает
+образа и репозитория: gofmt -s, bash -n, CRLF, формат VERSION.txt;
+полный CI - на GitHub (pipeline 304691 - success).
 
 Что исправлено в CI:
 

@@ -1,81 +1,40 @@
-# CI cterm (GitLab) - зеркало .github/workflows/ci.yml.
+# CI cterm (GitLab) — тонкая проверка репозитория.
 #
-# Тот же набор проверок, что на GitHub: сборка (обычная и с тегом gui),
-# vet, страж импортов, репозиторные гейты (gofmt/confdocs/api/trace),
-# юнит-тесты, GUI-тесты под Xvfb, -race на не-GUI пакетах, кросс-сборка и
-# сборка Windows GUI через mingw.
+# ПОЧЕМУ НЕ ПОЛНЫЙ НАБОР (замер 2026.12.14, job на раннере k8s-infra):
+#   * выхода в интернет нет: apt-get не получает индексы deb.debian.org
+#     ("Network is unreachable" / timeout), https://proxy.golang.org
+#     отвечает таймаутом, внутренние зеркала (nexus) тоже недоступны;
+#   * значит, скачать Go-модули нельзя -> build/vet/тесты невозможны;
+#   * значит, нельзя поставить GL/X11-заголовки, Xvfb и mingw ->
+#     GUI-сборка, GUI-тесты, -race и windows-gui невозможны.
+# Полный набор выполняет GitHub Actions (.github/workflows/ci.yml) —
+# там и build, vet, arch, юнит- и GUI-тесты, -race, cross, mingw.
 #
-# Особенности площадки: раннеры instance-типа с тегом k8s-infra
-# (run_untagged=false), поэтому тег обязателен. mingw ставится ДО тестов:
-# регресс-тест Test_BuildWindowsGUI (баг 0032) собирает GUI под Windows.
+# Что проверяется здесь: только то, чему хватает образа golang и самого
+# репозитория — форматирование (gofmt -s), синтаксис скриптов (bash -n),
+# отсутствие CRLF в текстовых файлах, формат VERSION.txt.
 #
-# Проверки с внешними инструментами (godocmd/readme-txt из ai-rnd) здесь
-# не запускаются: в CI нет каталога ai-rnd, гейты репозитория - локальные.
+# Площадка: раннеры instance-типа с тегом k8s-infra (run_untagged=false),
+# без тега job остаётся в очереди.
 
-stages:
-  - check
+stages: [check]
 
-variables:
-  GOFLAGS: "-buildvcs=false"
-  GOTOOLCHAIN: local
-  DEBIAN_FRONTEND: noninteractive
-
-.go-cache: &go-cache
-  key:
-    files:
-      - go.sum
-  paths:
-    - .cache/go-build
-    - .cache/gomod
-
-ci:
+checks:
   stage: check
   image: golang:1.27-bookworm
   tags: [k8s-infra]
-  timeout: 60m
+  timeout: 15m
   interruptible: true
-  cache: *go-cache
-  before_script:
-    - export GOCACHE="$CI_PROJECT_DIR/.cache/go-build"
-    - export GOMODCACHE="$CI_PROJECT_DIR/.cache/gomod"
-    - apt-get update -qq
-    - apt-get install -y -qq --no-install-recommends
-        gcc libc6-dev pkg-config git ca-certificates python3
-        libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev
-        xorg-dev libxkbcommon-dev libxkbcommon-x11-dev
-        libwayland-dev wayland-protocols xvfb
-        gcc-mingw-w64-x86-64
-    - go version
-  script:
-    - echo "=== build ==="
-    - go build ./...
-    - go build -tags gui ./...
-
-    - echo "=== vet ==="
-    - go vet ./...
-    - go vet -tags gui ./...
-
-    - echo "=== gates ==="
-    - out=$(gofmt -s -l .); [ -z "$out" ] || { echo "$out"; exit 1; }
-    - make arch
-    - make index-test confdocs-check api-check trace-check
-
-    - echo "=== unit tests ==="
-    - go test -timeout 15m ./...
-
-    - echo "=== GUI tests (Xvfb) ==="
-    - xvfb-run -a -s "-screen 0 1280x1024x24" go test -tags gui -timeout 25m ./...
-
-    - echo "=== race (non-GUI) ==="
-    - make test-race
-
-    - echo "=== cross ==="
-    - make cross
-
-    - echo "=== windows GUI ==="
-    - make windows-gui
-  artifacts:
-    when: always
-    expire_in: 1 week
-    paths:
-      - bin/cterm.exe
+  script: |
+    go version
+    echo "=== gofmt -s ==="
+    out=$(gofmt -s -l .); if [ -n "$out" ]; then echo "$out"; exit 1; fi
+    echo "=== синтаксис скриптов (bash -n) ==="
+    for f in harness/*.sh scripts/*.sh; do bash -n "$f"; done
+    echo "=== CRLF в текстовых файлах ==="
+    cr=$(printf '\r'); out=$(git grep -lI "$cr" -- . || true); if [ -n "$out" ]; then echo "CRLF: $out"; exit 1; fi
+    echo "=== VERSION.txt ==="
+    test "$(wc -l < VERSION.txt)" -le 1 || { echo "VERSION.txt: ожидается одна строка"; exit 1; }
+    grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' VERSION.txt || { echo "VERSION.txt: ожидается X.Y.Z"; exit 1; }
+    echo "=== граница площадки ==="
+    echo "Полный CI (build, vet, тесты, GUI, -race, cross, mingw) — GitHub Actions."

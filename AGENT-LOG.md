@@ -43,11 +43,18 @@
   регресс-тест реально собирал Windows), добавлен шаг локальных гейтов
   (gofmt -s -l, confdocs-check, api-check, trace-check), шаг windows GUI
   оставлен явным гейтом.
-- CI GITLAB (`.gitlab-ci.yml`, новый): зеркало GitHub-набора - один job
-  `ci`, тег раннера k8s-infra (run_untagged=false), образ
-  golang:1.27-bookworm, Xvfb, mingw до тестов, кэш go-build/gomod,
-  артефакт bin/cterm.exe. Гейты с ai-rnd (readme-check) не запускаются:
-  каталога ai-rnd в CI нет.
+- CI GITLAB (`.gitlab-ci.yml`, новый): замер раннера k8s-infra показал,
+  что job'ы БЕЗ выхода в интернет (apt не получает индексы deb.debian.org,
+  proxy.golang.org - таймаут, внутренние зеркала недоступны; образ
+  golang:1.27-bookworm, тег k8s-infra обязателен - run_untagged=false).
+  Поэтому полный набор в GitLab невозможен: нет Go-модулей и нет
+  GL/X11/Xvfb/mingw. Оставлены проверки, которым хватает образа и
+  репозитория: gofmt -s, bash -n (harness, scripts), CRLF в текстовых
+  файлах, формат VERSION.txt; job `checks`, pipeline 304691 - success.
+  Полный CI - GitHub Actions (#96 - success). Урок: `script` в
+  .gitlab-ci.yml - литеральным блоком (`|`), иначе двоеточие с пробелом
+  внутри plain-scalar ломает YAML; имя job не должно совпадать с именем
+  stage (иначе pipeline падает без job'ов).
 - ВЫПУСК 0.0.5: `VERSION.txt` -> 0.0.5 (литералов версии в коде нет),
   `make` -> `bin/cterm --version` печатает `cterm 0.0.5` и `build: ...`;
   `make check` зелёный; `doc/ai/STATE.md` (§1, §3) обновлён.

@@ -1,1 +1,1 @@
-DONE pi-0032 CT-0062: make install — ярлык запускается в $HOME (Path=@HOME@), иконка: PNG 256x256 + абсолютный Icon= в .desktop, установщик подставляет @HOME@/@ICON@; баг 0031, план 0013, тесты deploy_test.go, make check зелёный
+WORKING ai-rnd 2026-12-14T10:23:27Z перенос: хуки + audit

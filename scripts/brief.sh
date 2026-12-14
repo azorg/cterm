@@ -14,15 +14,20 @@ set -uo pipefail
 ROOT=${1:-.}
 cd "$ROOT" 2>/dev/null || { echo "brief: нет каталога $ROOT"; exit 0; }
 
-todo=0; todo_top=""
+todo=0; todo_top=""; todo_block=0
 if [ -f TODO.md ]; then
-	# пункты: строкой «[ ] …» или строкой таблицы «| [ ] ID …»
-	todo=$(grep -cE '^(\|[[:space:]]*)?\[ \]' TODO.md 2>/dev/null || true)
-	todo_top=$(grep -E '^(\|[[:space:]]*)?\[ \]' TODO.md 2>/dev/null \
-		| grep -oE '\[[[:space:]]*\][^A-Za-zА-Яа-я]*[A-Za-zА-Яа-я]+-[0-9]+' \
+	# открытые пункты: «[ ]» в планах, «[~]» в работе, «[!]» заблокировано
+	# (закрытые [x]/[-] в TODO не хранятся - D-05, §5.14/§5.14a);
+	# пункты - строкой «[ ] …» или строкой таблицы «| [ ] ID …»
+	open='^(\|[[:space:]]*)?\[[[:space:]~!]\]'
+	blocked='^(\|[[:space:]]*)?\[!\]'
+	todo=$(grep -cE "$open" TODO.md 2>/dev/null || true)
+	todo_block=$(grep -cE "$blocked" TODO.md 2>/dev/null || true)
+	todo_top=$(grep -E "$open" TODO.md 2>/dev/null \
+		| grep -oE '\[[[:space:]~!]\][^A-Za-zА-Яа-я]*[A-Za-zА-Яа-я]+-[0-9]+' \
 		| grep -oE '[A-Za-zА-Яа-я]+-[0-9]+' | head -3 | tr '\n' ' ')
 fi
-todo=${todo:-0}
+todo=${todo:-0}; todo_block=${todo_block:-0}
 
 debt=0; debt_ids=""
 for f in doc/ai/debt/TECH-DEBT.md doc/ai/debt/TECH-DEBT.txt doc/ai/debt/*.md; do
@@ -84,7 +89,7 @@ for f in doc/ai/adr/*.md; do
 	fi
 done
 
-echo "[BRIEF] TODO: $todo${todo_top:+ (${todo_top% })} | долг: $debt${debt_ids:+ [${debt_ids% }]}"
+echo "[BRIEF] TODO: $todo${todo_top:+ (${todo_top% })}${todo_block:+; заблокировано: $todo_block} | долг: $debt${debt_ids:+ [${debt_ids% }]}"
 echo "Планы: $plans${plans_ids:+ [${plans_ids% }]}${drafts:+ +${drafts} черновик} | аудиты: $audits | ADR: $adr${adr_ids:+ [${adr_ids% }]}"
 if [ "$todo" -gt 6 ]; then
 	echo "Внимание: открытых пунктов больше 6 — §5.14a (список стал хранилищем)"

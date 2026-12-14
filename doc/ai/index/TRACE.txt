@@ -97,6 +97,8 @@ L1 | layout_test.go:Test_Layout_StateFavorites | -
 L1 | layout_test.go:Test_Layout_StateMode | -
 L1 | layout_test.go:Test_Layout_StateModeOmitEmpty | -
 L1 | layout_test.go:Test_Layout_Validate | -
+Q1 | brief_test.go:Test_Brief_NoTodo | -
+Q1 | brief_test.go:Test_Brief_TodoCount | -
 Q1 | harness_test.go:Test_Harness_FreeDisplayBeforeStart | -
 Q1 | harness_test.go:Test_Harness_NoFileMarkers | -
 Q1 | harness_test.go:Test_Harness_Root | -

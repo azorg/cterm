@@ -60,6 +60,7 @@ func Test_Brief_TodoCount(t *testing.T) {
 }
 
 // Test_Brief_NoTodo - без TODO.md справка не падает и сообщает ноль.
+// spec: Q1
 func Test_Brief_NoTodo(t *testing.T) {
 	if _, err := exec.LookPath("bash"); err != nil {
 		t.Skip("bash недоступен")

@@ -310,3 +310,14 @@
 7. Тесты: регресс/юнит/сценарий; `go vet`, `gofmt -s`, `-race` где нужно.
 8. Сгенерированные файлы — через `make doc`, руками не править.
 9. `.gitignore` — новые артефакты; бинарники — только в `bin/`.
+
+## Процессы ai-rnd 0.0.2
+
+- Пакет изменения SPEC — `doc/ai/changes/`, гейт `make change-check`.
+- Готовность и очередь — `doc/ai/PROCESS-0.0.2.md`, `make plan-check`,
+  `make decisions`.
+- Волны и findings — `doc/ai/plans/NNNN.findings.md`, `make plan-check`.
+- Evidence и retirement — `doc/ai/quality/EVIDENCE.tsv`,
+  `make evidence-check`.
+- При конфликте локального правила и ai-rnd действует ai-rnd; риск
+  потери/необратимости — остановка и вопрос владельцу.

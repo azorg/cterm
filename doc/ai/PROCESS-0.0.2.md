@@ -1,0 +1,52 @@
+# Процессы ai-rnd 0.0.2
+
+| Поле | Значение |
+|---|---|
+| Дата | 2026-12-14 |
+| Норма | §4.8, §5.3, §6.1, §7.12 |
+| План миграции | `0015.plan-ai-rnd-0.0.2.md` |
+
+## 1. Приоритет
+
+Локальные правила дополняют ai-rnd. При расхождении в части процесса
+действует ai-rnd; при риске потери данных, контракта или необратимой
+операции — остановка и вопрос владельцу.
+
+## 2. Пакет изменения SPEC (`PR-49`)
+
+Изменение `REQ/AC/INV` или контракта живёт в `doc/ai/changes/NNNN-<slug>/`:
+`proposal.md`, `spec-delta.md`, `tasks.md`. Шаблоны — в ai-rnd
+`templates/`; дельта — `ADDED/MODIFIED/REMOVED`; после применения —
+`doc/ai/changes/archive/YYYY-MM-DD-NNNN-<slug>/`. Гейт:
+`make change-check`. `SPEC` не правится вне дельты.
+
+## 3. Готовность и решения (`PR-50`)
+
+Планы `0015+` содержат раздел «Готовность»: владелец, решения класса
+B, AC/тест-план, откат, доказательства. Открытый B блокирует старт.
+Очередь — `doc/ai/quality/DECISION-QUEUE.tsv`; бриф — `make decisions`.
+
+## 4. Волны и findings (`PR-51`)
+
+План содержит таблицу волн: вход, шаги, выход, проверка, свежая сессия.
+Память волны — `doc/ai/plans/NNNN.findings.md`, не чат; следующая волна
+читает файлы. Гейт — `make plan-check`.
+
+## 5. Доказательства и retirement (`PR-52`)
+
+Для каждого `AC` — `EV-*` в `doc/ai/quality/EVIDENCE.tsv`: команда,
+exit, файлы, fingerprint, артефакт, остаточный риск. Правка файла после
+записи — `STALE`; гейт `make evidence-check`. Мёртвая ветка/fallback
+имеет «Триггер удаления» в пункте долга.
+
+## 6. Проверки
+
+```bash
+make change-check
+make plan-check
+make decisions
+make evidence-check
+```
+
+`process-check` объединяет четыре гейта; `AI_RND`/`PLAN_SINCE` — в
+`Makefile`. Без ai-rnd цели дают `SKIP`, а не ложный PASS.

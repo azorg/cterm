@@ -120,12 +120,12 @@
 ## Сборка, проверки, тесты
 
 - CI: полный набор (build, vet, тесты, GUI под Xvfb, `-race`, `cross`,
-  `windows-gui`) — **GitHub Actions** (`.github/workflows/ci.yml`).
-  Зеркало GitLab (`.gitlab-ci.yml`) идёт с ограничением площадки: job'ы
-  k8s-infra без выхода в интернет (замер 2026.12.14), поэтому там нет
-  Go-модулей, apt, GL/X11, Xvfb и mingw — проверяются только gofmt,
-  синтаксис скриптов, CRLF и формат `VERSION.txt`. Полный прогон перед
-  push — локальный `make check`.
+  `windows-gui`) — **GitHub Actions** (`.github/workflows/ci.yml`); полный
+  прогон перед push — локальный `make check`.
+  GitLab (`cwi`, `gitlab.example.com:go/cterm.git`) —
+  **резервное зеркало**, CI там не ведётся: площадка корпоративная и для
+  нас не нужна (`.gitlab-ci.yml` в репозитории нет, решение Автора
+  2026.12.14). Синхронизация — `git push cwi main` + теги.
 - `make arch` — страж зависимостей (`scripts/cterm-arch.sh`): модуль
   самодостаточен (нет импортов `cssh/`, `cnet/`, legacy-project), `pkg/vt` не
   зависит от Fyne, библиотеки `pkg/*` не импортируют корневой пакет и

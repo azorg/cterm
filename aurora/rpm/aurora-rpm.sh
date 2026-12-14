@@ -7,14 +7,14 @@
 #   (синоним: make aurora-install-rpm)
 #
 # Почему сборка НА ПЛАНШЕТЕ: бинарнику нужны cgo + wayland/EGL-заголовки
-# стенда (/home/opt), а rpmbuild — BusyBox-совместимый (см. 06-PACKAGING.md).
+# стенда (<home>/opt), а rpmbuild — BusyBox-совместимый (см. 06-PACKAGING.md).
 # Хост передаёт актуальные исходники по rsync и забирает готовый RPM в
 # dist/ корня проекта.
 #
 # Переменные (можно задать в окружении или в make):
-#   AURORA_HOST   root@192.168.2.15   адрес планшета (RNDIS или Wi-Fi)
+#   AURORA_HOST   root@192.0.2.15     адрес планшета (RNDIS или Wi-Fi)
 #   AURORA_PASS   1234                пароль (для sshpass; пусто - ключи)
-#   AURORA_DIR    /home/user/work/cterm каталог репозитория на планшете
+#   AURORA_DIR    <home>/work/cterm    каталог репозитория на планшете
 #   AURORA_SYNC   1                   1 - передать исходники перед сборкой
 #   AURORA_VER    0.0.3               версия RPM (по умолчанию VERSION.txt)
 #   AURORA_RESTART 0                  1 - перезапустить приложение после установки
@@ -30,18 +30,19 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 
-HOST=${AURORA_HOST:-root@192.168.2.15}
+SYS_HOME=${AURORA_SYS_HOME:-/home}
+HOST=${AURORA_HOST:-root@192.0.2.15}
 PASS=${AURORA_PASS-1234}
-DIR=${AURORA_DIR:-/home/user/work/cterm}
+DIR=${AURORA_DIR:-$HOME/work/cterm}
 VER=${AURORA_VER:-$(cat "$ROOT/VERSION.txt" 2>/dev/null || echo 0.0.0)}
 VER=$(echo "$VER" | tr -d '[:space:]')
 SYNC=${AURORA_SYNC:-1}
 DIST=${AURORA_DIST:-$ROOT/dist}
 # Стенд на планшете (08-DEVICE-FACTS.md): Go 1.27 и патченный GLFW v3.4
 # под Wayland 1.19 (системные заголовки старее, чем требует апстрим).
-GO_BIN=${AURORA_GO_BIN:-/home/opt/go127/bin}
-GOPATH=${AURORA_GOPATH:-/home/opt/gopath127}
-GLFW_DIR=${AURORA_GLFW_DIR:-/home/opt/aurora-fyne/go-glfw34}
+GO_BIN=${AURORA_GO_BIN:-$SYS_HOME/opt/go127/bin}
+GOPATH=${AURORA_GOPATH:-$SYS_HOME/opt/gopath127}
+GLFW_DIR=${AURORA_GLFW_DIR:-$SYS_HOME/opt/aurora-fyne/go-glfw34}
 # Теги через ЗАПЯТУЮ: ssh склеивает аргументы пробелами (кавычки теряются).
 TAGS=${AURORA_TAGS:-gui,wayland,gles,egl}
 
@@ -96,24 +97,25 @@ sync_sources() {
 # build_remote — собрать бинарник и RPM на планшете.
 # Теги: gui (файлы cmd/cterm под //go:build gui) + wayland/gles/egl (стенд).
 # Патч Fyne (KeepFocusOnTap) применяет scripts/build-cterm.sh; GLFW v3.4
-# заменяем на патченный под Wayland 1.19 (/home/opt/aurora-fyne/go-glfw34).
+# заменяем на патченный под Wayland 1.19 (<home>/opt/aurora-fyne/go-glfw34).
 build_remote() {
 	ver=$1
 	log "сборка RPM $ver на планшете"
-	ssh_run sh -s -- "$DIR" "$ver" "$GO_BIN" "$GOPATH" "$GLFW_DIR" "$TAGS" <<'REMOTE'
+	ssh_run sh -s -- "$DIR" "$ver" "$GO_BIN" "$GOPATH" "$GLFW_DIR" "$TAGS" "$SYS_HOME" <<'REMOTE'
 set -eu
-DIR=$1; VER=$2; GO_BIN=$3; GOPATH=$4; GLFW_DIR=$5; TAGS=$6
+DIR=$1; VER=$2; GO_BIN=$3; GOPATH=$4; GLFW_DIR=$5; TAGS=$6; SYS_HOME=$7
+OPT=$SYS_HOME/opt
 # /home на планшете смонтирован noexec (08-DEVICE-FACTS.md): тулчейн и
 # бинарники из /home иначе не запускаются («sh: go: Permission denied»).
-mount -o remount,exec /home 2>/dev/null || true
+mount -o remount,exec "$SYS_HOME" 2>/dev/null || true
 cd "$DIR"
 export PATH="$GO_BIN:$PATH"
-export GOPATH GOMODCACHE="$GOPATH/pkg/mod" GOCACHE=/home/opt/gocache127
-export PKG_CONFIG_PATH=/home/opt/pc:/home/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
-export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I/home/opt/usr/include"
-export CGO_LDFLAGS="-L/home/opt/libs -lwayland-client -lwayland-cursor \
+export GOPATH GOMODCACHE="$GOPATH/pkg/mod" GOCACHE="$OPT/gocache127"
+export PKG_CONFIG_PATH="$OPT/pc:$OPT/usr/lib/pkgconfig:/usr/lib/pkgconfig"
+export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I$OPT/usr/include"
+export CGO_LDFLAGS="-L$OPT/libs -lwayland-client -lwayland-cursor \
 -lwayland-egl -lxkbcommon -lEGL -lGLESv2 -lpthread -lm -ldl"
-export FYNE_PATCH_DIR=/home/opt/fyne-patched
+export FYNE_PATCH_DIR="$OPT/fyne-patched"
 go version
 
 # GLFW v3.4: только патченный модуль стенда (апстримный требует более

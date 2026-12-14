@@ -18,9 +18,10 @@
 # монтирования уже сделаны — скрипт их не трогает и не размонтирует.
 set -eu
 
-R=${DEBIAN_ROOT:-/home/chroot/debian}
+SYS_HOME=${AURORA_SYS_HOME:-/home}
+R=${DEBIAN_ROOT:-$SYS_HOME/chroot/debian}
 FLAG=/run/ns220-svc.active
-AURORA_HOME=${AURORA_HOME:-/home/user}
+AURORA_HOME=${AURORA_HOME:-$SYS_HOME/user}
 AURORA_MEDIA=${AURORA_MEDIA:-/run/media/user}
 
 [ -d "$R" ] || { echo "нет rootfs: $R" >&2; exit 1; }

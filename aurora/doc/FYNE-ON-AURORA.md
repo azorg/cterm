@@ -277,7 +277,7 @@ void _glfwPlatformShowWindow(_GLFWwindow* window)
 **Всегда после правки .c:**
 
 ```bash
-export GOCACHE=/home/opt/gocache
+export GOCACHE=<home>/opt/gocache
 go clean -cache && rm -rf $GOCACHE/*
 touch vendor/github.com/go-gl/glfw/v3.3/glfw/c_glfw_lin.go
 go build ...
@@ -290,7 +290,7 @@ go build ...
 
 ## 5. Сборка окружения на планшете (с нуля)
 
-Всё ставится в `/home/opt` (важно: `/home` по умолчанию смонтирован **noexec** → нужен
+Всё ставится в `<home>/opt` (важно: `/home` по умолчанию смонтирован **noexec** → нужен
 `mount -o remount,exec /home`, иначе Go не запустится).
 
 ### 5.1 Системные пакеты (zypper, репозитории OMP публичные)
@@ -309,21 +309,21 @@ zypper -n install cmake wayland-devel libxkbcommon-devel gcc-c++ \
 B="https://releases.omprussia.ru/releases/4.0.2.340/omp/armv7hl/pj:oss:/armv7hl"
 for n in mesa-llvmpipe-libEGL-devel mesa-llvmpipe-libGLESv2-devel mesa-llvmpipe-libGL-devel; do
   f="$n-21.1.6+git1-1.4.10.omp.armv7hl.rpm"
-  curl -sO "$B/$f" && rpm2cpio "$f" | (mkdir -p /home/opt && cd /home/opt && cpio -idm --quiet)
+  curl -sO "$B/$f" && rpm2cpio "$f" | (mkdir -p <home>/opt && cd <home>/opt && cpio -idm --quiet)
 done
-# → /home/opt/usr/include/{EGL,GLES2,GLES3,GL,KHR}, /home/opt/usr/lib/pkgconfig/{egl,glesv2}.pc
+# → <home>/opt/usr/include/{EGL,GLES2,GLES3,GL,KHR}, <home>/opt/usr/lib/pkgconfig/{egl,glesv2}.pc
 ```
 
 Плюс отсутствующий kernel-header (в kernel-headers 3.18 его нет):
 
 ```bash
-curl -sSL -o /home/opt/usr/include/linux/input-event-codes.h \
+curl -sSL -o <home>/opt/usr/include/linux/input-event-codes.h \
   https://raw.githubusercontent.com/torvalds/linux/master/include/uapi/linux/input-event-codes.h
 ```
 
 ### 5.3 pkg-config заглушки и симлинки
 
-`/home/opt/pc/libdrm.pc` (egl.pc требует libdrm, которого нет):
+`<home>/opt/pc/libdrm.pc` (egl.pc требует libdrm, которого нет):
 
 ```
 prefix=/usr
@@ -334,7 +334,7 @@ Libs:
 Cflags:
 ```
 
-`/home/opt/pc/wayland-egl.pc`:
+`<home>/opt/pc/wayland-egl.pc`:
 
 ```
 prefix=/usr
@@ -351,21 +351,21 @@ Cflags: -I${includedir}
 Симлинки `lib*.so` (в системе только версионированные `.so.N`):
 
 ```bash
-mkdir -p /home/opt/libs
-ln -sf /usr/lib/libEGL.so.1            /home/opt/libs/libEGL.so
-ln -sf /usr/lib/libGLESv2.so.2         /home/opt/libs/libGLESv2.so
-ln -sf /usr/lib/libwayland-client.so.0 /home/opt/libs/libwayland-client.so
-ln -sf /usr/lib/libwayland-cursor.so.0 /home/opt/libs/libwayland-cursor.so
-ln -sf /usr/lib/libwayland-egl.so.1    /home/opt/libs/libwayland-egl.so
-ln -sf /usr/lib/libxkbcommon.so.0      /home/opt/libs/libxkbcommon.so
+mkdir -p <home>/opt/libs
+ln -sf /usr/lib/libEGL.so.1            <home>/opt/libs/libEGL.so
+ln -sf /usr/lib/libGLESv2.so.2         <home>/opt/libs/libGLESv2.so
+ln -sf /usr/lib/libwayland-client.so.0 <home>/opt/libs/libwayland-client.so
+ln -sf /usr/lib/libwayland-cursor.so.0 <home>/opt/libs/libwayland-cursor.so
+ln -sf /usr/lib/libwayland-egl.so.1    <home>/opt/libs/libwayland-egl.so
+ln -sf /usr/lib/libxkbcommon.so.0      <home>/opt/libs/libxkbcommon.so
 ```
 
 ### 5.4 Go
 
 ```bash
 curl -sSLo go.tgz https://go.dev/dl/go1.22.12.linux-armv6l.tar.gz   # armv6l работает на ARMv7
-tar -xzf go.tgz -C /home/opt        # → /home/opt/go/bin/go
-/home/opt/go/bin/go version         # go1.22.12 linux/arm
+tar -xzf go.tgz -C <home>/opt        # → <home>/opt/go/bin/go
+<home>/opt/go/bin/go version         # go1.22.12 linux/arm
 ```
 
 ### 5.5 GLFW (для нативных C-тестов; для Fyne не обязателен)
@@ -379,12 +379,12 @@ C-утилиты. Если собираете — нужны `-DGLFW_BUILD_X11=O
 for n in mesa-llvmpipe-libEGL mesa-llvmpipe-libGLESv2 mesa-llvmpipe-libglapi \
          mesa-llvmpipe-libgbm mesa-llvmpipe-dri-swrast-driver libdrm; do
   f=$(... найти href в repodata ...); curl -sO "$B/$f"
-  rpm2cpio "$f" | (cd /home/opt/mesa && cpio -idm --quiet)
+  rpm2cpio "$f" | (cd <home>/opt/mesa && cpio -idm --quiet)
 done
 # симлинки: libEGL.so.1, libGLESv2.so.2, libglapi.so.0, libgbm.so.1, libdrm.so.2
 ```
 
-Проверка, что нужные файлы на месте: `/home/opt/mesa/usr/lib/{libEGL.so.1,libGLESv2.so.2,libgbm.so.1}`, `/home/opt/mesa/usr/lib/dri/swrast_dri.so`.
+Проверка, что нужные файлы на месте: `<home>/opt/mesa/usr/lib/{libEGL.so.1,libGLESv2.so.2,libgbm.so.1}`, `<home>/opt/mesa/usr/lib/dri/swrast_dri.so`.
 
 ---
 
@@ -430,17 +430,18 @@ go mod vendor                     # копия GLFW с исходниками в
 # применить патчи из §4 (wl_platform.h, wl_init.c, wl_window.c)
 go clean -cache && touch vendor/github.com/go-gl/glfw/v3.3/glfw/c_glfw_lin.go
 
-export PATH=/home/opt/go/bin:$PATH
-export GOMODCACHE=/home/opt/gopath/pkg/mod GOCACHE=/home/opt/gocache GOPATH=/home/opt/gopath
-export PKG_CONFIG_PATH=/home/opt/pc:/home/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
-export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I/home/opt/usr/include"
-export CGO_LDFLAGS="-L/home/opt/libs -lwayland-client -lwayland-cursor -lwayland-egl \
+export PATH=<home>/opt/go/bin:$PATH
+export GOMODCACHE=<home>/opt/gopath/pkg/mod GOCACHE=<home>/opt/gocache GOPATH=<home>/opt/gopath
+export PKG_CONFIG_PATH=<home>/opt/pc:<home>/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
+export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I<home>/opt/usr/include"
+export CGO_LDFLAGS="-L<home>/opt/libs -lwayland-client -lwayland-cursor -lwayland-egl \
                     -lxkbcommon -lEGL -lGLESv2 -lpthread -lm -ldl"
 
 go build -mod=vendor -tags "wayland gles egl" -o myapp .
 ```
 
 **Обязательные теги:**
+
 * `wayland` — GLFW использует Wayland-бэкенд;
 * `gles` — Fyne использует OpenGL ES 2 (`go-gl/gl/v3.1/gles2`);
 * `egl` — go-gl берёт `eglGetProcAddress`, иначе тянет `GL/glx.h` (X11) и падает.
@@ -451,8 +452,8 @@ go build -mod=vendor -tags "wayland gles egl" -o myapp .
 XDG_RUNTIME_DIR=/run/user/100000 \
 WAYLAND_DISPLAY=/run/display/wayland-0 \
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/100000/dbus/user_bus_socket \
-LD_LIBRARY_PATH=/home/opt/mesa/usr/lib \
-LIBGL_DRIVERS_PATH=/home/opt/mesa/usr/lib/dri \
+LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib \
+LIBGL_DRIVERS_PATH=<home>/opt/mesa/usr/lib/dri \
 MESA_LOADER_DRIVER_OVERRIDE=swrast \
 LIBGL_ALWAYS_SOFTWARE=1 \
 GALLIUM_DRIVER=llvmpipe \
@@ -471,7 +472,7 @@ FYNE_SCALE=2.5 \
 | Симптом | Причина / решение |
 |---|---|
 | `Failed to find xdg-shell in your compositor` | патч GLFW не применён или **не пересобран** (cgo-кэш, §4.5) |
-| `eglCreateWindowSurface: Assertion ANativeWindow ... MAGIC` | используется системный libhybris-EGL → нужен `LD_LIBRARY_PATH=/home/opt/mesa/usr/lib` |
+| `eglCreateWindowSurface: Assertion ANativeWindow ... MAGIC` | используется системный libhybris-EGL → нужен `LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib` |
 | окно не появляется, но процесс жив | `window->wl.visible` не выставлен (см. configure/show в §4.3); проверять `WAYLAND_DEBUG=1` — должны быть `wl_surface.attach`, `damage`, `commit` |
 | ANR «приложение не отвечает» | окно создано, но буферы не отправляются (та же причина, что выше) |
 | текст мелкий | `FYNE_SCALE=2.5` + `w.Resize(fyne.NewSize(...))` |
@@ -527,6 +528,7 @@ Preloader планшета отдаёт **CDC-ACM** (`/dev/ttyACM*`) и гово
 ```
 
 Грабли:
+
 * обязателен `--skipwdt` (иначе mtkclient гасит watchdog и зависание становится вечным);
 * чанки записи DA — не больше 16 КБ (лучше 4 КБ), ожидание ACK до 5 с;
 * не обрывать пакет `0x70 SEND_PARTITION_DATA` — preloader зависнет (лечится сбросом питания);
@@ -580,7 +582,7 @@ go mod tidy
 #!/bin/sh
 set -e
 export PATH=/opt/aurora-fyne/go/bin:$PATH
-export GOMODCACHE=${GOMODCACHE:-/home/user/.cache/go-mod}
+export GOMODCACHE=${GOMODCACHE:-<home>/.cache/go-mod}
 export PKG_CONFIG_PATH=/opt/aurora-fyne/pc:/opt/aurora-fyne/include/../lib/pkgconfig:/usr/lib/pkgconfig
 export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I/opt/aurora-fyne/include"
 export CGO_LDFLAGS="-L/opt/aurora-fyne/libs -lwayland-client -lwayland-cursor -lwayland-egl \
@@ -605,7 +607,7 @@ exec "$@"
 Пакет надо собирать на устройстве (ARM, `armv7hl`), с `rpmbuild`:
 
 ```bash
-rpmbuild -bb --define "_topdir /home/user/rpmbuild" \
+rpmbuild -bb --define "_topdir <home>/rpmbuild" \
          --define "__brp_strip_static_archive /bin/true" myapp.spec
 ```
 
@@ -621,15 +623,15 @@ rpmbuild -bb --define "_topdir /home/user/rpmbuild" \
 ## 12. Карта файлов на устройстве (текущее состояние)
 
 ```
-/home/opt/go                      Go 1.22.12 (arm)
-/home/opt/usr/include             EGL/GLES/GL + linux/input-event-codes.h
-/home/opt/pc/*.pc                 заглушки pkg-config
-/home/opt/libs                    симлинки lib*.so
-/home/opt/mesa/usr/lib            Mesa llvmpipe (libEGL, libGLESv2, libgbm, dri/swrast_dri.so)
-/home/opt/glfw                    GLFW 3.4 (Wayland-only, статическая сборка) — для C-тестов
-/home/user/fyne-demo/             демо-проект: main.go, main.qml, vendor/ (патченный GLFW), demo-wl
-/home/user/hello-qml/             Qt/QML Hello World (hello-qml + main.qml)
-/home/user/*.tgz                  исходники (go, glfw, headers, mesa) — можно удалить после упаковки
+<home>/opt/go                      Go 1.22.12 (arm)
+<home>/opt/usr/include             EGL/GLES/GL + linux/input-event-codes.h
+<home>/opt/pc/*.pc                 заглушки pkg-config
+<home>/opt/libs                    симлинки lib*.so
+<home>/opt/mesa/usr/lib            Mesa llvmpipe (libEGL, libGLESv2, libgbm, dri/swrast_dri.so)
+<home>/opt/glfw                    GLFW 3.4 (Wayland-only, статическая сборка) — для C-тестов
+<home>/fyne-demo/             демо-проект: main.go, main.qml, vendor/ (патченный GLFW), demo-wl
+<home>/hello-qml/             Qt/QML Hello World (hello-qml + main.qml)
+<home>/*.tgz                  исходники (go, glfw, headers, mesa) — можно удалить после упаковки
 ```
 
 Скрипты-обёртки, использованные при отладке: `/tmp/mtkrun.sh`, `/tmp/mtk_bridge7.py`,
@@ -642,10 +644,10 @@ rpmbuild -bb --define "_topdir /home/user/rpmbuild" \
 1. `ima_appraise=off` в cmdline (§2). Иначе — стоп.
 2. `mount -o remount,exec /home` (иначе Go не запускается).
 3. Поставить `cmake wayland-devel libxkbcommon-devel gcc-c++` (zypper).
-4. Распаковать заголовки mesa-devel + `input-event-codes.h` в `/home/opt/usr/include`.
-5. Положить заглушки `libdrm.pc`, `wayland-egl.pc` в `/home/opt/pc`; симлинки в `/home/opt/libs`.
-6. `rpm2cpio` → Mesa llvmpipe в `/home/opt/mesa/usr/lib` (+ симлинки).
-7. Go armv6l в `/home/opt/go`.
+4. Распаковать заголовки mesa-devel + `input-event-codes.h` в `<home>/opt/usr/include`.
+5. Положить заглушки `libdrm.pc`, `wayland-egl.pc` в `<home>/opt/pc`; симлинки в `<home>/opt/libs`.
+6. `rpm2cpio` → Mesa llvmpipe в `<home>/opt/mesa/usr/lib` (+ симлинки).
+7. Go armv6l в `<home>/opt/go`.
 8. `go mod vendor`, применить патчи GLFW (§4), `go clean -cache`.
 9. `go build -mod=vendor -tags "wayland gles egl"` с CGO-флагами.
 10. Запуск с env из §6.3 и `FYNE_SCALE=2.5`.
@@ -663,6 +665,7 @@ rpmbuild -bb --define "_topdir /home/user/rpmbuild" \
 * Ограничения помнить: нет системного трея, нет X11, (GPU-ускорение ЕСТЬ: Mali-T720 при
   `EGL_PLATFORM=wayland`; llvmpipe — резерв, см. `14-HARDWARE-ACCELERATION.md`),
   курсоры/локали могут ругаться в лог (не фатально).
+
 * GUI-альтернатива, если нужен «родной» вид — Qt/QML (работает штатно через `wl_shell`).
 
 ---

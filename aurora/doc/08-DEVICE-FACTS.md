@@ -33,12 +33,14 @@ flashinfo p26 (16M)                   cache p24 (400M)
 
 * Wayland-сокет lipstick: **`/run/display/wayland-0`** (`WAYLAND_DISPLAY=../../display/wayland-0`
   в окружении lipstick); права `srwxrw-rw- user:privileg`.
+
 * `XDG_RUNTIME_DIR=/run/user/100000` (uid пользователя `user`, он же бывший `defaultuser`).
 * Сессионная D-Bus: `unix:path=/run/user/100000/dbus/user_bus_socket`.
 * `/home` смонтирован **`noexec`** (`nosuid,nodev,noexec`) → тулчейн/бинарники из `/home`
   не запускаются без `mount -o remount,exec /home`.
+
 * Пользователь: `user` (uid/gid 100000), пароли `user`/`root`/`devel-su` = `1234`.
-  SSH: `root@192.168.2.15` (RNDIS) или по Wi-Fi (`192.168.1.x`), `PermitRootLogin yes`.
+  SSH: `root@192.0.2.15` (RNDIS) или по Wi-Fi (`192.0.2.x`), `PermitRootLogin yes`.
 
 ## 8.4 IMA и подпись кода
 
@@ -48,6 +50,7 @@ flashinfo p26 (16M)                   cache p24 (400M)
   ```
 * При `enforce` любой не-ОМР бинарник/скрипт → `EACCES` (execve), `dlopen` своих `.so` →
   `failed to map segment`.
+
 * **Отключение** — правка cmdline **в заголовке boot-образа по смещению `0x40`**
   (поле `0x30..0x3F` — `name[16]`, его нельзя трогать; частая ошибка — писать в `0x38`,
   это ломает `bootopt=` и устройство не грузится):
@@ -57,6 +60,7 @@ flashinfo p26 (16M)                   cache p24 (400M)
 * Рабочий образ: `boot-imaoff-v4.img` (16 МБ, md5 `0ff5bf5bea5e7d8396d1de1cd4467de8`).
 * Заводской: `boot-stock-16m.img` (md5 `35c87139ccc8e1a411aeb3ad4380688c`),
   оригинал без паддинга — `boot-stock.img` (md5 `d915a46fd05d2472f1ba1c84e65e86da`).
+
 * Проверка: `cat /proc/cmdline | tr ' ' '\n' | grep -E 'ima_|sig_enforce'`.
 
 ## 8.5 Формат boot-образа (для правок)
@@ -112,6 +116,7 @@ scripts/mtkrun.sh w boot boot-imaoff-v4.img  --skipwdt
 
 * `ssu lr`: публичные `omp`, `omp-apps`, `hotfixes/aq_ns220`; закрытые
   `omp-hw/adaptation-mediatek-aq_ns220` (401), `pj:hw:common` (401).
+
 * Релизы: 4.0.2.249, 4.0.2.303/310/**340** (последний публичный).
 * Файлы: `https://releases.omprussia.ru/releases/<ver>/omp/armv7hl/pj:oss:/armv7hl/<pkg>.rpm`.
 * `gpgcheck=0` в zypper-репозиториях.
@@ -119,14 +124,17 @@ scripts/mtkrun.sh w boot boot-imaoff-v4.img  --skipwdt
 ## 8.8 Что уже менялось в системе (для «чистого» состояния)
 
 * `boot` → образ с `ima_appraise=off`;
-* пользователь `defaultuser` переименован в `user` (uid 100000, `/home/user`), бэкап
+* пользователь `defaultuser` переименован в `user` (uid 100000, `<home>`), бэкап
   `/root/rename-backup/`;
+
 * swap: `/home/swapfile` 2 ГБ + zram 1 ГБ (units `swapfile.service`, `zram-swap.service`);
 * установлено: `gcc`, `make`, `git`, `python3`, `rpm-build`, `openssl`, `htop`, `nano`,
   `screen`, `tcpdump`, `strace`, `cmake`, `wayland-devel`, `libxkbcommon-devel`, `gcc-c++`,
   Qt5 devel (частично);
+
 * `/etc/keys/packages/ca.pem` — дописан наш CA (бэкап `ca.pem.orig-omp`), для обхода
   rpm-валидации; при включённом IMA это не помогает (ключ не в `.ima` keyring);
+
 * `hostname` = `MVK-2020.localdomain` (требование rpmbuild).
 
 ## 8.9 Что настроено по просьбе пользователя (2026.11.22)
@@ -137,13 +145,15 @@ scripts/mtkrun.sh w boot boot-imaoff-v4.img  --skipwdt
   Проверка: `printf '1234\n' | sudo -S -k id` → `uid=0`.
   Права `01_keep_zypp_logfile` в `/etc/sudoers.d/` приведены к `0440`
   (иначе `visudo -c` ругался на bad permissions).
+
 * **Ярлык «cterm (debian)»** (`/usr/share/applications/cterm-debian.desktop`,
   из `deploy/cterm-debian.desktop`): `cterm-launcher --mobile
   --mobile-fullscreen -e /usr/local/bin/debian-chroot` — сеанс Debian 12
   (bookworm, armhf) в chroot **внутри** cterm (вкладки, плитки,
   клавиатура, настройки терминала). Ключи `X-Nemo-Application-Type=no-invoker`
   и `[X-Sailjail] Sandboxing=Disabled` — как у основного ярлыка (баг 0131).
-* **Локаль в chroot Debian** (`/home/chroot/debian`): поставлен пакет
+
+* **Локаль в chroot Debian** (`<home>/chroot/debian`): поставлен пакет
   `locales`, в `/etc/locale.gen` включён `ru_RU.UTF-8`, выполнены
   `locale-gen` и запись `/etc/default/locale` (`LANG=ru_RU.UTF-8`).
   Проверка: `LC_ALL=ru_RU.UTF-8 date +%A` → `Воскресенье`,
@@ -152,8 +162,8 @@ scripts/mtkrun.sh w boot boot-imaoff-v4.img  --skipwdt
 
 ## 8.10 csshd на планшете: запуск через systemd ХОСТА (2026.11.23)
 
-Сервер `csshd` собран под Debian-chroot (`/home/chroot/debian`) и лежит в
-`/home/chroot/debian/usr/local/bin/csshd`. Конфигурация — внутри chroot:
+Сервер `csshd` собран под Debian-chroot (`<home>/chroot/debian`) и лежит в
+`<home>/chroot/debian/usr/local/bin/csshd`. Конфигурация — внутри chroot:
 `/etc/cssh/csshd.yaml` (порты: `ports: [2222]`; порт 22 на Aurora занят
 системным sshd), ключи хоста `/etc/cssh/host-*`, PAM-сервис `csshd`,
 служебный пользователь `legacyproject` (uid 999).
@@ -171,6 +181,7 @@ scripts/mtkrun.sh w boot boot-imaoff-v4.img  --skipwdt
    `Restart=on-failure` — перезапуск (точки монтирования пересоздаются).
    Установка: `install -m0644 csshd-chroot.service /etc/systemd/system/`,
    `systemctl daemon-reload && systemctl enable --now csshd-chroot`.
+
 2. systemd-nspawn/контейнер с systemd как PID 1 — не требуется.
 
 Проверки (2026.11.23): `systemctl is-active csshd-chroot` → active,
@@ -210,19 +221,19 @@ privsep-воркеры, порт освобождается.
 
 При `security.strict-modes: true` (умолчание) сервер проверяет владельца и
 права ВСЕХ каталогов пути к `~/.cssh/authorized-keys`, **включая корень
-chroot**. Дефолтный каталог `/home/chroot/debian` создан пользователем и
+chroot**. Дефолтный каталог `<home>/chroot/debian` создан пользователем и
 имеет `drwxrwxr-x` — StrictModes отвергает такой корень:
 
     WARN csshd/auth:293 authorized-keys: per-user file skipped
-      path=/home/aurora/.cssh/authorized-keys user=user strict=true
+      path=<home>/aurora/.cssh/authorized-keys user=user strict=true
       err="unsafe file permissions: / mode 0775"
     (или "unsafe file permissions: / owner uid 1000")
 
 Вход по ПАРОЛЮ при этом работает, а по КЛЮЧУ — «Permission denied
 (publickey)». Лечение (один раз, от root):
 
-    chown root:root /home/chroot/debian
-    chmod 755 /home/chroot/debian
+    chown root:root <home>/chroot/debian
+    chmod 755 <home>/chroot/debian
 
 Проверка входа по ключу без пароля:
 
@@ -233,9 +244,9 @@ chroot**. Дефолтный каталог `/home/chroot/debian` создан �
 
 ## 8.9 Оверлей cnet и IPv6 TCP (2026.11.25, ВАЖНО)
 
-Узел оверлея — `node-ns220`, IPv6 `fd00:37a:b722:dbd2:f625:afc2:509e:978e`
+Узел оверлея — `node-ns220`, IPv6 `<ipv6-node>`
 (запись добавлена в `/etc/hosts` хоста; см.
-`~/work/cnet/doc/test-cluster/{ovl-hosts,test-cluster.txt}`).
+`~/work/projX/doc/test-cluster/{ovl-hosts,test-cluster.txt}`).
 
 **Что работает:** `ping6 node-ns220` (ICMPv6 через `cnet0`), TCP-соединение
 до `[node-ns220]:2222` устанавливается.
@@ -261,9 +272,9 @@ chroot**. Дефолтный каталог `/home/chroot/debian` создан �
 НЕВОЗМОЖЕН — сервер в chroot получает RST на handshake (в журнале csshd
 нет даже строки accept). Обходной (рабочий) канал на 2026.11.25:
 
-    1) USB RNDIS (IPv4): ssh root@192.168.2.15
+    1) USB RNDIS (IPv4): ssh root@192.0.2.15
     2) csshd в Debian chroot на порту 2222:
-       cssh -p 2222 root@192.168.2.15           # из хоста midipc
+       cssh -p 2222 root@192.0.2.15           # из хоста midipc
     3) из chroot на хост Aurora и root через sudo:
        ssh user@localhost
        sudo -n <команда>
@@ -281,13 +292,13 @@ legacyproject (запись в TODO).
     `CGO_ENABLED=0`/кросс-сборка даёт интерпретатор `ld-linux.so.3`
     (armel) и purego-зависимость `libdl`, а chroot — armhf
     (`ld-linux-armhf.so.3`), бинарник не запускается;
-  - установка: `/home/chroot/debian/usr/local/bin/csshd` (старый —
+  - установка: `<home>/chroot/debian/usr/local/bin/csshd` (старый —
     `csshd.old-*`), конфигурация `/etc/cssh/csshd.yaml` ВНУТРИ chroot
     (`ports: [2222]`, `crypto.mode: gost-preferred`, provider gocrypto);
   - юнит (на хосте Aurora): `/etc/systemd/system/csshd-chroot.service`
     из `deploy/csshd-chroot.service`, `systemctl enable --now`, затем
     `restart`; ExecStart — `debian-chroot /usr/local/bin/csshd -D -f …`;
-  - авторизация root: `/home/chroot/debian/root/.cssh/authorized-keys`
+  - авторизация root: `<home>/chroot/debian/root/.cssh/authorized-keys`
     (ключ хоста midipc добавлен 2026.11.25);
-  - проверка: `cssh -p 2222 root@192.168.2.15 'id; cat /etc/debian_version'`
+  - проверка: `cssh -p 2222 root@192.0.2.15 'id; cat /etc/debian_version'`
     → `uid=0(root)`, `12.15`.

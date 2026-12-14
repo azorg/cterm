@@ -23,7 +23,7 @@ start begins with one session.
 
 **Working directory.** The first sheet starts where `cterm` was launched (or in
 the `--working-directory` path), and a new tab or pane opens in the working
-directory of the active sheet: after `cd ~/work/project` and `Ctrl+Shift+T`
+directory of the active sheet: after `cd ~/work/projA` and `Ctrl+Shift+T`
 the new tab starts there as well, just like in xfce4-terminal.
 `terminal.workdir` (`--workdir`) sets the directory for all sheets at once.
 
@@ -88,6 +88,7 @@ title") when labels are tight on a narrow bar.
   enough tabs for the bar), or a small floating "⋯" in the top-right corner of
   the terminal (single tab - bar hidden). Menu: "New Tab", "Close Tab",
   "On-Screen Keyboard" with their shortcut hints;
+
 - **tiles** mode: the active pane grip with a **grid icon (2x2)** in its
   top-right corner. Menu: "Close Pane", "Increase/Decrease Pane" (zoom),
   "Split Right", "Split Down", "On-Screen Keyboard". Dragging the grip moves
@@ -106,36 +107,46 @@ on-screen keyboard or when returning from fullscreen: only the terminal area
 - `Ctrl+Shift+C` / `Ctrl+Shift+V` - copy / paste, `Ctrl+Shift+A` - select all.
 - `Shift+PageUp` / `Shift+PageDown` - scroll the history; the scrollbar is
   `auto` by default and appears on the right edge.
+
 - double click selects a word, drag selects text; copy-on-select is available
   (`--copy-on-select on`).
+
 - context menu: `Shift+right click` (always) or `Shift+F10`; when the program
   does not capture the mouse, plain right click works too.
+
 - `F11` - fullscreen (ignored in mobile mode: the window is already full);
   `Ctrl+,` - Preferences; `F1` - this manual.
+
 - **Ctrl+Alt+K** - toggle the on-screen keyboard (works with any focus,
   including when the keyboard itself is focused; the same item is in the "⋯"
   menu). The keyboard cannot lock itself away: this shortcut or the menu always
   brings it back.
+
 - **Ctrl+Alt+= / Ctrl+Alt+-** - key height (only while the keyboard is shown), **Ctrl+Alt+0** - reset; same group as Ctrl+Alt+K.
 - `Alt+Backspace` - delete a word (readline `backward-kill-word`, as in xterm/vte).
 - **Safe paste.** Text that looks like commands (multiple lines, control
   characters, `sudo`/`su`) is not pasted silently: `terminal.unsafe-paste` =
   `warn` (default: a dialog listing the reasons), `allow` or `block`. The
   dialog can permit pasting for 5/15 minutes or until restart.
+
 - **Clipboard requests (OSC 52).** Policy `terminal.osc52`: `deny` (default:
   ignore), `ask` (show the text the program wants to copy; the application
   copies on confirmation) or `allow`. The legacy `allow-osc52` key means
   `allow`. Available in Preferences -> Compatibility.
+
 - **Hyperlinks (OSC 8).** `Ctrl+click` shows the URL and opens it after
   confirmation. Only `http`, `https` and `file` schemes are allowed;
   `mailto:`, `data:`, `javascript:` and others are rejected and logged.
+
 - **Scrolling and history.** `terminal.scrollback` - history depth in lines
   (`0` - no history, `-1` - unlimited, grows until memory runs out; default
   100 000). `terminal.scroll-on-output` (default `false`) jumps to the bottom
   on program output, `terminal.scroll-on-keystroke` (default `true`) on
   keyboard input. `--scrollback` sets the depth at startup.
+
 - font size `Ctrl+plus` / `Ctrl+minus` / `Ctrl+0` is **common to all tabs and
   panes** and is remembered in the window state.
+
 - opacity `Ctrl+Shift+.` / `Ctrl+Shift+,` / `Ctrl+Shift+;` (also common).
 
 **Termination by signal.** `SIGTERM`, `SIGINT`, `SIGHUP` and `SIGQUIT`
@@ -230,6 +241,7 @@ xfce4-terminal, Konsole):
   clearing the selection with any key, PRIMARY
   and middle-button paste, copy-on-select, `Ctrl+Shift+C`/`Ctrl+Shift+V`,
   "select all";
+
 - **differences**: no keyboard selection (`Shift+arrows` scroll the
   history); word boundaries are set by a separator set (punctuation is not
   part of a word by default, as in VTE/Windows Terminal); triple click
@@ -248,11 +260,14 @@ and arrows do.
 - **Fn + "Space"** switches between the compact (5 rows) and extended
   (6 rows) layouts: with Fn active the space key says what will happen next -
   "6 lines" or "5 lines";
+
 - `?123` - digits and symbols, `Fn` - F1…F12, navigation (Ins/Home/End/PgUp/
   PgDn, coloured like their top-row relatives), Ctrl combinations;
+
 - `RU`/`EN` - layout switch (initial layout follows the locale; on a Russian
   system it starts in ЙЦУКЕН); EN/RU layouts are built in, their order is set
   by `--osk-layout=ru,en`;
+
 - "hide" collapses the keyboard to a single row, "▴" expands it;
 - show/hide - `Ctrl+Alt+K` or the "⋯" menu → "On-Screen Keyboard";
 - drag the top edge of the keyboard with the mouse to resize it (double
@@ -302,6 +317,7 @@ Two equivalent ways:
 
 - file `~/.config/cterm/cterm.yaml` (or JSON) - `--mkconf` writes the current
   settings, `--updateconf` adds new keys, `--genconf-yaml` prints the default;
+
 - Preferences window (`Ctrl+,`) - covers **every** key of the config.
 
 Priority: command line flags > `CTERM_*` environment > config file > window
@@ -399,6 +415,7 @@ state right after installation.
 - `man cterm.yaml.5` - all configuration keys with defaults and examples;
 - `cterm --help` - list of actions and paths to configuration, state, themes
   and the log;
+
 - `cterm --showconf` - the effective configuration and its source;
 - `cterm/SPEC-MOBILE.md` - mobile presentation requirements;
 - this manual is also shipped as ODT/PDF (`cterm-manual-en.*`).
@@ -408,8 +425,10 @@ state right after installation.
 - `cterm --showconf` prints the effective configuration and its source.
 - Physical keyboard input stopped - toggle the on-screen keyboard with
   `Ctrl+Alt+K` (focus returns to the terminal) or click the terminal.
+
 - The on-screen keyboard "does not hide" - press `Ctrl+Alt+K` (the shortcut
   works with any focus).
+
 - Return to defaults - `cterm --reset` (themes are kept).
 
 ### Selecting text in the manual (tablet)
@@ -419,15 +438,19 @@ state right after installation.
   handle to move that boundary character by character (the other one
   stays), and dragging in selection mode extends the range; double tap —
   word, triple tap — line;
+
 - a bar appears above the press point: **"Copy" / "Copy All" / "Cancel"**;
   "Copy" takes the selection (the whole manual if nothing is selected),
   "Copy All" copies the whole manual, "Cancel" returns drag-to-scroll and
   keeps the reading position;
+
 - while selecting, use the wheel or PgUp/PgDn/arrows to scroll;
 - outside the selection a tap clears it (the mode goes off); any key — Esc
   included — does the same in the terminal itself;
+
 - the manual is typeset in a monospace font (like `less`/`man`), so tables
   and command examples line up and selection boundaries are exact;
+
 - in the SEPARATE help window (normal mode) the same works with the mouse:
   a drag selects text, and on release the same bar
   "Copy / Copy All / Cancel" appears; handles can be dragged with the

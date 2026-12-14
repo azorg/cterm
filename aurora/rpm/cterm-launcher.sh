@@ -139,13 +139,14 @@ if [ "${CTERM_LAUNCHER_NO_FALLBACK:-0}" = "1" ]; then
 fi
 
 # Откат: программный рендеринг (llvmpipe) — тот же путь, что в
-# run-cterm-hw.sh (CTERM_GPU=sw). Нужны Mesa/llvmpipe из /home/opt (стенд)
+# run-cterm-hw.sh (CTERM_GPU=sw). Нужны Mesa/llvmpipe из <home>/opt (стенд)
 # или системные; если их нет, запуск просто провалится с тем же кодом.
 log "retry with software rendering (llvmpipe)"
 export LIBGL_ALWAYS_SOFTWARE=1
 export MESA_LOADER_DRIVER_OVERRIDE=swrast
 export GALLIUM_DRIVER=llvmpipe
-for d in /home/opt/mesa/usr/lib /opt/aurora-fyne/mesa/usr/lib; do
+SYS_HOME=${AURORA_SYS_HOME:-/home}
+for d in "$SYS_HOME/opt/mesa/usr/lib" /opt/aurora-fyne/mesa/usr/lib; do
 	if [ -d "$d/dri" ]; then
 		export LD_LIBRARY_PATH="$d"
 		export LIBGL_DRIVERS_PATH="$d/dri"

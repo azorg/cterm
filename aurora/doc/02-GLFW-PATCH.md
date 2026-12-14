@@ -16,11 +16,11 @@
 
 ```bash
 # вариант A: на модуль в GOPATH-кэше (сделать копию, кэш read-only)
-cp -a $(go env GOMODCACHE)/github.com/go-gl/glfw/v3.3/glfw@* /home/opt/aurora-fyne/go-glfw
-chmod -R u+w /home/opt/aurora-fyne/go-glfw
-patch -p1 -d /home/opt/aurora-fyne/go-glfw < patches/glfw-wl-shell.patch
+cp -a $(go env GOMODCACHE)/github.com/go-gl/glfw/v3.3/glfw@* <home>/opt/aurora-fyne/go-glfw
+chmod -R u+w <home>/opt/aurora-fyne/go-glfw
+patch -p1 -d <home>/opt/aurora-fyne/go-glfw < patches/glfw-wl-shell.patch
 # затем в проекте:
-go mod edit -replace github.com/go-gl/glfw/v3.3/glfw=/home/opt/aurora-fyne/go-glfw
+go mod edit -replace github.com/go-gl/glfw/v3.3/glfw=<home>/opt/aurora-fyne/go-glfw
 
 # вариант B: в vendor/ проекта
 go mod vendor
@@ -161,7 +161,7 @@ Go строит ключ кэша по **.go** файлам и не учитыв
 Лечение:
 
 ```bash
-export GOCACHE=/home/opt/gocache
+export GOCACHE=<home>/opt/gocache
 go clean -cache && rm -rf $GOCACHE/*
 touch vendor/github.com/go-gl/glfw/v3.3/glfw/c_glfw_lin.go
 go build -mod=vendor -tags "wayland gles egl" -o app .

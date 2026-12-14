@@ -3,11 +3,13 @@
 #                 AURORA_GO=/path . ./env.sh
 
 # --- корень стенда -----------------------------------------------------------
-AURORA_ROOT="${AURORA_ROOT:-/home/opt}"
-AURORA_FYNE_ROOT="${AURORA_FYNE_ROOT:-/home/user/work/legacy-project/cterm/aurora}"
+# SYS_HOME — корень каталога /home на устройстве (переопределяется для тестов).
+AURORA_SYS_HOME="${AURORA_SYS_HOME:-/home}"
+AURORA_ROOT="${AURORA_ROOT:-$AURORA_SYS_HOME/opt}"
+AURORA_FYNE_ROOT="${AURORA_FYNE_ROOT:-$HOME/work/cterm/aurora}"
 
 # --- Go ----------------------------------------------------------------------
-# На стенде NS220 тулчейн лежит в /home/opt/go127 (каталога /home/opt/go нет:
+# На стенде NS220 тулчейн лежит в <home>/opt/go127 (каталога <home>/opt/go нет:
 # переменная AURORA_GO позволяет указать другой путь).
 if [ -n "${AURORA_GO:-}" ]; then
     GO_BIN="$AURORA_GO"
@@ -17,7 +19,7 @@ else
     GO_BIN="$AURORA_ROOT/go/bin"
 fi
 export PATH="$GO_BIN:$PATH"
-# Кеши стенда 1.27: /home/opt/{gopath127,gocache127} (старые gopath/gocache
+# Кеши стенда 1.27: <home>/opt/{gopath127,gocache127} (старые gopath/gocache
 # остались от Go 1.22 и не содержат модулей Fyne 2.8).
 if [ -d "$AURORA_ROOT/gopath127" ] && [ -z "${GOPATH:-}" ]; then
     export GOPATH="$AURORA_ROOT/gopath127"
@@ -40,7 +42,7 @@ export AURORA_GLFW="${AURORA_GLFW:-$AURORA_ROOT/aurora-fyne/go-glfw}"
 export AURORA_GLFW34="${AURORA_GLFW34:-$AURORA_ROOT/aurora-fyne/go-glfw34}"
 
 # --- патченный Fyne (KeepFocusOnTap для экранной клавиатуры) ----------------
-export FYNE_PATCH_DIR="${FYNE_PATCH_DIR:-$HOME/.cache/legacyproject/fyne-patched}"
+export FYNE_PATCH_DIR="${FYNE_PATCH_DIR:-$HOME/.cache/cterm/fyne-patched}"
 
 # --- pkg-config / заголовки --------------------------------------------------
 export PKG_CONFIG_PATH="$AURORA_ROOT/pc:$AURORA_ROOT/usr/lib/pkgconfig:/usr/lib/pkgconfig"

@@ -49,4 +49,6 @@ make evidence-check
 ```
 
 `process-check` объединяет четыре гейта; `AI_RND`/`PLAN_SINCE` — в
-`Makefile`. Без ai-rnd цели дают `SKIP`, а не ложный PASS.
+`Makefile`. Без ai-rnd цели дают `SKIP`, а не ложный PASS. Сюда же входят
+`make sast-gate` (baseline секретов/SAST) и `make docs-check` (MD-01 и
+обезличивание ANON-01/02); история метрик — `doc/ai/quality/METRICS-HISTORY.tsv`.

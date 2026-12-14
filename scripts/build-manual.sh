@@ -16,6 +16,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 OUT="$ROOT/doc/manual/dist"
 SRC="$ROOT/manual"
+AI_RND=${AI_RND:-$HOME/work/ai-rnd}
+MD_LIST_CHECK=${MD_LIST_CHECK:-$AI_RND/tools/check-md-lists.py}
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -37,6 +39,10 @@ convert() {
 	name=$1
 	md=$2
 	[ -f "$md" ] || { echo "error: missing $md" >&2; exit 1; }
+	if [ -f "$MD_LIST_CHECK" ] && ! python3 "$MD_LIST_CHECK" --check "$md"; then
+		echo "error: MD-01 in $md" >&2
+		exit 1
+	fi
 
 	echo ">>> $name"
 	pandoc -f gfm -t plain --wrap=none -o "$OUT/$name.txt" "$md"

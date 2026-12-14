@@ -68,7 +68,7 @@ jobs:
       - name: static gates (gofmt, confdocs, api, trace)
         run: |
           out=$(gofmt -s -l .); [ -z "$out" ] || { echo "$out"; exit 1; }
-          make index-test confdocs-check api-check trace-check
+          make index-test confdocs-check api-check trace-check sast-gate docs-check
 
       - name: unit tests
         run: |

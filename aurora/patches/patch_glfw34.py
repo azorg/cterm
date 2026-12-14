@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Патч GLFW v3.4 (go-gl/glfw/v3.4) для Aurora: wl_shell + wl_touch.
-usage: patch_glfw34.py /home/opt/aurora-fyne/go-glfw34
+usage: patch_glfw34.py <home>/opt/aurora-fyne/go-glfw34
 """
 import sys, os, re
 
-MOD = sys.argv[1] if len(sys.argv) > 1 else '/home/opt/aurora-fyne/go-glfw34'
+_DEFAULT_MOD = os.path.join(os.environ.get('AURORA_SYS_HOME', '/home'),
+                            'opt', 'aurora-fyne', 'go-glfw34')
+MOD = sys.argv[1] if len(sys.argv) > 1 else _DEFAULT_MOD
 S = os.path.join(MOD, 'glfw/src')
 
 # ---------------- wl_platform.h ----------------

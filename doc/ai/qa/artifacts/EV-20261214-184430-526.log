@@ -1,0 +1,41 @@
+$ bash -c make process-check && "$HOME/work/ai-rnd/tools/ai-rnd-check.sh" --strict .
+exit=0 duration=1.174s
+--- stdout ---
+change-check: packages=0, findings=0
+plan-check: checked=2, findings=0
+decisions: none
+evidence-check: rows=1, findings=0
+ai-rnd-check: .
+Оценка: 32/32 (100%) — L5 (measured)
+
+БАЛЛ ИЗМЕРЕНИЕ           ДЕТАЛИ
+-----    ----------                   -------
+2/2      AGENTS.md                    383 строк
+1/1      AGENTS: команды и запреты 1/1
+1/1      IDEA                         есть
+2/2      SPEC-ядро                doc/SPEC/SPEC.md
+2/2      Приложения SPEC    13 файл(ов), R есть, S есть
+1/1      Подпроекты         0 SPEC подпроект(ов), наследование: 1/1
+1/1      Контракты           есть
+2/2      Трассировка       spec:18 файл(ов), origin:1
+1/1      Матрица               есть
+1/1      doc/ai                       12 каталог(ов)
+2/2      doc/ai: README/STATE         2/2
+2/2      Дефекты               31 отчёт(ов)
+2/2      Долг/решения      2/2
+2/2      Гейты                   2/2
+1/1      Храповики           есть
+1/1      Сборка документов есть
+1/1      Журнал агента    есть
+1/1      Координация агентов есть
+1/1      Секреты               чисто
+1/1      Версия                 есть
+1/1      TODO                         есть
+1/1      PLAN                         есть
+2/2      Внешние модули (Go) 2/2
+
+
+Дальше:
+  playbooks/B-improve-existing.md §B5–B6 — зрелость и анти-дрейф.
+  REGULATION.md §2–§7; шаблоны: ai-rnd/templates/.
+--- stderr ---

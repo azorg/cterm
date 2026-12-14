@@ -24,7 +24,7 @@ require fyne.io/fyne/v2 v2.4.4
 ```bash
 # Fyne 2.8 тянет GLFW v3.4 (патченный модуль стенда — go-glfw34);
 # для старых Fyne (v3.3) — го-module go-glfw.
-go mod edit -replace github.com/go-gl/glfw/v3.4/glfw=/home/opt/aurora-fyne/go-glfw34
+go mod edit -replace github.com/go-gl/glfw/v3.4/glfw=<home>/opt/aurora-fyne/go-glfw34
 go mod tidy
 ```
 
@@ -34,7 +34,7 @@ go mod tidy
 
 ## 4.2 Сборка
 
-Скрипт: [`../scripts/build-fyne.sh`](../scripts/build-fyne.sh)
+Скрипт (пример контракта сборки; в дереве — `aurora/scripts/build_fyne_ws.sh`):
 
 ```bash
 scripts/build-fyne.sh -o myapp .
@@ -43,12 +43,12 @@ scripts/build-fyne.sh -o myapp .
 Что он выставляет (эквивалент):
 
 ```bash
-export PATH=/home/opt/go/bin:$PATH
-export GOPATH=/home/opt/gopath GOMODCACHE=/home/opt/gopath/pkg/mod GOCACHE=/home/opt/gocache
+export PATH=<home>/opt/go/bin:$PATH
+export GOPATH=<home>/opt/gopath GOMODCACHE=<home>/opt/gopath/pkg/mod GOCACHE=<home>/opt/gocache
 
-export PKG_CONFIG_PATH=/home/opt/pc:/home/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
-export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I/home/opt/usr/include"
-export CGO_LDFLAGS="-L/home/opt/libs \
+export PKG_CONFIG_PATH=<home>/opt/pc:<home>/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
+export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I<home>/opt/usr/include"
+export CGO_LDFLAGS="-L<home>/opt/libs \
                    -lwayland-client -lwayland-cursor -lwayland-egl -lxkbcommon \
                    -lEGL -lGLESv2 -lpthread -lm -ldl"
 
@@ -65,7 +65,7 @@ go build -tags "wayland gles egl" -o myapp .
 
 ## 4.3 Запуск
 
-Скрипт: [`../scripts/run-fyne.sh`](../scripts/run-fyne.sh)
+Скрипт (пример контракта запуска; в дереве — `aurora/scripts/run-cterm-hw.sh`):
 
 ```bash
 scripts/run-fyne.sh ./myapp
@@ -78,8 +78,8 @@ XDG_RUNTIME_DIR=/run/user/100000
 WAYLAND_DISPLAY=/run/display/wayland-0            # lipstick: сокет именно здесь (не в XDG_RUNTIME_DIR!)
 DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/100000/dbus/user_bus_socket
 
-LD_LIBRARY_PATH=/home/opt/mesa/usr/lib            # Mesa вместо libhybris
-LIBGL_DRIVERS_PATH=/home/opt/mesa/usr/lib/dri
+LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib            # Mesa вместо libhybris
+LIBGL_DRIVERS_PATH=<home>/opt/mesa/usr/lib/dri
 MESA_LOADER_DRIVER_OVERRIDE=swrast
 LIBGL_ALWAYS_SOFTWARE=1
 GALLIUM_DRIVER=llvmpipe
@@ -159,8 +159,8 @@ export EGL_PLATFORM=wayland
 ./myapp
 
 # программно (llvmpipe), если Mali недоступен:
-export LD_LIBRARY_PATH=/home/opt/mesa/usr/lib
-export LIBGL_DRIVERS_PATH=/home/opt/mesa/usr/lib/dri
+export LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib
+export LIBGL_DRIVERS_PATH=<home>/opt/mesa/usr/lib/dri
 export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe EGL_PLATFORM=wayland
 ./myapp
 ```

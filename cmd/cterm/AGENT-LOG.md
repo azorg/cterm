@@ -124,7 +124,7 @@
 
 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ЗАКРЫТО НА СТЕНДЕ (баг 0014): планшет NS220. Стендовый GLFW
-   (/home/opt/aurora-fyne/go-glfw34) получил wl_shell_surface_set_class,
+   (<home>/opt/aurora-fyne/go-glfw34) получил wl_shell_surface_set_class,
    RPM 0.0.3 собран/установлен; WAYLAND_DEBUG=1 даёт одну строку
    wl_shell_surface@23.set_class("cterm"). Замечание: после правки
    стендового GLFW нужен go clean -cache — Go-кеш не увидел изменение

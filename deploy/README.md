@@ -38,14 +38,18 @@
    с подстановкой `@BINDIR@` = `$(PREFIX)/bin` и `@ICON@` =
    `$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png`; строка
    `Path=@HOME@` из системного пункта удаляется (у каждого свой дом);
+
 3. `deploy/cterm.svg` и `deploy/cterm.png` → тема иконок
    `hicolor/scalable/apps` и `hicolor/256x256/apps`;
+
 4. ярлык `cterm.desktop` на рабочий стол пользователя, вызвавшего sudo
    (`scripts/install-desktop-icon.sh`: каталог из `xdg-user-dir DESKTOP`,
    `Path=` = домашний каталог пользователя, `Icon=` = абсолютный путь к
    установленному PNG, владелец – пользователь, а не root);
+
 5. обновление кэшей `update-desktop-database`/`gtk-update-icon-cache`,
    если они есть в системе;
+
 6. man-страницы `cterm.1`, `cterm.yaml.5`.
 
 Без root: `make install PREFIX=$HOME/.local`, ярлык – туда же.
@@ -95,15 +99,19 @@
   иконка не зависит от того, попал ли префикс в кэш темы `hicolor`
   (раньше ставился только SVG, и на рабочем столе ярлык оставался без
   иконки). PNG для установки - `deploy/cterm.png`.
+
 - Иконка также вшита в бинарник: при запуске из терминала без
   `.desktop`-файла окно всё равно получает свою иконку.
+
 - `StartupWMClass=cterm` совпадает с `WM_CLASS`/instance окна: cterm
   задаёт их из `window.name` (по умолчанию `cterm`,
   `setX11WindowClass`, SPEC X9, баг 0012), поэтому WM связывает окно с
   пунктом меню и устойчиво группирует окна.
+
 - `StartupNotify=true`: лаунчер создаёт startup-последовательность, а
   cterm закрывает её сразу после появления окна (`remove: ID=...` по
   X11, SPEC X9) - иначе xfwm4 держит курсор «занято» до таймаута ~10 с.
   На Wayland (Aurora) завершение не отправляется (другой протокол).
+
 - Шаблоны systemd/PAM - `deploy/` в корне репозитория; этот каталог
   относится только к cterm.

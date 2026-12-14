@@ -40,6 +40,7 @@ printf 'int main(){return 0;}' > /tmp/t.c; gcc -o /tmp/t /tmp/t.c 2>/dev/null &&
 ```
 
 Выводы:
+
 * `ima_appraise=enforce` + отказ в запуске → нужен §10 (правка cmdline boot-образа).
 * Если запускается — прекрасно, IMA выключен/не настроен.
 

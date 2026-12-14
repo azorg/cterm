@@ -20,7 +20,7 @@
 ## B004. `eglCreateWindowSurface: Assertion ANativeWindow ... MAGIC failed`
 **Причина:** системный EGL — libhybris, требует `ANativeWindow` (android_wlegl), а GLFW
 передаёт `wl_egl_window`.
-**Решение:** Mesa llvmpipe через `LD_LIBRARY_PATH=/home/opt/mesa/usr/lib` +
+**Решение:** Mesa llvmpipe через `LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib` +
 `EGL_PLATFORM=wayland`, `GALLIUM_DRIVER=llvmpipe`, `MESA_LOADER_DRIVER_OVERRIDE=swrast`.
 
 ## B005. Окно создано, но не рисуется / «приложение не отвечает»
@@ -40,6 +40,7 @@
 ## B008. В Debian chroot `apt` не резолвит DNS
 **Симптом:** `Could not resolve 'deb.debian.org'` / `Temporary failure resolving`.
 **Причина:** 1) `_apt`-пользователь в chroot не получает ответ от connman-резолвера;
+
 2) у планшета нет IPv6, а `deb.debian.org` отдаёт AAAA.
 **Решение:** `APT::Sandbox::User "root";` + `Acquire::ForceIPv4 "true";` +
 `nameserver 8.8.8.8` внутри chroot.

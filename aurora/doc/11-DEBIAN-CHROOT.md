@@ -24,11 +24,11 @@ sudo tar -C /tmp/debroot -czf /tmp/debian-armhf-rootfs.tgz .
 
 ```bash
 mount -o remount,exec /home          # /home по умолчанию noexec!
-mkdir -p /home/chroot/debian
-tar -xzf /tmp/debian-armhf-rootfs.tgz -C /home/chroot/debian
+mkdir -p <home>/chroot/debian
+tar -xzf /tmp/debian-armhf-rootfs.tgz -C <home>/chroot/debian
 
 # монтирование и второй этап
-R=/home/chroot/debian
+R=<home>/chroot/debian
 for d in proc sys dev dev/pts; do mkdir -p $R/$d; mount --bind /$d $R/$d; done
 cp /etc/resolv.conf $R/etc/resolv.conf
 echo "127.0.0.1 localhost" > $R/etc/hosts
@@ -39,7 +39,7 @@ chroot $R /debootstrap/debootstrap --second-stage    # ~2 минуты
 ## 11.3 Обязательные фиксы apt (иначе «Could not resolve»)
 
 ```bash
-R=/home/chroot/debian
+R=<home>/chroot/debian
 # 1) публичный DNS (connman-резолвер внутри chroot не отвечает пользователю _apt)
 printf "nameserver 8.8.8.8\nnameserver 1.1.1.1\n" > $R/etc/resolv.conf
 
@@ -70,6 +70,7 @@ chroot $R apt-get update
 * без аргументов — login-shell (профиль) + `exec bash -i`, поэтому
   читается и `~/.bashrc`; с аргументами — неинтерактивная команда в
   chroot без `.bashrc` (баг 0190);
+
 * при выходе размонтирует (trap).
 
 Использование:
@@ -77,7 +78,7 @@ chroot $R apt-get update
 ```bash
 debian-chroot                       # shell
 debian-chroot apt-get install -y tmux
-debian-chroot nmap -sP 192.168.1.0/24
+debian-chroot nmap -sP 192.0.2.0/24
 ```
 
 ## 11.5 Что уже проверено и установлено
@@ -96,9 +97,11 @@ git 2.39.5
 
 * Ядро общее с Aurora (3.18.79) — старые syscalls; большинство CLI-утилит работает,
   но совсем новые вещи (io_uring и т.п.) могут не работать.
+
 * `apt` с `Sandbox::User root` — компромисс (не sandbox), для dev-стенда приемлемо.
 * В chroot **нельзя** собирать GUI-бинарники, которые потом запускать на Aurora:
   они слинкуются с glibc 2.36 и не запустятся на glibc 2.30 системы. Собирать GUI нужно
   в самой Aurora (см. `03-TOOLCHAIN.md`).
+
 * Chroot можно использовать для сборки **статических** утилит (`CGO_ENABLED=0`), они запустятся.
 * Размер: rootfs ~700 МБ после установки пакетов; держать в `/home` (там 4–5 ГБ свободно).

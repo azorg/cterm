@@ -29,7 +29,7 @@
 #!/bin/sh
 set -e
 [ -x /opt/aurora-fyne/go/bin/go ] && PATH=/opt/aurora-fyne/go/bin:$PATH
-export GOPATH=${GOPATH:-/home/user/.cache/go}
+export GOPATH=${GOPATH:-<home>/.cache/go}
 export GOMODCACHE=${GOMODCACHE:-$GOPATH/pkg/mod}
 export GOCACHE=${GOCACHE:-$GOPATH/build-cache}
 export PKG_CONFIG_PATH=/opt/aurora-fyne/pc:/opt/aurora-fyne/usr/lib/pkgconfig:/usr/lib/pkgconfig
@@ -85,8 +85,10 @@ go clean -cache
 
 * `BuildArch: armv7hl`, `Requires: wayland, libxkbcommon, glibc, gcc, mesa-llvmpipe-libEGL ...`
   (для runtime-библиотек Mesa указываем явные версии пакетов OMP);
+
 * `%install` копирует дерево `/opt/aurora-fyne`, скрипты в `/usr/bin`, профиль в
   `/etc/profile.d`;
+
 * `%post` — проверить `mount | grep ' /home '` на `noexec` и напечатать предупреждение;
 * `%files` — `/opt/aurora-fyne`, `/usr/bin/fyne-aurora-*`, `/etc/profile.d/fyne-aurora.sh`,
   `/usr/share/aurora-fyne/glfw-wl-shell.patch`.
@@ -137,7 +139,7 @@ fyne-aurora-run ./app
 ## 6.8 RPM самого cterm (для тестов на планшете)
 
 Готовые цели Makefile (корень репозитория `cterm`), работают с подключённым
-планшетом (USB-RNDIS `root@192.168.2.15` или Wi-Fi):
+планшетом (USB-RNDIS `root@192.0.2.15` или Wi-Fi):
 
 ```bash
 make aurora-rpm                  # сборка RPM НА ПЛАНШЕТЕ -> dist/
@@ -147,9 +149,9 @@ make AURORA_VER=0.0.4 aurora-rpm # явная версия пакета
 make test-aurora                 # контрактные тесты скриптов (без планшета)
 ```
 
-Переменные окружения: `AURORA_HOST` (по умолчанию `root@192.168.2.15`),
+Переменные окружения: `AURORA_HOST` (по умолчанию `root@192.0.2.15`),
 `AURORA_PASS` (`1234`), `AURORA_DIR` (каталог сборки на планшете,
-`/home/user/work/cterm`), `AURORA_SYNC`, `AURORA_VER`, `AURORA_RESTART`.
+`<home>/work/cterm`), `AURORA_SYNC`, `AURORA_VER`, `AURORA_RESTART`.
 Корень репозитория скрипты вычисляют сами (`aurora/rpm` -> `aurora` -> корень):
 оттуда берутся `deploy/`, `doc/man/`, `go.mod`, `VERSION.txt`.
 
@@ -158,15 +160,16 @@ make test-aurora                 # контрактные тесты скрип�
 1. `rsync` актуальных исходников на планшет (`AURORA_SYNC=0` — пропустить);
    перед сборкой скрипт делает `mount -o remount,exec /home`: на планшете
    `/home` смонтирован **noexec**, иначе `sh: go: Permission denied`;
+
 2. сборка бинарника **на планшете** (cgo/wayland/EGL-стенд, патченный Fyne
    `KeepFocusOnTap` и патченный GLFW v3.4 под Wayland 1.19):
 
    | Параметр | Значение стенда |
    |---|---|
-   | Go | `/home/opt/go127/bin` (go 1.27.4 linux/arm) |
-   | GOPATH/GOCACHE | `/home/opt/gopath127`, `/home/opt/gocache127` |
-   | Патченный GLFW | `replace github.com/go-gl/glfw/v3.4/glfw=/home/opt/aurora-fyne/go-glfw34` |
-   | Патченный Fyne | `FYNE_PATCH_DIR=/home/opt/fyne-patched` |
+   | Go | `<home>/opt/go127/bin` (go 1.27.4 linux/arm) |
+   | GOPATH/GOCACHE | `<home>/opt/gopath127`, `<home>/opt/gocache127` |
+   | Патченный GLFW | `replace github.com/go-gl/glfw/v3.4/glfw=<home>/opt/aurora-fyne/go-glfw34` |
+   | Патченный Fyne | `FYNE_PATCH_DIR=<home>/opt/fyne-patched` |
    | Теги | `gui,wayland,gles,egl` (без `gui` файлы `cmd/cterm` не собираются; апстримный GLFW v3.4 требует более новый wayland-client, чем в Aurora 4.0 — нужен патченный `go-glfw34`) |
 
 3. `rpmbuild` на планшете (`build-rpm.sh`), пакет
@@ -186,7 +189,7 @@ rpmbuild):
 
 ```bash
 # на планшете: собрать cterm (см. 04-BUILD-RUN), затем
-cd /home/user/work/cterm
+cd <home>/work/cterm
 sh aurora/rpm/build-rpm.sh bin/cterm          # -> aurora/rpm/out/
 ```
 

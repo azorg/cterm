@@ -9,6 +9,7 @@ StatusNotifier (KDE/AppIndicator) отсутствует.
 
 1. Пишем маленькое Qt/QML-приложение **`aurora-tray`** (в Aurora Qt работает штатно через
    `wl_shell`): горизонтальная панель-полоска с иконками.
+
 2. Fyne-приложения при старте публикуют пункт в D-Bus:
    * сервис `ru.aurora.FyneTray`;
    * метод `Register(name, icon, menu)` → возвращает `objectPath`;
@@ -16,6 +17,7 @@ StatusNotifier (KDE/AppIndicator) отсутствует.
    * меню — массив `{id, label, enabled}`.
 3. `aurora-tray` на `Register` создаёт иконку (из файла/SVG/`image/png` через fd),
    по тапу шлёт `Activated` или `MenuSelected(id)`.
+
 4. Панель можно показывать как небольшое окно (top-center), сворачиваемое в «точку» —
    это компенсирует отсутствие системной панели.
 
@@ -42,12 +44,14 @@ Fyne API трея (`desktop.App.SetSystemTrayIcon`) в Linux используе�
 
 * `wl_seat` v3 в Aurora отдаёт `wl_touch` (проверить: `WAYLAND_DEBUG=1` при касании —
   искать `wl_touch`).
+
 * GLFW умеет `wl_touch` → Fyne получает touch как «мышь + жесты» (тап = клик, drag = скролл).
 * Задачи:
   1. проверить события касания (`wl_touch.down/up/motion`);
   2. проверить долгие тапы/инерционный скролл в Fyne (у Fyne есть `Scroll` и `Tappable`);
   3. при необходимости — маппинг в `qt_touch_extension` (композитор его объявляет),
      но обычно достаточно `wl_touch`.
+
 * Виртуальная клавиатура: в Aurora её предоставляет `maliit-server` (для Qt-приложений).
   Для Fyne нужен либо свой ввод (Fyne рисует поля и может вызвать системную клавиатуру
   через `text-input` протокол — проверить наличие `zwp_text_input_manager`), либо
@@ -74,6 +78,7 @@ export EGL_PLATFORM=wayland
 
 1. Собрать `aurora-fyne-runtime` RPM (см. `06-PACKAGING.md`) и положить его в наше
    локальное хранилище/репозиторий.
+
 2. Добавить `scripts/setup-toolchain.sh` (идемпотентный) — уже есть в `scripts/`.
 3. CI-подобный сценарий: сборка демо + smoke-тест (`WAYLAND_DEBUG` → есть `attach`).
 4. Шаблон проекта: `fyne new`-аналог (cookiecutter/скрипт), который сразу ставит
@@ -95,9 +100,12 @@ export EGL_PLATFORM=wayland
 
 * **`wl_shell` → собственный композитор-прокси**: клиент xdg-shell снаружи, wl_shell внутрь.
   Тогда заработают любые xdg-shell тулкиты (GTK4, Qt6, SDL3), а не только GLFW.
+
 * **Скриншоты**: клиент `lipstick_recorder_manager` (запись экрана/скриншот в файл) —
   полезно для автотестов и документации.
+
 * **`sdk-deploy-rpm`**: штатный путь доставки пакетов из Aurora SDK (проверить, регистрирует
   ли он developer-сертификат в `.ima` keyring — тогда подпись станет «правильной»).
+
 * **RnD-репозитории** (`rnd-dist-upgrade`, домен `community`) — возможно, есть dev-сборки
   с xdg-shell.

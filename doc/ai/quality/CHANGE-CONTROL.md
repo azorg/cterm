@@ -2,7 +2,7 @@
 
 | Поле | Значение |
 |---|---|
-| doc/ai/quality/CHANGE-CONTROL.txt | Дата: 2026.12.12 |
+| doc/ai/quality/CHANGE-CONTROL.md | Дата: 2026.12.14 |
 | Автор: AI-ассистент (pi) | Статус: действует |
 
 ## 1. Правила
@@ -25,4 +25,4 @@
 
 ## 3. Ссылки
 
-cr/CR-0001.txt; DECISIONS.txt; TD-002.
+cr/CR-0001.md; DECISIONS.md; TD-002.

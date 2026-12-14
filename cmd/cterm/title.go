@@ -6,7 +6,7 @@
 Заголовок окна терминала (SPEC U9d).
 
 Классические терминалы пишут в заголовке ИМЯ ПРИЛОЖЕНИЯ и то, что сообщает
-программа: «cterm - user@epc:~/work/legacy-project». Режим задаётся ключом
+программа: «cterm - user@epc:~/work/cterm». Режим задаётся ключом
 window.title-mode:
 
   - app+program / after (умолчание) - «<window.title> - <program>»;

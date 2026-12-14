@@ -78,12 +78,14 @@ ANDROID_NATIVE_WINDOW_MAGIC' failed.
 ≈ 37.3 мс/кадр (26.8 fps) — примерно **2.9×** в пользу GPU.
 
 Поэтому:
+
 * **основной режим** — `EGL_PLATFORM=wayland` + системные libhybris-библиотеки;
-* **резервный режим** — Mesa llvmpipe из `/home/opt/mesa` через `LD_LIBRARY_PATH`
+* **резервный режим** — Mesa llvmpipe из `<home>/opt/mesa` через `LD_LIBRARY_PATH`
   (если Mali недоступен/сломан прошивкой);
+
 * выбор режима и откат — `scripts/run-cterm-hw.sh` (`CTERM_GPU=auto|hw|sw`).
 
-Важно: **не** ставить `/home/opt/mesa/usr/lib` в `LD_LIBRARY_PATH` в аппаратном
+Важно: **не** ставить `<home>/opt/mesa/usr/lib` в `LD_LIBRARY_PATH` в аппаратном
 режиме — иначе подхватится Mesa-`libEGL.so.1` и Mali не будет.
 
 ## 1.5 Ключевая последовательность событий окна
@@ -94,6 +96,7 @@ ANDROID_NATIVE_WINDOW_MAGIC' failed.
 4. `wl_surface.commit` (без буфера — окно ещё «пустое»).
 5. EGL создаёт `wl_egl_window` + `eglCreateWindowSurface` (libhybris/Mali при
    `EGL_PLATFORM=wayland`, иначе Mesa llvmpipe).
+
 6. Первый `eglSwapBuffers` → `wl_surface.attach` + `damage` + `commit` → окно появляется.
 7. `wl_shell_surface.ping` → обязателен `pong` (иначе ANR «приложение не отвечает»).
 
@@ -110,4 +113,5 @@ ANDROID_NATIVE_WINDOW_MAGIC' failed.
 * нет `xdg-output`/`viewporter`: масштабирование буфера — на стороне приложения (`FYNE_SCALE`);
 * GPU есть и используется: Mali-T720 через libhybris при `EGL_PLATFORM=wayland`
   (llvmpipe — только резервный программный путь);
+
 * `lipstick` может показывать ANR-диалог, если клиент не отвечает на ping (см. п. 1.5).

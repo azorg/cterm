@@ -57,7 +57,8 @@ COVER_HTML := test-cover.html
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
 	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
-	aurora-rpm aurora-rpm-install aurora-install-rpm test-aurora
+	aurora-rpm aurora-rpm-install aurora-install-rpm test-aurora \
+	sast sast-gate sast-update docs-check metrics
 
 help:
 	@echo "cterm $(VERSION) - targets:"
@@ -69,7 +70,7 @@ help:
 	@echo "  make ci            - build + vet + arch + test + test-gui (как в CI)"
 	@echo "  make cross         - кросс-сборка: windows (nocgo), darwin/linux-armv7 (без Fyne)"
 	@echo "  make windows-gui   - GUI под Windows (cgo + mingw; ConPTY пока нет)"
-	@echo "  make check         - fmt + simplify + vet + arch + doc"
+	@echo "  make check         - fmt + simplify + vet + arch + doc + sast + docs-check"
 	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
 	@echo "  make run           - build and run"
 	@echo "  make demo          - demo host: terminal + journal (cmd/cterm-demo)"
@@ -88,6 +89,9 @@ help:
 	@echo "  make index         - build code/docs index (tools/ctermidx, doc/ai/index)"
 	@echo "  make confdocs      - generate YAML key comments (pkg/confdoc)"
 	@echo "  make manual        - manual: txt/odt/pdf from manual/*.md (pandoc)"
+	@echo "  make sast-gate     - secrets/SAST gate against doc/ai/quality/SAST-BASELINE.tsv"
+	@echo "  make docs-check    - MD-01 lists and anonymization checks (ai-rnd tools)"
+	@echo "  make metrics       - append row to doc/ai/quality/METRICS-HISTORY.tsv"
 	@echo "  make install       - install $(BIN) into $(DESTDIR)$(PREFIX) (build first; sudo only for the install)"
 	@echo "                       + menu entry + desktop icon of the invoking user"
 	@echo "  make uninstall     - remove installed files"
@@ -167,11 +171,26 @@ audit:
 	@"$(AI_RND)/tools/ai-rnd-check.sh" --report dist/audit/report.md --json . > dist/audit/report.json
 	@echo "audit: dist/audit/report.md"
 
-check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external process-check
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check
 
 # Реестр внешних модулей (REGULATION §2.10).
 check-external:
 	@./scripts/check-external.sh
+
+sast:
+	@$(MAKE) --no-print-directory sast-gate
+
+sast-gate:
+	@bash scripts/sast-gate.sh
+
+sast-update:
+	@bash scripts/sast-gate.sh --update
+
+docs-check:
+	@sh scripts/check-docs.sh
+
+metrics:
+	@bash scripts/quality-metrics.sh
 
 api-check:
 	@bash scripts/api-snapshot.sh

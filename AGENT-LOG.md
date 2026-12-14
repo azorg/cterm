@@ -1,6 +1,41 @@
 # AGENT-LOG — журнал ИИ-агента (cterm)
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
+
+
+## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>
+
+- ЗАКРЫТО (план 0016, `doc/ai/plans/0016.plan-ai-rnd-closeout.md`):
+  остаточные P2 перехода на ai-rnd 0.0.2 и техдолг TD-009..TD-015.
+
+- ДОБАВЛЕНО (`agents/`): координационная обвязка по ai-rnd §7.6 —
+  `coord.sh`, `README.md`, `wait-continue.sh`, `HANDOFF.template.md`,
+  `.gitignore`, `locks/.gitkeep`; статус и лочки ведутся через `coord.sh`.
+
+- ДОБАВЛЕНО (гейты): `scripts/sast-gate.sh` + `SAST-BASELINE.tsv`
+  (`make sast`/`sast-gate`/`sast-update`); `scripts/quality-metrics.sh`
+  (`make metrics`, `METRICS-HISTORY.tsv`); `scripts/check-docs.sh`
+  (`make docs-check`: MD-01 и ANON); всё включено в `make check`/CI.
+
+- ДОБАВЛЕНО (`make manual`): preflight MD-01 в `scripts/build-manual.sh`.
+- ИСПРАВЛЕНО (MD-01): пустые строки перед списками в 35 негенерируемых
+  `.md` (433 вставки); ссылки README и `aurora/doc/*` на живые файлы;
+  генерируемые README, `CHANGELOG.md` и `doc/history/` не трогались.
+
+- ИСПРАВЛЕНО (ANON-01/02): 31 находка `check-anon.py --tree` снята —
+  внутренние IP заменены диапазоном 192.0.2.x, личные пути — `<home>/...`
+  и `projX`/`projA`, стенд-скрипты Aurora используют `$SYS_HOME`/`$OPT`/`$HOME`.
+
+- ДОКУМЕНТЫ: план 0015 — раздел «Статус шагов», баг 0032 — «Остаток»;
+  `METRICS-HISTORY.txt` перенесён в `doc/history/metrics-history-2026-12-01.md`;
+  `doc/ai/STATE.md`, `PLANS-STATUS.md`, `AGENTS.md`, `PROCESS-0.0.2.md`,
+  `TECH-DEBT.md` (TD-009..015 закрыты, открытого долга нет).
+
+- ПРОВЕРЕНО: `make check` (fmt, vet, arch, API, trace, sast-gate,
+  docs-check: 147 файлов MD-01=0/ANON=0, process-check, plan-check=2);
+  `ai-rnd-check.sh .` — 32/32 L5, `p2: []`; `go test ./pkg/fyneterm`
+  (OSC-заголовок `~/work/projA`) — ok; `aurora/rpm/aurora-rpm_test.sh` — ok;
+  evidence EV-* для AC-0016-1..4 записаны в `EVIDENCE.tsv`.
 ## 2026.12.14 [Пн] (модель DeepSeek 4.1 flash, pi) <AI/pi>
 
 - УДАЛЕНО (D-06, указание Автора): архив предшественника `doc/legacy/`
@@ -11,11 +46,14 @@
   и корневой (подписанный GitHub) коммит не менялись. Перед перезаписью -
   бандл `/tmp/cterm-pre-legacy-2026-12-14.bundle` и локальный тег
   `backup/pre-legacy-purge` (в remotes не пушатся).
+
 - ДОКУМЕНТЫ: решение D-06 (`doc/ai/quality/DECISIONS.md`), `AGENTS.md`
   (архива в репозитории нет; ссылки в исторических текстах не
   переписываются), `doc/ai/STATE.md` §6, индекс пересобран (`make index`).
+
 - ПРОВЕРКИ: `git ls-tree main -- doc/legacy` пусто; `doc/ai/index/DOCS.txt`
   без записей об архиве; `.git` 19 МБ -> 11 МБ; `make index` - ok.
+
 - ЗЕРКАЛО `cwi` (GitLab `go/cterm`): force-push ветки `main` отклонялся
   защитой (`allow_force_push=false`); по указанию Автора настройка
   временно включена через API (`PATCH /projects/1872/protected_branches/
@@ -34,15 +72,18 @@
   `exitOptions`/`exitOptionsDefault` вынесены в `cmd/cterm/exitopts.go`
   (тег `gui`), в signals.go снят лишний импорт fyne и заменён висячий
   комментарий про несуществующий `exitSignalGrace`.
+
 - РЕГРЕСС-ТЕСТ: `windows_build_test.go` (Test_BuildWindowsGUI, spec X2) -
   `go build -tags gui` с GOOS=windows/CGO/mingw; без mingw пропускается.
   Проверено на коде до фикса (падает `undefined: exitOptionsDefault`) и
   после (pass, bin/cterm.exe 29 МБ). mingw поставлен локально
   (gcc-mingw-w64-x86-64) для проверки `make windows-gui`.
+
 - CI GITHUB (`.github/workflows/ci.yml`): mingw ставится до тестов (чтобы
   регресс-тест реально собирал Windows), добавлен шаг локальных гейтов
   (gofmt -s -l, confdocs-check, api-check, trace-check), шаг windows GUI
   оставлен явным гейтом.
+
 - CI GITLAB (`.gitlab-ci.yml` — добавлен и УДАЛЁН в тот же день по
   решению Автора: «корпоративный CI нас не волнует, cwi — лишь резервное
   зеркало»). В репозитории конфигурации GitLab-CI нет; единственный CI —
@@ -53,9 +94,11 @@
   там невозможен. Уроки YAML: `script` — литеральным блоком (`|`), иначе
   двоеточие с пробелом внутри plain-scalar ломает файл; имя job не должно
   совпадать с именем stage (pipeline падает без job'ов).
+
 - ВЫПУСК 0.0.5: `VERSION.txt` -> 0.0.5 (литералов версии в коде нет),
   `make` -> `bin/cterm --version` печатает `cterm 0.0.5` и `build: ...`;
   `make check` зелёный; `doc/ai/STATE.md` (§1, §3) обновлён.
+
 - ТЕГ `v0.0.5` (annotated) - на вершине ветки, а не на коммите
   `0910c22` (`release: cterm 0.0.5`): коммиты после него - часть выпуска
   (CI и документы). Переставлен 2026-12-14 по запросу Автора с `a3a005f`
@@ -72,14 +115,17 @@
   2026.12.04) и CT-0058 (паника отрисовки, баг 0030, нет воспроизведения).
   Формат пункта - шаблонный, без ведущего дефиса: `[ ] CT-NNNN  суть`
   (иначе пункт не видят детектор `TODO-01` и `make brief`).
+
 - ДОБАВЛЕНО решение D-05 (`doc/ai/quality/DECISIONS.md`): правило
   «постоянная история: записи только добавляются» отменено; там же
   сохранены причины отмены (CT-0009b - `make install` достаточно,
   CT-0038 - размер бинарника не трогаем) и закрытие CT-0063 (план 0014).
+
 - ДОКУМЕНТЫ: `AGENTS.md` (раздел о TODO - очередь, ≤ 6 открытых, формат),
   `doc/ai/STATE.md` §4 (два заблокированных пункта), `doc/ai/plans/
   PLANS-STATUS.md` (план 0003 закрыт: CT-0009a выполнен, CT-0009b
   отменена; дата реестра 2026.12.14).
+
 - `scripts/brief.sh`: открытыми считаются `[ ]`, `[~]` и `[!]`, добавлен
   счёт заблокированных («заблокировано: N»); иначе `make brief` показывал
   «TODO: 0» при двух живых пунктах и агент начинал сессию с ложной картины
@@ -97,10 +143,12 @@
   cmd/cterm — с `-tags=gui`); README.txt — ai-rnd/tools/readme-txt.sh.
   Новые README появились у tools/ctermidx, tools/yamldocs,
   pkg/fyneosk/cmd/osk-shot.
+
 - Makefile: цели `readme`/`readme-check` (в `check` вместо `doc`),
   `DOC_PKGS`/`GOMARKDOC` убраны — перечень берётся из `go list ./...`,
   исключения (`.: skip`, `cmd/cterm-demo: skip`) — `godocmd.conf`;
   scripts/build-docs.sh — godocmd + readme-txt.sh; version/Makefile — тоже.
+
 - ДОКУМЕНТЫ: doc/CODING-STANDARD.md (README пакетов),
   doc/SPEC/SPEC-R-tools.md (утилита, раздел «Документация»).
 
@@ -108,6 +156,7 @@
 
 - ИСПРАВЛЕНО (миграция журналов, ai-rnd D-09/D-16): 20 `ChangeLog.ai`
   → `AGENT-LOG.md` (`git mv`, шапка с областью); ссылки обновлены.
+
 - ВНЕДРЕНО: политика git P3 для механических правок — `make commit`
   (add+commit+push) после автоматических/механических правок;
   смысловые — `make commit-local` без push.
@@ -117,6 +166,7 @@
 - ПОДТВЕРЖДЕНО Автором: конвертация `doc/SPEC/IDEA.txt` → `IDEA.md`
   (IDEA писал человек; по ai-rnd D-17 рукописный документ мигрирует только
   по явному запросу — запрос получен 2026-12-13).
+
 - ДОКУМЕНТАЦИЯ: миграция cterm на Markdown (CT-0063, план 0014,
   решения D-03/D-04): SPEC/IDEA/приложения (15 файлов), doc/ai (65:
   планы, баги, аудит+findings, долг, исследования, quality, qa, cr),
@@ -124,13 +174,16 @@
   harness/README, tools/yamldocs/USAGE — в .md. Смысл, ID и MUST не
   менялись (проверка эквивалентности слов); ссылки обновлены, AGENTS/
   README/FEATURES/PLAN согласованы.
+
 - ИСПРАВЛЕНО (урок): рукописный doc/tiles.txt был ошибочно переведён в
   MD и потерял смысл — возвращён в plain-text и перенесён по конвенции
   дерева в doc/history/tiles-layouts/ с README; правило уточнено
   (ai-rnd D-15: мигрируют нормативные документы и артефакты ИИ, не
   рукописи и не история).
+
 - НЕ КОНВЕРТИРОВАНО: doc/legacy (HIST), VERSION.txt, doc/ai/index,
   baselines/metrics, README пакетов (go doc, обе формы).
+
 - ПРОВЕРЕНО: make check (fmt/simplify/vet/arch/confdocs/doc/api-check/
   trace-check/index-test) и make test — PASS; api-write осознанно
   (снимок отражает правку doc-ссылок в комментариях).
@@ -151,7 +204,7 @@
   (в .desktop не было Path), а иконка не находилась - в PREFIX ставился
   только SVG, Icon=cterm зависел от кэша темы hicolor. Проверено
   контрольной установкой PREFIX=/tmp/cterm-prefix
-  DESKTOP_DIR=/tmp/cterm-desktop: ярлык получил Path=/home/user и
+  DESKTOP_DIR=/tmp/cterm-desktop: ярлык получил Path=<home> и
   абсолютный Icon=, оба desktop-файла прошли desktop-file-validate.
   Тесты: cmd/cterm/deploy_test.go - Test_Desktop_LinuxEntry,
   Test_InstallDesktopIcon_Script (падали до фикса).
@@ -227,9 +280,11 @@
   добавляет, плитки номер в заголовке не получают (U9). Новый журнал
   pkg/tabtitle/AGENT-LOG.md (пакет его не имел). План:
   doc/ai/plans/0011.plan-tab-number.txt.
+
 - ИСПРАВЛЕНО (перевод): cmd/cterm/translations/ru.json - подсказка
   tabs.title-number «...on by default...» переведена; старый ключ
   удалён (Test_Translations_Complete/NoExtra под тегом gui зелёные).
+
 - ПРОВЕРЕНО: go test ./..., go vet ./..., gofmt -s, make confdocs-check,
   make doc, make (bin/cterm 0.0.4), gui-тесты
   Test_Translations*/Test_Tabs* под Xvfb. Коммит не делался.
@@ -326,12 +381,15 @@
   doc/ai/bugs/0026.new-tab-no-prompt.txt; правка - pkg/fyneterm
   (widget.go, render.go, strips.go), регресс - first_frame_test.go;
   требование - SPEC W8a.
+
 - СДЕЛАНО: счётчик непоставленных запросов кадра (deferredReq) и покрытие
   кадра (frameCovered); кадр, не покрывший запрос, повторяется сразу после
   отрисовки. Лишних кадров нет: кадр, собранный после вывода, не
   повторяется (в простое - 0 кадров за 3 с).
+
 - СТЕНДЫ: harness/new-tab-prompt.sh (8 новых вкладок, проверка первой
   строки по пикселям) + этап в full.sh + строка в README.txt.
+
 - ПРОВЕРКИ: make check, go test ./..., e2e-свип 30 вкладок с разной
   задержкой старта оболочки под своим Xvfb - зелено.
 
@@ -343,17 +401,22 @@
   дисплей ПОСЛЕ запуска: если номер был занят чужим Xvfb (параллельная
   сессия), проба отвечала чужим сервером, и стенд поднимал там свой WM и
   cterm - нарушение правила изоляции AGENTS.md/harness README п.2.1.
+
 - СДЕЛАНО: во все 22 стенда, где пробы до запуска не было, добавлена
   проверка `if DISPLAY=":$d" xdpyinfo …; then continue; fi` перед
   `Xvfb ":$d"` (как уже было в alt-shift-keys, ctrl-letters,
   space-bytes); проба после запуска осталась проверкой факта.
+
 - ТЕСТ: harness_test.go - Test_Harness_FreeDisplayBeforeStart (падает,
   если блок пробы удалить из стенда).
+
 - ПРИ СВЕДЕНИИ С origin/main: стенд harness/new-tab-prompt.sh (появился
   позже, вместе с багом 0026) пробы не имел и ронял этот тест - проба
   добавлена и в него, всего 23 стенда.
+
 - ПРОВЕРЕНО: bash -n всех harness/*.sh, go test -run Test_Harness,
   harness/fullscreen.sh на собранном bin/cterm - зелено.
+
 - ДОКУМЕНТАЦИЯ: doc/ai/bugs/0028, TODO.txt (CT-0055), этот журнал.
 
 
@@ -367,22 +430,26 @@
   вызывал Resize к обычному размеру; Resize развёрнутого окна WM
   игнорирует, Fyne всё равно сжимает канву, и внутри развёрнутого окна
   остаётся незакрашенная область (мусор прежнего кадра).
+
 - СДЕЛАНО: признак preFullScreenMaximized (WindowStateOf().Maximized на
   входе в F11); planFullScreenExit выбирает путь: при развороте -
   resyncCanvasAfterFullScreen (ждёт снятия FULLSCREEN, выравнивает канву
   по ФАКТИЧЕСКОМУ размеру окна realWindowSize и перерисовывает листы),
   иначе - прежнее восстановление. Отладочные записи fullscreen on/off
   (pre_maximized / restore_maximized) - для разбора на чужих WM.
+
 - ИСПРАВЛЕНО (баг 0027, CT-0054; замечание Автора «нижняя 1 px-линия -
   обводка заголовков вкладок - не видна, у кнопки [+] это характерно
   видно»): полоса прокрутки панели вкладок накрывала нижнюю рамку плашек.
   Причина: резерв в tabBarScroll.MinSize был всегда 4 px, хотя широкая
   полоса (>6 вкладок) - 8 px, а Fyne рисует полосу ПОВЕРХ растянутого на
   всю высоту содержимого.
+
 - СДЕЛАНО: раскладка tabBarPad - ряд сверху и пустой резерв под полосу
   снизу; резерв равен действующей толщине (setPad из updateBarNow:
   4/8 px, компактный режим не утолщает); MinSize = ряд + полоса. Полоса
   теперь идёт ниже плашек, нижняя линия всех вкладок и «+» видна.
+
 - СТЕНД: harness/fullscreen.sh - новый этап «F11 из развёрнутого окна»
   (разворот кликом по кнопке заголовка, F11, F11; проверка MAXIMIZED,
   отсутствия resize обратно к 80x25 и последнего terminal resize). На
@@ -390,13 +457,16 @@
   поднимает СВОЙ xfwm4 на своём дисплее в отдельной сессии (setsid) и
   снимает его по группе PID: раньше `pgrep -x xfwm4` отменял свой WM из-за
   чужого, а форкнутая копия оставалась после прогона.
+
 - ТЕСТЫ: cmd/cterm/fullscreen_test.go - Test_PlanFullScreenExit_Maximized;
   pkg/fyneterm/tabbar_theme_test.go - Test_TabBarPad_ReservesScrollbar,
   Test_TabBarScroll_PadMatchesStyle (до правки падает вариант «many
   tabs»).
+
 - ПРОВЕРЕНО: go test ./..., make test-gui, make check - зелено; gofmt -s
   и go vet чисто; make build (bin/cterm 0.0.3); harness/fullscreen.sh на
   собранном бинарнике - PASS.
+
 - ДОКУМЕНТАЦИЯ: SPEC.txt (I12, U3), doc/ai/bugs/0029,
   doc/ai/bugs/0027, TODO.txt (CT-0056, CT-0054), AGENT-LOG.md корня,
   cmd/cterm и pkg/fyneterm.
@@ -409,33 +479,41 @@
   <корень>/cterm/harness) корень вычислялся как "$here/../.." - в модуле
   это каталог ВЫШЕ корня, путь к bin/cterm не существовал, и каждый стенд
   молча уходил в "skip". Отчёт «стенды прогнаны» был ложным.
+
 - СДЕЛАНО: во всех стендах корень - "$here/.." (в stress-find.sh, который
   лежит в корне модуля, - "$here"); жёсткие номера X-дисплеев
   (:137…:168) заменены выбором свободного дисплея с пробой xdpyinfo ДО
   работы; во всех стендах проверка инструментов и бинарника с кодом 0
   (skip) и CTERM_BIN; из скриптов убраны маркеры "# File:"/"# EOF:"
   (стандарт: у скриптов маркеров нет).
+
 - full.sh: пакеты этапа 1 - "./pkg/vt/ ./pkg/fyneterm/ ./" (корневой
   пакет модуля - ".", а не "./cterm/"), стресс -
   "$root/stress-find.sh"; в полный прогон добавлены стенды багов 0021
   (закрытие окна), 0023 (Ctrl+D в плитке), 0220 (каталог новой вкладки)
   и 0024 (новый лист - оболочка).
+
 - selection-scroll.sh: тема закреплена флагом --theme dark (стенд
   сверяет цвет выделения; после бага 0020 умолчание - classic, стенд
   падал "selection pixels before scroll: 0").
+
 - СДЕЛАНО: make harness (быстрый набор, без стресса и HiDPI),
   make harness-full (10-15 минут), make harness-list (перечень стендов с
   назначением); новые цели в make help.
+
 - ДОБАВЛЕНО: harness/README.txt - назначение, правила изоляции (свой
   Xvfb, только свои PID, свои HOME/XDG_*, коды возврата), список стендов.
+
 - ТЕСТЫ: harness_test.go (новый, корень модуля) - Test_Harness_Root
   (объявление корня выполняется в bash и обязано совпасть с каталогом
   модуля; строки "../.." запрещены; на старом коде падает),
   Test_Harness_Syntax (bash -n каждого стенда),
   Test_Harness_NoFileMarkers.
+
 - ПРОВЕРЕНО: все 26 стендов прогнаны на bin/cterm 0.0.3 под Xvfb - PASS
   (в том числе ранее всегда-пропускаемые); go test -run Test_Harness,
   make check, go vet, gofmt -s - зелено.
+
 - ДОКУМЕНТАЦИЯ: doc/ai/bugs/0025, SPEC.txt (Q3), README.md, AGENTS.md,
   harness/README.txt, TODO.txt (CT-0052), этот журнал.
 
@@ -451,21 +529,25 @@
   или terminal.command. В окне `cterm -e pi` (у Автора - TUI в терминале)
   Ctrl+Shift+T запускал вторую сессию pi вместо оболочки; то же было с
   плитками (Tiles.AddPane/AppendPane).
+
 - СДЕЛАНО: cmd/cterm/workdir.go - extraSheetOptions очищает Command/Args
   (остальное наследуется: рабочий каталог активного листа - баг 0220,
   login-shell, TERM, геометрия). Правило: команда задаёт программу
   ПЕРВОГО листа, новый лист - всегда оболочка (как xfce4-terminal и
   xterm).
+
 - ТЕСТЫ: cmd/cterm/workdir_test.go - Test_ExtraSheetOptions_NoCommand
   (параметры нового листа без команды, ptyOptions первого листа команду
   сохраняет), Test_NewTab_NoCommand (сквозь Tabs.NewTab),
   Test_NewTab_PTYStartsShell (реальный pty: foreground-процесс новой
   вкладки - оболочка, а не sleep 300). На коде до правки все три падают
   (проверено сборкой HEAD в отдельном worktree).
+
 - СТЕНД: harness/new-tab-shell.sh (новый, Xvfb+xdotool): `cterm -e
   sleep 300` -> Ctrl+Shift+T -> прямой потомок cterm в новой вкладке
   оболочка. На старом бинарнике FAIL («новая вкладка повторила команду
   первого листа: 'sleep 300'»), на новом PASS.
+
 - ДОКУМЕНТАЦИЯ: SPEC.txt (U3 - новый лист всегда оболочка; решение
   16.17), FEATURES.md (раздел «Вкладки и плитки»), cterm/usage.go
   (справка -e), doc/man/cterm.1, doc/man/cterm.yaml.5, config.go
@@ -535,15 +617,18 @@
   плиток - подробности в AGENT-LOG.md пакетов.
   - pkg/confdoc/docs_gen.go и README пакетов - регенерация (make
   confdocs/doc).
+
 - ДОКУМЕНТАЦИЯ: SPEC W6 (палитра умолчания и требование паритета),
   FEATURES.md (таблица тем и раздел о палитре), doc/configs/cterm.yaml
   (theme.name: classic), TODO CT-0048, отчёт
   doc/ai/bugs/0020.classic-palette.txt.
+
 - ТЕСТЫ: pkg/vt Test_Theme_ClassicParity (эталон 16 цветов + умолчание),
   config_actions_test.go и flags_test.go (имя темы по умолчанию),
   pkg/fyneterm/widget_test.go, cmd/cterm/settings_test.go (имя файла
   автосохранённой темы = имя темы по умолчанию). go test ./... и
   make test-gui зелёные.
+
 - Проверено вживую: bin/cterm -e mc на чистом HOME (Xvfb) - фон панелей
   mc ровно (0,0,170) = #0000AA, как у xfce4-terminal; до правки было
   #61AFEF.
@@ -563,6 +648,7 @@
   scripts/install-desktop-icon.sh, обновление кэшей иконок/меню,
   `make uninstall` убирает ярлык. Пакет deploy/README.md и SPEC W13a
   обновлены.
+
 - Проверено вживую на Astra Linux 1.8 (fly): make && sudo make install,
   иконка на рабочем столе, запуск gtk-launch cterm - окно открылось.
 
@@ -615,8 +701,10 @@
   пути отвергнуты по измерениям: xwd -root снимает экран вместе с
   чужими окнами, root pixmap через xwd не читается (BadWindow), на
   Wayland их нет.
+
 - ДОБАВЛЕНО: декодер WebP (image.go) - современные образы GNOME/KDE
   держат обои в .webp.
+
 - ТЕСТЫ: desktop_test.go - все источники с фикстурами; проверено на
   живой Astra: AutoWallpaper находит fly-default-red.jpg (6000x4000),
   снимок окна при --opacity 0.4 показывает обои.
@@ -639,7 +727,7 @@
 ## 2026.12.04 [Пт] (модель AI-ассистент, pi) <AI/pi>
 
 - ЗАКРЫТО (баг 0014, стенд NS220): app_id окна на Aurora/Wayland.
-  В стендовый GLFW (/home/opt/aurora-fyne/go-glfw34) добавлен
+  В стендовый GLFW (<home>/opt/aurora-fyne/go-glfw34) добавлен
   wl_shell_surface_set_class; RPM 0.0.3 собран и установлен,
   WAYLAND_DEBUG=1 cterm --mobile --mobile-fullscreen даёт ровно одну
   строку set_class("cterm"). Грабли: Go-кеш не увидел правку C-файла
@@ -774,6 +862,7 @@
   SPEC §1.3 (заодно устаревшие internal/genconf|confdoc -> pkg/*) и
   решение 16.15, AGENTS.md (раздел выпуска), README пакета и индекс
   (make doc, make index).
+
 - ПРОВЕРЕНО: go build ./... и -tags gui, go vet, make cross (windows/
   darwin/armv7), make check, make test, make test-gui (cmd/cterm),
   `bin/cterm --version` = 0.0.2 + hash + время (линкер бьёт по новому
@@ -791,6 +880,7 @@
   фокуса плиток - дефект тестов, не поведения. Тесты детерминированы.
   Отчёт doc/ai/bugs/0010.flaky-frame-scroll.txt, ChangeLog пакета,
   TODO CT-0035.
+
 - ДОКУМЕНТАЦИЯ: в deploy/README.md и комментариях иконок
   (deploy/cterm.svg, cmd/cterm/icon.svg) старое имя ClearTERM заменено на
   cterm; doc/ai/index пересобран (make index).
@@ -809,6 +899,7 @@
   прежнее поведение «только клик» (tmux/Terminator). Документация:
   SPEC U4 и решения 16.12-16.14, doc/configs/cterm.yaml,
   man cterm.yaml.5, FEATURES.md, ru.json, confdocs.
+
 - ТЕСТЫ: pkg/fyneterm - нажатие, протяжка, колесо, Ctrl+колесо, mouse
   reporting, две плитки в контейнере (до правки падали); cterm -
   умолчание/аксессор, WidgetConfig, YAML round-trip, строка настроек.
@@ -848,11 +939,13 @@
   несколько КБ); заодно добор байтов перестал втягивать в буфер ESC -
   обрезанный символ перед escape-последовательностью съедал её первый
   байт.
+
 - ТЕСТЫ: Test_Parser_UTF8ChunkSplit (pkg/vt) - корпус с кириллицей,
   псевдографикой, эмодзи, битыми байтами и обрезанным символом перед ESC,
   все одиночные и двойные границы порций; Test_PTY_UTF8ChunkSplit
   (pkg/fyneterm) - реальный pty и ~100 КБ через `cat`. До фикса оба
   падали, после - зелено.
+
 - Отчёт: doc/ai/bugs/0008.utf8-chunk-question-marks.txt (CT-0031).
 
 
@@ -876,14 +969,17 @@
   раскладка переиспользованного шаблона пересчитывается;
   - journal.go: label - Wrapping=TextWrapOff + Truncation=TextTruncateClip
   вместо устаревшего Wrapping=TextTruncate.
+
 - ТЕСТЫ: Test_Journal_RowLayout (шаблон получает размер до заполнения,
   затем проверяются порядок полей без наложения, достаточная ширина
   поля под текст и общая колонка времени для INFO и ERROR). До фикса
   тест падал ("field 0 width 0.0 is less than its text width 28.9").
+
 - ПРОВЕРКИ: go test -race -count=1 ./pkg/fynelog/ и
   go test -tags gui ./pkg/fynelog/ - зелено; go vet, gofmt -s,
   scripts/cterm-arch.sh - чисто; рендер cmd/cterm-demo под Xvfb, снимки
   doc/screenshots/fynelog-overlap-{before,after}.png.
+
 - Отчёт: doc/ai/bugs/0007.journal-row-overlap.txt (CT-0030).
 
 
@@ -939,6 +1035,7 @@
   Убрано `(cterm)` в setup.PrintVersion и helpBuildLine; тесты
   Test_PrintVersionEnglish, Test_HelpVersionActual и
   Test_Manual_WithBuildLine приведены к новому формату.
+
 - ДОКУМЕНТИРОВАНО (скриншоты): кадры A1-A4/B10, меню и Aurora обрезаны
   по значимой области (без пустых полей и прозрачного низа). Добавлены
   tiles-pi-mc-bash.png и tabs-pi-mc-bash.png — pi, mc и bash(date) в
@@ -965,6 +1062,7 @@
   CI GUI-шаге. Причина - гонка pty.Start: тест сразу читал
   ForegroundPGID, до того как sleep становится foreground-группой.
   Теперь ожидание до 2 с; регресс: -count=300 на 2 ядрах под нагрузкой.
+
 - CI: диагностика падений GUI-тестов в ::error::-аннотациях.
 
 
@@ -1012,6 +1110,7 @@
   dumpASCII() выбирал раскладки через SelectLayouts("") - по локали, и
   «RU»-схемы печатались английскими. Для golden-дампа теперь берутся ВСЕ
   раскладки (chosen := all); проверено LC_ALL=C LANG=C (ok) и ru_RU (ok).
+
 - CI: найдена и устранена причина красного go build - не хватало
   libwayland-dev/wayland-protocols (go-gl/glfw v3.4 требует
   wayland-client-core.h); добавлен GOFLAGS=-buildvcs=false, actions
@@ -1057,6 +1156,7 @@
   doc/CODING-STANDARD.md); устаревшие флаги заменены фактическими:
   --osk-compact/-landscape-compact -> --osk-mode portrait-compact|
   landscape-compact, --osk-orientation -> --osk-portrait|--osk-landscape.
+
 - ДОБАВЛЕНО (usage.go): в полную справку --help - раздел «Mobile and
   on-screen keyboard» (все мобильные/OSK-флаги: mobile, mobile-fullscreen,
   mobile-orientation/portrait/landscape, osk, osk-fullscreen,
@@ -1112,8 +1212,9 @@
   Примечание: fuzz-цель в cmd/cterm не добавлялась - `go test -fuzz` там
   зависает на инициализации GUI-тестов без дисплея (allowlist схем
   покрыт юнит-тестами link_test.go).
+
 - ЗАБЛОКИРОВАНО (CT-0025): планшет NS220 отключился от USB (RNDIS
-  пропал, 192.168.2.15 недоступен); стендовая проверка диалогов
+  пропал, 192.0.2.15 недоступен); стендовая проверка диалогов
   unsafe-paste/OSC52 остаётся до подключения.
 
 
@@ -1134,6 +1235,7 @@
   github.com/azorg/legacy-project|cnet (включая тестовые импорты); pkg/vt не
   зависит от Fyne; библиотеки pkg/* не импортируют корневой пакет cterm
   и cmd/*. Цель make arch, входит в make check и help.
+
 - ИЗМЕНЕНО: тест полноты таблицы confdoc перенесён из pkg/confdoc
   (docs_test.go) в корневой пакет (confdoc_docs_test.go) - библиотека
   больше не зависит от приложения даже в тестах; в pkg/confdoc остался
@@ -1168,6 +1270,7 @@
   setupWidget (wc.LinkClick). Тесты: link_test.go (allowlist, обрезка
   адреса, обработчик); переводы ru.json ("Open", "Open link?").
   Обновлены SPEC T15, man cterm.1; находка 0002 закрыта.
+
 - ИСПРАВЛЕНО (баг 0002, CT-0027): на NS220 (Aurora 4.0.2, 1200x1920)
   экранная клавиатура выходила за правый/нижний край - окно было шире
   экрана (canvas 1560x1934): сохранённая сетка 120x72 при кегле 16 давала
@@ -1179,6 +1282,7 @@
   окно 1200x1920, клавиатура целиком; новый бинарник установлен и в
   /usr/bin/cterm (цель cterm-launcher), и в /usr/local/bin/cterm.
   Обновлён doc/screenshots/aurora-mobile.png; баг-отчёт 0002.
+
 - СДЕЛАНО (CT-0017a, Aurora OS): на планшете NS220 (Aurora 4.0.2, armv7)
   собран и установлен cterm 0.0.1: сборка в самой Aurora (go127, теги
   "gui wayland gles egl", патченные GLFW 3.4 и Fyne), бинарник 27 МБ;
@@ -1186,27 +1290,34 @@
   на Mali-T720 подтверждён логом (сеанс 120x72 открыт). Debian 12
   rootfs в chroot работает: debian-chroot -> 12.15, apt, tmux 3.3a, vim
   9.0.
+
 - ДОБАВЛЕНО (CT-0023): генератор pkg/confdoc/docs_gen.go перенесён по
   образцу проекта-предшественника (tools/yamldocs); make confdocs,
   confdocs-check (входит в make check), test-confdocs; CONFDOC_DIRS=./;
   docs_gen.go регенерирован (21 тип этого модуля).
+
 - ИЗМЕНЕНО (make install): минимальная установка - бинарник, desktop,
   иконка, man1/man5; share/doc/manual больше не ставится (руководство -
   отдельно make manual); убран uninstall share/doc.
+
 - ИЗМЕНЕНО (тесты): test-gui и test-race используют TEST_TIMEOUT=25m
   (полный GUI-набор под -race > 10 минут; стандартный -timeout 600s
   приводил к падению прогона).
+
 - ПЕРЕНЕСЕНО (скриншоты): doc/screenshots (коридорные кадры A1/A2/A3/A4/
   B10, меню) и pkg/fyneosk/screenshots (панели экранной клавиатуры) из
   проекта-предшественника; README с описанием.
+
 - СДЕЛАНО (CT-0026): после ручной разблокировки планшета сняты скриншоты
   cterm 0.0.1 на Aurora: doc/screenshots/aurora-desktop.png (ls --color,
   uname -a, версия 0.0.1) и aurora-mobile.png (--mobile --osk, экранная
   клавиатура), через aurora/scripts/run-cterm-hw.sh +
   screenshot.sh (D-Bus lipstick, Mali-T720).
+
 - ПЕРЕНЕСЕНО (CT-0009a, план 0003): все финальные доработки cterm из
   проекта-предшественника (legacy-project, HEAD d8bccbac) в этот репозиторий.
   В родительском проекте ничего не удалялось и не правилось.
+
 - ФУНКЦИОНАЛ: U-7б scroll-on-output/scroll-on-keystroke (pkg/fyneterm:
   config/input/render/widget + scroll_follow_test.go; cterm: config,
   settings, переводы, man); U-7в terminal.scrollback=-1 «без
@@ -1217,15 +1328,18 @@
   U-8-ДОП флаги --pane-numbers/--no-pane-numbers и эталонный пример
   doc/configs/cterm.yaml; обновлены man-страницы, переводы ru.json;
   ЗАКРЫТА находка аудита 0001 (вставка без подтверждения).
+
 - СТРУКТУРА (долги выноса, TD-064): internal/confdoc -> pkg/confdoc,
   internal/genconf -> pkg/genconf, version/ -> pkg/version (импорты,
   Makefile LDFLAGS и DOC_PKGS обновлены); docs_gen.go сокращён до
   типов этого модуля (убраны записи проекта-предшественника);
   добавлен cterm-only тест полноты таблицы confdoc.
+
 - ГИГИЕНА: удалены случайные бинарники cterm/cterm-demo из корня
   (сборка только в bin/, правило добавлено в .gitignore); маркер EOF
   убран из середины config_test.go; man-страницы без маркеров и без
   ссылок на cssh/csshd.
+
 - ПРОВЕРКИ: go build ./... и -tags gui; go vet; go test ./... (20
   пакетов с gui); gofmt -l пусто; переводы полные; make doc.
 
@@ -1317,6 +1431,7 @@
 - ИСПРАВЛЕНО (U-105): крестик закрытия вкладки теперь действительно
   использует ключ темы терминала tab-close (vt.Theme.TabClose), а не
   тему приложения; SPEC I9a, cterm/TODO обновлены.
+
 - ДОКУМЕНТИРОВАНО: Windows-направление cterm (ConPTY, обои/
   мультимонитор) - ПОСЛЕ выноса в отдельный репозиторий (PLAN.md,
   реестр TD-030/031); паритет тем с Android не обязателен (указание
@@ -1332,6 +1447,7 @@
   TypedRune). ValidateBindings теперь проверяет и действия вкладок
   (TabActions). SPEC I9 дополнен. Регресс
   Test_Config_RejectPrintableBinding; SPEC I7 - Shift+колесо.
+
 - ДОКУМЕНТИРОВАНО: возможный вынос cterm в отдельный Open Source
   репозиторий - только после полной стабилизации (PLAN.md, TODO
   P12-OSS, TD-064); границы cterm-дерева и список блокеров выноса
@@ -1387,8 +1503,10 @@
   (cterm/config_test.go) и Test_PrintVersionEnglish (cterm/setup_test.go)
   - проверяют, что сообщения/вывод ASCII. Кириллица в этих файлах
   осталась только в комментариях (стандарт проекта).
+
 - ДОКУМЕНТИРОВАНО (TD-060): в cterm/setup_test.go маркер `// EOF:`
   стоял в середине файла - перенесён в конец, содержимое не менялось.
+
 - Реестр техдолга проекта - doc/ai/debt/TECH-DEBT.txt (TD-052 закрыт).
 
 
@@ -1399,6 +1517,7 @@
   (флаг пишется в ConfAction.NoComments). action.go - emitConfigDocs
   (emitConfig сохранён как обёртка с confdoc.Docs), --showconf через
   genconf.Docs. Справка - usage.go, doc.go.
+
 - ТЕСТЫ: nocomments_test.go - Test_Action_NoComments (шаблон,
   --mkconf, --updateconf с сохранением комментария пользователя) и
   Test_Action_NoCommentsDefaultOn (без флага комментарии на месте).
@@ -1444,10 +1563,12 @@
   темы он оставался в цвете прежней темы. Добавлены `windowBg` +
   `setWindowBackground(th)` (`cmd/cterm/main.go`), вызовы в
   `applySettings` (окно настроек) и `applyUIScaleWith(setTheme=true)`.
+
 - ТЕСТЫ: `Test_WindowBackgroundFollowsTheme` (cmd/cterm, тег gui);
   e2e-стенд `harness/theme-live.sh` (свой Xvfb, изолированные
   XDG_CONFIG_HOME/XDG_STATE_HOME; на прежнем бинарнике панель
   RGB(7,11,15) при терминале RGB(239,227,207) - FAIL).
+
 - ДОКУМЕНТАЦИЯ: cterm/SPEC.txt U11 (перекраска фона при смене темы);
   cterm/man? нет - man не описывает фон; отчёт
   doc/ai/bugs/0233.cterm-window-bg-theme-live.txt.
@@ -1469,10 +1590,12 @@
   - планшетное встроенное окно не изменилось: длинное нажатие, две
   ручки, панель действий (SPEC-TOUCH P5/T4); плавающий слой окна
   `helpWindow.winFloat` удалён (у окна его больше нет).
+
 - ТЕСТЫ: `Test_HelpWindow_DesktopSelection`, `Test_HelpBody_DesktopDragNoBar`
   (заменил `Test_HelpBody_WindowShowsBarAfterDrag` - ожидание отменено
   замечанием 2026.11.28), `Test_HelpWindow_NoTabletBar`,
   `Test_HelpWindow_DesktopKeepsSelection`; планшетные тесты без изменений.
+
 - ДОКУМЕНТАЦИЯ: SPEC.txt U11/U12 (разделение десктоп/планшет), man
   cterm.1 (клавиши и копирование в руководстве); отчёт
   doc/ai/bugs/0234.help-selection-desktop-vs-tablet.txt.
@@ -1499,6 +1622,7 @@
   с пустым буфером теперь отдаёт 0x16. Регресс-стенд
   `harness/ctrl-letters.sh`; отчёт
   doc/ai/bugs/0232.cterm-ctrl-shortcut-swallow.txt.
+
 - ДОБАВЛЕНО (требование пользователя 2026.11.27): плашка вкладки теперь с
   общей рамкой вокруг ЗАГОЛОВКА и «×» (видно, к какой вкладке относится
   крестик), наведение на любую из кнопок подсвечивает всю плашку. Правка
@@ -1520,12 +1644,15 @@
   открывается «Поиск файла»), Alt+«ф» -> ESC + UTF-8 «ф» (раньше не
   уходило ничего). Раскладка недоступна (Wayland и др.) - прежняя
   таблица US.
+
 - СТЕНД: harness/alt-shift-keys.sh: байты Meta-сочетаний на своём
   Xvfb (занятые дисплеи пропускаются, чужие процессы не снимаются),
   в `make e2e-cterm`. Фаза не-US раскладки не автоматизирована (в этой
   среде ru-раскладка грузится искажённой) - путь закрыт юнит-тестами.
+
 - ТЕСТЫ: pkg/fyneterm Test_EncodeKey_MetaNamedKeys,
   Test_Terminal_MetaUsesLayout, Test_KeysymRune.
+
 - ДОКУМЕНТАЦИЯ: doc/ai/bugs/0227, SPEC I13, TODO (пункт закрыт).
 
 
@@ -1539,14 +1666,18 @@
   Alt+Shift+1/-/=/[/; (mc/vim/emacs ждут ESC "!", ESC "_", ESC "+").
   Теперь переводит `pkg/fyneterm.shiftedSymbols` (только без Ctrl —
   Ctrl+Shift+/ остаётся 0x1f, как в xterm).
+
 - ТЕСТЫ: pkg/fyneterm Test_EncodeKey_ShiftedSymbols,
   Test_ShortcutBytes_ShiftedSymbol, Test_Terminal_RuneKeepsShiftIrrelevant.
+
 - СТЕНД: harness/alt-shift-keys.sh (hex байтов в PTY для
   Ctrl+Alt+/, Alt+Shift+/, Alt+/, Alt+Shift+1/-/=, Shift+/; на прежнем
   коде FAIL), цель `make e2e-cterm`.
+
 - e2e: mc под Xvfb — Alt+Shift+/ открывает «Поиск файла», Escape
   закрывает; Ctrl+Alt+/ не открывает (в mc нет такой привязки — тот же
   результат в xfce4-terminal и xterm).
+
 - ДОКУМЕНТАЦИЯ: doc/ai/bugs/0224, cterm/SPEC.txt (I13).
 
 
@@ -1567,15 +1698,18 @@
   `--working-directory`/`terminal.workdir`/`CTERM_WORKDIR` главнее и
   задаёт каталог всем листам. Первый лист по-прежнему наследует каталог
   запуска.
+
 - ТЕСТЫ: cmd/cterm/workdir_test.go - Test_InheritWorkDir (fail-open
   ветки), Test_ExtraSheetOptions (явный workdir главнее),
   Test_InheritWorkDir_PTY (реальный pty после cd),
   Test_Tabs_NewTabInheritsWorkDir (сквозной: вторая вкладка в каталоге
   foreground-процесса первой; на старом коде падает).
   `go test -tags gui -count=1 ./cmd/cterm/` - ok.
+
 - СТЕНД: новый harness/new-tab-workdir.sh (свой Xvfb + xdotool):
   `cd <B>`, Ctrl+Shift+T -> cwd оболочки новой вкладки = B; с
   `--workdir <A>` обе вкладки в A. На старом коде стенд FAIL.
+
 - ДОКУМЕНТАЦИЯ: cterm/usage.go и cterm/doc.go (--working-directory,
   workdir), doc/man/cterm.1, doc/man/cterm.yaml.5, manual RU/EN (раздел
   «Запуск»), cterm/SPEC.txt U3, cterm/FEATURES.md,
@@ -1592,12 +1726,15 @@
   строки текста (`lineHeight()`), дробные дельты копятся (`wheelAcc`).
   `helpWheelStep` удалён; запасной коэффициент высоты строки вынесен в
   новый `cmd/cterm/const.go` (`helpLineRatio`).
+
 - ТЕСТЫ: Test_HelpBody_WheelStep, Test_HelpWindow_WheelScrolls — шаг
   равен трём строкам текста (дельты событий переведены на реальные,
   `WheelNotch`).
+
 - СТЕНД: новый harness/wheel-scroll.sh — реальный X11 + xdotool,
   щелчок колеса = 3 строки истории (`off=3`), сверка `WheelNotch` с
   дельтой драйвера (`dy=25`; прежняя формула `dy*3` давала 75 строк).
+
 - ДОКУМЕНТАЦИЯ: manual RU/EN (шаг колеса в истории и в руководстве),
   SPEC.txt (I7: шаг колеса 3 строки; W-раздел руководства: helpWheelStep
   удалён), doc/ai/bugs/0215.
@@ -1642,6 +1779,7 @@
   «─»*(w+2) с «┼» ТОЧНО под «│» (pkg/fynemd §4.6, переписаны
   renderTable/tableRule/padCell). Пустые ячейки справа не оставляют
   висящий «│».
+
 - ИСПРАВЛЕНО (баг пользователя): в обычном режиме (без --mobile) ОКНО
   справки вело себя как планшет — протяжка листала текст, а выделение
   требовало долгого нажатия (buildWindow вызывал newHelpBodyTouch).
@@ -1673,11 +1811,13 @@
   helpListMark, helpEmitListItem); таблица в узком окне переносится по
   словам, а не режется посимвольно. Тесты Test_HelpBlocks_MarkdownKinds
   (обновлён), Test_HelpBlocks_ListWrapLayout (новый).
+
 - ДОБАВЛЕНО (план 0063 P2/P3): ключи terminal.drag-to-wheel
   (auto|on|off, auto = вкл в --mobile) и terminal.alternate-scroll
   (умолчание вкл), разбор/валидация (fail-closed), пункты в настройках,
   переводы, WidgetConfig → fyneterm.Config; cterm/doc.go (пример YAML).
   Тесты config_test.go/Test_ParseDragToWheel.
+
 - ДОКУМЕНТАЦИЯ: SPEC I7/I14, SPEC-MOBILE M10.2a (снято расхождение с
   кодом), SPEC-TOUCH T3.4a, manual RU/EN, man cterm.1/cterm.yaml.5,
   TODO U-99..U-101 (выполнены).
@@ -1740,6 +1880,7 @@
   берётся из DragEvent.Dragged (сумма), а не из абсолютной Position:
   ручка ездит вместе с панелью. Тесты
   Test_OSK_DragFromAutoKeepsScale, Test_OSK_DragUsesDeltaNotPosition.
+
 - ИСПРАВЛЕНО (баг 0193): в --mobile после --reset клавиатура стартовала
   в самом сжатом по вертикали виде. setOSK применял потолок «половина
   окна» к вырожденной канве 1 px (0.5 px) при неизвестной ширине панели:
@@ -1749,6 +1890,7 @@
   applyOSKKeyScale по реальному размеру окна. Тесты
   Test_OSK_HalfHeightDegenerate,
   Test_OSK_MobileDefaultSurvivesDegenerateStart.
+
 - ДОБАВЛЕНО: e2e harness/osk-drag.sh (свой Xvfb+xdotool):
   --reset + --osk + протяжка ручки вниз на 40 px -> плавный key-scale
   (не 0.2); --reset + --mobile -> стартовый scale 0.85. Включён в
@@ -1777,15 +1919,19 @@
   десктопе drag-to-scroll не умеет - используется новый пакет
   pkg/fynetouch (Pane; Layer поверх выделяемых блоков справки, чтобы
   тапы/двойной тап/меню «Копировать»/колесо остались тексту).
+
 - ИЗМЕНЕНО поведение планшета: протяжка больше НЕ выделяет диапазон
   (выделение - двойной/тройной тап, одиночный тап снимает); SPEC-MOBILE
   M10.2a переписано, добавлен раздел M11a.1-M11a.9 (§7B).
+
 - ДОБАВЛЕНО: e2e harness/touch-scroll.sh (свой Xvfb, xdotool,
   снимки через xwd): --mobile - протяжка сдвигает экран и возврат
   пальца возвращает вид ТОЧНО; desktop - та же протяжка выделяет
   текст. Включён в `make e2e-cterm` и harness/full.sh.
+
 - ДОКУМЕНТАЦИЯ: cterm/manual RU+EN, doc/man/cterm.1, TODO U-95,
   план doc/ai/plans/0062.plan-cterm-touch-scroll.txt.
+
 - ТРЕБОВАНИЕ: в основную спецификацию cterm добавлен пункт
   SPEC.txt I14 «РЕЖИМ ПРОКРУТКА ПАЛЬЦЕМ» (drag-to-scroll) с условиями:
   области действия, 1:1, направление, шаг, пределы, сохранение
@@ -1819,6 +1965,7 @@
   свёрнутую клавиатуру можно было раздуть так, что после раскрытия (5/6
   рядов) она не влезала. Добавлены expanded rows/height; тест
   Test_OSK_CollapsedHandleRespectsExpandedRows.
+
 - ИСПРАВЛЕНО (баг 0188): при запуске в fullscreen клавиатура была низкой -
   osk.json не хранил scale-width, и SetKeyScale привязывал масштаб к новой
   ширине. Panel.ScaleWidth/SetScaleWidth + поле scale-width; тест
@@ -2012,6 +2159,7 @@
   возвращает умолчание режима (oskDefaultKeyScale), старый osk.json с
   key-scale:0 мигрирует в 0.85. Тесты Test_OSKDefaultKeyScale,
   Test_OSKReset_MobileUsesDefault. Отчёт 0171.
+
 - ИСПРАВЛЕНО (баг 0172): на планшете Ctrl+C не останавливал `find /`
   при оставшемся выделении - Fyne ShortcutCopy копировал и не слал 0x03.
   Теперь Ctrl+C всегда SIGINT, кроме явной привязки copy к Ctrl+C;
@@ -2027,6 +2175,7 @@
   «сейчас/цель», официальные web-источники, этапы P0-P6, риски,
   «Пакеты»; TODO U-87..U-93. План связан с 0059 (тач) и закрывает
   TODO U-7г (paste safety). Требует утверждения до P1.
+
 - ИСПРАВЛЕНО (баг 0170): в окне справки колесо мыши прокручивало в
   обратную сторону. helpBody.Scrolled передавал +DY в scrollBy, хотя
   Fyne DY>0 - вверх, а Offset.Y+ - вниз; терминал использует правильный
@@ -2061,6 +2210,7 @@
   с KeyEqual (иначе Matches игнорировал Shift и перехватывал Ctrl+Alt+=).
   Обновлены defaults/settings/меню/man/manual/SPEC/confdoc; тесты
   Test_Config_OSKKeysDefaults/Dispatch, Test_Keybindings_OpacityDefaults.
+
 - Alt+Backspace — паритет с xterm/vte: удаление слова (SPEC I13);
   pkg/fyneterm Test_Terminal_AltBackspace.
 
@@ -2104,6 +2254,7 @@
   focusActiveSheet. Регресс: harness/osk-state.sh запускает
   --mobile --osk и требует ноль "Failed to focus object" (на старом
   бинарнике 2 и FAIL). Отчёт: doc/ai/bugs/0168.cterm-osk-start-focus-error.txt.
+
 - ДОКУМЕНТИРОВАНО: cterm/SPEC.txt W11c (фокус при старте с OSK).
 
 
@@ -2118,6 +2269,7 @@
   setOSK/stepOSKKeys/applyUIScaleWith; no-op Resize убран, стартовые
   размеры (пиксели/сетка/мобильный fallback) помечаются snap.locked.
   Инвариант зафиксирован в cterm/SPEC W11b.
+
 - ТЕСТЫ: Test_AdoptLayout_KeyboardChangeKeepsWindow,
   Test_Snapper_FirstSnapWithoutAdoptWouldResize,
   Test_Snapper_LockedKeepsRestoredWindow, Test_AdoptLayout_NilSafe.
@@ -2151,6 +2303,7 @@
   затем win.ShowAndRun(); Show идемпотентен. Проверено: 3/3 запуска без
   падения, CTERM_FRAME_CHECK и коридор/term-basics зелёные. Отчёт:
   doc/ai/bugs/0166.cterm-icon-x11-startup-crash.txt.
+
 - ИСПРАВЛЕНО (инцидент, не код приложения): e2e-скрипты
   (corridor.sh/fullscreen.sh) убивали ЧУЖОЙ xfwm4 через `pkill -x
   xfwm4`, из-за чего в рабочей сессии `:0` пропали рамки окон. Теперь
@@ -2168,11 +2321,13 @@
   pkg/vt, приложение не менялось. Регресс: harness/term-basics.sh
   (снимок окна до/после: Ctrl+L и mc/F10; до фикса красный), включён в
   `make e2e-cterm` и `harness/full.sh`.
+
 - ИСПРАВЛЕНО (баг 0165): при старте Fyne писал «Failed to focus object
   which is not part of the canvas' content, menu or overlays».
   focusActiveSheet теперь ставит фокус через focusTab, а focusTab не
   фокусирует неразложенный виджет (нулевой размер). Регресс
   Test_FocusTab_NotInContent.
+
 - ДОКУМЕНТИРОВАНО: план 0060 - типовая матрица проверок эмулятора
   (vttest, esctest2, коридор, conformance-тесты), что покрыто и остаток.
 
@@ -2195,6 +2350,7 @@
   0162.cterm-frame-repaint-cost.txt. В приложении изменений отрисовки
   нет - стоимость кадра снижена в pkg/fyneterm (кэши масок глифов и
   готового фона: 369 -> 80 мс на кадр 1800x855, ARMv7).
+
 - ДОБАВЛЕНО (prof.go): снятие CPU-профиля по требованию -
   CTERM_CPUPROFILE=<файл>, CTERM_CPUPROFILE_SECS=<сек, 15 по умолчанию>;
   по истечении срока профиль дописывается и процесс завершается.
@@ -2259,7 +2415,7 @@
   переведён на KillMode=control-group (stop убивает воркеры и освобождает
   2222 — раньше «осиротевший» процесс держал порт и старт падал с
   «address already in use»). Учётке в chroot задан пароль; вход проверен:
-  cssh -p 2222 user@192.168.2.15 → uid=100000, в сессии работает mc.
+  cssh -p 2222 user@192.0.2.15 → uid=100000, в сессии работает mc.
   Тест cmd/csshd Test_CsshdChrootService; документация 08-DEVICE-FACTS §8.10.
 
 
@@ -2269,7 +2425,7 @@
   systemd (нет PID 1), поэтому юнит внутри chroot не работает. Добавлен
   юнит systemd ХОСТА deploy/csshd-chroot.service (ExecStart =
   debian-chroot /usr/local/bin/csshd -D -f /etc/cssh/csshd.yaml,
-  Restart=on-failure, RequiresMountsFor=/home/chroot/debian) + тест
+  Restart=on-failure, RequiresMountsFor=<home>/chroot/debian) + тест
   cmd/csshd Test_CsshdChrootService. Установлен и включён на NS220:
   active/enabled, слушает 2222 (22 занят системным sshd), stop освобождает
   порт. Документация: aurora/doc/08-DEVICE-FACTS.md §8.10.
@@ -2284,6 +2440,7 @@
   AppCursor и кодом Backspace); Sink.Key шлёт TypedKey вместо KeyDown.
   Test_Terminal_SendKeyAppCursor (падал до фикса),
   TestPanel_KeyModsForSpecialKeys; e2e mc (стрелка ↓ двигает подсветку).
+
 - ИСПРАВЛЕНО (баг 0144, «Ctrl+A выделяет всё»): Fyne отдаёт Ctrl+A как
   fyne.ShortcutSelectAll; обработчик вызывал SelectAll напрямую, и bash не
   получал 0x01. Теперь ShortcutSelectAll = обычное сочетание Ctrl+A:
@@ -2301,6 +2458,7 @@
   сохраняется ДО закрытия окна по SIGTERM/SIGINT/SIGHUP (signals.go),
   масштаб берётся живой. Test_State_UIScaleAutoRoundTrip, e2e
   harness/state-save.sh.
+
 - ИСПРАВЛЕНО (баги 0141/0142, системно про диалоги на планшете): в
   мобильном режиме диалоги растягиваются на 95%x85% доступной площади
   (Grow по умолчанию, подтверждения — Compact), кегль текста темы не
@@ -2318,11 +2476,13 @@
   центрирование по доступной области. Переведены: шрифт, цвет, путь темы,
   запись сочетания, переименование вкладки, подтверждение закрытия, файл.
   Тесты Test_AppDialog_FitsCanvas/AboveOSK + структурный страж.
+
 - ИСПРАВЛЕНО (баг 0138): окно прыгало и уезжало за край после --reset +
   --mobile — прижатие к низу в оконном режиме и расчёт позиции по
   логическому размеру при масштабе 1 в момент расчёта. Теперь прижимаем
   только полноэкранные представления, масштаб = max(canvas, preShowScale);
   Test_ShouldPinToBottom, e2e harness/start-modes.sh.
+
 - ИСПРАВЛЕНО (баг 0140): состояние клавиатуры (видимость, масштаб) не
   сохранялось без --osk. Теперь osk.json хранит visible/visible-set,
   состояние пишется всегда, --osk только принудительно показывает при
@@ -2340,9 +2500,11 @@
   Авто-сохранение правок при «ОК» (persistThemeDraft) использует имя
   текущей темы без суффиксов. Test_ResolveTheme_UserFileOverridesBuiltin
   (падал до фикса), Test_Settings_ThemeAutosaveOnOK; SPEC U2a-1.
+
 - ИСПРАВЛЕНО (баг 0135): диалог выбора цвета сжимался до MinSize (232 px),
   ползунок R/G/B ~75 px; теперь размер от канвы (320..560, не шире канвы),
   прокрутка, ползунки >=150 px. Test_ColorPicker_FitsMobile/Size.
+
 - ИСПРАВЛЕНО (баг 0136): старт после --reset «маргал» (компенсация DPI
   после Show, до первого кадра Fyne отдаёт Scale()==1). Теперь preShowScale
   (FYNE_SCALE/DPI монитора) применяется ДО показа окна, пост-проверка
@@ -2357,6 +2519,7 @@
   Теперь размер задаётся от канвы (320..560, не шире канвы), содержимое в
   прокрутке; ползунки >= 150 px. Test_ColorPicker_FitsMobile,
   Test_ColorPickerSize.
+
 - ИСПРАВЛЕНО (баг 0136, старт после --reset «маргал»): размер окна
   компенсировался ПОСЛЕ показа окна (гонка: Fyne отдаёт Scale()==1 до
   первого кадра) — окно появлялось раздутым и скачком уменьшалось. Теперь
@@ -2364,6 +2527,7 @@
   Fyne), проверка после Show идемпотентна (DoAndWait) и второй resize не
   делает: Test_DetectedScale, Test_ApplyDefaultSizeFix; e2e
   harness/start-modes.sh (FYNE_SCALE=1.4: 800x600, одна проверка).
+
 - СДЕЛАНО (U-71, замечание «тему сохранять не очень просто»): правки
   цветов сохраняются в файл темы при «Применить»/«ОК» (persistThemeDraft;
   встроенная тема не затеняется — суффикс -custom); без правок не пишем.
@@ -2389,14 +2553,17 @@
   правки cfg.OSK=cfg.MobileFullScreen; теперь OSK включается в любом
   мобильном режиме, а рост окна до 800x743 устранён в подгонке
   (snapper.locked — размер по умолчанию не выравнивается под клетки).
+
 - ИСПРАВЛЕНО (баг 0133): --osk прижимало окно к низу в смешанных единицах
   (логический размер × масштаб поверх вычитания из физического экрана) —
   при DPI 1.4 окно уезжало за экран; bottomPinnedPosition считает всё в
   физических пикселях и не уводит окно за пределы.
+
 - ИСПРАВЛЕНО (баг 0134): Ctrl+PgUp/PgDn с экранной клавиатуры не
   переключали вкладки/плитки — в fyneosk.sendKey сочетания предлагались
   только при Shift (m&1); теперь любой модификатор (m != 0) идёт сначала в
   приложение (Registry.DispatchShortcut), иначе — в PTY как раньше.
+
 - ТЕСТЫ: Test_Flags_Mobile, Test_BottomPinnedPosition, Test_TabActions,
   TestPanel_ShortcutHook_CtrlSpecial (падал до фикса), e2e
   harness/start-modes.sh; отчёты doc/ai/bugs/0132..0134.
@@ -2432,6 +2599,7 @@
 - ДОБАВЛЕНО (W11d/U-65, запрос пользователя): первый запуск на десктопе —
   главное окно 800x600 при сетке 80x25 (умолчание window.width/height);
   главнее -g, явная конфигурация, состояние окна, -F/--maximize/--mobile.
+
 - ИСПРАВЛЕНО (замечание «слишком большой шрифт» на десктопе): автоподбор
   масштаба U-57 теперь только для планшетного представления
   (--mobile --mobile-fullscreen) и только без явного масштаба; оконный
@@ -2454,21 +2622,26 @@
   по строкам, предел 0.1..10). Явный --ui-scale/CTERM_UI_SCALE главнее;
   Ctrl+0 возвращает к автоподобранному. На NS220: масштаб 1.48, 80x46
   (было 150x98 при кегле 12). Test_MobileFitScale; harness/mobile-fit.sh.
+
 - ДОБАВЛЕНО (U-58): в мобильном режиме внутренний отступ меню/списков 12
   вместо 2 — строка вдвое выше (Material 48 dp, HIG 44 pt):
   touchMenu + menuInnerPaddingTouch. Test_MenuTouchPadding.
+
 - ИСПРАВЛЕНО (U-59): клавиатура по умолчанию «чуть ниже» — не через
   FYNEOSK_ROW (в портрете высота ряда считается от ШИРИНЫ клавиши), а
   key-scale 0.85 (mobileOSKKeyScale, если в osk.json нет сохранённого).
   Test_MobileOSKKeyScale; harness/mobile-fit.sh сравнивает с квадратной.
+
 - ДОБАВЛЕНО (запрос пользователя): ярлык «cterm (debian)» —
   deploy/cterm-debian.desktop (cterm-launcher ... -e
   /usr/local/bin/debian-chroot), в build-rpm.sh и cterm.spec; регресс в
   Test_DeployDesktop; установлен на NS220, сеанс Debian 12 в chroot
   проверен (cols=80, вход в chroot через setuid-хелпер).
+
 - ДОБАВЛЕНО (SPEC U13 / TODO U-61): проект контекстного меню по ДОЛГОМУ
   нажатию (тач): fyne.SecondaryTappable + свой таймер 500 мс в
   MouseDown(ЛКМ) для драйвера GLFW, U-62 — маркеры границ выделения.
+
 - ДОКУМЕНТИРОВАНО: NS220 — sudo (sudoers.d/10-user-su), локаль ru_RU.UTF-8
   в chroot Debian (locales + locale-gen + /etc/default/locale);
   aurora/doc/08-DEVICE-FACTS.md §8.9.
@@ -2482,6 +2655,7 @@
   секунд (в ps копились invoker в poll). Добавлены no-invoker,
   X-Nemo-Single-Instance=no и [X-Sailjail] Sandboxing=Disabled (закрывал
   /run/display и /dev/mali0). Регресс Test_DeployDesktop.
+
 - ДОБАВЛЕНО (SPEC U12 / TODO U-56, запрос пользователя): выделение и
   копирование текста в окне помощи (сейчас widget.RichText — выделения
   нет): модель отрезков, выделение мышью и тачем, «Выделить всё»,
@@ -2511,6 +2685,7 @@
   Test_TileHandler_TilesResizeKeepsWindow (до фикса падал),
   Test_WindowResizeAllowed, Test_ResizeWindowByCells; e2e Xvfb (--mobile,
   tiles 1x1: окно 800x743 неизменно).
+
 - ИСПРАВЛЕНО (баг 0129): добавление вкладок расширяло окно — tabBarScroll
   возвращал в MinSize ширину содержимого; теперь ширина как у widget.Scroll
   (панель прокручивается). Test_Tabs_BarMinSizeKeepsWindow + e2e (5 вкладок
@@ -2545,8 +2720,8 @@
 - ДОБАВЛЕНО (U-53): цели Makefile cterm `aurora-rpm` и
   `aurora-rpm-install` (синоним `aurora-install-rpm`). Сборка идёт НА
   ПЛАНШЕТЕ (cgo/wayland/EGL-стенд, BusyBox-rpmbuild): хост передаёт
-  исходники rsync, на устройстве используется Go 1.27 (/home/opt/go127),
-  патченный GLFW v3.4 (/home/opt/aurora-fyne/go-glfw34 — апстримный требует
+  исходники rsync, на устройстве используется Go 1.27 (<home>/opt/go127),
+  патченный GLFW v3.4 (<home>/opt/aurora-fyne/go-glfw34 — апстримный требует
   более новый wayland-client) и патченный Fyne (FYNE_PATCH_DIR), теги
   `gui,wayland,gles,egl` (без gui файлы cmd/cterm не собираются; теги
   передаются через запятую — ssh склеивает аргументы пробелами). Готовый
@@ -2555,14 +2730,17 @@
   '__transaction_validation %{nil}'` (--force обязателен: NEVRA может
   совпадать), затем проверки rpm -q/лаунчер/.desktop; AURORA_RESTART=1
   перезапускает приложение от user ВСЕГДА с --mobile.
+
 - Скрипт: aurora/rpm/aurora-rpm.sh; тест контракта без планшета —
   aurora/rpm/aurora-rpm_test.sh (в make test через test-aurora:
   rsync, go127, glfw34, теги, rpm -U --force, --mobile в перезапуске,
   AURORA_SYNC=0).
-- aurora/env.sh приведён к стенду: PATH ищет /home/opt/go127/bin,
+
+- aurora/env.sh приведён к стенду: PATH ищет <home>/opt/go127/bin,
   GOPATH/GOCACHE — *127, добавлены AURORA_GLFW34 и FYNE_PATCH_DIR, теги
   включают gui. Документация: 06-PACKAGING.md §6.8.
-- ПРОВЕРЕНО на NS220 (USB-RNDIS root@192.168.2.15): RPM 0.0.22-1 собран из
+
+- ПРОВЕРЕНО на NS220 (USB-RNDIS root@192.0.2.15): RPM 0.0.22-1 собран из
   текущих исходников, установлен; /usr/bin/cterm-launcher запускает
   приложение от uid 100000 в --mobile --mobile-fullscreen (лог: mobile
   window orient=portrait 1200x1920, сеанс стартовал); .desktop содержит
@@ -2575,14 +2753,17 @@
   и показ/скрытие клавиатуры (Ctrl+Alt+K) переключали активную плитку на
   первую — фокус ставился termWidget; теперь focusActiveSheet (активный
   лист). e2e: ввод остаётся в правой плитке.
+
 - ИСПРАВЛЕНО (BUGS.txt п.25, баг 0128): подсказки сочетаний снова
   показываются в мобильном меню (паритет с десктопом; SPEC-MOBILE M4.3
   обновлён). Тест Test_MobileMenuEntries.
+
 - ИСПРАВЛЕНО (BUGS.txt п.26, баг 0127): «ОК»/Enter в настройках --mobile
   ~1.6 с -> ~0.15 с: тема ставилась дважды (newTerminalTheme, затем
   newScaledTheme из applyUIScale); теперь одна установка сразу с
   масштабом и только при изменении темы/масштаба; шрифты листам — сразу
   с масштабом. applyUIScale разделён на applyUIScaleWith(s, setTheme).
+
 - ИСПРАВЛЕНО (BUGS.txt п.27, баг 0126): «Скрыть» и «▴» получили точную
   ширину hideShowWidth=140 px во всех режимах (было 74.9 vs 59.1).
   Тест TestPanel_HideShowSameSize.
@@ -2609,6 +2790,7 @@
   TypedKey(Up), и раньше после первого нажатия Shift считался отпущенным
   («то работает, то нет»). Тест Test_Terminal_ShiftScrollRepeat (3 повтора
   при нажатом Shift; до фикса падает на втором).
+
 - ОБНОВЛЕНО: тесты Test_Terminal_ContextMenuKeyboard и Test_Tiles_Zoom*/
   ZoomSemantics приведены к новым правилам (модификатор живёт до KeyUp;
   зум-плитка без PaneInset — как одна вкладка).
@@ -2619,8 +2801,10 @@
 - ИСПРАВЛЕНО (BUGS.txt п.5, баг 0120): Shift+Up/Down и Shift+PgUp/PgDn с
   физической клавиатуры (Fyne присылает Shift в TypedKey — сбрасывался
   t.mods; теперь модификаторы в TypedKey игнорируются).
+
 - ИСПРАВЛЕНО (BUGS.txt п.17, баг 0123): одна плитка/зум = вся площадь, как
   вкладка (без PaneInset) — в mc не меняются полосы и число строк.
+
 - ИСПРАВЛЕНО (BUGS.txt п.11/12, баг 0117 повторно): низ вида привязан к
   последней видимой строке, пересчитывается при росте/уменьшении области,
   ввод и возврат фокуса не сбрасывают якорь.
@@ -2636,8 +2820,10 @@
   все точки построения руководства в cmd/cterm/help.go переведены на
   `helpMarkdown()`. В md-файлах руководства номера нет - они же идут в
   ODT/PDF, а строку подставляет бинарь при каждом открытии.
+
 - ТЕСТЫ: Test_HelpVersionActual (строка второй строкой руководства,
   смена version.Version сразу видна, в исходных md номера нет).
+
 - ДОКУМЕНТАЦИЯ: SPEC.txt U11 (строка сборки в руководстве).
 
 
@@ -2653,10 +2839,12 @@
   таблицы нет). Живой предпросмотр (правка слота) меняет только своё
   слово. Файлы: cmd/cterm/settings.go (previewArea/refreshPreview,
   previewWords вместо previewLines).
+
 - ТЕСТЫ: Test_Settings_PreviewPerWordColors (cmd/cterm, тег gui): слова
   сверяются с cterm.ThemeSlots, правка Normal 1 видна в своём слове и не
   задевает соседние. До правки тест падает на первом же слове («green»
   брал Normal 1).
+
 - ДОКУМЕНТАЦИЯ: SPEC.txt U2 п.5 - образец описывает пер-словные цвета.
 
 
@@ -2690,29 +2878,36 @@
   legacy-project. Из-за этого rsync исходников падал на путях
   legacy-project (cmd cterm forked internal pkg provider version), а
   build-rpm.sh не находил deploy/cterm.desktop.
+
 - ИСПРАВЛЕНО: sync_sources передаёт дерево репозитория целиком
   ("$ROOT/" -> планшет) с исключениями артефактов (.git, bin, dist,
   aurora/rpm/out, /cterm, test-cover.*, *.out); AURORA_DIR по умолчанию
-  /home/user/work/cterm.
+  <home>/work/cterm.
+
 - ИСПРАВЛЕНО: aurora/build.sh подменяет патченный GLFW стенда для версии
   из go.mod - v3.4 (Fyne 2.8, AURORA_GLFW34) и v3.3 (AURORA_GLFW);
   раньше был только v3.3, и `make aurora` падал на компиляции
   xdg-shell (WL_MARSHAL_FLAG_DESTROY).
+
 - ДОБАВЛЕНО (Makefile): цели aurora-rpm (сборка RPM на планшете, -> dist/),
   aurora-rpm-install/aurora-install-rpm (установка свежего dist/*.rpm) и
   test-aurora (контрактные тесты скриптов без планшета); справка и .PHONY.
+
 - ДОБАВЛЕНО (регресс): aurora/rpm/aurora-rpm_test.sh - проверки «rsync
   передаёт дерево репозитория и не пути legacy-project», «build.sh подменяет
   GLFW v3.4», «build-rpm.sh берёт deploy/ и doc/man/ из корня репозитория»
   (заглушка rpmbuild записывает состав пакета). На скриптах из HEAD тест
   падает, после правки - OK.
+
 - ДОКУМЕНТИРОВАНО: aurora/doc/06-PACKAGING.md (цели и переменные от корня
   репозитория, AURORA_DIR), 04-BUILD-RUN.md (replace GLFW v3.4, пути
   ~/work/cterm), 13-GLFW-V34-AND-WAYLAND119.md (путь сборки).
+
 - ДОБАВЛЕНО (.gitignore): /dist/ и /aurora/rpm/out/ - артефакты Aurora
   RPM в git не попадают; тест aurora-rpm_test.sh выполняет подменённые
   scp/rsync в своём временном каталоге (раньше мог создать
   fake@tablet:/remote/ в корне репозитория).
+
 - ПРОВЕРЕНО: make test-aurora -> OK; end-to-end make aurora-rpm на
   планшете (Aurora 4.0.2.340, armv7l) -> cterm-0.0.3-1.armv7hl.rpm в
   dist/ за 1m06s; make aurora-rpm-install -> rpm -q cterm 0.0.3-1,
@@ -2729,6 +2924,7 @@
   (б) cmd/cterm/main.go:1517 использует app.New() -> UniqueID()
   подставляет missing-id-<время>. План исправления и регресс-теста -
   в отчёте; код пока не менялся.
+
 - ДОКУМЕНТИРОВАНО: отчёт doc/ai/bugs/0014.wayland-appid-taskbar-icon.txt
   (проявление, первопричина, измерения WAYLAND_DEBUG, пакеты, план
   правок, план регресса Test_Desktop_AppId + смоук set_class("cterm")).
@@ -2740,18 +2936,22 @@
   замечаний cterm (legacy-project/cterm/BUGS.txt, редакция 2026.11.27) разобран и
   перенесён в этот репозиторий; в legacy-project журнал удалён (правило: после
   переноса пунктов журнал не хранится, источники истины - отчёты и TODO).
+
 - ДОБАВЛЕНО (баг 0015): «иконка в панели задач XFCE4 иногда - прямоугольник
   без $_» (обстоятельства неизвестны). Отчёт с планом диагностики
   (20 запусков Xvfb+xfwm4, xprop _NET_WM_ICON, снимок панели) и планом
   регресса; отличается от 0161 (пустой _NET_WM_ICON) и 0014 (Aurora app_id).
+
 - ДОБАВЛЕНО (баг 0016): тема, сохранённая под именем встроенной, не
   применяется: ThemeNames() отдаёт встроенное имя, SaveTheme() не проверяет
   конфликт - файл затеняется молча. Нужно решение Автора (запрет имени или
   приоритет пользовательского файла); в отчёте - оба варианта и тесты.
+
 - ДОБАВЛЕНО (документация): doc/ai/qa/CONFIRM-2026-12-03.txt - 35 пунктов
   журнала, исправленных и ожидающих подтверждения Автора на стенде (номера
   баг-отчётов проекта-предшественника сохранены); doc/ai/qa/
   BUGS-journal-2026-11-27.txt - сам журнал как история.
+
 - ДОБАВЛЕНО (TODO): CT-0041 (иконка-прямоугольник), CT-0042 (тема под именем
   встроенной), CT-0043 (подтверждение 35 пунктов на стенде).
 
@@ -2764,6 +2964,7 @@
   FEATURES.md/pdf, doc/ai эпохи legacy-project, harness/ и stress-find.sh с путями
   legacy-project). README.txt каталога объясняет состав и правило «только читать;
   актуальное требование переносить в текущий SPEC/TODO со ссылкой».
+
 - Причина: в legacy-project больше не хранится ни кода, ни документации cterm;
   deploy/ и manual/ оттуда удалены как синхронизированные артефакты модуля
   (источник истины - этот репозиторий; поставщик берёт их из модуля

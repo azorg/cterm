@@ -5,9 +5,11 @@
 подключить его для Go+Fyne (GLFW/EGL); нужна ли своя прослойка-адаптер.
 
 **Короткий ответ:**
+
 1. Qt-приложения на Aurora **уже** работают через Mali (подтверждено на живых процессах).
 2. Наш Fyne-стек **тоже может** работать на Mali — без единой строки C-кода: достаточно
    `EGL_PLATFORM=wayland` + системные `libEGL`/`libGLESv2` (libhybris).
+
 3. Своя прослойка-адаптер **не обязательна**; она нужна только для оптимизаций
    (damage/partial update, управление числом буферов, damage-трекинг, kiosk-режим
    прямо через hwcomposer). См. §6 — что реально стоит написать.
@@ -69,7 +71,7 @@ lipstick               pid 1450:           libEGL.so.1.0.0, libGLES_mali.so, lib
 ### 1.5. Итог по вопросу «используют ли Qt аппаратное ускорение»
 **Да.** И композитор, и Qt-приложения идут через libhybris EGL → Mali-T720.
 Софтверный путь (Mesa llvmpipe) в системе отсутствует — `/usr/lib/dri` пуст,
-llvmpipe у нас положен отдельно в `/home/opt/mesa` (наш обходной путь).
+llvmpipe у нас положен отдельно в `<home>/opt/mesa` (наш обходной путь).
 
 ---
 
@@ -118,11 +120,13 @@ env EGL_PLATFORM=wayland ./bin/cterm --osk …   → PID живёт, /proc/PID/m
 ## 3. Почему раньше «не работало» и что было не так
 
 Наш стенд собирался под llvmpipe, потому что:
+
 * в системе **нет** Mesa (`/usr/lib/dri` пуст) — значит `libEGL.so.1` не Mesa;
 * Fyne/GLFW при старте делали `eglGetDisplay(wl_display)` **без** `EGL_PLATFORM`;
   libhybris в этом случае выбирает платформу по `HYBRIS_EGLPLATFORM`, и при
   неверном выборе/неподходящем native window падает с
   `Assertion '((struct ANativeWindow *) win)->common.magic == ANDROID_NATIVE_WINDOW_MAGIC'`;
+
 * мы интерпретировали это как «hybris требует ANativeWindow/android_wlegl, нужен свой мост»
   и ушли на llvmpipe.
 
@@ -149,7 +153,7 @@ grep -E 'mali|libGLESv2' /proc/$(pgrep -f bin/cterm)/maps
 Скрипт: `scripts/run-cterm-hw.sh` (сделан), с автоматическим откатом на llvmpipe,
 если Mali недоступен.
 
-Важно: **не** ставить `/home/opt/mesa/usr/lib` в `LD_LIBRARY_PATH` — иначе
+Важно: **не** ставить `<home>/opt/mesa/usr/lib` в `LD_LIBRARY_PATH` — иначе
 подхватится Mesa-`libEGL.so.1` и Mali не будет.
 
 ---
@@ -172,6 +176,7 @@ grep -E 'mali|libGLESv2' /proc/$(pgrep -f bin/cterm)/maps
 
 ### 5.1. Рекомендуемая «прослойка» (то, что реально стоит написать)
 Go-пакет `pkg/aurora/gpu` (≈150 строк, без cgo):
+
 1. **Detect()** — определить окружение:
    * есть ли `/dev/mali0` и `libhybris/eglplatform_wayland.so`;
    * какая `GL_RENDERER` получилась (после старта GL — через Fyne `canvas`/glfw или
@@ -179,8 +184,10 @@ Go-пакет `pkg/aurora/gpu` (≈150 строк, без cgo):
    * вернуть `Mode{GPU: true, Renderer: "Mali-T720"}`.
 2. **Env()** — выставить `EGL_PLATFORM=wayland`, убрать Mesa-переменные;
    предусмотреть `CTERM_GPU=0|1|auto` (по умолчанию `auto`).
+
 3. **Fallback()** — если EGL-init упал, повторить запуск в режиме llvmpipe
-   (`LD_LIBRARY_PATH=/home/opt/mesa/usr/lib`, `LIBGL_ALWAYS_SOFTWARE=1`).
+   (`LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib`, `LIBGL_ALWAYS_SOFTWARE=1`).
+
 4. **Диагностика в лог**: `gpu: Mali-T720 (hardware)` / `gpu: llvmpipe (software)` —
    чтобы на устройстве было видно, каким путём пошли.
 
@@ -193,6 +200,7 @@ Go-пакет `pkg/aurora/gpu` (≈150 строк, без cgo):
 * `EGL_KHR_partial_update` (`eglSetDamageRegionKHR`) — перерисовка только
   изменившихся строк терминала: на терминале это большой выигрыш (меньше
   композитинга при вводе);
+
 * `EGL_ANDROID_front_buffer_auto_refresh` — для 60 Гц «гладкого» курсора;
 * для киоска — `EGL_PLATFORM=hwcomposer` (прямой scanout, без lipstick).
 
@@ -202,17 +210,22 @@ Go-пакет `pkg/aurora/gpu` (≈150 строк, без cgo):
 
 1. **Закрытые блобы.** Mali-драйвер и gralloc — вендорные (`/vendor/lib`),
    обновление прошивки может поменять поведение. Отсюда — обязательный fallback.
+
 2. **Термотроттлинг.** DVFS Mali (`/sys/class/misc/mali0/device/dvfs_period`)
    на MT6735 агрессивный; длительная нагрузка → снижение частоты. Для терминала
    нагрузка кратковременная, это не проблема.
+
 3. **Буферная очередь.** При `swapInterval=0` без ограничения кадров
    возможны «залипания» на `queueBuffer` (мы это видели: 300 кадров подряд дали
    68 fps, а 120 — 300 fps). В приложении нужен нормальный vsync-режим
    (Fyne сам рисует по событиям — ок).
+
 4. **Разница рендеринга.** Мелкие визуальные отличия (скругления, альфа)
    между Mali и llvmpipe — норма; эталоны скриншотов держать по одному пути.
+
 5. **Не все EGL-конфиги.** GLES 3.1 и GLES2-контекст доступны; десктопный
    GL (OpenGL 2.1+) — нет. Fyne на теге `gles` это учитывает.
+
 6. **hwcomposer-платформа** (kiosk) требует прав/отсутствия конкурента за
    дисплей: пробник в этом режиме из ssh-сессии не отработал (нужен запуск
    как сервис/из сессии lipstick). Отложено.
@@ -222,6 +235,7 @@ Go-пакет `pkg/aurora/gpu` (≈150 строк, без cgo):
 ## 7. Выводы и план
 
 **Выводы.**
+
 * Аппаратное ускорение на Aurora есть и работает: lipstick, Qt-приложения — на Mali-T720.
 * Наш Fyne/GLFW-стек подключается к нему **одной переменной** `EGL_PLATFORM=wayland`.
 * Собственный «мост» ANativeWindow/android_wlegl писать не нужно — он уже в libhybris.
@@ -230,6 +244,7 @@ Go-пакет `pkg/aurora/gpu` (≈150 строк, без cgo):
   и позже — как C-шим для partial update/буферов/kiosk-scanout.
 
 **План.**
+
 1. [x] Пробник: подтвердить Mali на wl_surface (сделано, Mali-T720/GLES 3.1).
 2. [x] Замеры hw vs llvmpipe (13.0 vs 37.3 мс/кадр на 1200×1920).
 3. [x] Запуск cterm на Mali (живой процесс + скриншот).

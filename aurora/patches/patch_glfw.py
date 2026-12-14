@@ -2,7 +2,7 @@
 """Patch vendored GLFW (go-gl/glfw) to fall back to wl_shell when xdg-shell is absent."""
 import re, sys, os
 
-D = '/home/user/fyne-demo/vendor/github.com/go-gl/glfw/v3.3/glfw/glfw/src'
+D = os.path.join(os.path.expanduser('~'), 'fyne-demo/vendor/github.com/go-gl/glfw/v3.3/glfw/glfw/src')
 
 # ---------- wl_platform.h ----------
 p = os.path.join(D, 'wl_platform.h')

@@ -45,10 +45,15 @@ aurora/
 | [ai/plans/roadmap.md](ai/plans/roadmap.md) | план работ (P0…P7) |
 | [ai/notes/experiment-log.md](ai/notes/experiment-log.md) | журнал экспериментов с выводами |
 
+## Обозначения
+
+* `<home>` — корень `/home` на стенде (внутренние имена не публикуются).
+* `192.0.2.x` — адрес планшета из документационного диапазона RFC 5737.
+
 ## Быстрый старт (на планшете)
 
 ```bash
-cd /home/user/work/legacy-project/cterm/aurora   # или скопировать каталог на устройство
+cd <home>/work/cterm/aurora   # или скопировать каталог на устройство
 . ./env.sh                 # переменные (пути, теги, CGO)
 ./build.sh                 # собрать cterm (нужен Go >= 1.27.4 и патченный GLFW)
 ./scripts/boot-mode status # режим проверки подписи
@@ -63,6 +68,7 @@ debian-chroot              # Debian-окружение (nmap/mc/vim/tmux…)
 4. **После правки `.c` в GLFW** — `go clean -cache` (иначе правки не попадут в бинарник).
 5. **EGL**: системный libhybris/Mali работает при `EGL_PLATFORM=wayland` (аппаратно, см. 14);
    Mesa llvmpipe через `LD_LIBRARY_PATH` — резервный программный путь.
+
 6. **Тач** приходит как `wl_touch` — нужен наш патч (`wl_touch → mouse`).
 7. **Клавиатура** системная недоступна → своя экранная (EN/RU).
 8. **Восстановление**: `scripts/mtkrun.sh w boot boot-stock-16m.img --skipwdt` (preloader/DA).

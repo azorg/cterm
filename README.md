@@ -14,6 +14,7 @@
 
 1. **Приложение** — рабочий терминал: вкладки и плитки, темы, шрифты,
    прозрачность, поиск, настройки, справка, мобильный режим.
+
 2. **Библиотеки** — `pkg/vt` (движок эмуляции), `pkg/fyneterm` (виджет),
    `pkg/fynelog` (форма журнала, в разработке), `pkg/fyneosk` (экранная
    клавиатура) и вспомогательные пакеты. API проектируется как отдельный
@@ -25,21 +26,28 @@
 - Полная эмуляция ECMA-48/xterm: CSI, SGR (16/256/truecolor), alternate
   screen, UTF-8 с широкими символами, OSC (заголовок, ссылки, буфер
   обмена), mouse reporting, bracketed paste.
+
 - История до 100 000 строк с поиском; инкрементальная перерисовка не чаще
   кадра; флуд вывода не блокирует ввод.
+
 - Вкладки и плитки — равноправные режимы с паритетом горячих клавиш;
   у каждой плитки свой размер pty.
+
 - Темы (встроенные и внешние YAML), шрифты с зумом, HiDPI,
   псевдопрозрачность; выделение с гарантированным контрастом (WCAG).
+
 - Конфигурация YAML/JSON, командная строка и окно настроек равноправны.
 - Мобильное/тач-представление (`--mobile`): полноэкранное окно, встроенные
   настройки и справка, экранная клавиатура (`SPEC-MOBILE.md`,
   `SPEC-TOUCH.md`).
+
 - Безопасная вставка: `terminal.unsafe-paste=warn|allow|block` — диалог с
   причинами при многострочном/управляющем тексте, подавление на время;
+
 - Прокрутка как в xfce4-terminal: `terminal.scroll-on-output` (выкл) и
   `terminal.scroll-on-keystroke` (вкл); `terminal.scrollback=-1` — без
   ограничения (растёт до памяти).
+
 - Руководство пользователя встроено в бинарь (`manual/`, go:embed) и
   собирается в TXT/ODT/PDF (`make manual`).
 
@@ -47,7 +55,7 @@
 прогоны и запуск на планшете Aurora OS).
 
 Подробный список — [`FEATURES.md`](FEATURES.md) (и [PDF](FEATURES.pdf));
-требования — [`SPEC.md`](SPEC.md).
+требования — [`SPEC.md`](doc/SPEC/SPEC.md).
 
 ## Состав репозитория
 
@@ -86,7 +94,7 @@ deploy/              desktop-файлы и иконки
 aurora/              сборка RPM для Aurora OS (стенд)
 ```
 
-Слои и направления зависимостей описаны в `SPEC.md` §3: движок не знает
+Слои и направления зависимостей описаны в `doc/SPEC/SPEC.md` §3: движок не знает
 о Fyne, библиотеки — о приложении, приложение собирает всё вместе.
 
 Журналирование вынесено в отдельный проект Автора —
@@ -110,7 +118,10 @@ make                # = make build: bin/cterm (тег gui, версия из VER
 make build          # то же явно
 make prepare        # зависимости сборки (только root; см. выше)
 make ci             # build + vet + arch + test + test-gui (как в CI)
-make check          # fmt + simplify + vet + arch + doc
+make check          # fmt + simplify + vet + arch + doc + sast + docs-check
+make sast-gate      # secrets/SAST gate (doc/ai/quality/SAST-BASELINE.tsv)
+make docs-check     # MD-01 lists and anonymization (ai-rnd tools)
+make metrics        # append row to doc/ai/quality/METRICS-HISTORY.tsv
 make arch           # страж зависимостей (слои, без cssh/cnet)
 make build-patched  # сборка с патченным Fyne (безфокусная экранная клавиатура)
 make run            # собрать и запустить
@@ -132,7 +143,7 @@ make aurora         # сборка для Aurora OS (нужен стенд, см
 make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не реализован)
 
 # Проверено на планшете NS220 (Aurora 4.0.2, armv7): сборка в самой Aurora
-# (Go 1.27 из /home/opt/go127, теги "gui wayland gles egl", патченные
+# (Go 1.27 из <home>/opt/go127, теги "gui wayland gles egl", патченные
 # GLFW 3.4 и Fyne), установка /usr/local/bin/cterm, запуск на Mali-T720.
 # Debian 12 в chroot: aurora/scripts/debian-chroot (apt/tmux/vim/git).
 ```
@@ -143,9 +154,9 @@ make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не ре
 
 | Документ                  | Что внутри                                              |
 |---------------------------|---------------------------------------------------------|
-| [`SPEC.md`](SPEC.md)    | спецификация требований, source of truth                |
-| [`SPEC-MOBILE.md`](SPEC-MOBILE.md) | мобильное представление                       |
-| [`SPEC-TOUCH.md`](SPEC-TOUCH.md)   | работа с сенсорным экраном                    |
+| [`SPEC.md`](doc/SPEC/SPEC.md) | спецификация требований, source of truth               |
+| [`SPEC-MOBILE.md`](doc/SPEC/SPEC-MOBILE.md) | мобильное представление                  |
+| [`SPEC-TOUCH.md`](doc/SPEC/SPEC-TOUCH.md)   | работа с сенсорным экраном               |
 | [`FEATURES.md`](FEATURES.md) | возможности для пользователя (+ PDF)                 |
 | [`TODO.md`](TODO.md)    | актуальный порядок работ                                |
 | [`AGENTS.md`](AGENTS.md)  | правила работы AI-агентов                               |

@@ -1,0 +1,24 @@
+$ make check
+exit=0 duration=7.423s
+--- stdout ---
+go fmt ./...
+gofmt -l -w -s .
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+ok  	github.com/azorg/cterm/tools/ctermidx	(cached)
+>>> check generated YAML key comments
+readme-txt: packages=24 written=0 up-to-date=24 stale=0 skipped=1 errors=0 in 1s
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+md-list-check: files=147, findings=0
+docs-check: ok
+change-check: packages=0, findings=0
+plan-check: checked=2, findings=0
+decisions: none
+evidence-check: rows=0, findings=0
+--- stderr ---
+godocmd: packages=27 written=0 up-to-date=26 stale=0 skipped=1 errors=0 in 552ms

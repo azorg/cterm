@@ -1,0 +1,7 @@
+$ bash -c make docs-check && bash scripts/quality-metrics.sh --dry-run
+exit=0 duration=1.012s
+--- stdout ---
+md-list-check: files=147, findings=0
+docs-check: ok
+metrics: 2026-12-14	31	3	1	99	180
+--- stderr ---

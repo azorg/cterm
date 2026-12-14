@@ -9,15 +9,17 @@ Fyne **2.8.2** (её требует `cterm`/cterm) использует
 ## 13.1 Патч под v3.4
 
 Скрипт: [`../patches/patch_glfw34.py`](../patches/patch_glfw34.py)
-(применяется к копии модуля, например `/home/opt/aurora-fyne/go-glfw34`).
+(применяется к копии модуля, например `<home>/opt/aurora-fyne/go-glfw34`).
 
 Отличия от v3.3, которые пришлось учесть:
 
 * функции называются `_glfwShowWindowWayland` / `_glfwSetWindowTitleWayland`
   (а не `_glfwPlatform…`);
+
 * у окна заголовок — `window->title` (а не `window->wl.title`);
 * `createShellObjects()` сначала пробует `libdecor`, затем xdg → наш fallback вставляется
   перед `libdecor`-веткой;
+
 * в `wl_init.c` биндинг `wl_shell` вставляется перед веткой `zxdg_decoration_manager_v1`.
 
 Патч добавляет то же, что и для v3.3: `wl_shell`-окно, `visible` в configure/ShowWindow,
@@ -41,7 +43,7 @@ glfw/include/wayland-client-protocol.h:1402: ошибка: «WL_MARSHAL_FLAG_DES
 
 ```sh
 INC=<module>/glfw/include
-WP=/home/opt/src/wayland-protocols-1.34
+WP=<home>/opt/src/wayland-protocols-1.34
 
 g() { # base xml
   wayland-scanner client-header "$2" "$INC/$1-client-protocol.h"
@@ -74,7 +76,7 @@ glfw/src/wl_monitor.c:168: ошибка: «WL_OUTPUT_NAME_SINCE_VERSION» не �
 
 ```sh
 curl -sSL -o /tmp/wayland-1.22.xml \
-  https://gitlab.freedesktop.org/wayland/wayland/-/raw/1.22.0/protocol/wayland.xml
+  <upstream-gitlab>/wayland/wayland/-/raw/1.22.0/protocol/wayland.xml
 wayland-scanner client-header /tmp/wayland-1.22.xml $INC/wayland-client-protocol.h
 wayland-scanner private-code  /tmp/wayland-1.22.xml $INC/wayland-client-protocol-code.h
 ```
@@ -84,15 +86,15 @@ wayland-scanner private-code  /tmp/wayland-1.22.xml $INC/wayland-client-protocol
 ## 13.4 Сборка cterm (итог)
 
 ```sh
-cd /home/user/work/cterm
-export PATH=/home/opt/go127/bin:$PATH                 # Go 1.27.4 (требование cterm)
-export GOPATH=/home/opt/gopath127 GOMODCACHE=$GOPATH/pkg/mod GOCACHE=/home/opt/gocache127
-export PKG_CONFIG_PATH=/home/opt/pc:/home/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
-export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I/home/opt/usr/include"
-export CGO_LDFLAGS="-L/home/opt/libs -lwayland-client -lwayland-cursor -lwayland-egl \
+cd <home>/work/cterm
+export PATH=<home>/opt/go127/bin:$PATH                 # Go 1.27.4 (требование cterm)
+export GOPATH=<home>/opt/gopath127 GOMODCACHE=$GOPATH/pkg/mod GOCACHE=<home>/opt/gocache127
+export PKG_CONFIG_PATH=<home>/opt/pc:<home>/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
+export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I<home>/opt/usr/include"
+export CGO_LDFLAGS="-L<home>/opt/libs -lwayland-client -lwayland-cursor -lwayland-egl \
                     -lxkbcommon -lEGL -lGLESv2 -lpthread -lm -ldl"
 
-go mod edit -replace github.com/go-gl/glfw/v3.4/glfw=/home/opt/aurora-fyne/go-glfw34
+go mod edit -replace github.com/go-gl/glfw/v3.4/glfw=<home>/opt/aurora-fyne/go-glfw34
 go build -tags "gui wayland gles egl" -o bin/cterm ./cmd/cterm
 ```
 
@@ -100,7 +102,7 @@ go build -tags "gui wayland gles egl" -o bin/cterm ./cmd/cterm
 
 ```sh
 XDG_RUNTIME_DIR=/run/user/100000 WAYLAND_DISPLAY=/run/display/wayland-0 \
-LD_LIBRARY_PATH=/home/opt/mesa/usr/lib LIBGL_DRIVERS_PATH=/home/opt/mesa/usr/lib/dri \
+LD_LIBRARY_PATH=<home>/opt/mesa/usr/lib LIBGL_DRIVERS_PATH=<home>/opt/mesa/usr/lib/dri \
 MESA_LOADER_DRIVER_OVERRIDE=swrast LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=wayland \
 GALLIUM_DRIVER=llvmpipe FYNE_SCALE=2.5 TERM=xterm-256color ./bin/cterm
 ```

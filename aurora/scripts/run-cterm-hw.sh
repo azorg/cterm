@@ -4,7 +4,8 @@
 # Переменные: CTERM_GPU=auto|hw|sw (по умолчанию auto), CTERM_BIN, CTERM_LOG.
 set +e
 
-BIN=${CTERM_BIN:-/home/user/legacy-project/bin/cterm}
+BIN=${CTERM_BIN:-$HOME/work/cterm/bin/cterm}
+SYS_HOME=${AURORA_SYS_HOME:-/home}
 # Клавиатура должна быть у нижнего края экрана: в Wayland клиент не может
 # задать позицию окна, поэтому с --osk открываемся на весь экран.
 case " $* " in
@@ -55,8 +56,8 @@ start_hw() {
 }
 
 start_sw() {
-  LD_LIBRARY_PATH=/home/opt/mesa/usr/lib \
-  LIBGL_DRIVERS_PATH=/home/opt/mesa/usr/lib/dri \
+  LD_LIBRARY_PATH=$SYS_HOME/opt/mesa/usr/lib \
+  LIBGL_DRIVERS_PATH=$SYS_HOME/opt/mesa/usr/lib/dri \
   MESA_LOADER_DRIVER_OVERRIDE=swrast \
   LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
   EGL_PLATFORM=wayland "$BIN" "$@" >>"$LOG" 2>&1 &

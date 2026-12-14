@@ -7,10 +7,12 @@
 
 * На устройстве есть `devel-su` (setuid root) с паролем, который задан в «Для разработчиков»
   (на нашем экземпляре — `1234`).
+
 * Root-пароль: `passwd root` (был заблокирован: `root:!`).
 * SSH: `PermitRootLogin yes` в `/etc/ssh/sshd_config` + `systemctl restart sshd`.
-* Доступ по USB (RNDIS): хост получает `192.168.2.14/24`, планшет — `192.168.2.15`,
-  `ssh root@192.168.2.15`. Пароль `1234`.
+* Доступ по USB (RNDIS): хост получает `192.0.2.14/24`, планшет — `192.0.2.15`,
+  `ssh root@192.0.2.15`. Пароль `1234`.
+
 * `echo 1234 | devel-su sh -c '...'` — способ выполнить команду от root без tty.
 
 ## 10.2 Зачем отключать проверку подписи (IMA)
@@ -117,6 +119,7 @@ scripts/mtkrun.sh w boot boot-stock-16m.img --skipwdt
 * `--skipwdt` обязателен — иначе mtkclient гасит watchdog и зависание становится вечным;
 * DA пишет чанками; в патче mtkclient — 4 КБ и ожидание ACK до 5 с (иначе
   `Data ack failed for sdmmc_write_data`);
+
 * после сессии preloader часто «висит» → только сброс питания (отключить USB, Power 40–60 с);
 * успешный лог: `Successfully uploaded stage 2` → `Connected to stage2` → `Wrote ... to sector ...`.
 
@@ -126,6 +129,8 @@ scripts/mtkrun.sh w boot boot-stock-16m.img --skipwdt
 
 1. Проверить, принимает ли ядро **hash-аппрайз**: записать в `security.ima` не подпись, а хеш
    (`ima-ng`) и запустить файл — если EVM выключен, это может работать без ключей OMP.
+
 2. Если нет — получать developer-сертификат OMP и подписывать пакеты штатно
    (`rpmsign-external`), тогда `ima_appraise=enforce` можно включать.
+
 3. Проверить `sdk-deploy-rpm` (возможно, он регистрирует сертификат в `.ima` keyring).

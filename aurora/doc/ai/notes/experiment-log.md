@@ -4,8 +4,8 @@
 
 ## 19.11.2026
 
-**1. Доступ к устройству.** USB `0bb4:0a02` (RNDIS+CDC) → хост `192.168.2.14`,
-планшет `192.168.2.15`. `devel-su` пароль `1234` → root. SSH по паролю включён нами.
+**1. Доступ к устройству.** USB `0bb4:0a02` (RNDIS+CDC) → хост `192.0.2.14`,
+планшет `192.0.2.15`. `devel-su` пароль `1234` → root. SSH по паролю включён нами.
 → *Вывод: работать по SSH удобно; экран нужен только для boot-меню и клавиатуры.*
 
 **2. Обновление ОС.** `ssu re 4.0.2.340` + `zypper dup` (793 пакета) с публичных репозиториев
@@ -48,7 +48,7 @@ lipstick_recorder_manager`. Нет `xdg_wm_base`, нет `text_input`.
 → *Вывод: toolchain собирается, но нужен набор заглушек (см. `03-TOOLCHAIN.md`).*
 
 **9. EGL.** Системный hybris-EGL падает на ассерте `ANativeWindow`. Mesa llvmpipe
-(libEGL/libGLESv2/libgbm/libdrm + `swrast_dri.so`) в `/home/opt/mesa` решает проблему.
+(libEGL/libGLESv2/libgbm/libdrm + `swrast_dri.so`) в `<home>/opt/mesa` решает проблему.
 → *Вывод: рендер программный; для GUI-производительности нужен отдельный путь (wlegl).*
 
 **10. Окно не рисуется.** `WAYLAND_DEBUG` показал 0 `attach`/`damage`; `swapBuffersEGL()`
@@ -109,10 +109,13 @@ PTY-сессия стартует (`terminal session started … rows=25`).
 * Хост: Debian 13, Go 1.27.4, gcc, X11/EGL/Wayland dev — сборка `-tags gui` проходит (38 МБ).
 * Подводный камень: `/tmp` — tmpfs 7.3 ГБ, был заполнен на 99% → линковка падала
   с «На устройстве не осталось свободного места». Лечение: `TMPDIR=$HOME/tmpbuild`.
+
 * Добавлены юнит-тесты `cmd/cterm/osk_test.go` (без экрана): три состояния
   модификаторов, Ctrl+C/D/Z, Alt-префикс, Shift (буквы и цифры), xterm-последовательности.
+
 * Тесты сразу нашли расхождение с R7: Shift+4 давал `4`, а должен `$`.
   Добавлены `shiftRune()`/`shiftMap` и перемаркировка клавиш под Shift.
+
 * Xvfb-прогон + xdotool: клики q/w/e/Пробел → в PTY пришло `qwe `.
 * Артефакт Xvfb: canvas меньше окна (845 vs 1196) → правый край OSK обрезан; на
   Aurora полноэкранный wl_shell — раскладка влезает.
@@ -127,26 +130,26 @@ PTY-сессия стартует (`terminal session started … rows=25`).
 sudo modprobe -r ipaq
 echo 3-2:1.0 | sudo tee /sys/bus/usb/drivers/rndis_host/bind
 echo 3-2:1.1 | sudo tee /sys/bus/usb/drivers/rndis_host/bind
-# -> enx…: 192.168.2.5/24, планшет 192.168.2.15; ssh root@192.168.2.15 (1234)
+# -> enx…: 192.0.2.5/24, планшет 192.0.2.15; ssh root@192.0.2.15 (1234)
 ```
 
-Сборка — на планшете (Go 1.27.4 arm, `/home/opt`), GLFW v3.4 патченный
-(`/home/opt/aurora-fyne/go-glfw34`), `replace` только в копии на устройстве:
+Сборка — на планшете (Go 1.27.4 arm, `<home>/opt`), GLFW v3.4 патченный
+(`<home>/opt/aurora-fyne/go-glfw34`), `replace` только в копии на устройстве:
 
 ```sh
-export PATH=/home/opt/go127/bin:$PATH
-export GOPATH=/home/opt/gopath127 GOMODCACHE=/home/opt/gopath127/pkg/mod \
-       GOCACHE=/home/opt/gocache127
-export PKG_CONFIG_PATH=/home/opt/pc:/home/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
-export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I/home/opt/usr/include"
-export CGO_LDFLAGS="-L/home/opt/libs -lwayland-client -lwayland-cursor -lwayland-egl \
+export PATH=<home>/opt/go127/bin:$PATH
+export GOPATH=<home>/opt/gopath127 GOMODCACHE=<home>/opt/gopath127/pkg/mod \
+       GOCACHE=<home>/opt/gocache127
+export PKG_CONFIG_PATH=<home>/opt/pc:<home>/opt/usr/lib/pkgconfig:/usr/lib/pkgconfig
+export CGO_CFLAGS="-D_GNU_SOURCE -DEGL_NO_X11 -I<home>/opt/usr/include"
+export CGO_LDFLAGS="-L<home>/opt/libs -lwayland-client -lwayland-cursor -lwayland-egl \
 -lxkbcommon -lEGL -lGLESv2 -lpthread -lm -ldl"
-cd /home/user/legacy-project && go mod edit \
-  -replace github.com/go-gl/glfw/v3.4/glfw=/home/opt/aurora-fyne/go-glfw34
+cd <home>/legacy-project && go mod edit \
+  -replace github.com/go-gl/glfw/v3.4/glfw=<home>/opt/aurora-fyne/go-glfw34
 go build -tags "gui wayland gles egl" -o bin/cterm ./cmd/cterm
 ```
 
-Запуск (GUI на lipstick, GPU Mali): `CTERM_BIN=/home/user/legacy-project/bin/cterm
+Запуск (GUI на lipstick, GPU Mali): `CTERM_BIN=<home>/legacy-project/bin/cterm
 scripts/run-cterm-hw.sh --osk`; в журнале `osk window full screen 1200x1920`,
 `gpu: Mali-T720 (hardware)`. Снимок экрана (1200x1920) подтвердил окно на весь
 экран с терминалом и экранной клавиатурой (RU, есть «ъ»/«э»).

@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Патч GLFW: поддержка wl_touch (тач → события мыши).
-Применяется к каталогу модуля go-gl/glfw (по умолчанию /home/opt/aurora-fyne/go-glfw).
+Применяется к каталогу модуля go-gl/glfw (по умолчанию <home>/opt/aurora-fyne/go-glfw).
 """
 import sys, os
 
-MOD = sys.argv[1] if len(sys.argv) > 1 else '/home/opt/aurora-fyne/go-glfw'
+_DEFAULT_MOD = os.path.join(os.environ.get('AURORA_SYS_HOME', '/home'),
+                            'opt', 'aurora-fyne', 'go-glfw')
+MOD = sys.argv[1] if len(sys.argv) > 1 else _DEFAULT_MOD
 S = os.path.join(MOD, 'glfw/src')
 
 # ---------- wl_platform.h: поля ----------

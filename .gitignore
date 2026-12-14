@@ -41,6 +41,8 @@ go.work.sum
 /logs/
 /log/
 *.log
+# Артефакты evidence (doc/ai/quality/EVIDENCE.tsv) коммитятся
+!doc/ai/qa/artifacts/*.log
 /build-cterm.mod
 /build-cterm.sum
 
@@ -54,8 +56,7 @@ go.work.sum
 /cterm
 /cterm-demo
 
-# По-файловые лочки координации агентов (agents/README.md)
-/agents/locks/
+# Игнор координации агентов — agents/.gitignore (chat.log, locks/*.lock)
 
 # Артефакты Aurora RPM (make aurora-rpm) - не в git
 /dist/
@@ -63,3 +64,5 @@ go.work.sum
 /build/
 
 dist/
+__pycache__/
+*.pyc

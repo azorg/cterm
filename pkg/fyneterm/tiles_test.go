@@ -1265,7 +1265,7 @@ func Test_Tiles_TitlesToTabs(t *testing.T) {
 
 	// Программа во второй плите задаёт заголовок через OSC 2.
 	second := tiles.Panes()[1]
-	_, err := second.Terminal().Write([]byte("\x1b]2;user@epc:~/work\x07"))
+	_, err := second.Terminal().Write([]byte("\x1b]2;user@epc:~/work/projA\x07"))
 	require.NoError(t, err)
 	waitOutput(t, second, "")
 	waitTabTitle(t, func() bool {
@@ -1275,13 +1275,13 @@ func Test_Tiles_TitlesToTabs(t *testing.T) {
 
 	items := tiles.DetachAll()
 	require.Len(t, items, 2)
-	require.Equal(t, "user@epc:~/work", items[1].OSCTitle,
+	require.Equal(t, "user@epc:~/work/projA", items[1].OSCTitle,
 		"OSC-заголовок плитки сохранён")
-	require.Equal(t, "user@epc:~/work", items[1].Title)
+	require.Equal(t, "user@epc:~/work/projA", items[1].Title)
 
 	tabs := newTestTabs(t)
 	require.NoError(t, tabs.AttachAll(items))
-	require.Equal(t, "user@epc:~/work", tabs.Titles()[1],
+	require.Equal(t, "user@epc:~/work/projA", tabs.Titles()[1],
 		"заголовок вкладки - из OSC, а не имя процесса")
 }
 
@@ -1389,16 +1389,16 @@ func Test_Tiles_OSCTitleSurvivesMove(t *testing.T) {
 	require.NoError(t, err)
 
 	// OSC приходит ДО переноса во вкладки.
-	_, err = w.Terminal().Write([]byte("\x1b]2;user@epc:~/work\x07"))
+	_, err = w.Terminal().Write([]byte("\x1b]2;user@epc:~/work/projA\x07"))
 	require.NoError(t, err)
 	waitTabTitle(t, func() bool { return w.LastOSCTitle() != "" })
-	require.Equal(t, "user@epc:~/work", w.LastOSCTitle())
+	require.Equal(t, "user@epc:~/work/projA", w.LastOSCTitle())
 
 	items := tiles.DetachAll()
 	tabs := newTestTabs(t)
 	require.NoError(t, tabs.AttachAll(items))
 	titles := tabs.Titles()
-	require.Contains(t, titles, "user@epc:~/work",
+	require.Contains(t, titles, "user@epc:~/work/projA",
 		"вкладка показывает OSC-заголовок, а не «bash»")
 }
 

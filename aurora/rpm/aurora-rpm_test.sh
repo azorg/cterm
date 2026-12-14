@@ -101,9 +101,10 @@ echo "$remote" | grep -q 'build-cterm.sh' ||
 echo "$remote" | grep -q 'build-rpm.sh' || fail "RPM не собирается"
 # Теги приходят одним аргументом через запятую (ssh склеивает пробелы).
 args=$(cat "$tmp"/calls/ssh.*.args 2>/dev/null)
-echo "$args" | grep -q '/home/opt/go127' ||
+OPT="${AURORA_SYS_HOME:-/home}/opt"
+echo "$args" | grep -q "$OPT/go127" ||
 	fail "не используется тулчейн стенда (go127): $args"
-echo "$args" | grep -q '/home/opt/aurora-fyne/go-glfw34' ||
+echo "$args" | grep -q "$OPT/aurora-fyne/go-glfw34" ||
 	fail "нет замены GLFW v3.4 на патченный модуль стенда: $args"
 echo "$args" | grep -q 'gui,wayland,gles,egl' ||
 	fail "нет тегов gui,wayland,gles,egl в вызове планшета: $args"

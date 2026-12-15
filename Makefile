@@ -55,6 +55,7 @@ COVER_HTML := test-cover.html
 
 .PHONY: help all prepare check api-check api-write trace trace-check ci cross windows-gui arch index index-test build build-gui build-patched run demo install uninstall readme readme-check \
 	test test-gui test-race test-race-gui cover fmt simplify vet confdocs confdocs-check \
+	code-docrefs \
 	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
 	aurora-rpm aurora-rpm-install aurora-install-rpm test-aurora \
@@ -171,11 +172,14 @@ audit:
 	@"$(AI_RND)/tools/ai-rnd-check.sh" --report dist/audit/report.md --json . > dist/audit/report.json
 	@echo "audit: dist/audit/report.md"
 
-check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check code-docrefs
 
 # Реестр внешних модулей (REGULATION §2.10).
 check-external:
 	@./scripts/check-external.sh
+
+code-docrefs:
+	@./scripts/code-docrefs.sh
 
 sast:
 	@$(MAKE) --no-print-directory sast-gate

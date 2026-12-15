@@ -59,8 +59,7 @@ cmd/cterm и использует fyne.io/fyne/v2/app, поэтому пакет
 
 Имена взяты из двух традиций: терминальной (gnome-terminal,
 xfce4-terminal, konsole, lxterminal, qterminal) и проектной
-(cnet/cchat). Подробная таблица - в
-doc/ai/terminal-emulator-research/06-cterm-cli.txt.
+(cnet/cchat).
 
 Конфигурация (как в cnet/cchat):
 

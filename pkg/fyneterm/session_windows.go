@@ -35,8 +35,8 @@ type PTYOptions struct {
 // проверки на реальной Windows; до этого виджет работает как «просмотрщик»
 // (Session можно передать свою) либо с PipeSession.
 //
-// TODO(cterm): ConPTY - см. doc/ai/terminal-emulator-research/
-// 03-estimate-fyne.txt, блок M4 (Windows).
+// TODO(cterm): ConPTY не реализован (Windows); виджет работает как
+// «просмотрщик».
 func StartPTY(opts PTYOptions) (Session, error) {
 	return nil, ErrUnsupportedPlatform
 }

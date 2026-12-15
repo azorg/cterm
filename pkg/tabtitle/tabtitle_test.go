@@ -149,13 +149,13 @@ func Test_TabTitle_ResolveEmpty(t *testing.T) {
 // spec: U3
 func Test_TabTitle_BaseName(t *testing.T) {
 	cases := map[string]string{
-		"":                     "",
-		"/":                    "/",
-		"~":                    "~",
-		"/home/user":           "user",
-		"/home/user/":          "user",
-		"/home/user/clear/":    "clear",
-		"relative":             "relative",
+		"":                          "",
+		"/":                         "/",
+		"~":                         "~",
+		"/home/user":                "user",
+		"/home/user/":               "user",
+		"/home/user/clear/":         "clear",
+		"relative":                  "relative",
 		"/home/user/legacy-project": "legacy-project",
 	}
 	for in, want := range cases {

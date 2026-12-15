@@ -379,5 +379,8 @@
 - Evidence и retirement — `doc/ai/quality/EVIDENCE.tsv`,
   `make evidence-check`.
 
+- Практики RSCH-0016 (план 0007): классы знания — `doc/ai/quality/CODE-INVARIANTS.md`,
+  `PITFALLS.md`; терминология — `doc/ai/GLOSSARY.md`/FAQ; процесс —
+  `doc/ai/PROCESS-0.0.2.md` §8; план `0017`; шаблоны — ai-rnd `templates/`.
 - При конфликте локального правила и ai-rnd действует ai-rnd; риск
   потери/необратимости — остановка и вопрос владельцу.

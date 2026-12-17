@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
-doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-15
-Ревизия: 21b1ea9  Инструмент: go doc -all
+doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-17
+Ревизия: 6f95a8e  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 
@@ -63,8 +63,7 @@ X11.
 Опции командной строки ----------------------
 
 Имена взяты из двух традиций: терминальной (gnome-terminal, xfce4-terminal,
-konsole, lxterminal, qterminal) и проектной (cnet/cchat). Подробная таблица - в
-doc/ai/terminal-emulator-research/06-cterm-cli.txt.
+konsole, lxterminal, qterminal) и проектной (cnet/cchat).
 
 Конфигурация (как в cnet/cchat):
 
@@ -992,11 +991,10 @@ type Flags struct {
 }
     Flags - опции командной строки cterm.
 
-    Имена и буквенные сокращения выбраны так же, как у традиционных
-    терминалов (gnome-terminal, xfce4-terminal, konsole, lxterminal,
-    qterminal), а группа управления конфигурацией - как в
-    cnet/cchat (--genconf-*, --mkconf, --updateconf, --backup). См.
-    doc/ai/terminal-emulator-research/06-cterm-cli.txt.
+    Имена и буквенные сокращения выбраны так же, как у традиционных терминалов
+    (gnome-terminal, xfce4-terminal, konsole, lxterminal, qterminal),
+    а группа управления конфигурацией - как в cnet/cchat (--genconf-*, --mkconf,
+    --updateconf, --backup).
 
 func (f *Flags) Action(cfg *Config, path string) (done bool, err error)
     Action выполняет действия над конфигурацией, заданные опциями (--genconf-*,
@@ -2060,10 +2058,9 @@ Fyne, завтра - webview или Android) и тестировать headless,
 (поле bg). История - кольцевой буфер срезов клеток многоразового использования,
 поэтому в установившемся режиме работы прокрутка не порождает аллокаций.
 
-Ориентиры по производительности (см. doc/ai/terminal-emulator-research/
-02-corridor-tests.txt): 1 000 000+ строк в секунду на потоке вывода, 1.1 КБ на
-строку истории при 120 колонках - то есть 100 тыс. строк истории укладываются в
-~100 МБ.
+Ориентиры по производительности: 1 000 000+ строк в секунду на потоке вывода,
+1.1 КБ на строку истории при 120 колонках - то есть 100 тыс. строк истории
+укладываются в ~100 МБ.
 
 Пример использования --------------------
 
@@ -3663,8 +3660,7 @@ var Docs = yconf.DocComments{
 			"Имена и буквенные сокращения выбраны так же, как у традиционных",
 			"терминалов (gnome-terminal, xfce4-terminal, konsole, lxterminal,",
 			"qterminal), а группа управления конфигурацией - как в cnet/cchat",
-			"(--genconf-*, --mkconf, --updateconf, --backup). См.",
-			"doc/ai/terminal-emulator-research/06-cterm-cli.txt.",
+			"(--genconf-*, --mkconf, --updateconf, --backup).",
 		},
 		Fields: map[string][]string{
 			"Config": {
@@ -4965,8 +4961,7 @@ Config.TouchScroll включает поведение планшета/теле
 
 Псевдопрозрачность ------------------
 
-Полноценный композитинг (альфа-канал окна) Fyne не поддерживает (см.
-doc/ai/terminal-emulator-research/01-solutions-survey.txt, 4.2). Поэтому
+Полноценный композитинг (альфа-канал окна) Fyne не поддерживает. Поэтому
 используется «псевдопрозрачность»: один раз снимается снимок рабочего
 стола (CaptureDesktop), при необходимости размывается и затемняется,
 и рисуется под клетками терминала; фон темы накладывается с альфой Opacity.
@@ -4985,8 +4980,7 @@ ErrUnsupportedPlatform на прочих платформах - там подл�
 Проверка --------
 
 Пакет покрыт юнит-тестами (без X11: fyne.io/fyne/v2/test) и коридорными
-прогонами под Xvfb (doc/ai/terminal-emulator-research/ harness) - с реальным
-bash, vim, htop, mc, dialog.
+прогонами под Xvfb (внешний harness) - с реальным bash, vim, htop, mc, dialog.
 
 CONSTANTS
 

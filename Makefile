@@ -172,7 +172,7 @@ audit:
 	@"$(AI_RND)/tools/ai-rnd-check.sh" --report dist/audit/report.md --json . > dist/audit/report.json
 	@echo "audit: dist/audit/report.md"
 
-check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check code-docrefs
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check idea-check code-docrefs
 
 # Реестр внешних модулей (REGULATION §2.10).
 check-external:
@@ -471,7 +471,7 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check changelog-check qa-check
+process-check: change-check plan-check decisions evidence-check changelog-check qa-check idea-check
 
 change-check: ## пакеты изменения SPEC
 	@if [ -f "$(AI_RND)/tools/change_check.py" ]; then \
@@ -497,6 +497,21 @@ qa-check: ## протоколы qa/: обязательные поля (QA-01)
 	@if [ -d doc/ai/qa ] && [ -f "$(AI_RND)/tools/protocol_check.py" ]; then \
 	  python3 "$(AI_RND)/tools/protocol_check.py" --check --root .; \
 	else echo "qa-check: SKIP (no qa/ai-rnd)"; fi
+
+idea-check: ## IDEA↔SPEC: принципы, карта, отпечаток PDF
+	@if [ -f IDEA.md ]; then \
+		if [ -f "$(AI_RND)/tools/idea_check.py" ]; then \
+			python3 "$(AI_RND)/tools/idea_check.py" --check --root .; \
+		else echo "idea-check: FAIL: нет $(AI_RND)/tools/idea_check.py"; exit 1; fi; \
+	else echo "idea-check: SKIP (no root IDEA.md)"; fi
+
+idea-pdf: ## IDEA.md -> IDEA.pdf (производный артефакт)
+	@if [ -f IDEA.md ]; then \
+		if [ -f "$(AI_RND)/tools/build_features.py" ]; then \
+			python3 "$(AI_RND)/tools/build_features.py" --profile idea \
+				--src $(CURDIR)/IDEA.md --out $(CURDIR)/IDEA.pdf; \
+		else echo "idea-pdf: FAIL: нет $(AI_RND)/tools/build_features.py"; exit 1; fi; \
+	else echo "idea-pdf: SKIP (no root IDEA.md)"; fi
 
 changelog-check: ## CHANGELOG.md: новые записи сверху (CL-01)
 	@if [ -f CHANGELOG.md ] && [ -f "$(AI_RND)/tools/check_changelog_order.py" ]; then \

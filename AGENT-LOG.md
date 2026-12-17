@@ -3,6 +3,27 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-17 [Чт] (модель AI-ассистент, pi) <AI/pi>
+
+- Миграция на уточнённый регламент ai-rnd (IDEA-артефакт, протоколы
+  испытаний, git-flow):
+  - `IDEA.md` перенесён в корень (`git mv doc/SPEC/IDEA.md IDEA.md`),
+    переработан по шаблону: принципы `I-01..I-09`
+    (`idea:principles`), достаточность, оценка эффективности,
+    карта `idea:spec-map` на `REQ-LIB/OBS/DEF/CHG/AUD/DOC/ROLE`;
+    собран производный `IDEA.pdf` (отпечаток `IDEA-SHA256`).
+  - SPEC: новый `REQ-LIB-001` (библиотеки — самостоятельные контракты)
+    и `REQ-DOC-002` (IDEA — живой артефакт); дерево документов (SPEC-N)
+    обновлено.
+  - Makefile: цели `idea-check`/`idea-pdf`, `idea-check` в `check`/
+    `process-check`.
+  - Протоколы (§2.6/§13.F): `templates/protocol.md` обновлён, добавлен
+    `templates/load-report.md`, `doc/ai/qa/README.md` — терминология
+    «отчёт»/«протокол испытаний», именование, серия `load/`.
+  - AGENTS.md: объявлен регламент git-flow (§5.12.1.0): GitHub Flow,
+    ствол `main`.
+  - `make idea-check` PASS; код и контракты не менялись.
+
 ## 2026.12.15 [Вт] (модель AI-ассистент, pi) <AI/pi>
 
 - Миграция на актуальный каркас ai-rnd (план 0007, RSCH-0016):

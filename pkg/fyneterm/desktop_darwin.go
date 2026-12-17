@@ -30,7 +30,11 @@ const (
 var darwinRun = func(name string, args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), darwinDetectTimeout)
 	defer cancel()
-	out, err := exec.CommandContext(ctx, name, args...).Output()
+	path, lerr := lookTool(name)
+	if lerr != nil {
+		return "", lerr
+	}
+	out, err := exec.CommandContext(ctx, path, args...).Output()
 	return string(out), err
 }
 

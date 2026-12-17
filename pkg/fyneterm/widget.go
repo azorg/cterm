@@ -337,12 +337,15 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 		// Последний заголовок от ПРОГРАММЫ (OSC 0/2) храним в виджете: он
 		// нужен при переносе листа между контейнерами (плитки -> вкладки),
 		// иначе новая вкладка показывала имя процесса «bash» вместо
-		// заголовка оболочки (баг 2026.11.20).
+		// заголовка оболочки (баг 2026.11.20). Заголовок санитизируется
+		// (аудит AUD-CT-01): управляющие символы из вывода не попадают в
+		// UI и в прикладной callback.
+		title := trimTitle(s)
 		t.mu.Lock()
-		t.oscTitle = trimTitle(s)
+		t.oscTitle = title
 		t.mu.Unlock()
 		if t.cfg.TitleChanged != nil {
-			t.cfg.TitleChanged(s)
+			t.cfg.TitleChanged(title)
 		}
 	}
 	cb.Clipboard = func(payload string) {

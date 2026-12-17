@@ -57,10 +57,16 @@ func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
 		return fmt.Errorf("failed to close temp file: %w", err)
 	}
 
+	// Сохраняем владельца/группу существующего файла best-effort (аудит
+	// AUD-CT-03): иначе под root новый файл получил бы root:root.
+	preserveOwner(tmpFile, filename)
+
 	// Атомарно заменяем целевой файл временным
 	if err = os.Rename(tmpName, filename); err != nil {
 		return fmt.Errorf("failed to rename temp file to destination: %w", err)
 	}
+	// fsync каталога — устойчивость переименования при сбое питания.
+	syncDir(dir)
 
 	return nil
 }

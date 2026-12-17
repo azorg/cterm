@@ -628,7 +628,7 @@ func fcMatch(pattern string) string {
 
 // fcMatchRun - один запрос к fontconfig без кэша.
 func fcMatchRun(pattern string) string {
-	path, err := exec.LookPath(fcMatchBin)
+	path, err := lookTool(fcMatchBin)
 	if err != nil {
 		return ""
 	}

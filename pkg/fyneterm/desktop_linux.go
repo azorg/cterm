@@ -26,9 +26,13 @@ const detectTimeout = 3 * time.Second
 var (
 	// runTool выполняет утилиту и возвращает её stdout.
 	runTool = func(name string, args ...string) (string, error) {
+		path, lerr := lookTool(name)
+		if lerr != nil {
+			return "", lerr
+		}
 		ctx, cancel := context.WithTimeout(context.Background(), detectTimeout)
 		defer cancel()
-		out, err := exec.CommandContext(ctx, name, args...).Output()
+		out, err := exec.CommandContext(ctx, path, args...).Output()
 		return string(out), err
 	}
 )

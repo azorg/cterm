@@ -16,6 +16,15 @@ import (
 	"github.com/azorg/cterm/pkg/testify/require"
 )
 
+// stubToolDirs подменяет каталоги поиска внешних утилит (AUD-CT-04:
+// вместо PATH используется toolSearchDirs).
+func stubToolDirs(t *testing.T, dirs ...string) {
+	t.Helper()
+	old := toolSearchDirs
+	toolSearchDirs = dirs
+	t.Cleanup(func() { toolSearchDirs = old })
+}
+
 // stubTool подменяет запуск внешних утилит (xfconf-query, gsettings).
 func stubTool(t *testing.T, fn func(name string, args ...string) (string, error)) {
 	t.Helper()
@@ -600,7 +609,7 @@ func Test_Wallpaper_CaptureTimeout(t *testing.T) {
 	dir := t.TempDir()
 	script := filepath.Join(dir, "xwd")
 	require.NoError(t, os.WriteFile(script, []byte("#!/bin/sh\n/bin/sleep 5\n"), 0o700))
-	t.Setenv("PATH", dir)
+	stubToolDirs(t, dir)
 
 	oldTimeout := captureTimeout
 	captureTimeout = 100 * time.Millisecond
@@ -620,7 +629,7 @@ func Test_Wallpaper_CaptureTimeout(t *testing.T) {
 
 // Test_Wallpaper_CaptureNoXwd - если xwd нет, снимок экрана недоступен.
 func Test_Wallpaper_CaptureNoXwd(t *testing.T) {
-	t.Setenv("PATH", t.TempDir())
+	stubToolDirs(t, t.TempDir())
 	_, err := CaptureDesktop()
 	require.ErrorIs(t, err, ErrUnsupportedPlatform)
 }

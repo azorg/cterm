@@ -168,20 +168,31 @@ func (h *history) SetMaxLines(n int) {
 	if n < 0 {
 		n = 0
 	}
-	h.max = n
-	if len(h.buf) > n {
-		h.buf = h.buf[:n]
-	}
-	if h.count > h.max {
-		h.count = h.max
-	}
-	if h.max == 0 {
-		h.buf = nil
-		h.head = 0
-		h.count = 0
+	if n == h.max {
 		return
 	}
-	h.head %= h.max
+	// Сохраняем строки в порядке от старейшей к новейшей и перестраиваем
+	// кольцо под новую глубину (аудит AUD-CT-05): при простом обрезании
+	// buf/head/count порядок строк нарушался.
+	lines := make([][]Cell, 0, h.count)
+	for i := 0; i < h.count; i++ {
+		line := h.Line(i)
+		lines = append(lines, append([]Cell(nil), line...))
+	}
+	if len(lines) > n {
+		lines = lines[len(lines)-n:] // оставляем самые новые
+	}
+	h.max = n
+	h.buf = nil
+	h.head = 0
+	h.count = 0
+	if n == 0 {
+		return
+	}
+	h.buf = make([][]Cell, len(lines))
+	copy(h.buf, lines)
+	h.count = len(lines)
+	h.head = len(lines) % n
 }
 
 // Line возвращает строку истории по индексу: 0 - самая старая.

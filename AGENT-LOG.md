@@ -2998,3 +2998,19 @@
   deploy/ и manual/ оттуда удалены как синхронизированные артефакты модуля
   (источник истины - этот репозиторий; поставщик берёт их из модуля
   github.com/azorg/cterm).
+
+2026-12-17 [Чт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНЫ находки аудита ClearSSH (AUD-CT-01..05, doc/ai/audit/2026-12-cterm-audit.md):
+   - AUD-CT-01: trimTitle (tabs.go) вырезает управляющие символы/ESC;
+     TitleChanged (widget.go) получает санитизированный заголовок.
+   - AUD-CT-02: yconf.resolveWriteTarget отказывает в записи через
+     симлинк под root (allowSymlinkWrite).
+   - AUD-CT-03: atomicwrite сохраняет владельца существующего файла
+     best-effort (Chown) и fsync-ит каталог (owner_unix.go/owner_windows.go).
+   - AUD-CT-04: внешние утилиты ищутся только в системных каталогах
+     (toolpath.go lookTool), PATH не используется; тесты используют
+     toolSearchDirs.
+   - AUD-CT-05: history.SetMaxLines перестраивает кольцо с сохранением
+     порядка строк (vt/screen.go).
+   Тесты: audit_ct_test.go (fyneterm, yconf), history_resize_test.go (vt);
+   go test ./pkg/vt ./pkg/atomicwrite ./pkg/yconf ./pkg/fyneterm — ok.

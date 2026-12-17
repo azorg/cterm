@@ -11,7 +11,7 @@ var bellX11 = func() bool { return x11.bell(bellVolume) }
 
 // bellTool - запуск внешней утилиты звука. Подменяется в тестах.
 var bellTool = func(name string, args ...string) bool {
-	path, err := exec.LookPath(name)
+	path, err := lookTool(name)
 	if err != nil {
 		return false
 	}

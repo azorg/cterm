@@ -36,7 +36,7 @@ var captureTimeout = CaptureTimeout
 // Запрос ограничен CaptureTimeout: xwd читает весь экран через
 // XGetImage, и на сбойном X-сервере/драйвере вызов может не вернуться.
 func CaptureDesktop() (image.Image, error) {
-	path, err := exec.LookPath("xwd")
+	path, err := lookTool("xwd")
 	if err != nil {
 		return nil, fmt.Errorf("%w: xwd not found", ErrUnsupportedPlatform)
 	}

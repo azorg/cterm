@@ -51,7 +51,7 @@ func setPrimary(text string) {
 		return
 	}
 	for _, tool := range primaryTools {
-		path, err := exec.LookPath(tool.name)
+		path, err := lookTool(tool.name)
 		if err != nil {
 			continue
 		}
@@ -83,7 +83,7 @@ func getPrimary() string {
 		{"xsel", []string{"--primary", "--output"}},
 	}
 	for _, tool := range tools {
-		path, err := exec.LookPath(tool.name)
+		path, err := lookTool(tool.name)
 		if err != nil {
 			continue
 		}

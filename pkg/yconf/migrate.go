@@ -173,6 +173,12 @@ func writeAtomic(fileName string, data []byte, mode os.FileMode) error {
 	return writeAtomicAs(fileName, data, mode, 0, 0, false)
 }
 
+// allowSymlinkWrite сообщает, допустимо ли следование симлинку при
+// записи конфигурации (аудит AUD-CT-02): под root запись через симлинк
+// в контролируемом пользователем каталоге позволяла бы заменить
+// произвольный файл; fail-closed.
+func allowSymlinkWrite(euid int) bool { return euid != 0 }
+
 // resolveWriteTarget возвращает путь, по которому можно безопасно
 // делать атомарную замену (temp+rename).
 //
@@ -190,6 +196,11 @@ func resolveWriteTarget(fileName string) (string, error) {
 		return "", err
 	}
 	if fi.Mode()&os.ModeSymlink != 0 {
+		if !allowSymlinkWrite(os.Geteuid()) {
+			return "", fmt.Errorf(
+				"config %q: refusing to write through symlink as root",
+				fileName)
+		}
 		target, err := filepath.EvalSymlinks(fileName)
 		if err != nil {
 			return "", fmt.Errorf(

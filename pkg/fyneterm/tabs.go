@@ -1353,11 +1353,21 @@ func (t *Tabs) RefreshTitles() bool {
 // trimTitle ограничивает заголовок вкладки разумной длиной.
 func trimTitle(title string) string {
 	const max = 64
-	runes := []rune(title)
+	// Управляющие символы и ESC из заголовка OSC 0/2 не пропускаем
+	// (аудит AUD-CT-01): недоверенный вывод не должен ломать/подменять
+	// подпись вкладки.
+	var b strings.Builder
+	for _, r := range title {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
+			continue
+		}
+		b.WriteRune(r)
+	}
+	runes := []rune(strings.TrimSpace(b.String()))
 	if len(runes) > max {
 		return string(runes[:max])
 	}
-	return title
+	return string(runes)
 }
 
 // rebuildRoot пересобирает корневой контейнер с панелью или без неё.

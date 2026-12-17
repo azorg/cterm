@@ -182,8 +182,7 @@ var Docs = yconf.DocComments{
 			"Имена и буквенные сокращения выбраны так же, как у традиционных",
 			"терминалов (gnome-terminal, xfce4-terminal, konsole, lxterminal,",
 			"qterminal), а группа управления конфигурацией - как в cnet/cchat",
-			"(--genconf-*, --mkconf, --updateconf, --backup). См.",
-			"doc/ai/terminal-emulator-research/06-cterm-cli.txt.",
+			"(--genconf-*, --mkconf, --updateconf, --backup).",
 		},
 		Fields: map[string][]string{
 			"Config": {

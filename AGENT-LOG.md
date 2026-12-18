@@ -5,6 +5,24 @@
 
 ## 2026-12-18 [Пт] (модель AI-ассистент, pi) <AI/pi>
 
+- Внедрение требований безопасной разработки ai-rnd (REGULATION §6.9):
+  - `doc/SPEC/SPEC-F-security.md` (активы, границы доверия, модель
+    угроз, классы C-01..C-12, внутренний аудит ошибок),
+    `SPEC-J-external-norms.md` (§4a SSDF/ASVS, §4b),
+    `SPEC-U-normative-refs.md`; `REQ-SEC-001..005` в SPEC.md;
+  - чек-лист `checklists/secure-development.md`, блок
+    «0. Классификация ошибки» в `templates/bug.md`;
+  - внутренний аудит всех ошибок: `doc/ai/audit/
+    2026-12-internal-audit-all-errors.md` (31 баг, findings 0001..0003,
+    AUD-CT-01..05; повторяющиеся классы C-01/C-02/C-07/C-09/C-10/C-11/
+    C-12 — требование/гейт/регресс);
+  - гейт `make secdev-check` (в `process-check`), тест
+    `secdev_process_test.go`, план `0020`, решение D-18;
+  - `make process-check`, `make docs-check`, `make check` — PASS; код и
+    контракты не менялись.
+
+## 2026-12-18 [Пт] (модель AI-ассистент, pi) <AI/pi>
+
 - Внедрение строгого управления техдолгом ai-rnd (REGULATION §5.7,
   коммит `b8a3317`):
   - `doc/SPEC/SPEC-T-debt.md` (REQ-DEBT-001..008, AC-DEBT-01/02),

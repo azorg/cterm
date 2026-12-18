@@ -18,8 +18,12 @@
     IDEA.md/IDEA.pdf   замысел (информативный живой артефакт, корень;
                        PDF производный, make idea-pdf/idea-check)
     doc/SPEC/SPEC-T-debt.md управление техническим долгом (приложение T)
+    doc/SPEC/SPEC-F-security.md безопасность (приложение F)
+    doc/SPEC/SPEC-J-external-norms.md внешние нормы, SSDF/ASVS (§4a)
+    doc/SPEC/SPEC-U-normative-refs.md нормативные ссылки (приложение U)
     AGENTS.md           правила работы агента (операционные)
     doc/CODING-STANDARD.md  стандарт кода
+    checklists/         чек-листы (secure-development.md)
     doc/ai/             рабочие документы агента:
                         plans/ bugs/ audit/ debt/ quality/ qa/ index/
                         STATE.txt

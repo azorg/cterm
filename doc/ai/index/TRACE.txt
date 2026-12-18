@@ -121,6 +121,11 @@ REQ-DEBT-006 | debt_process_test.go:Test_Process_DebtRegistry | -
 REQ-DEBT-007 | debt_process_test.go:Test_Process_DebtRules | -
 REQ-DEBT-008 | debt_process_test.go:Test_Process_DebtRules | -
 REQ-DEF-001 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
+REQ-SEC-001 | secdev_process_test.go:Test_Process_SecdevAuditAndGate | -
+REQ-SEC-002 | secdev_process_test.go:Test_Process_SecdevAuditAndGate | -
+REQ-SEC-003 | secdev_process_test.go:Test_Process_SecdevAuditAndGate | -
+REQ-SEC-004 | secdev_process_test.go:Test_Process_SecdevArtifacts | -
+REQ-SEC-005 | secdev_process_test.go:Test_Process_SecdevArtifacts | -
 S2 | config_osc52_test.go:Test_OSC52Policy | -
 S2 | config_osc52_test.go:Test_Validate_OSC52 | -
 T1 | pkg/vt/conformance_test.go:Test_Conformance_AltScreen | -

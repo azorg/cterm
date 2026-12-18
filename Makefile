@@ -59,7 +59,7 @@ COVER_HTML := test-cover.html
 	harness harness-full harness-list \
 	test-confdocs doc manual man aurora clean distclean \
 	aurora-rpm aurora-rpm-install aurora-install-rpm test-aurora \
-	sast sast-gate sast-update docs-check metrics
+	sast sast-gate sast-update docs-check metrics secdev-check
 
 help:
 	@echo "cterm $(VERSION) - targets:"
@@ -91,6 +91,7 @@ help:
 	@echo "  make confdocs      - generate YAML key comments (pkg/confdoc)"
 	@echo "  make manual        - manual: txt/odt/pdf from manual/*.md (pandoc)"
 	@echo "  make sast-gate     - secrets/SAST gate against doc/ai/quality/SAST-BASELINE.tsv"
+	@echo "  make secdev-check  - secure development artifacts (SPEC-F/J, checklist, audit)"
 	@echo "  make docs-check    - MD-01 lists and anonymization checks (ai-rnd tools)"
 	@echo "  make metrics       - append row to doc/ai/quality/METRICS-HISTORY.tsv"
 	@echo "  make install       - install $(BIN) into $(DESTDIR)$(PREFIX) (build first; sudo only for the install)"
@@ -471,7 +472,7 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check debt-check debt-selftest changelog-check qa-check idea-check audit-check
+process-check: change-check plan-check decisions evidence-check debt-check debt-selftest changelog-check qa-check idea-check audit-check secdev-check
 
 change-check: ## пакеты изменения SPEC
 	@if [ -f "$(AI_RND)/tools/change_check.py" ]; then \
@@ -515,6 +516,9 @@ debt-selftest: ## негативная фикстура гейта техдол�
 
 audit-check: ## процесс внешнего аудита и дефектов (REGULATION §5.16)
 	@python3 scripts/audit-check.py
+
+secdev-check: ## требования безопасной разработки (REGULATION §6.9)
+	@python3 scripts/secdev-check.py
 
 idea-pdf: ## IDEA.md -> IDEA.pdf (производный артефакт)
 	@if [ -f IDEA.md ]; then \

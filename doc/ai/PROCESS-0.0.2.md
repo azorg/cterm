@@ -117,3 +117,25 @@ REGULATION §5.7. Единый реестр — `doc/ai/debt/TECH-DEBT.md` (`###
 расхождение сводки/формата) — стоп новой разработки. Сводка
 генерируется `debt_check.py --update`; гейт — `make debt-check` (в
 `process-check`), негативная фикстура — `tests/debt-gate.sh`.
+
+## 11. Требования безопасной разработки (2026-12-18)
+
+Норма — ai-rnd REGULATION §6.9, `templates/SPEC-F-security.md`,
+`templates/SPEC-J-external-norms.md`, `checklists/secure-development.md`.
+Заведены `doc/SPEC/SPEC-F-security.md` (активы, границы доверия, модель
+угроз, классы C-01..C-12, внутренний аудит), `SPEC-J-external-norms.md`
+(карта норм, минимальный чек-лист SSDF/ASVS §4a, классы/аудит §4b),
+`SPEC-U-normative-refs.md`; требования `REQ-SEC-001..005` в
+`doc/SPEC/SPEC.md` §13; чек-лист `checklists/secure-development.md`;
+блок «0. Классификация ошибки» в `templates/bug.md`.
+
+Внутренний аудит охватывает ВСЕ ошибки (свои, тестовые, внешние
+аудитинги), отчёт `doc/ai/audit/YYYY-MM-internal-audit-*.md` — не реже
+квартала и после каждого внешнего аудита (`REQ-SEC-001`). Повтор класса
+(2+ находки) требует требования SPEC, детектора/гейта или чек-листа и
+регресс-теста (`REQ-SEC-002`); каждый новый баг содержит класс
+(CWE/C-NN), меру предотвращения класса и регресс (`REQ-SEC-003`).
+Минимальный набор практик — `SPEC-J` §4a (8 практик SSDF + 7 тем ASVS),
+каждый отмеченный пункт — ссылка на REQ/тест/процедуру (`REQ-SEC-004`).
+Гейт — `make secdev-check` (в `process-check`); первый отчёт —
+`doc/ai/audit/2026-12-internal-audit-all-errors.md`.

@@ -2,6 +2,13 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (Audit-1 AUD-1-03/04/05/09/10/13/20/21, баги
+   0035/0036/0037/0041/0042/0045/0052/0053): XInitThreads, Xlib-типы
+   uintptr и словные индексы XEvent/ABI32; fyne.Do для clipboard/OSC52;
+   PasteRisks (\r/C1/U+2028/2029) и удаление терминатора bracketed paste;
+   XFree до n==0 и DecodeConfig-лимиты; trimTitle без Bidi. Тесты
+   `audit_ext1_test.go`, `audit_ext1_linux_test.go`.
 2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
  * ДОБАВЛЕНО (CT-0061, SPEC 16.19, план 0012): поддержка модификатора
    Super в сочетаниях. Modifiers.Super; ParseBinding принимает

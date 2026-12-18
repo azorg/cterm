@@ -35,3 +35,5 @@
 | 0019 | plan-ai-rnd-debt-management | выполнен 2026.12.18 |
 
 | 0020 | plan-ai-rnd-secure-development | выполнен 2026.12.18 |
+
+| 0021 | plan-external-audit-quality | выполнен 2026.12.18 (Audit-1: 28 баг-отчётов, меры SPEC/чек-лист/инварианты) |

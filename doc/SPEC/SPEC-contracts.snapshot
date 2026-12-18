@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
-doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-17
-Ревизия: 6f95a8e  Инструмент: go doc -all
+doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-18
+Ревизия: 4405e2f  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 
@@ -2299,6 +2299,11 @@ type Callbacks struct {
 }
     Callbacks - обработчики событий терминала. Все поля необязательны:
     nil-функция просто не вызывается.
+
+    ВАЖНО: строковые аргументы Title, IconName, WorkingDirectory, Hyperlink и
+    Clipboard передаются СЫРЫМИ (неэкранированными) из потока PTY. Потребитель
+    библиотеки обязан сам очищать управляющие символы перед выводом в UI,
+    журнал или системный API (аудит AUD-1-19).
 
 type Cell struct {
 	// R - базовая руна клетки; 0 означает пустую клетку.

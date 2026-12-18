@@ -1,0 +1,24 @@
+$ bash -c make fmt vet arch api-check trace-check check-external sast-gate docs-check idea-check audit-check secdev-check code-docrefs
+exit=2 duration=7.285s
+--- stdout ---
+go fmt ./...
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+md-list-check: files=177, findings=0
+docs-check: ok
+idea-check: IDEA.md principles=9 mapped=9
+idea-check: PASS
+audit-check: PASS (внешний аудит ведётся; шаблоны проверены)
+secdev-check: ok
+--- stderr ---
+code-docrefs: FAIL: references to doc/ai in product code:
+secdev_process_test.go:71:	reports, err := filepath.Glob("doc/ai/audit/*internal-audit*.md")
+  fix: remove the reference or move it to SPEC/README;
+  infra exceptions: code-docrefs.conf (path prefix + reason)
+make: *** [Makefile:183: code-docrefs] Ошибка 1

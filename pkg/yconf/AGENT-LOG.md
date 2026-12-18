@@ -2,6 +2,11 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (Audit-1 AUD-1-06, баг 0038): pathsafe.go — проверка
+   родительских симлинков под root, O_NOFOLLOW для .lock, IsRegular до
+   чтения, O_EXCL в genconf. Тесты `audit_ext1_test.go`,
+   `audit_fifo_linux_test.go`.
 2026.12.01 [Вт] (модель AI-ассистент, pi) <AI/pi>
  * ДОКУМЕНТИРОВАНО (TD-062/TD-063): гигиена маркеров Go-файлов - маркер
    `// EOF:` добавлен (92 файла) или приведён к концу файла с верным
@@ -99,4 +104,3 @@
    роняла процесс при загрузке конфигурации. Разбор вынесен в
    decodeYAML с recover: возвращается ErrDecodePanic. Регресс:
    Test_Read_DecoderPanic + seed фаззера csshd/testdata/fuzz.
-

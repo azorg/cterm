@@ -2,6 +2,9 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (Audit-1 AUD-1-06, баг 0038): Open — атомарный O_EXCL и
+   отказ перезаписи не-regular файлов вместо гонки os.Stat/os.OpenFile.
 2026.12.02 [Ср] (модель AI-ассистент, pi) <AI/pi>
  * ПЕРЕМЕЩЕНО: internal/genconf -> pkg/genconf (TD-064): механизм
    --genconf/--mkconf/--updateconf нужен cterm и другим приложениям вне

@@ -1,0 +1,24 @@
+$ bash -c make fmt vet arch api-check trace-check check-external sast-gate docs-check idea-check audit-check secdev-check code-docrefs
+exit=2 duration=4.502s
+--- stdout ---
+go fmt ./...
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+--- stderr ---
+api-snapshot: API changed. Review diff and run scripts/api-snapshot.sh --write
+--- /tmp/tmp.uc87KEDYjk	2026-12-19 00:23:32.289910003 +0300
++++ /tmp/tmp.LibZyU5hv8	2026-12-19 00:23:32.285909928 +0300
+@@ -2294,6 +2294,11 @@
+     Callbacks - обработчики событий терминала. Все поля необязательны:
+     nil-функция просто не вызывается.
+ 
++    ВАЖНО: строковые аргументы Title, IconName, WorkingDirectory, Hyperlink и
++    Clipboard передаются СЫРЫМИ (неэкранированными) из потока PTY. Потребитель
++    библиотеки обязан сам очищать управляющие символы перед выводом в UI,
++    журнал или системный API (аудит AUD-1-19).
++
+ type Cell struct {
+ 	// R - базовая руна клетки; 0 означает пустую клетку.
+ 	//
+make: *** [Makefile:201: api-check] Ошибка 1

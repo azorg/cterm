@@ -471,7 +471,7 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check changelog-check qa-check idea-check
+process-check: change-check plan-check decisions evidence-check changelog-check qa-check idea-check audit-check
 
 change-check: ## пакеты изменения SPEC
 	@if [ -f "$(AI_RND)/tools/change_check.py" ]; then \
@@ -504,6 +504,9 @@ idea-check: ## IDEA↔SPEC: принципы, карта, отпечаток PDF
 			python3 "$(AI_RND)/tools/idea_check.py" --check --root .; \
 		else echo "idea-check: FAIL: нет $(AI_RND)/tools/idea_check.py"; exit 1; fi; \
 	else echo "idea-check: SKIP (no root IDEA.md)"; fi
+
+audit-check: ## процесс внешнего аудита и дефектов (REGULATION §5.16)
+	@python3 scripts/audit-check.py
 
 idea-pdf: ## IDEA.md -> IDEA.pdf (производный артефакт)
 	@if [ -f IDEA.md ]; then \

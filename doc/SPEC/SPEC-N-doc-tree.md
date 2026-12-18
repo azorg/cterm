@@ -22,6 +22,8 @@
     doc/ai/             рабочие документы агента:
                         plans/ bugs/ audit/ debt/ quality/ qa/ index/
                         STATE.txt
+    templates/          заготовки (protocol, load-report, bug,
+                        external-audit, external-audit-report)
     doc/man/            man-страницы (если есть)
     manual/             руководство пользователя (ru/en, go:embed)
     FEATURES.md/.pdf    пользовательское описание возможностей

@@ -105,6 +105,12 @@ Q1 | harness_test.go:Test_Harness_Root | -
 Q1 | harness_test.go:Test_Harness_Syntax | -
 Q2 | nocomments_test.go:Test_Action_NoComments | -
 Q2 | nocomments_test.go:Test_Action_NoCommentsDefaultOn | -
+REQ-AUD-003 | audit_process_test.go:Test_Process_AuditExternalTemplates | -
+REQ-AUD-004 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
+REQ-AUD-004 | audit_process_test.go:Test_Process_AuditExternalTemplates | -
+REQ-AUD-005 | audit_process_test.go:Test_Process_AuditExternalTemplates | -
+REQ-AUD-006 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
+REQ-DEF-001 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
 S2 | config_osc52_test.go:Test_OSC52Policy | -
 S2 | config_osc52_test.go:Test_Validate_OSC52 | -
 T1 | pkg/vt/conformance_test.go:Test_Conformance_AltScreen | -

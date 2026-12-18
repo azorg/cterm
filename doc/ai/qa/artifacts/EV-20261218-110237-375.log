@@ -1,0 +1,17 @@
+$ bash -c make fmt vet arch api-check trace-check check-external sast-gate docs-check idea-check audit-check code-docrefs
+exit=2 duration=4.528s
+--- stdout ---
+go fmt ./...
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+MD-01 templates/bug.md:67: list after paragraph without blank line
+md-list-check: files=165, findings=1
+--- stderr ---
+docs-check: MD-01 findings
+make: *** [Makefile:194: docs-check] Ошибка 1

@@ -3,6 +3,21 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-18 [Пт] (модель AI-ассистент, pi) <AI/pi>
+
+- Внедрение последних доработок ai-rnd (REGULATION §5.16, коммиты
+  `cad06f0`/`e5e0840`): процесс внешнего аудита как процесс сессий,
+  классификация первопричин (UPSTREAM/CORE/MIXED), обязательный явный
+  upstream-ответ, итоговый отчёт MD+PDF с отпечатком.
+  - Шаблоны `templates/external-audit.md`,
+    `templates/external-audit-report.md`, `templates/bug.md`.
+  - SPEC: `REQ-DEF-001` уточнён, `REQ-AUD-003..006`; гейт
+    `scripts/audit-check.py` (`make audit-check` в `process-check`).
+  - `doc/ai/PROCESS-0.0.2.md` §9, `AGENTS.md`, `doc/ai/bugs/README.md`,
+    `doc/ai/audit/README.md`, `SPEC-N`; IDEA: принцип I-08 дополнен,
+    `IDEA.pdf` пересобран; тесты трассировки, план `0018`.
+  - Код и контракты не менялись; старые записи не переписаны.
+
 ## 2026-12-17 [Чт] (модель AI-ассистент, pi) <AI/pi>
 
 - Исправлены находки внешнего аудита (AUD-CT-01..05; отчёт аудита — в

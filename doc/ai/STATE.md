@@ -148,3 +148,12 @@ TRACE-COVERAGE - метрика, не долг.
 - Процесс: `doc/ai/PROCESS-0.0.2.md` §8; план `0017`.
 - Практики 0007 по свойству; терминология — `doc/ai/GLOSSARY.md`/FAQ.
 - Код и контракты не менялись; старые записи сохранены.
+
+## Миграция ai-rnd §5.16 (2026-12-18)
+
+- Процесс внешнего аудита, первопричины, явный upstream-ответ:
+  `doc/ai/PROCESS-0.0.2.md` §9; план `0018`.
+- Шаблоны: `templates/external-audit.md`,
+  `templates/external-audit-report.md`, `templates/bug.md`; гейт
+  `make audit-check`; SPEC `REQ-DEF-001`, `REQ-AUD-003..006`.
+- Внешний аудит не ведётся; старые записи не переписаны.

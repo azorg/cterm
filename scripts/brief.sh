@@ -29,27 +29,30 @@ if [ -f TODO.md ]; then
 fi
 todo=${todo:-0}; todo_block=${todo_block:-0}
 
-debt=0; debt_ids=""
-for f in doc/ai/debt/TECH-DEBT.md doc/ai/debt/TECH-DEBT.txt doc/ai/debt/*.md; do
-	[ -f "$f" ] || continue
-	ids=$(grep -oE 'TD-[0-9]+' "$f" 2>/dev/null | sort -u | tr '\n' ' ')
-	for id in $ids; do
-		# запись реестра — абзац с ID (до пустой строки): статус в конце
-		line=$(awk -v id="$id" '
-			index($0, id ".") == 1 { p = 1 }
-			p { print; if ($0 ~ /^[[:space:]]*$/) exit }
-			' "$f" 2>/dev/null || true)
-		# нет записи (упоминание/перенос) — не открытый долг
-		[ -z "$line" ] && continue
-		if printf '%s' "$line" | grep -qiE \
-			'закрыт|принят|передан|отмен|решён|решен'; then
-			:
-		else
-			debt=$((debt + 1)); debt_ids="$debt_ids$id "
-		fi
-	done
-	break
+debt=0; debt_ids=""; debt_brief=""; debt_flag=""
+for tool in "${AI_RND:-$HOME/work/ai-rnd}/tools/debt_check.py" "$HOME/work/ai-rnd/tools/debt_check.py"; do
+	[ -f "$tool" ] && command -v python3 >/dev/null 2>&1 || continue
+	line=$(python3 "$tool" --brief --root "$ROOT" 2>/dev/null || true)
+	if [ -n "$line" ]; then
+		debt_brief=$(printf '%s' "$line" | sed 's/^долг: //; s/ | красный флаг:.*//')
+		debt_flag=$(printf '%s' "$line" | sed -n 's/.*красный флаг: //p')
+		debt=$(printf '%s' "$debt_brief" | grep -oE '^[0-9]+' || true)
+		debt_ids=$(printf '%s' "$debt_brief" | grep -oE 'TD-[0-9]+' | tr '\n' ' ')
+		break
+	fi
 done
+if [ -z "$debt_brief" ]; then
+	f=doc/ai/debt/TECH-DEBT.md
+	if [ -f "$f" ]; then
+		debt=$(sed -n '/DEBT-SUMMARY:BEGIN/,/DEBT-SUMMARY:END/p' "$f" 2>/dev/null \
+			| sed -n 's/^Активный долг: \([0-9]*\).*/\1/p' | head -1)
+		debt_ids=$(sed -n '/DEBT-SUMMARY:BEGIN/,/DEBT-SUMMARY:END/p' "$f" 2>/dev/null \
+			| sed -n 's/^Очередь возврата (FIFO): //p' | head -1 | grep -oE 'TD-[0-9]+' | tr '\n' ' ')
+		debt_flag=$(sed -n '/DEBT-SUMMARY:BEGIN/,/DEBT-SUMMARY:END/p' "$f" 2>/dev/null \
+			| sed -n 's/^Красный флаг: \([^— ]*\).*/\1/p' | head -1)
+	fi
+fi
+debt=${debt:-0}
 
 plans=0; plans_ids=""; drafts=0
 for f in doc/ai/plans/*.md; do
@@ -93,6 +96,9 @@ echo "[BRIEF] TODO: $todo${todo_top:+ (${todo_top% })}${todo_block:+; забло
 echo "Планы: $plans${plans_ids:+ [${plans_ids% }]}${drafts:+ +${drafts} черновик} | аудиты: $audits | ADR: $adr${adr_ids:+ [${adr_ids% }]}"
 if [ "$todo" -gt 6 ]; then
 	echo "Внимание: открытых пунктов больше 6 — §5.14a (список стал хранилищем)"
+fi
+if [ "$debt_flag" = "ДА" ]; then
+	echo "КРАСНЫЙ ФЛАГ ДОЛГА: новые функции не брать до решения владельца (SPEC-T §6)."
 fi
 echo "Порядок: класс I (без решений) → II (§5.14b): TODO, долг, аудит, планы, остатки."
 # EOF: "brief.sh"

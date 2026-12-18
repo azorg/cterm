@@ -31,3 +31,5 @@
 | 0017 | plan-ai-rnd-0007 | выполнен 2026.12.15 |
 
 | 0018 | plan-ai-rnd-audit-process | выполнен 2026.12.18 |
+
+| 0019 | plan-ai-rnd-debt-management | выполнен 2026.12.18 |

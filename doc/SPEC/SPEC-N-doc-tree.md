@@ -17,13 +17,14 @@
     SPEC-TOUCH.md      требования тач-жестов (нормативное)
     IDEA.md/IDEA.pdf   замысел (информативный живой артефакт, корень;
                        PDF производный, make idea-pdf/idea-check)
+    doc/SPEC/SPEC-T-debt.md управление техническим долгом (приложение T)
     AGENTS.md           правила работы агента (операционные)
     doc/CODING-STANDARD.md  стандарт кода
     doc/ai/             рабочие документы агента:
                         plans/ bugs/ audit/ debt/ quality/ qa/ index/
                         STATE.txt
     templates/          заготовки (protocol, load-report, bug,
-                        external-audit, external-audit-report)
+                        external-audit, external-audit-report, debt)
     doc/man/            man-страницы (если есть)
     manual/             руководство пользователя (ru/en, go:embed)
     FEATURES.md/.pdf    пользовательское описание возможностей

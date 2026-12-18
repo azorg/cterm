@@ -2,6 +2,8 @@ cterm — матрица трассировки (сгенерировано scri
 
 Требование | Тест | Происхождение
 -----------|-----|--------------
+AC-DEBT-01 | debt_process_test.go:Test_Process_DebtRegistry | -
+AC-DEBT-02 | debt_process_test.go:Test_Process_DebtRegistry | -
 C1 | config_actions_test.go:Test_Config_Actions | -
 C1 | config_actions_test.go:Test_Config_Actions_BadBinding | -
 C1 | config_actions_test.go:Test_Config_ApplyBindings | -
@@ -110,6 +112,14 @@ REQ-AUD-004 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
 REQ-AUD-004 | audit_process_test.go:Test_Process_AuditExternalTemplates | -
 REQ-AUD-005 | audit_process_test.go:Test_Process_AuditExternalTemplates | -
 REQ-AUD-006 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
+REQ-DEBT-001 | debt_process_test.go:Test_Process_DebtRegistry | -
+REQ-DEBT-002 | debt_process_test.go:Test_Process_DebtRules | -
+REQ-DEBT-003 | debt_process_test.go:Test_Process_DebtRegistry | -
+REQ-DEBT-004 | debt_process_test.go:Test_Process_DebtRules | -
+REQ-DEBT-005 | debt_process_test.go:Test_Process_DebtRegistry | -
+REQ-DEBT-006 | debt_process_test.go:Test_Process_DebtRegistry | -
+REQ-DEBT-007 | debt_process_test.go:Test_Process_DebtRules | -
+REQ-DEBT-008 | debt_process_test.go:Test_Process_DebtRules | -
 REQ-DEF-001 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
 S2 | config_osc52_test.go:Test_OSC52Policy | -
 S2 | config_osc52_test.go:Test_Validate_OSC52 | -

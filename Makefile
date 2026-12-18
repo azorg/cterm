@@ -471,7 +471,7 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check changelog-check qa-check idea-check audit-check
+process-check: change-check plan-check decisions evidence-check debt-check debt-selftest changelog-check qa-check idea-check audit-check
 
 change-check: ## пакеты изменения SPEC
 	@if [ -f "$(AI_RND)/tools/change_check.py" ]; then \
@@ -504,6 +504,14 @@ idea-check: ## IDEA↔SPEC: принципы, карта, отпечаток PDF
 			python3 "$(AI_RND)/tools/idea_check.py" --check --root .; \
 		else echo "idea-check: FAIL: нет $(AI_RND)/tools/idea_check.py"; exit 1; fi; \
 	else echo "idea-check: SKIP (no root IDEA.md)"; fi
+
+debt-check: ## реестр техдолга: формат, статусы, сводка, красный флаг (SPEC-T)
+	@if [ -f "$(AI_RND)/tools/debt_check.py" ]; then \
+	  python3 "$(AI_RND)/tools/debt_check.py" --check --root .; \
+	else echo "debt-check: FAIL: нет $(AI_RND)/tools/debt_check.py"; exit 1; fi
+
+debt-selftest: ## негативная фикстура гейта техдолга (AC-DEBT-02)
+	@bash tests/debt-gate.sh
 
 audit-check: ## процесс внешнего аудита и дефектов (REGULATION §5.16)
 	@python3 scripts/audit-check.py

@@ -157,3 +157,12 @@ TRACE-COVERAGE - метрика, не долг.
   `templates/external-audit-report.md`, `templates/bug.md`; гейт
   `make audit-check`; SPEC `REQ-DEF-001`, `REQ-AUD-003..006`.
 - Внешний аудит не ведётся; старые записи не переписаны.
+
+## Миграция ai-rnd §5.7: техдолг (2026-12-18)
+
+- План `0019`; `doc/SPEC/SPEC-T-debt.md` (REQ-DEBT-001..008),
+  `templates/debt.md`, реестр `doc/ai/debt/TECH-DEBT.md` (канонические
+  TD-001..015, сводка генерируется), гейт `make debt-check` и
+  `tests/debt-gate.sh`, `make brief` показывает очередь и флаг.
+- TD-008 подтверждён решением D-17; активного долга нет, красный флаг
+  НЕТ; старые записи не переписаны.

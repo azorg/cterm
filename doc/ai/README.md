@@ -16,6 +16,7 @@
               соглашения - plans/README.md;
     bugs/   - баг-отчёты: NNNN.<краткое-имя>.md, правила -
               bugs/README.md;
+    debt/   - единый реестр техдолга (TECH-DEBT.md, TD-NNN, SPEC-T);
     audit/  - модель угроз, поверхность атаки, реестр находок
               (audit/README.md).
 ```

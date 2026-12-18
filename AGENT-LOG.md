@@ -5,6 +5,21 @@
 
 ## 2026-12-18 [Пт] (модель AI-ассистент, pi) <AI/pi>
 
+- Внедрение строгого управления техдолгом ai-rnd (REGULATION §5.7,
+  коммит `b8a3317`):
+  - `doc/SPEC/SPEC-T-debt.md` (REQ-DEBT-001..008, AC-DEBT-01/02),
+    `SPEC.md`, `SPEC-N-doc-tree.md`, `templates/debt.md`;
+  - реестр `doc/ai/debt/TECH-DEBT.md` переведён на `### TD-NNN` с
+    полями по статусу, сводка генерируется `debt_check.py --update`;
+    TD-008 подтверждён решением D-17;
+  - гейт `make debt-check` + `tests/debt-gate.sh` в `process-check`,
+    `scripts/brief.sh` показывает очередь и красный флаг, тест
+    трассировки `debt_process_test.go`, план `0019`;
+  - `make process-check`, `make docs-check`, `make check` — PASS; код и
+    контракты не менялись.
+
+## 2026-12-18 [Пт] (модель AI-ассистент, pi) <AI/pi>
+
 - Внедрение последних доработок ai-rnd (REGULATION §5.16, коммиты
   `cad06f0`/`e5e0840`): процесс внешнего аудита как процесс сессий,
   классификация первопричин (UPSTREAM/CORE/MIXED), обязательный явный

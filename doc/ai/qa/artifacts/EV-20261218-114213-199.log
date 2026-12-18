@@ -1,0 +1,27 @@
+$ bash -c make fmt vet arch api-check trace-check check-external sast-gate docs-check idea-check audit-check code-docrefs
+exit=2 duration=7.271s
+--- stdout ---
+go fmt ./...
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+md-list-check: files=169, findings=0
+docs-check: ok
+idea-check: IDEA.md principles=9 mapped=9
+idea-check: PASS
+audit-check: PASS (внешний аудит не ведётся; шаблоны проверены)
+--- stderr ---
+code-docrefs: FAIL: references to doc/ai in product code:
+debt_process_test.go:23:	reg := readDebtFile(t, "doc/ai/debt/TECH-DEBT.md")
+tests/debt-gate.sh:15:while [ ! -d "$ROOT/doc/ai" ] && [ "$ROOT" != "/" ]; do
+tests/debt-gate.sh:30:mkdir -p "$TMP/doc/ai/debt"
+tests/debt-gate.sh:33:	cat >"$TMP/doc/ai/debt/TECH-DEBT.md" <<EOF2
+tests/debt-gate.sh:63:sed -i 's/Не активный: 1/Не активный: 9/' "$TMP/doc/ai/debt/TECH-DEBT.md"
+  fix: remove the reference or move it to SPEC/README;
+  infra exceptions: code-docrefs.conf (path prefix + reason)
+make: *** [Makefile:182: code-docrefs] Ошибка 1

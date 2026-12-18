@@ -176,10 +176,10 @@ func writeOSKFile(path string, file oskStateFile) {
 	if err != nil {
 		return
 	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return
 	}
-	_ = atomicwrite.AtomicWrite(path, data, 0o644)
+	_ = atomicwrite.AtomicWrite(path, data, 0o600)
 }
 
 // EOF: "oskstate.go"

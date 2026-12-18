@@ -36,7 +36,7 @@ func PreviewMigrateCommented(cfg any, fileName string,
 	if fileName == "" {
 		return nil, 0, false, ErrEmptyFileName
 	}
-	info, statErr := os.Stat(fileName)
+	_, statErr := statRegularConfig(fileName)
 	if errors.Is(statErr, os.ErrNotExist) {
 		data, merr := marshalYAML(cfg, docs)
 		if merr != nil {
@@ -47,10 +47,6 @@ func PreviewMigrateCommented(cfg any, fileName string,
 	}
 	if statErr != nil {
 		return nil, 0, false, statErr
-	}
-	if info.IsDir() {
-		return nil, 0, false, fmt.Errorf(
-			"config %q is a directory", fileName)
 	}
 	data, rerr := os.ReadFile(fileName)
 	if rerr != nil {

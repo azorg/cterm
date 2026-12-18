@@ -134,11 +134,17 @@ func Open(path string, force bool) (io.WriteCloser, error) {
 		return nopCloser{os.Stdout}, nil
 	}
 	if !force {
-		if _, err := os.Stat(path); err == nil {
+		f, err := os.OpenFile(path,
+			os.O_CREATE|os.O_WRONLY|os.O_EXCL, yconf.FILE_MODE)
+		if errors.Is(err, os.ErrExist) {
 			return nil, fmt.Errorf("%w: %s", ErrFileExists, path)
-		} else if !os.IsNotExist(err) {
-			return nil, err
 		}
+		return f, err
+	}
+	if fi, err := os.Lstat(path); err == nil && !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("refusing to overwrite non-regular file: %s", path)
+	} else if err != nil && !os.IsNotExist(err) {
+		return nil, err
 	}
 	return os.OpenFile(
 		path,

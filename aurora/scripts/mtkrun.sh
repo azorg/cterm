@@ -3,13 +3,18 @@
 # Starts the pty bridge (which performs the MTK handshake and holds the preloader session),
 # waits for a successful handshake, then runs mtkclient through /tmp/ttyMTK.
 set -u
-BR=/tmp/bridge.pid
-LOG=/tmp/bridge.log
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/cterm-mtk.XXXXXX")
+chmod 700 "$WORK"
+cleanup() { [ -n "${BR:-}" ] && [ -f "$BR" ] && kill "$(cat "$BR")" 2>/dev/null || true; rm -rf "$WORK"; }
+trap cleanup EXIT INT TERM
+BR=$WORK/bridge.pid
+LOG=$WORK/bridge.log
+export CTERM_MTK_TMPDIR="$WORK"
 
 [ -f "$BR" ] && kill "$(cat "$BR")" 2>/dev/null
 sleep 0.5
-rm -f "$LOG"
-setsid nohup python3 /tmp/mtk_bridge7.py 3600 </dev/null >/dev/null 2>&1 &
+setsid nohup python3 "$SCRIPT_DIR/mtk_bridge7.py" 3600 </dev/null >/dev/null 2>&1 &
 echo $! > "$BR"
 echo "[*] bridge started (pid $(cat $BR)), waiting for handshake..."
 for i in $(seq 1 1800); do
@@ -25,10 +30,10 @@ if ! grep -q "BRIDGE HS OK" "$LOG" 2>/dev/null; then
     exit 1
 fi
 
-cd /tmp/mtkclient-main || exit 1
-echo "[*] running: python3 mtk.py $* --serialport /tmp/ttyMTK"
-timeout 900 python3 mtk.py "$@" --serialport /tmp/ttyMTK
+MTKCLIENT=${MTKCLIENT:-$HOME/mtkclient-main}
+cd "$MTKCLIENT" || exit 1
+echo "[*] running: python3 mtk.py $* --serialport $WORK/ttyMTK"
+timeout 900 python3 mtk.py "$@" --serialport "$WORK/ttyMTK"
 rc=$?
 echo "[*] mtk exit=$rc"
-kill "$(cat $BR)" 2>/dev/null
 exit $rc

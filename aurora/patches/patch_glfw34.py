@@ -229,6 +229,12 @@ if 'createWlShellObjects' not in c:
         window->wl.shellSurface = NULL;
     }
 
+    if (_glfw.wl.touchFocus == window)
+    {
+        _glfw.wl.touchFocus = NULL;
+        _glfw.wl.touchId = -1;
+    }
+
     destroyFallbackDecorations(window);'''
     assert old2 in c
     c = c.replace(old2, new2, 1)
@@ -244,6 +250,8 @@ if 'createWlShellObjects' not in c:
     {
         wl_touch_destroy(_glfw.wl.touch);
         _glfw.wl.touch = NULL;
+        _glfw.wl.touchFocus = NULL;
+        _glfw.wl.touchId = -1;
     }
 
     if ((caps & WL_SEAT_CAPABILITY_KEYBOARD) && !_glfw.wl.keyboard)'''

@@ -123,6 +123,10 @@ func Read(conf any, fileName string) error {
 	}
 	log := slog.With("fileName", fileName)
 
+	if _, err := statRegularConfig(fileName); err != nil {
+		log.Debug("open config file fail", "err", err)
+		return err
+	}
 	if IsJSON(fileName) {
 
 		// Открыть файл
@@ -153,7 +157,7 @@ func Read(conf any, fileName string) error {
 	}
 
 	// Прочитать как YAML
-	data, err := os.ReadFile(fileName)
+	data, _, err := readRegularConfig(fileName)
 	if err != nil {
 		log.Debug("read YAML config file fail", "err", err)
 		return err

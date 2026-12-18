@@ -15,8 +15,8 @@ nohup env XDG_RUNTIME_DIR=/run/user/100000 WAYLAND_DISPLAY=/run/display/wayland-
   LIBGL_DRIVERS_PATH="$OPT/mesa/usr/lib/dri" \
   MESA_LOADER_DRIVER_OVERRIDE=swrast LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=wayland \
   GALLIUM_DRIVER=llvmpipe \
-  ./demo-wl > /tmp/fyne.out 2>&1 &
+  ./demo-wl > "${XDG_STATE_HOME:-$HOME/.local/state}/cterm/fyne.out" 2>&1 &
 sleep 12
 echo "pid=$(pgrep -f './demo-wl' | head -1)"
-echo "--- output:"; head -15 /tmp/fyne.out
+echo "--- output:"; head -15 "${XDG_STATE_HOME:-$HOME/.local/state}/cterm/fyne.out"
 pgrep -f './demo-wl' >/dev/null && echo "ALIVE — окно Fyne должно быть на экране" || echo "EXITED"

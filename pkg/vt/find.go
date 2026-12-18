@@ -24,8 +24,8 @@ type FindResult struct {
 // запрос и отсутствие вхождений дают (FindResult{}, false).
 func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 	FindResult, bool) {
-	query := strings.ToLower(text)
-	if query == "" {
+	query := []rune(strings.ToLower(text))
+	if len(query) == 0 {
 		return FindResult{}, false
 	}
 	t.mu.Lock()
@@ -37,7 +37,6 @@ func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 	if total <= 0 {
 		return FindResult{}, false
 	}
-	// Начало поиска в допустимом диапазоне строк.
 	if from < 0 {
 		from = 0
 		if backward {
@@ -54,37 +53,121 @@ func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 		fromCol = 0
 	}
 	textAt := func(line int) string { return t.lineTextLocked(line, cols) }
-	qlen := len([]rune(query))
+	qlen := len(query)
 
 	if backward {
 		for line := from; line >= 0; line-- {
 			l := textAt(line)
-			end := len(l)
+			flat, cellAt, cellOfRune := foldWithCells(l)
+			end := len(flat)
 			if line == from {
-				// Включая позицию курсора поиска (fromCol).
-				end = minInt(fromCol+1, len(l))
+				end = 0
+				for i, c := range cellOfRune {
+					if c <= fromCol {
+						end = flatStart(l, i+1)
+					}
+				}
 			}
-			if idx := lastIndexIn(l[:end], query); idx >= 0 {
-				return FindResult{Line: line, Col: idx, Len: qlen}, true
+			if end > len(flat) {
+				end = len(flat)
+			}
+			if idx := lastIndexRunes(flat[:end], query); idx >= 0 {
+				return FindResult{Line: line, Col: cellAt[idx],
+					Len: qlen}, true
 			}
 		}
 		return FindResult{}, false
 	}
 	for line := from; line < total; line++ {
 		l := textAt(line)
+		flat, cellAt, cellOfRune := foldWithCells(l)
 		start := 0
 		if line == from {
-			start = minInt(fromCol, len(l))
+			start = len(flat)
+			for i, c := range cellOfRune {
+				if c >= fromCol {
+					start = flatStart(l, i)
+					break
+				}
+			}
 		}
-		// Индекс байтовый; колонка - в клетках экрана (широкие символы
-		// занимают две).
-		if idx := strings.Index(strings.ToLower(l[start:]), query); idx >= 0 {
-			return FindResult{Line: line,
-				Col: start + cellWidth(l[start:start+idx]),
+		if idx := indexRunes(flat[start:], query); idx >= 0 {
+			return FindResult{Line: line, Col: cellAt[start+idx],
 				Len: qlen}, true
 		}
 	}
 	return FindResult{}, false
+}
+
+// foldWithCells строит строку в нижнем регистре по рунам и таблицу
+// соответствия каждой руны результата её исходной колонке в клетках.
+// Регистронезависимое преобразование может менять число рун/байт
+// (например, İ -> i + combining). Возвращает также cellOfRune - колонку
+// исходной руны (по индексу исходной руны).
+func foldWithCells(s string) (flat []rune, cellAt []int, cellOfRune []int) {
+	col := 0
+	for _, r := range s {
+		cellOfRune = append(cellOfRune, col)
+		for _, lr := range strings.ToLower(string(r)) {
+			flat = append(flat, lr)
+			cellAt = append(cellAt, col)
+		}
+		col += RuneWidth(r)
+	}
+	return flat, cellAt, cellOfRune
+}
+
+// flatStart возвращает индекс в flat для исходной руны с номером n
+// (начало её вклада в flat).
+func flatStart(s string, n int) int {
+	pos := 0
+	i := 0
+	for _, r := range s {
+		if i == n {
+			return pos
+		}
+		pos += len([]rune(strings.ToLower(string(r))))
+		i++
+	}
+	return pos
+}
+
+func indexRunes(hay, needle []rune) int {
+	if len(needle) == 0 || len(needle) > len(hay) {
+		return -1
+	}
+	for i := 0; i+len(needle) <= len(hay); i++ {
+		ok := true
+		for j := range needle {
+			if hay[i+j] != needle[j] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return i
+		}
+	}
+	return -1
+}
+
+func lastIndexRunes(hay, needle []rune) int {
+	if len(needle) == 0 || len(needle) > len(hay) {
+		return -1
+	}
+	for i := len(hay) - len(needle); i >= 0; i-- {
+		ok := true
+		for j := range needle {
+			if hay[i+j] != needle[j] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return i
+		}
+	}
+	return -1
 }
 
 // lineTextLocked возвращает текст абсолютной строки (история или экран)
@@ -111,16 +194,6 @@ func (t *Terminal) lineTextLocked(line, cols int) string {
 		b.WriteRune(r)
 	}
 	return strings.TrimRight(b.String(), " ")
-}
-
-// lastIndexIn ищет последнее вхождение query в l (оба в нижнем регистре);
-// возвращает индекс в СИМВОЛАХ строки.
-func lastIndexIn(l, query string) int {
-	idx := strings.LastIndex(strings.ToLower(l), query)
-	if idx < 0 {
-		return -1
-	}
-	return cellWidth(l[:idx])
 }
 
 // cellWidth - ширина строки в КЛЕТКАХ экрана: широкие символы (CJK,

@@ -56,12 +56,14 @@ convert() {
 		pandoc -f gfm -o "$OUT/$name.pdf" "$md" 2>/dev/null && return 0
 	fi
 	if command -v soffice >/dev/null 2>&1; then
-		profile="${TMPDIR:-/tmp}/cterm-manual-lo"
-		mkdir -p "$profile"
+		profile=$(mktemp -d) || return 1
 		timeout 120 soffice --headless \
 			"-env:UserInstallation=file://$profile" \
 			--convert-to pdf --outdir "$OUT" "$OUT/$name.odt" \
-			>/dev/null 2>&1 && return 0
+			>/dev/null 2>&1
+		rc=$?
+		rm -rf "$profile"
+		[ "$rc" = 0 ] && return 0
 	fi
 	echo "warning: no PDF engine found, $name.pdf not built" >&2
 }

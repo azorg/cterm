@@ -66,3 +66,6 @@ go.work.sum
 dist/
 __pycache__/
 *.pyc
+
+# собранный индексный бинарник (не коммитить)
+tools/ctermidx/ctermidx

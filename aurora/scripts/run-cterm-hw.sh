@@ -15,7 +15,9 @@ case " $* " in
       *) set -- "$@" --osk-fullscreen ;;
     esac ;;
 esac
-LOG=${CTERM_LOG:-/tmp/cterm.log}
+STATE_DIR=${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}
+LOG=${CTERM_LOG:-$STATE_DIR/cterm/cterm.log}
+mkdir -p "${LOG%/*}" 2>/dev/null || true
 GPU=${CTERM_GPU:-auto}
 # На 1200x1920 без масштабирования клавиатура влезает целиком; при FYNE_SCALE>1
 # растут шрифты/клавиши и строки обрезаются справа. Переопределяется извне.

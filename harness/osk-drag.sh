@@ -150,8 +150,8 @@ echo "  key-scale после протяжки вниз на 40 px: ${scale:-не
 awk -v s="${scale:-0}" 'BEGIN{exit !(s > 0.4 && s < 0.75)}' || {
 	echo "FAIL: ручка не уменьшила высоту плавно (ждали 0.4..0.75," \
 		"получили ${scale:-нет}; минимум 0.2 — это баг 0192)"
-	cp "$tmp/before.png" /tmp/cterm-osk-drag-before.png 2>/dev/null
-	cp "$tmp/after.png" /tmp/cterm-osk-drag-after.png 2>/dev/null
+	cp "$tmp/before.png" "$tmp/cterm-osk-drag-before.png" 2>/dev/null
+	cp "$tmp/after.png" "$tmp/cterm-osk-drag-after.png" 2>/dev/null
 	rc=1
 }
 

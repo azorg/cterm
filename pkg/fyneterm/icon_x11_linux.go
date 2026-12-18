@@ -84,18 +84,31 @@ func SetWindowIconByTitle(title string, data []byte) error {
 }
 
 // setIconOn записывает подготовленный список CARDINAL в _NET_WM_ICON окна.
-func (c *x11Client) setIconOn(win uint64, icon []uint64) {
+func (c *x11Client) setIconOn(win uintptr, icon []uint64) {
 	if win == 0 || len(icon) == 0 {
 		return
 	}
+	words := make([]uintptr, len(icon))
+	for i, v := range icon {
+		words[i] = uintptr(v)
+	}
 	c.xChangeProperty(c.dpy, win, c.icon, xaCardinal, 32,
-		propModeReplace, (*byte)(unsafe.Pointer(&icon[0])), int32(len(icon)))
+		propModeReplace, (*byte)(unsafe.Pointer(&words[0])), int32(len(words)))
 	c.xFlush(c.dpy)
 }
 
 // iconCardinals упаковывает PNG в список CARDINAL для _NET_WM_ICON: для
 // каждого размера - ширина, высота и w*h значений ARGB.
 func iconCardinals(data []byte) ([]uint64, error) {
+	if len(data) > maxImageBytes {
+		return nil, fmt.Errorf("%w: image too large", ErrBadIcon)
+	}
+	if cfg, err := png.DecodeConfig(bytes.NewReader(data)); err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrBadIcon, err)
+	} else if cfg.Width > maxImageDim || cfg.Height > maxImageDim ||
+		cfg.Width*cfg.Height > maxImagePixels {
+		return nil, fmt.Errorf("%w: image dimensions too large", ErrBadIcon)
+	}
 	img, err := png.Decode(bytes.NewReader(data))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrBadIcon, err)

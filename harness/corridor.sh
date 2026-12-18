@@ -293,7 +293,7 @@ run_named() {
 			-s "corridor-$$" --
 		;;
 	nano)
-		run_case nano "$shots/nano.png" nano /tmp/corridor-nano.txt -- \
+		run_case nano "$shots/nano.png" nano "$shots/corridor-nano.txt" -- \
 			"type:corridor"
 		;;
 	less)

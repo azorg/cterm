@@ -53,7 +53,13 @@ func PasteRisks(text string) []PasteRiskReason {
 		out = append(out, r)
 	}
 
+	// Нормализуем все виды переводов/разделителей строк к \n, чтобы
+	// одиночный \r, NEL и U+2028/U+2029 не обходили проверку.
 	normalized := strings.ReplaceAll(text, "\r\n", "\n")
+	normalized = strings.ReplaceAll(normalized, "\r", "\n")
+	normalized = strings.ReplaceAll(normalized, "\u0085", "\n")
+	normalized = strings.ReplaceAll(normalized, "\u2028", "\n")
+	normalized = strings.ReplaceAll(normalized, "\u2029", "\n")
 	lines := strings.Split(normalized, "\n")
 	nonEmpty := 0
 	for _, line := range lines {
@@ -79,7 +85,8 @@ func PasteRisks(text string) []PasteRiskReason {
 	}
 	for _, r := range text {
 		if (r < 0x20 && r != '\n' && r != '\r' && r != '\t') ||
-			r == 0x7f {
+			r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
+			r == '\u2028' || r == '\u2029' || r == '\r' {
 			add(PasteRiskControlChars)
 			break
 		}

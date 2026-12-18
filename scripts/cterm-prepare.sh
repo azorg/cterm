@@ -183,18 +183,33 @@ install_go() {
 		echo "  would run: tar -C /usr/local -xzf <go tarball>"
 		return 0
 	fi
-	version=$(curl -fsSL "$GO_INDEX" |
-		sed -n 's/.*"version": "\(go[0-9][0-9.]*\)".*/\1/p' | head -n 1)
+	idx=$(mktemp) || exit 1
+	curl -fsSL "$GO_INDEX" -o "$idx" || { rm -f "$idx"; exit 1; }
+	version=$(sed -n 's/.*"version": "\(go[0-9][0-9.]*\)".*/\1/p' "$idx" | head -n 1)
 	if [ -z "$version" ]; then
 		echo "error: cannot detect the latest Go version ($GO_INDEX)" >&2
 		echo "       install Go >= $GO_MAJOR.$GO_MINOR manually" >&2
-		exit 1
+		rm -f "$idx"; exit 1
 	fi
 	tarball=$version.linux-$arch.tar.gz
-	run curl -fSL -o "/tmp/$tarball" "$GO_DL/$tarball"
+	sha=$(tr '}' '\n' < "$idx" |
+		sed -n "s/.*\"filename\": \"$tarball\".*\"sha256\": \"\([0-9a-f][0-9a-f]*\)\".*/\1/p" |
+		head -n 1)
+	rm -f "$idx"
+	if [ -z "$sha" ]; then
+		echo "error: no sha256 for $tarball in $GO_INDEX" >&2
+		exit 1
+	fi
+	tmpdir=$(mktemp -d) || exit 1
+	chmod 700 "$tmpdir"
+	# shellcheck disable=SC2064
+	trap "rm -rf '$tmpdir'" EXIT INT TERM
+	run curl -fSL -o "$tmpdir/$tarball" "$GO_DL/$tarball"
+	printf '%s  %s\n' "$sha" "$tmpdir/$tarball" | sha256sum -c - >/dev/null || {
+		echo "error: sha256 mismatch for $tarball" >&2; exit 1; }
 	run rm -rf /usr/local/go
-	run tar -C /usr/local -xzf "/tmp/$tarball"
-	run rm -f "/tmp/$tarball"
+	run tar -C /usr/local -xzf "$tmpdir/$tarball"
+	rm -rf "$tmpdir"
 }
 
 echo ">>> prepare: cterm build dependencies"

@@ -18,27 +18,26 @@
 # монтирования уже сделаны — скрипт их не трогает и не размонтирует.
 set -eu
 
-SYS_HOME=${AURORA_SYS_HOME:-/home}
-R=${DEBIAN_ROOT:-$SYS_HOME/chroot/debian}
+SYS_HOME=/home
+R=$SYS_HOME/chroot/debian
 FLAG=/run/ns220-svc.active
-AURORA_HOME=${AURORA_HOME:-$SYS_HOME/user}
-AURORA_MEDIA=${AURORA_MEDIA:-/run/media/user}
+AURORA_HOME=$SYS_HOME/user
+AURORA_MEDIA=/run/media/user
 
 [ -d "$R" ] || { echo "нет rootfs: $R" >&2; exit 1; }
+[ "$(stat -c %u "$R")" = "0" ] || {
+    echo "rootfs должен принадлежать root: $R" >&2; exit 1; }
 
-# Не root — повторно запускаем себя через sudo без пароля (есть на стенде),
-# иначе через devel-su с паролем 1234.
+# Не root — только через sudo (без захардкоженного пароля и env).
 if [ "$(id -u)" != "0" ]; then
     if sudo -n true 2>/dev/null; then
         exec sudo -n -- "$0" "$@"
     fi
-    DEB_SU_PASS=${DEB_SU_PASS:-1234}
-    export DEB_SU_PASS
-    exec sh -c 'printf "%s\n" "$DEB_SU_PASS" | devel-su "$@"' _ "$0" "$@"
+    echo "нужен root: запустите через sudo" >&2
+    exit 1
 fi
 
-# /home обычно noexec — иначе внутри ничего не запустится
-mount -o remount,exec /home 2>/dev/null || true
+# Не снимаем noexec со всего /home: bind-монтирование сохраняет флаги.
 # ВНИМАНИЕ: bind rootfs на себя ради suid делать нельзя — ядро перестаёт
 # разрешать /proc/self/exe, и csshd не запускает privsep-worker. /home в
 # Aurora смонтирован nosuid, поэтому sudo/passwd внутри chroot не работают;

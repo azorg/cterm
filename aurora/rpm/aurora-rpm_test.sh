@@ -40,6 +40,9 @@ n=$(ls "$CALLS" | grep -c '^ssh\.' || true)
 f="$CALLS/ssh.$n"
 printf '%s\n' "$*" >"$f.args"
 cat >"$f.stdin"
+case " $* " in
+*mktemp*) printf '/remote/tmpdir\n' ;;
+esac
 exit 0
 STUB
 cat >"$tmp/bin/scp" <<'STUB'
@@ -116,15 +119,19 @@ run env AURORA_RESTART=1 sh "$SCRIPT" install \
 r=$?
 [ "$r" -eq 0 ] || fail "install вернул $r"
 remote=$(cat "$tmp"/calls/ssh.*.stdin 2>/dev/null)
-echo "$remote" | grep -q 'rpm -U --force --nodeps' ||
-	fail "нет rpm -U --force --nodeps (пакет с той же NEVRA не заменится)"
-echo "$remote" | grep -q "__transaction_validation" ||
-	fail "нет отключения __transaction_validation (BusyBox rpm)"
+echo "$remote" | grep -q 'rpm -U --force' ||
+	fail "нет rpm -U --force (пакет с той же NEVRA не заменится)"
+echo "$remote" | grep -q "__transaction_validation" &&
+	fail "валидация RPM отключена (недопустимо)"
 echo "$remote" | grep -q 'rpm -q cterm' || fail "нет проверки rpm -q"
 echo "$remote" | grep -q 'cterm-launcher --mobile' ||
 	fail "перезапуск без --mobile (на планшете откроются окна ОС)"
-grep -q ':/tmp/' "$tmp/calls/scp.args" ||
-	fail "RPM не передан на планшет"
+grep -q ':/remote/tmpdir/' "$tmp/calls/scp.args" ||
+	fail "RPM не передан в приватный каталог на планшете"
+grep -q 'StrictHostKeyChecking=no' "$tmp"/calls/ssh.*.args &&
+	fail "проверка ключей SSH отключена"
+grep -q 'sshpass' "$tmp"/calls/ssh.*.args &&
+	fail "используется sshpass"
 
 echo "== AURORA_SYNC=0: без передачи исходников"
 rm -f "$tmp"/calls/*

@@ -132,6 +132,13 @@ type LayoutState struct {
 // ErrBadState - файл состояния не читается.
 var ErrBadState = errors.New("cterm: bad window state")
 
+// maxStateFileSize - предел размера файла состояния (защита от OOM на
+// подменённом файле устройства/огромном файле).
+const maxStateFileSize = 1 << 20
+
+// stateEUID подменяется в тестах для проверки root-ветки.
+var stateEUID = os.Geteuid
+
 // StatePath возвращает путь файла состояния окна:
 // $CTERM_STATE, иначе $XDG_STATE_HOME/cterm/window.yaml,
 // иначе ~/.local/state/cterm/window.yaml.
@@ -155,11 +162,23 @@ func LoadState(path string) (WindowState, bool, error) {
 	if path == "" {
 		return WindowState{}, false, nil
 	}
-	data, err := os.ReadFile(path)
+	info, err := stateReadInfo(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return WindowState{}, false, nil
 		}
+		return WindowState{}, false, fmt.Errorf("%w: %v", ErrBadState, err)
+	}
+	if !info.Mode().IsRegular() {
+		return WindowState{}, false, fmt.Errorf("%w: %q is not a regular file",
+			ErrBadState, path)
+	}
+	if info.Size() > maxStateFileSize {
+		return WindowState{}, false, fmt.Errorf("%w: %s too large",
+			ErrBadState, path)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
 		return WindowState{}, false, fmt.Errorf("%w: %v", ErrBadState, err)
 	}
 	var st WindowState
@@ -236,6 +255,9 @@ func SaveState(path string, st WindowState) error {
 // атомарную замену: symlink разыменовывается, специальные файлы не
 // принимаются (fail-closed).
 func resolveStateTarget(path string) (string, error) {
+	if err := checkStateParents(path); err != nil {
+		return "", err
+	}
 	fi, err := os.Lstat(path)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
@@ -244,6 +266,10 @@ func resolveStateTarget(path string) (string, error) {
 		return "", fmt.Errorf("%w: %v", ErrBadState, err)
 	}
 	if fi.Mode()&os.ModeSymlink != 0 {
+		if stateEUID() == 0 {
+			return "", fmt.Errorf("%w: %q is a symlink under root",
+				ErrBadState, path)
+		}
 		target, err := filepath.EvalSymlinks(path)
 		if err != nil {
 			return "", fmt.Errorf("%w: resolve symlink %q: %v",
@@ -638,3 +664,48 @@ func legacyOpacity(path string) (float64, bool) {
 }
 
 // EOF: "state.go"
+
+// checkStateParents отклоняет симлинки в родительских каталогах пути
+// состояния при запуске с правами root.
+func checkStateParents(path string) error {
+	if stateEUID() != 0 {
+		return nil
+	}
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrBadState, err)
+	}
+	dir := filepath.Dir(abs)
+	for {
+		fi, lerr := os.Lstat(dir)
+		if lerr == nil && fi.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("%w: parent %q is a symlink",
+				ErrBadState, dir)
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
+	}
+	return nil
+}
+
+// stateReadInfo возвращает FileInfo цели чтения состояния, отвергая
+// симлинки под root и родительские симлинки.
+func stateReadInfo(path string) (os.FileInfo, error) {
+	if err := checkStateParents(path); err != nil {
+		return nil, err
+	}
+	fi, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		if stateEUID() == 0 {
+			return nil, fmt.Errorf("%q is a symlink under root", path)
+		}
+		return os.Stat(path)
+	}
+	return fi, nil
+}

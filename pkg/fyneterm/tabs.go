@@ -1358,7 +1358,10 @@ func trimTitle(title string) string {
 	// подпись вкладки.
 	var b strings.Builder
 	for _, r := range title {
-		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
+			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) ||
+			(r >= 0x200e && r <= 0x200f) || r == 0x061c ||
+			r == 0x2028 || r == 0x2029 {
 			continue
 		}
 		b.WriteRune(r)

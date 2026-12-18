@@ -36,6 +36,10 @@ const maxCSIParams = 32
 // это защита от неограниченного роста памяти на мусорном вводе.
 const maxStringLen = 8192
 
+// Предел комбинируемых символов на одну клетку экрана: защищает от
+// квадратичного роста памяти и времени на потоке нулевой ширины.
+const maxExtraBytes = 64
+
 // parser - состояние разбора входного потока. Живёт внутри Terminal.
 type parser struct {
 	state    pstate
@@ -505,6 +509,10 @@ func (t *Terminal) tabForward(n int) {
 func (t *Terminal) tabBackward(n int) {
 	s := t.cur
 	for i := 0; i < n; i++ {
+		if s.cx <= 0 {
+			s.cx = 0
+			return
+		}
 		x := s.cx - 1
 		for x > 0 && !s.tabs[x] {
 			x--
@@ -605,6 +613,9 @@ func (t *Terminal) executeCSI(final byte) {
 	case 'b': // REP: повторить последний символ
 		if t.lastRune != 0 {
 			n := p.param(0, 1)
+			if maxN := s.cols * s.rows; n > maxN {
+				n = maxN
+			}
 			for i := 0; i < n; i++ {
 				t.putRune(t.lastRune)
 			}

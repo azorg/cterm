@@ -41,11 +41,12 @@ if [ -z "$LOG" ]; then
 	if [ -n "${HOME:-}" ] && [ -d "$HOME" ]; then
 		LOG="$HOME/.local/state/cterm/launcher.log"
 	else
-		LOG=/tmp/cterm-launcher.log
+		STATE="${XDG_STATE_HOME:-/run/user/$(id -u)/state}"
+		LOG="$STATE/cterm/launcher.log"
 	fi
 fi
 mkdir -p "${LOG%/*}" 2>/dev/null
-: >>"$LOG" 2>/dev/null || LOG=/tmp/cterm-launcher.log
+: >>"$LOG" 2>/dev/null || { LOG=$(dirname "$LOG")/launcher.log; : >>"$LOG" 2>/dev/null || LOG=/dev/null; }
 
 log() {
 	printf '%s cterm-launcher: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" \

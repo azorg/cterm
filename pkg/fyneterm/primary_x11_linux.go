@@ -45,7 +45,7 @@ type primaryX11 struct {
 	mu  sync.Mutex
 	dpy uintptr
 	// win - скрытое окно-владелец выделения.
-	win uint64
+	win uintptr
 
 	// loopOnce запускает событийный цикл ровно один раз: два цикла на
 	// одном соединении Xlib конкурировали бы за XNextEvent.
@@ -59,34 +59,34 @@ type primaryX11 struct {
 	// Журнал диагностики (nil - молчать).
 	log func(format string, args ...any)
 
-	sAtomPrimary uint64
-	sAtomUTF8    uint64
-	sAtomString  uint64
-	sAtomText    uint64
-	sAtomTargets uint64
+	sAtomPrimary uintptr
+	sAtomUTF8    uintptr
+	sAtomString  uintptr
+	sAtomText    uintptr
+	sAtomTargets uintptr
 
+	xInitThreads        func() int32
 	xCloseDisplay       func(dpy uintptr) int32
-	xDefaultRootWindow  func(dpy uintptr) uint64
-	xCreateSimpleWindow func(dpy uintptr, parent uint64, x, y int32,
-		w, h, border int32, borderPix, bg uint64) uint64
-	xInternAtom        func(dpy uintptr, name *byte, only int32) uint64
-	xSetSelectionOwner func(dpy uintptr, sel, owner uint64, t uint64) int32
-	xGetSelectionOwner func(dpy uintptr, sel uint64) uint64
+	xDefaultRootWindow  func(dpy uintptr) uintptr
+	xCreateSimpleWindow func(dpy uintptr, parent uintptr, x, y int32,
+		w, h, border int32, borderPix, bg uintptr) uintptr
+	xInternAtom        func(dpy uintptr, name *byte, only int32) uintptr
+	xSetSelectionOwner func(dpy uintptr, sel, owner, t uintptr) int32
+	xGetSelectionOwner func(dpy uintptr, sel uintptr) uintptr
 	xNextEvent         func(dpy uintptr, ev *byte) int32
-	xSendEvent         func(dpy uintptr, w uint64, propagate int32,
-		mask int64, ev *byte) int32
-	xChangeProperty func(dpy uintptr, w, prop, typ uint64, format int32,
+	xSendEvent         func(dpy uintptr, w uintptr, propagate int32,
+		mask int, ev *byte) int32
+	xChangeProperty func(dpy uintptr, w, prop, typ uintptr, format int32,
 		mode int32, data *byte, n int32) int32
-	xGetWindowProperty func(dpy uintptr, w, prop uint64, off, length int64,
-		del int32, reqType uint64, actType *uint64, actFmt *int32,
-		n, after *uint64, data **byte) int32
-	xConvertSelection func(dpy uintptr, sel, target, prop, requestor uint64,
-		t uint64) int32
-	xPending       func(dpy uintptr) int32
-	xFlush         func(dpy uintptr) int32
-	xSync          func(dpy uintptr, discard int32) int32
-	xFree          func(ptr unsafe.Pointer) int32
-	xDestroyWindow func(dpy uintptr, w uint64) int32
+	xGetWindowProperty func(dpy uintptr, w, prop uintptr, off, length int,
+		del int32, reqType uintptr, actType *uintptr, actFmt *int32,
+		n, after *uintptr, data **byte) int32
+	xConvertSelection func(dpy uintptr, sel, target, prop, requestor, t uintptr) int32
+	xPending          func(dpy uintptr) int32
+	xFlush            func(dpy uintptr) int32
+	xSync             func(dpy uintptr, discard int32) int32
+	xFree             func(ptr unsafe.Pointer) int32
+	xDestroyWindow    func(dpy uintptr, w uintptr) int32
 }
 
 // primaryOwner - соединение-владелец PRIMARY (обслуживает SelectionRequest
@@ -100,29 +100,24 @@ var primaryOwner primaryX11
 // primaryReader - отдельное соединение для чтения PRIMARY.
 var primaryReader primaryX11
 
-// xeventSize - размер union XEvent (192 байта на 64-битных платформах,
-// 192 у Xlib на всех архитектурах: запас на 24 длинных значения).
-const xeventSize = 192
-
-// xEventBuffer - буфер под XEvent с выравниванием под uint64.
-type xEventBuffer [xeventSize]byte
+// xEventBuffer - буфер под XEvent: 24 машинных слова (192 байта на
+// 64-битных, 96 на 32-битных). Слово-индексы одинаковы для обеих
+// архитектур: type/word0, serial/word1, send_event/word2, display/word3,
+// union начинается с word4.
+type xEventBuffer [24]uintptr
 
 // typeOf читает поле type (int) из события.
 func (e *xEventBuffer) typeOf() int32 { return *(*int32)(unsafe.Pointer(&e[0])) }
 
-// ulong читает 64-битное поле по смещению (Xlib на 64-битных: long = 8).
-func (e *xEventBuffer) ulong(off int) uint64 {
-	return *(*uint64)(unsafe.Pointer(&e[off]))
-}
+// word читает поле-слово (Window/Atom/Time/Display) по индексу слова.
+func (e *xEventBuffer) word(i int) uintptr { return e[i] }
 
-// setUlong записывает 64-битное поле.
-func (e *xEventBuffer) setUlong(off int, v uint64) {
-	*(*uint64)(unsafe.Pointer(&e[off])) = v
-}
+// setWord записывает поле-слово по индексу слова.
+func (e *xEventBuffer) setWord(i int, v uintptr) { e[i] = v }
 
-// setInt записывает 32-битное поле.
-func (e *xEventBuffer) setInt(off int, v int32) {
-	*(*int32)(unsafe.Pointer(&e[off])) = v
+// setIntWord записывает int32 в слово по индексу.
+func (e *xEventBuffer) setIntWord(i int, v int32) {
+	*(*int32)(unsafe.Pointer(&e[i])) = v
 }
 
 // connect открывает соединение и создаёт скрытое окно-владельца.
@@ -140,6 +135,8 @@ func (p *primaryX11) connect() error {
 			p.err = ErrUnsupportedPlatform
 			return
 		}
+		purego.RegisterLibFunc(&p.xInitThreads, lib, "XInitThreads")
+		p.xInitThreads()
 		purego.RegisterLibFunc(&p.xCloseDisplay, lib, "XCloseDisplay")
 		purego.RegisterLibFunc(&p.xDefaultRootWindow, lib, "XDefaultRootWindow")
 		purego.RegisterLibFunc(&p.xCreateSimpleWindow, lib, "XCreateSimpleWindow")
@@ -180,7 +177,7 @@ func (p *primaryX11) connect() error {
 }
 
 // intern возвращает атом по имени (создавая его при необходимости).
-func (p *primaryX11) intern(name string) uint64 {
+func (p *primaryX11) intern(name string) uintptr {
 	b := append([]byte(name), 0)
 	return p.xInternAtom(p.dpy, &b[0], 0)
 }
@@ -228,7 +225,7 @@ func (p *primaryX11) loop() {
 			// Выделение забрал другой клиент - отдаём без борьбы
 			// (так же ведут себя xterm и VTE).
 			p.mu.Lock()
-			if ev.ulong(40) == p.sAtomPrimary {
+			if ev.word(5) == p.sAtomPrimary {
 				p.owns = false
 			}
 			p.mu.Unlock()
@@ -242,10 +239,10 @@ func (p *primaryX11) loop() {
 // send_event 16, display 24, owner 32, requestor 40, selection 48,
 // target 56, property 64, time 72.
 func (p *primaryX11) handleRequest(ev *xEventBuffer) {
-	requestor := ev.ulong(40)
-	selection := ev.ulong(48)
-	target := ev.ulong(56)
-	property := ev.ulong(64)
+	requestor := ev.word(5)
+	selection := ev.word(6)
+	target := ev.word(7)
+	property := ev.word(8)
 	if selection != p.sAtomPrimary {
 		return
 	}
@@ -258,16 +255,22 @@ func (p *primaryX11) handleRequest(ev *xEventBuffer) {
 	p.mu.Unlock()
 
 	var data []byte
-	var typ uint64
+	var typ uintptr
 	ok := true
 	switch target {
 	case p.sAtomTargets:
 		// Список поддерживаемых целей: UTF8_STRING, STRING, TEXT.
 		typ = 4 // XA_ATOM
-		atoms := []uint64{p.sAtomUTF8, p.sAtomString, p.sAtomText}
-		data = make([]byte, len(atoms)*8)
+		atoms := []uintptr{p.sAtomUTF8, p.sAtomString, p.sAtomText}
+		wsize := int(unsafe.Sizeof(uintptr(0)))
+		data = make([]byte, len(atoms)*wsize)
 		for i, a := range atoms {
-			*(*uint64)(unsafe.Pointer(&data[i*8])) = a
+			xw := a
+			if wsize == 4 {
+				*(*uint32)(unsafe.Pointer(&data[i*wsize])) = uint32(xw)
+			} else {
+				*(*uintptr)(unsafe.Pointer(&data[i*wsize])) = xw
+			}
 		}
 	case p.sAtomUTF8, p.sAtomText:
 		typ = p.sAtomUTF8
@@ -290,19 +293,19 @@ func (p *primaryX11) handleRequest(ev *xEventBuffer) {
 //
 // Раскладка XSelectionEvent: type 0, serial 8, send_event 16, display 24,
 // requestor 32, selection 40, target 48, property 56, time 64.
-func (p *primaryX11) sendNotify(requestor, selection, target, property uint64,
+func (p *primaryX11) sendNotify(requestor, selection, target, property uintptr,
 	ok bool) {
 
 	var ev xEventBuffer
-	ev.setInt(0, xSelectionNotify)
-	ev.setInt(16, 1) // send_event
-	ev.setUlong(32, requestor)
-	ev.setUlong(40, selection)
-	ev.setUlong(48, target)
+	*(*int32)(unsafe.Pointer(&ev[0])) = xSelectionNotify
+	*(*int32)(unsafe.Pointer(&ev[2])) = 1 // send_event
+	ev.setWord(4, requestor)
+	ev.setWord(5, selection)
+	ev.setWord(6, target)
 	if ok {
-		ev.setUlong(56, property)
+		ev.setWord(7, property)
 	} else {
-		ev.setUlong(56, propertyNone) // отказ: property = None
+		ev.setWord(7, propertyNone) // отказ: property = None
 	}
 	p.xSendEvent(p.dpy, requestor, 0, 0,
 		(*byte)(unsafe.Pointer(&ev[0])))
@@ -330,11 +333,11 @@ func (p *primaryX11) getPrimary(timeout time.Duration) (string, bool) {
 			// XSelectionEvent: requestor 32, selection 40, target 48,
 			// property 56, time 64.
 			if ev.typeOf() == xSelectionNotify &&
-				ev.ulong(40) == p.sAtomPrimary {
-				if ev.ulong(56) == propertyNone {
+				ev.word(5) == p.sAtomPrimary {
+				if ev.word(7) == propertyNone {
 					return "", false // владелец отказал
 				}
-				return p.readProperty(ev.ulong(56))
+				return p.readProperty(ev.word(7))
 			}
 			continue
 		}
@@ -349,18 +352,18 @@ func (p *primaryX11) getPrimary(timeout time.Duration) (string, bool) {
 //
 // Раскладка на 64-битных: формат 8 - байты; для UTF8_STRING/STRING
 // возвращаем как есть.
-func (p *primaryX11) readProperty(prop uint64) (string, bool) {
-	var actType uint64
+func (p *primaryX11) readProperty(prop uintptr) (string, bool) {
+	var actType uintptr
 	var actFmt int32
-	var n, after uint64
+	var n, after uintptr
 	var data *byte
 	if p.xGetWindowProperty(p.dpy, p.win, prop, 0, 1<<20, 1, /* delete */
 		propertyNone, &actType, &actFmt, &n, &after, &data) != 0 ||
-		data == nil || n == 0 {
+		data == nil {
 		return "", false
 	}
 	defer p.xFree(unsafe.Pointer(data))
-	if actFmt != 8 {
+	if n == 0 || actFmt != 8 {
 		return "", false
 	}
 	raw := unsafe.Slice(data, int(n))

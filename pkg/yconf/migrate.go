@@ -106,18 +106,13 @@ func updateExisting(cfg any, fileName string, backup bool,
 			ErrEmptyFileName)
 		return ErrEmptyFileName
 	}
-	info, err := os.Stat(fileName)
+	info, err := statRegularConfig(fileName)
 	if errors.Is(err, os.ErrNotExist) {
 		return WriteCommented(cfg, fileName, docs)
 	}
 	if err != nil {
 		slog.Error("update config file fail", "err", err,
 			"fileName", fileName)
-		return err
-	}
-	if info.IsDir() {
-		err = fmt.Errorf("config %q is a directory", fileName)
-		slog.Error("update config file fail", "err", err)
 		return err
 	}
 	data, err := os.ReadFile(fileName)
@@ -188,6 +183,9 @@ func allowSymlinkWrite(euid int) bool { return euid != 0 }
 // файлы не принимаются: fail-closed лучше потери устройства или
 // управляемой ссылки на конфигурацию.
 func resolveWriteTarget(fileName string) (string, error) {
+	if err := checkParentSymlinks(fileName); err != nil {
+		return "", err
+	}
 	fi, err := os.Lstat(fileName)
 	if err != nil {
 		if os.IsNotExist(err) {

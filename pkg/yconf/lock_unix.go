@@ -14,10 +14,14 @@ import (
 // acquireLock берёт flock(LOCK_EX|LOCK_NB) на lockPath с ожиданием
 // LockTimeout и возвращает функцию освобождения.
 func acquireLock(lockPath string) (func(), error) {
+	if err := checkParentSymlinks(lockPath); err != nil {
+		return nil, err
+	}
 	if err := lockDir(lockPath); err != nil {
 		return nil, err
 	}
-	f, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := os.OpenFile(lockPath,
+		os.O_CREATE|os.O_RDWR|syscall.O_NOFOLLOW, 0o600)
 	if err != nil {
 		return nil, fmt.Errorf("config lock: open %s: %w", lockPath, err)
 	}

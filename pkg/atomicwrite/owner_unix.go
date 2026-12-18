@@ -12,8 +12,20 @@ import (
 // preserveOwner переносит uid/gid существующего файла на временный
 // (best-effort; нужен root, иначе EPERM игнорируется).
 func preserveOwner(f *os.File, path string) {
-	fi, err := os.Stat(path)
+	fi, err := os.Lstat(path)
 	if err != nil {
+		return
+	}
+	if fi.Mode()&os.ModeSymlink != 0 {
+		if os.Geteuid() == 0 {
+			return
+		}
+		fi, err = os.Stat(path)
+		if err != nil {
+			return
+		}
+	}
+	if !fi.Mode().IsRegular() {
 		return
 	}
 	st, ok := fi.Sys().(*syscall.Stat_t)

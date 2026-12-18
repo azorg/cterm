@@ -45,7 +45,7 @@ apply_exceptions() { # stdin: пути находок -> stdout: вне искл
 }
 
 secret_hits=$(printf '%s\n' "$files" \
-    | xargs -r grep -IlE 'BEGIN [A-Z ]*PRIVATE KEY|glpat-[A-Za-z0-9_-]{15,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}' 2>/dev/null \
+    | xargs -r -d '\n' grep -IlE -- 'BEGIN [A-Z ]*PRIVATE KEY|glpat-[A-Za-z0-9_-]{15,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}' 2>/dev/null \
     | grep -vE '(testdata|/test/|_test\.go$|/examples?/|\.example$)' | head -n 20)
 EXC_EXPIRED=0
 if [ -n "$secret_hits" ]; then
@@ -56,6 +56,9 @@ if command -v gitleaks >/dev/null 2>&1; then
     gl=$(gitleaks detect --no-git --redact -q -f json -r /dev/stdout 2>/dev/null \
         | grep -o '"File":' | wc -l | tr -d ' ')
     [ "${gl:-0}" -gt "$secret_count" ] && secret_count=$gl
+elif [ "${SAST_REQUIRE:-0}" = "1" ]; then
+    echo "FAIL: SAST_REQUIRE=1, но gitleaks не установлен" >&2
+    exit 1
 fi
 
 sast_count=0

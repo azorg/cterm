@@ -37,23 +37,44 @@ func allowedLinkScheme(raw string) bool {
 		return false
 	}
 	switch strings.ToLower(u.Scheme) {
-	case "http", "https", "file":
+	case "http", "https":
 		return true
+	case "file":
+		// Только локальный путь: сетевые хосты (SMB/UNC) запрещены.
+		return u.Host == "" || strings.EqualFold(u.Host, "localhost")
 	}
 	return false
 }
 
+// cleanDisplay очищает строку от управляющих символов и Bidi/разделителей
+// строк, чтобы метки диалогов и журнал не подменялись.
+func cleanDisplay(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
+			r == 0x2028 || r == 0x2029 ||
+			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) ||
+			(r >= 0x200e && r <= 0x200f) || r == 0x061c {
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
 // shortLink обрезает адрес для показа (диалог/журнал).
 func shortLink(link string) string {
-	if len(link) <= maxLinkLen {
+	link = cleanDisplay(link)
+	runes := []rune(link)
+	if len(runes) <= maxLinkLen {
 		return link
 	}
-	return link[:maxLinkLen] + "..."
+	return string(runes[:maxLinkLen]) + "..."
 }
 
 // linkClicker возвращает обработчик Ctrl+клика для виджета w: находит
 // ссылку в клетке, проверяет схему и после подтверждения открывает её.
-func linkClicker(linkAt func(x, y int) string, win fyne.Window,
+func linkClicker(linkAt func(x, y int) string, win func() fyne.Window,
 	log *xlog.Logger) func(x, y int) bool {
 	return func(x, y int) bool {
 		if linkAt == nil {
@@ -70,7 +91,19 @@ func linkClicker(linkAt func(x, y int) string, win fyne.Window,
 			}
 			return true
 		}
-		showLinkConfirm(win, link, log)
+		var w fyne.Window
+		if win != nil {
+			w = win()
+		}
+		if w == nil {
+			// fail-closed: без окна подтверждение показать нельзя.
+			if log != nil {
+				log.Notice("hyperlink rejected: no window for confirmation",
+					"url", shortLink(link))
+			}
+			return true
+		}
+		showLinkConfirm(w, link, log)
 		return true
 	}
 }
@@ -92,7 +125,10 @@ func openLink(link string, log *xlog.Logger) {
 // showLinkConfirm показывает подтверждение перехода по ссылке.
 func showLinkConfirm(win fyne.Window, link string, log *xlog.Logger) {
 	if win == nil {
-		openLink(link, log) // нет окна (тест/консоль) - открываем сразу
+		if log != nil {
+			log.Notice("hyperlink rejected: no window",
+				"url", shortLink(link))
+		}
 		return
 	}
 
@@ -111,11 +147,18 @@ func showLinkConfirm(win fyne.Window, link string, log *xlog.Logger) {
 	})
 	cancelBtn.Importance = widget.LowImportance
 
-	body := widget.NewLabel(shortLink(link))
+	summary := shortLink(link)
+	if u, err := url.Parse(strings.TrimSpace(link)); err == nil {
+		summary = cleanDisplay(u.Scheme + "://" + u.Host + u.Path)
+	}
+	body := widget.NewLabel(summary)
 	body.Wrapping = fyne.TextWrapWord
 	d = showAppDialog(win, dialogOpts{
 		Title:   lang.L("Open link?"),
 		Buttons: []fyne.CanvasObject{cancelBtn, openBtn},
 		Width:   520,
 	}, body)
+	if d != nil && win.Canvas() != nil {
+		win.Canvas().Focus(cancelBtn)
+	}
 }

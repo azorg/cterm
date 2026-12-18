@@ -4,6 +4,7 @@ package fyneterm
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/draw"
 	"math"
@@ -14,6 +15,13 @@ import (
 	"os"
 
 	_ "golang.org/x/image/webp" // регистрация декодера WebP (SPEC W7a)
+)
+
+// Пределы декодирования изображений (защита от OOM-бомб).
+const (
+	maxImageBytes  = 16 << 20
+	maxImageDim    = 16384
+	maxImagePixels = 64 << 20
 )
 
 // scaleCover масштабирует изображение так, чтобы оно заполнило w×h
@@ -223,6 +231,13 @@ func boxBlur(src *image.RGBA, radius int) *image.RGBA {
 
 // LoadWallpaper читает подложку из файла (PNG/JPEG/GIF).
 func LoadWallpaper(path string) (image.Image, error) {
+	fi, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() || fi.Size() > maxImageBytes {
+		return nil, fmt.Errorf("wallpaper: %q is not a regular file or is too large", path)
+	}
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -230,8 +245,21 @@ func LoadWallpaper(path string) (image.Image, error) {
 	return decodeImageFile(data)
 }
 
-// decodeImageFile декодирует картинку из памяти.
+// decodeImageFile декодирует картинку из памяти с проверкой размеров до
+// полного декодирования (защита от decompression bomb).
 func decodeImageFile(data []byte) (image.Image, error) {
+	if len(data) > maxImageBytes {
+		return nil, fmt.Errorf("image: file too large")
+	}
+	cfg, _, err := image.DecodeConfig(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	if cfg.Width <= 0 || cfg.Height <= 0 || cfg.Width > maxImageDim ||
+		cfg.Height > maxImageDim || cfg.Width*cfg.Height > maxImagePixels {
+		return nil, fmt.Errorf("image: dimensions %dx%d too large",
+			cfg.Width, cfg.Height)
+	}
 	img, _, err := image.Decode(bytes.NewReader(data))
 	return img, err
 }

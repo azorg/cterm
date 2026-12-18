@@ -49,7 +49,7 @@ func platformKeyRune(keycode int, shift bool) (rune, bool) {
 	if ks == 0 {
 		return 0, false
 	}
-	return keysymRune(ks)
+	return keysymRune(uint64(ks))
 }
 
 // EOF: "keylayout_linux.go"

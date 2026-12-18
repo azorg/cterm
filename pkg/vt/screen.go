@@ -518,7 +518,9 @@ func (s *screen) putRune(r rune, c Cell, w int) {
 		if l.extra == nil {
 			l.extra = make(map[int]string, 1)
 		}
-		l.extra[x] += string(r)
+		if len(l.extra[x]) < maxExtraBytes {
+			l.extra[x] += string(r)
+		}
 		return
 	}
 	if s.wrapNext && s.autoWrap {

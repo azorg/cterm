@@ -13,7 +13,7 @@
 #
 # Переменные (можно задать в окружении или в make):
 #   AURORA_HOST   root@192.0.2.15     адрес планшета (RNDIS или Wi-Fi)
-#   AURORA_PASS   1234                пароль (для sshpass; пусто - ключи)
+#   AURORA_PASS                       не используется: вход только по SSH-ключам
 #   AURORA_DIR    <home>/work/cterm    каталог репозитория на планшете
 #   AURORA_SYNC   1                   1 - передать исходники перед сборкой
 #   AURORA_VER    0.0.3               версия RPM (по умолчанию VERSION.txt)
@@ -32,7 +32,7 @@ ROOT=$(cd "$HERE/../.." && pwd)
 
 SYS_HOME=${AURORA_SYS_HOME:-/home}
 HOST=${AURORA_HOST:-root@192.0.2.15}
-PASS=${AURORA_PASS-1234}
+PASS=${AURORA_PASS-}
 DIR=${AURORA_DIR:-$HOME/work/cterm}
 VER=${AURORA_VER:-$(cat "$ROOT/VERSION.txt" 2>/dev/null || echo 0.0.0)}
 VER=$(echo "$VER" | tr -d '[:space:]')
@@ -50,28 +50,21 @@ log() { printf '== %s\n' "$*" >&2; }
 
 # ssh_run — выполнить команду на планшете (команда читается со stdin, чтобы
 # не экранировать кавычки в вызывающем коде).
+if [ -n "$PASS" ]; then
+	log "AURORA_PASS не поддерживается: используйте SSH-ключи и known_hosts"
+	exit 1
+fi
+
 ssh_run() {
-	if [ -n "$PASS" ] && command -v sshpass >/dev/null 2>&1; then
-		sshpass -p "$PASS" ssh -o StrictHostKeyChecking=no "$HOST" "$@"
-	else
-		ssh -o StrictHostKeyChecking=no "$HOST" "$@"
-	fi
+	ssh "$HOST" "$@"
 }
 
 scp_run() {
-	if [ -n "$PASS" ] && command -v sshpass >/dev/null 2>&1; then
-		sshpass -p "$PASS" scp -o StrictHostKeyChecking=no "$@"
-	else
-		scp -o StrictHostKeyChecking=no "$@"
-	fi
+	scp "$@"
 }
 
 rsync_run() {
-	if [ -n "$PASS" ] && command -v sshpass >/dev/null 2>&1; then
-		sshpass -p "$PASS" rsync -a -e "ssh -o StrictHostKeyChecking=no" "$@"
-	else
-		rsync -a -e "ssh -o StrictHostKeyChecking=no" "$@"
-	fi
+	rsync -a -e "ssh" "$@"
 }
 
 # sync_sources — передать на планшет то, что нужно для сборки cterm и RPM.
@@ -168,14 +161,16 @@ install)
 	}
 	base=$(basename "$rpm")
 	log "устанавливаю $base на $HOST"
-	scp_run "$rpm" "$HOST:/tmp/$base"
-	ssh_run sh -s -- "$base" "${AURORA_RESTART:-0}" <<'REMOTE'
+	remdir=$(ssh_run 'mktemp -d')
+	[ -n "$remdir" ] || { log "не удалось создать каталог на устройстве"; exit 1; }
+	scp_run "$rpm" "$HOST:$remdir/$base"
+	ssh_run sh -s -- "$base" "${AURORA_RESTART:-0}" "$remdir" <<'REMOTE'
 set -eu
-BASE=$1; RESTART=$2
-# --force: NEVRA может совпадать с установленной (0.0.21-1) — без него
-# rpm -U молча НЕ заменит пакет (см. ERRORS E-0037);
-# __transaction_validation: на Aurora отключён (rpmbuild-скрипты BusyBox).
-rpm -U --force --nodeps --define '__transaction_validation %{nil}' "/tmp/$BASE"
+BASE=$1; RESTART=$2; REMDIR=$3
+# --force: NEVRA может совпадать с установленной; валидацию подписей не
+# отключаем.
+rpm -U --force "$REMDIR/$BASE"
+rm -rf "$REMDIR"
 echo "== rpm -q cterm"; rpm -q cterm
 echo "== файлы"; ls -l /usr/bin/cterm /usr/bin/cterm-launcher
 echo "== .desktop"; grep -E '^(Exec|TryExec)=' /usr/share/applications/cterm.desktop
@@ -187,7 +182,6 @@ if [ "$RESTART" = "1" ]; then
 	echo "== приложение перезапущено (uid user)"
 fi
 REMOTE
-	rm -f "/tmp/${base}" 2>/dev/null || true
 	;;
 *)
 	echo "usage: $0 build [версия] | install [rpm]" >&2

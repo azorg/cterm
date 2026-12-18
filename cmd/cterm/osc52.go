@@ -30,10 +30,12 @@ const maxOSC52Preview = 400
 
 // osc52Preview обрезает текст для показа в диалоге и журнале.
 func osc52Preview(text string) string {
-	if len(text) <= maxOSC52Preview {
+	text = cleanDisplay(text)
+	runes := []rune(text)
+	if len(runes) <= maxOSC52Preview {
 		return text
 	}
-	return text[:maxOSC52Preview] + "..."
+	return string(runes[:maxOSC52Preview]) + "..."
 }
 
 // showOSC52Confirm показывает подтверждение записи в буфер обмена по
@@ -74,4 +76,7 @@ func showOSC52Confirm(win fyne.Window, text string, log *xlog.Logger) {
 		Buttons: []fyne.CanvasObject{denyBtn, copyBtn},
 		Width:   520,
 	}, body)
+	if d != nil && win.Canvas() != nil {
+		win.Canvas().Focus(denyBtn)
+	}
 }

@@ -374,10 +374,12 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 		}
 		switch policy {
 		case "allow":
-			setClipboard(string(text))
+			val := string(text)
+			fyne.Do(func() { setClipboard(val) })
 		case "ask":
 			if ask != nil {
-				ask(string(text))
+				val := string(text)
+				fyne.Do(func() { ask(val) })
 				return
 			}
 			if t.log != nil {
@@ -1450,7 +1452,11 @@ func (t *Terminal) pasteRaw(text string) bool {
 	}
 	t.releaseToBottom()
 	if t.term.Modes().BracketedPaste && !t.cfg.BracketedPasteOff {
-		_, _ = t.sess.Write([]byte("\x1b[200~" + text + "\x1b[201~"))
+		// Текст не должен досрочно закрывать bracketed paste: удаляем
+		// встроенные терминаторы вставки (и C1-вариант).
+		safe := strings.ReplaceAll(text, "\x1b[201~", "")
+		safe = strings.ReplaceAll(safe, "\x9b201~", "")
+		_, _ = t.sess.Write([]byte("\x1b[200~" + safe + "\x1b[201~"))
 		return true
 	}
 	_, _ = t.sess.Write([]byte(text))

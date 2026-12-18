@@ -134,11 +134,17 @@ if 'touchHandleDown' not in c:
     {
         wl_touch_destroy(_glfw.wl.touch);
         _glfw.wl.touch = NULL;
+        _glfw.wl.touchFocus = NULL;
+        _glfw.wl.touchId = -1;
     }
 
     if ((caps & WL_SEAT_CAPABILITY_KEYBOARD) && !_glfw.wl.keyboard)'''
     assert old in c
     c = c.replace(old, new, 1)
+    # при уничтожении окна сбрасываем висячий touchFocus (UAF)
+    anchor2 = 'static void destroyShellObjects(_GLFWwindow* window)\n{'
+    if anchor2 in c and 'touchFocus == window' not in c:
+        c = c.replace(anchor2, anchor2 + '\n    if (_glfw.wl.touchFocus == window)\n    {\n        _glfw.wl.touchFocus = NULL;\n        _glfw.wl.touchId = -1;\n    }\n', 1)
     open(p, 'w').write(c)
     print('patched wl_window.c')
 else:

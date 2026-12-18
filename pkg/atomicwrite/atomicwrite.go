@@ -42,7 +42,12 @@ func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
 		return fmt.Errorf("failed to write to temp file: %w", err)
 	}
 
-	// Выставляем нужные права доступа
+	// Сохраняем владельца/группу существующего файла best-effort (аудит
+	// AUD-CT-03): иначе под root новый файл получил бы root:root.
+	// Делается ДО Chmod и Close (f.Chown на закрытом файле — ErrClosed).
+	preserveOwner(tmpFile, filename)
+
+	// Выставляем нужные права доступа (после chown: он может сбросить биты)
 	if err = tmpFile.Chmod(perm); err != nil {
 		return fmt.Errorf("failed to chmod temp file: %w", err)
 	}
@@ -56,10 +61,6 @@ func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
 	if err = tmpFile.Close(); err != nil {
 		return fmt.Errorf("failed to close temp file: %w", err)
 	}
-
-	// Сохраняем владельца/группу существующего файла best-effort (аудит
-	// AUD-CT-03): иначе под root новый файл получил бы root:root.
-	preserveOwner(tmpFile, filename)
 
 	// Атомарно заменяем целевой файл временным
 	if err = os.Rename(tmpName, filename); err != nil {

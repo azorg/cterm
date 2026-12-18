@@ -227,7 +227,7 @@
      }
  
      wl_surface_commit(window->wl.surface);
-@@ -735,13 +827,20 @@
+@@ -735,13 +827,25 @@
  
  static void destroyShellObjects(_GLFWwindow* window)
  {
@@ -235,6 +235,12 @@
 +    {
 +        wl_shell_surface_destroy(window->wl.shellSurface);
 +        window->wl.shellSurface = NULL;
++    }
++
++    if (_glfw.wl.touchFocus == window)
++    {
++        _glfw.wl.touchFocus = NULL;
++        _glfw.wl.touchId = -1;
 +    }
 +
      destroyFallbackDecorations(window);
@@ -375,7 +381,7 @@
  static void seatHandleCapabilities(void* userData,
                                     struct wl_seat* seat,
                                     enum wl_seat_capability caps)
-@@ -1628,6 +1819,17 @@
+@@ -1628,6 +1819,21 @@
          _glfw.wl.pointer = NULL;
      }
  
@@ -388,6 +394,8 @@
 +    {
 +        wl_touch_destroy(_glfw.wl.touch);
 +        _glfw.wl.touch = NULL;
++        _glfw.wl.touchFocus = NULL;
++        _glfw.wl.touchId = -1;
 +    }
 +
      if ((caps & WL_SEAT_CAPABILITY_KEYBOARD) && !_glfw.wl.keyboard)

@@ -33,7 +33,8 @@ func startCPUProfile() {
 	if secs <= 0 {
 		secs = 15
 	}
-	f, err := os.Create(path)
+	f, err := os.OpenFile(path,
+		os.O_CREATE|os.O_WRONLY|os.O_EXCL, 0o600)
 	if err != nil {
 		return
 	}

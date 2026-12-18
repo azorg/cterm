@@ -134,12 +134,20 @@ func confirmUnsafePaste(win fyne.Window, cfg *cterm.Config, text string,
 	case pasteAllow:
 		return true
 	case pasteBlock:
-		showAppDialog(win, dialogOpts{
+		var d *appDialog
+		okBtn := widget.NewButton(lang.L("OK"), func() {
+			if d != nil {
+				d.Hide()
+			}
+		})
+		d = showAppDialog(win, dialogOpts{
 			Compact: true,
 			Width:   420,
-			Buttons: []fyne.CanvasObject{widget.NewButton(lang.L("OK"),
-				func() {})},
+			Buttons: []fyne.CanvasObject{okBtn},
 		}, widget.NewLabel(lang.L("Paste blocked by terminal.unsafe-paste=block.")))
+		if d != nil && win != nil && win.Canvas() != nil {
+			win.Canvas().Focus(okBtn)
+		}
 		return false
 	}
 
@@ -172,6 +180,15 @@ func confirmUnsafePaste(win fyne.Window, cfg *cterm.Config, text string,
 		func() { insertAnd(unsafePasteGuard.suppressUntilRestart) })
 
 	body := container.NewVBox(widget.NewLabel(lang.L("The clipboard text may contain commands. Insert it?")))
+	snippet := []rune(cleanDisplay(text))
+	if len(snippet) > 80 {
+		snippet = append(snippet[:80], []rune("...")...)
+	}
+	if len(snippet) > 0 {
+		preview := widget.NewLabel(string(snippet))
+		preview.Wrapping = fyne.TextWrapWord
+		body.Add(preview)
+	}
 	for _, r := range reasons {
 		body.Add(widget.NewLabel("• " + pasteReasonLabel(r)))
 	}
@@ -187,6 +204,9 @@ func confirmUnsafePaste(win fyne.Window, cfg *cterm.Config, text string,
 	if pop == nil {
 		// Без окна/канвы диалог не построить: fail-closed - не вставляем.
 		return false
+	}
+	if win != nil && win.Canvas() != nil {
+		win.Canvas().Focus(cancel)
 	}
 	return false
 }

@@ -89,6 +89,11 @@ type Modes struct {
 
 // Callbacks - обработчики событий терминала. Все поля необязательны:
 // nil-функция просто не вызывается.
+//
+// ВАЖНО: строковые аргументы Title, IconName, WorkingDirectory, Hyperlink
+// и Clipboard передаются СЫРЫМИ (неэкранированными) из потока PTY. Потребитель
+// библиотеки обязан сам очищать управляющие символы перед выводом в UI,
+// журнал или системный API (аудит AUD-1-19).
 type Callbacks struct {
 	// Title вызывается при смене заголовка окна (OSC 0/2).
 	Title func(string)
@@ -190,6 +195,9 @@ type Terminal struct {
 	// из колбэка (иначе был бы самоблокирующийся вызов).
 	pending []func()
 
+	// damageQueued - cb.Damage уже поставлен в очередь с прошлого drain.
+	damageQueued bool
+
 	// noASCIIFast отключает пакетную запись печатных ASCII-символов
 	// (putASCIIRun): используется ТОЛЬКО в тестах для сверки быстрого
 	// пути с посимвольным.
@@ -275,6 +283,7 @@ func (t *Terminal) drain() {
 	t.mu.Lock()
 	ev := t.pending
 	t.pending = nil
+	t.damageQueued = false
 	t.mu.Unlock()
 	for _, f := range ev {
 		f()
@@ -675,11 +684,19 @@ func (t *Terminal) dirtyCountLocked() int {
 // touch отмечает экран как изменённый.
 func (t *Terminal) touch() {
 	t.dirtyAll = true
-	t.emit(t.cb.Damage)
+	if !t.damageQueued {
+		t.damageQueued = true
+		t.emit(t.cb.Damage)
+	}
 }
 
 // notify ставит в очередь обработчик Damage.
-func (t *Terminal) notify() { t.emit(t.cb.Damage) }
+func (t *Terminal) notify() {
+	if !t.damageQueued {
+		t.damageQueued = true
+		t.emit(t.cb.Damage)
+	}
+}
 
 // bg возвращает текущий цвет фона для стирания (BCE - background
 // color erase: стирание использует цвет фона пера).

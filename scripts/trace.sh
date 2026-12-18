@@ -48,9 +48,11 @@ if [ "${1:-}" = "--write" ]; then
 fi
 [ -f "$OUT" ] || { echo "trace: missing $OUT (run --write)" >&2; exit 2; }
 gen > "$OUT.tmp"
-if ! diff -u "$OUT" "$OUT.tmp" >/tmp/trace.diff; then
+diff_file=$(mktemp "${TMPDIR:-/tmp}/trace.XXXXXX.diff") || exit 2
+trap 'rm -f "$diff_file"' EXIT
+if ! diff -u "$OUT" "$OUT.tmp" >"$diff_file"; then
     echo "trace: matrix is stale; run scripts/trace.sh --write" >&2
-    sed -n '1,80p' /tmp/trace.diff >&2
+    sed -n '1,80p' "$diff_file" >&2
     rm -f "$OUT.tmp"; exit 1
 fi
 rm -f "$OUT.tmp"; echo "trace-check: ok"

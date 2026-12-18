@@ -68,19 +68,35 @@ func (e Entry) String() string {
 	}
 	b.WriteString(fmt.Sprintf("%-5s ", LevelLabel(e.Level)))
 	if e.Source != "" {
-		b.WriteString(e.Source)
+		b.WriteString(escapeLogString(e.Source))
 		b.WriteString(": ")
 	}
-	b.WriteString(e.Message)
+	b.WriteString(escapeLogString(e.Message))
 	for _, f := range e.Fields {
 		b.WriteByte(' ')
-		b.WriteString(f.Key)
+		b.WriteString(escapeLogString(f.Key))
 		b.WriteByte('=')
 		if strings.ContainsAny(f.Value, " \t\n\"") {
 			b.WriteString(fmt.Sprintf("%q", f.Value))
 		} else {
-			b.WriteString(f.Value)
+			b.WriteString(escapeLogString(f.Value))
 		}
+	}
+	return b.String()
+}
+
+// escapeLogString экранирует управляющие символы и разделители строк,
+// чтобы значения полей не подменяли строки/подписи в текстовом экспорте.
+func escapeLogString(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
+			r == 0x2028 || r == 0x2029 ||
+			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) {
+			b.WriteString(fmt.Sprintf("\\u%04x", r))
+			continue
+		}
+		b.WriteRune(r)
 	}
 	return b.String()
 }

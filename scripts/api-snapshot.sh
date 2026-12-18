@@ -49,12 +49,13 @@ fi
 [ -f "$SNAP" ] || { echo "api-snapshot: missing $SNAP (run --write)" >&2; exit 2; }
 tmp=$(mktemp) || exit 2
 old=$(mktemp) || exit 2
-trap 'rm -f "$tmp" "$old"' EXIT
+diff_file=$(mktemp) || exit 2
+trap 'rm -f "$tmp" "$old" "$diff_file"' EXIT
 gen > "$tmp" || { echo "api-snapshot: go doc failed" >&2; exit 2; }
 tail -n +7 "$SNAP" > "$old"
-if ! diff -u "$old" "$tmp" >/tmp/api-snapshot.diff; then
+if ! diff -u "$old" "$tmp" >"$diff_file"; then
     echo "api-snapshot: API changed. Review diff and run scripts/api-snapshot.sh --write" >&2
-    sed -n '1,80p' /tmp/api-snapshot.diff >&2
+    sed -n '1,80p' "$diff_file" >&2
     exit 1
 fi
 echo "api-check: ok"

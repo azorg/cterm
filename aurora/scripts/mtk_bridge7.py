@@ -1,12 +1,16 @@
 import os, time, glob, termios, select, pty, sys, datetime
 
-LOG = open('/tmp/bridge.log', 'ab', buffering=0)
+import os
+WORK = os.environ.get('CTERM_MTK_TMPDIR', '/tmp')
+if not os.path.isdir(WORK):
+    raise SystemExit('bad CTERM_MTK_TMPDIR')
+LOG = open(os.path.join(WORK, 'bridge.log'), 'ab', buffering=0)
 def log(s):
     LOG.write((datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3] + ' ' + s + '\n').encode())
 
 master, slave = pty.openpty()
 slave_name = os.ttyname(slave)
-link = '/tmp/ttyMTK'
+link = os.path.join(WORK, 'ttyMTK')
 try: os.unlink(link)
 except OSError: pass
 os.symlink(slave_name, link)

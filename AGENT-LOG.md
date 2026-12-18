@@ -3,6 +3,16 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-19 [Сб] (модель AI-ассистент, pi) <AI/pi>
+
+- Закрыт остаток внешнего аудита Audit-1 — TD-016 (стендовая проверка
+  NS220, Aurora 4, armv7l, ядро 3.18.79): статические ARMv7-тесты
+  `pkg/vt`, `pkg/yconf`, `pkg/atomicwrite`, `pkg/fynelog`, `pkg/genconf`
+  PASS; подтверждено `GOARCH=arm ptr=4`, `xevent24=96`; `bash -n`/`sh -n`,
+  `aurora-rpm_test.sh`, `cterm-launcher_test.sh`, fail-safe
+  `debian-chroot` и GLFW-патч — PASS. Артефакт —
+  `doc/ai/qa/artifacts/TD-016-ns220-20261219.log`; TD-016 закрыт.
+
 ## 2026-12-18 [Пт] (модель AI-ассистент, pi) <AI/pi>
 
 - Внешний аудит Audit-1: разобраны все 28 находок (0 Critical, 6 High,

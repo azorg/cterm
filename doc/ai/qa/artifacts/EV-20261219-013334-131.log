@@ -1,0 +1,44 @@
+$ bash -c make fmt vet arch api-check trace-check check-external sast-gate docs-check idea-check audit-check secdev-check code-docrefs
+exit=2 duration=4.405s
+--- stdout ---
+go fmt ./...
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+MD-01 doc/ai/bugs/0033.repl-amplification.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0034.combining-blowup.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0035.xlib-threads.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0036.xlib-abi32.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0037.clipboard-ui-thread.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0038.yconf-path-bypass.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0039.find-utf8-panic.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0040.tabbackward-loop.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0041.paste-risks-bypass.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0042.bracketed-paste-escape.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0043.link-confirm-bypass.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0044.state-symlink-fifo.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0045.glfw-touch-uaf.md:45: list after paragraph without blank line
+MD-01 doc/ai/bugs/0046.debian-chroot-password.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0047.aurora-rpm-ssh.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0048.mtk-tmp.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0049.desktop-icon-priv.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0050.prepare-sha256.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0051.vt-osc-contract.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0052.xfree-image-dos.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0053.bidi-log-injection.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0054.dialog-spoofing.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0055.paste-block-modal.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0056.atomicwrite-owner.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0057.prof-symlink.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0058.aurora-tmp-logs.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0059.scripts-tmp.md:44: list after paragraph without blank line
+MD-01 doc/ai/bugs/0060.ctermidx-sast-ci.md:44: list after paragraph without blank line
+md-list-check: files=207, findings=28
+--- stderr ---
+docs-check: MD-01 findings
+make: *** [Makefile:195: docs-check] Ошибка 1

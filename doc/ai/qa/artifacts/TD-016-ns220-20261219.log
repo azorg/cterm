@@ -1,0 +1,98 @@
+# TD-016: стендовая проверка Audit-1 на NS220 (Aurora 4, armv7l), 2026-12-18
+
+device: ns220 armv7l 3.18.79
+wordcheck: GOARCH=arm ptr=4 xevent24=96
+===== vt.test (Test_Audit|Test_VT_Find)
+=== RUN   Test_Audit_REP_Bounded
+--- PASS: Test_Audit_REP_Bounded (0.00s)
+=== RUN   Test_Audit_CombiningBounded
+--- PASS: Test_Audit_CombiningBounded (0.00s)
+=== RUN   Test_Audit_FindUnicodeExpand
+--- PASS: Test_Audit_FindUnicodeExpand (0.00s)
+=== RUN   Test_Audit_TabBackward
+--- PASS: Test_Audit_TabBackward (0.00s)
+=== RUN   Test_VT_Find
+--- PASS: Test_VT_Find (0.00s)
+=== RUN   Test_VT_FindInScreen
+--- PASS: Test_VT_FindInScreen (0.00s)
+=== RUN   Test_VT_FindUnicode
+--- PASS: Test_VT_FindUnicode (0.00s)
+=== RUN   Test_VT_FindLong
+--- PASS: Test_VT_FindLong (0.00s)
+PASS
+===== pkg_yconf.test (Test_Audit)
+=== RUN   Test_Audit_ParentSymlinkRoot
+--- PASS: Test_Audit_ParentSymlinkRoot (0.00s)
+=== RUN   Test_Audit_LockNoFollow
+--- PASS: Test_Audit_LockNoFollow (0.00s)
+=== RUN   Test_Audit_ReadRejectsFIFO
+--- PASS: Test_Audit_ReadRejectsFIFO (0.00s)
+PASS
+===== pkg_atomicwrite.test (Test_Audit)
+=== RUN   Test_Audit_PreserveOwnerRegular
+--- PASS: Test_Audit_PreserveOwnerRegular (0.00s)
+=== RUN   Test_Audit_PreserveOwnerLstat
+--- PASS: Test_Audit_PreserveOwnerLstat (0.00s)
+PASS
+===== pkg_fynelog.test (Test_Audit)
+=== RUN   Test_Audit_EntryStringEscapesControl
+--- PASS: Test_Audit_EntryStringEscapesControl (0.00s)
+PASS
+===== pkg_genconf.test (Test_)
+--- PASS: Test_Genconf_FileAction_Backup (0.01s)
+=== RUN   Test_Genconf_FilePath
+--- PASS: Test_Genconf_FilePath (0.00s)
+=== RUN   Test_Genconf_FilePath_Errors
+--- PASS: Test_Genconf_FilePath_Errors (0.00s)
+=== RUN   Test_Genconf_ParseFormat
+--- PASS: Test_Genconf_ParseFormat (0.00s)
+=== RUN   Test_Genconf_Target_FlagParsing
+--- PASS: Test_Genconf_Target_FlagParsing (0.00s)
+=== RUN   Test_Genconf_Select
+--- PASS: Test_Genconf_Select (0.00s)
+=== RUN   Test_Genconf_Emit_YAML_NoComments
+--- PASS: Test_Genconf_Emit_YAML_NoComments (0.00s)
+=== RUN   Test_Genconf_Emit_JSON_NoHeader
+--- PASS: Test_Genconf_Emit_JSON_NoHeader (0.00s)
+=== RUN   Test_Genconf_Open_StdoutAndFile
+--- PASS: Test_Genconf_Open_StdoutAndFile (0.00s)
+=== RUN   Test_Genconf_Emit_BadFormat
+--- PASS: Test_Genconf_Emit_BadFormat (0.00s)
+=== RUN   Test_Genconf_FileMode
+--- PASS: Test_Genconf_FileMode (0.00s)
+=== RUN   Test_Genconf_NoComments
+--- PASS: Test_Genconf_NoComments (0.00s)
+=== RUN   Test_Genconf_EmitWithNoComments
+--- PASS: Test_Genconf_EmitWithNoComments (0.00s)
+=== RUN   Test_Genconf_Docs
+--- PASS: Test_Genconf_Docs (0.00s)
+=== RUN   Test_Genconf_FileAction_NoComments
+--- PASS: Test_Genconf_FileAction_NoComments (0.01s)
+PASS
+
+device: ns220 armv7l 3.18.79
+kernel: ima_appraise=off ima_hash=sha256 ima_tcb module.sig_enforce=0 
+== shell syntax
+bash -n ok
+sh -n ok
+== aurora-rpm_test
+== build: контракт сборки на планшете и доставка в dist/
+== install: rpm -U --force, проверки, перезапуск с --mobile
+== AURORA_SYNC=0: без передачи исходников
+== sync: передаётся дерево репозитория, а не пути legacy-project
+== build.sh: патченный GLFW v3.4 (Fyne 2.8) под Wayland 1.19
+== build-rpm.sh: ROOT = корень репозитория (deploy/, doc/man/)
+OK: цели aurora-rpm/aurora-rpm-install соблюдают контракт
+rc=0
+== debian-chroot fail-safe (no rootfs)
+нет rootfs: /home/chroot/debian
+rc=0
+== launcher test
+== launcher: без аргументов — мобильный режим
+== launcher: код возврата приложения
+== launcher: откат на программный рендеринг
+== launcher: откат отключается
+OK: launcher выставляет окружение, пишет журнал и откатывается на llvmpipe
+== glfw patch static check
+aurora/patches/patch_glfw34.py:4
+aurora/patches/patch_glfw_touch.py:4

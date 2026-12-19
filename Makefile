@@ -472,7 +472,10 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check debt-check debt-selftest changelog-check qa-check idea-check audit-check secdev-check
+process-check: change-check plan-check decisions evidence-check debt-check debt-selftest changelog-check qa-check idea-check audit-check secdev-check safe-go-scan
+
+safe-go-scan: ## детекторы безопасного Go (research 0018)
+	@python3 scripts/safe-go-scan.py --root . --gate --baseline=doc/ai/quality/SAFE-GO-BASELINE.tsv
 
 change-check: ## пакеты изменения SPEC
 	@if [ -f "$(AI_RND)/tools/change_check.py" ]; then \

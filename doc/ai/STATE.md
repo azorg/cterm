@@ -217,3 +217,9 @@ TRACE-COVERAGE - метрика, не долг.
   `.agents/skills/security-audit/SKILL.md`.
 - Код и контракты не менялись; гейты — см. журнал.
 
+## 2026-12-19: волна 1 плана 0009 — safe-go-scan
+
+- Добавлен `scripts/safe-go-scan.py` (D-001/004/006/008/010/012/014/
+  020/022/024), цель `make safe-go-scan` в `process-check`, храповик
+  `doc/ai/quality/SAFE-GO-BASELINE.tsv` (снимок ошибок; рост запрещён).
+- Код и контракты не менялись; гейты — см. журнал.

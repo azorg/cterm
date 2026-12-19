@@ -3110,3 +3110,11 @@
    `.agents/skills/security-audit/SKILL.md`. Код и контракты не менялись.
  * ПРОВЕРЕНО: гейты проекта (docs/links/secdev/process-check) — см. STATE.
 
+## 2026-12-19 [Пт] (модель AI-ассистент, pi) <AI/pi>
+
+ * ВОЛНА 1 плана 0009: в `scripts/safe-go-scan.py` добавлен детектор
+   безопасного Go (10 правил research 0018), цель `make safe-go-scan`
+   включена в `process-check`; храповик ошибок —
+   `doc/ai/quality/SAFE-GO-BASELINE.tsv` (текущие значения зафиксированы,
+   рост запрещён). Код и контракты не менялись.
+ * ПРОВЕРЕНО: `make safe-go-scan` и гейты проекта.

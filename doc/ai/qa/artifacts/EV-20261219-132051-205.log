@@ -1,0 +1,42 @@
+$ bash -c /home/user/work/ai-rnd/tools/ai-rnd-check.sh --strict .
+exit=0 duration=1.199s
+--- stdout ---
+ai-rnd-check: .
+Оценка: 32/32 (100%) — L5 (measured)
+
+БАЛЛ ИЗМЕРЕНИЕ           ДЕТАЛИ
+-----    ----------                   -------
+2/2      AGENTS.md                    468 строк
+1/1      AGENTS: команды и запреты 1/1
+1/1      IDEA                         есть
+2/2      SPEC-ядро                doc/SPEC/SPEC.md
+2/2      Приложения SPEC    16 файл(ов), R есть, S есть
+1/1      Подпроекты         0 SPEC подпроект(ов), наследование: 1/1
+1/1      Контракты           есть
+2/2      Трассировка       spec:21 файл(ов), origin:1
+1/1      Матрица               есть
+1/1      doc/ai                       13 каталог(ов)
+2/2      doc/ai: README/STATE         2/2
+2/2      Дефекты               59 отчёт(ов)
+2/2      Долг/решения      2/2
+2/2      Гейты                   2/2
+1/1      Храповики           есть
+1/1      Сборка документов есть
+1/1      Журнал агента    есть
+1/1      Координация агентов есть
+1/1      Секреты               чисто
+1/1      Версия                 есть
+1/1      TODO                         есть
+1/1      PLAN                         есть
+2/2      Внешние модули (Go) 2/2
+
+P2 (улучшения):
+  - BUG-03: закрытый дефект без ссылки/даты закрытия: 0032.gui-windows-undefined-exitopts.md (§5.2)
+  - DOC-02: «хвост» EOF в документах: doc/ai/bugs/0013.aurora-rpm-root.md doc/ai/bugs/0014.wayland-appid-taskbar-icon.md doc/ai/bugs/0015.taskbar-icon-rectangle-x11.md — §2, PR-16
+  - DOC-04: план закрыт без статуса шагов: doc/ai/plans/0019.plan-ai-rnd-debt-management.md doc/ai/plans/0020.plan-ai-rnd-secure-development.md doc/ai/plans/0018.plan-ai-rnd-audit-process.md — таблица «шаг → состояние → где → коммит» (§5.13)
+  - ANON-01: внутренние адреса/абсолютные пути в документах: doc/ai/quality/EVIDENCE.tsv — заменить заглушками (REQ-SELF-015)
+
+Дальше:
+  playbooks/B-improve-existing.md §B5–B6 — зрелость и анти-дрейф.
+  REGULATION.md §2–§7; шаблоны: ai-rnd/templates/.
+--- stderr ---

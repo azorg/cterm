@@ -97,7 +97,7 @@ var ErrActionConflicting = errors.New(
 ```
 
 <a name="Docs"></a>
-## func [Docs](<genconf.go#L194-L199>)
+## func [Docs](<genconf.go#L200-L205>)
 
 Docs возвращает комментарии ключей для шаблона (--genconf*) и
 файлов конфигурации (--mkconf/--updateconf): noComments=true -
@@ -109,7 +109,7 @@ func Docs(noComments bool) yconf.DocComments
 ```
 
 <a name="Emit"></a>
-## func [Emit](<genconf.go#L153-L155>)
+## func [Emit](<genconf.go#L159-L161>)
 
 Emit выводит конфигурацию conf в формате f в writer w. Без
 комментариев/шапки - чистые значения по умолчанию (round-trip-safe).
@@ -122,7 +122,7 @@ func Emit(w io.Writer, f Format, conf any) error
 ```
 
 <a name="EmitWith"></a>
-## func [EmitWith](<genconf.go#L162-L188>)
+## func [EmitWith](<genconf.go#L168-L194>)
 
 EmitWith - Emit с явными комментариями ключей YAML.
 
@@ -153,7 +153,7 @@ func FilePath(explicit, base string, dirs ...string) (string, error)
 ```
 
 <a name="Open"></a>
-## func [Open](<genconf.go#L132-L146>)
+## func [Open](<genconf.go#L132-L152>)
 
 Open возвращает writer для цели path. Пустая строка или "-" - stdout
 (Close безопасен). Иначе создаётся файл: если файл уже существует и

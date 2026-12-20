@@ -403,10 +403,15 @@ func Split(c PackedColor) (r, g, b uint8, ok bool)
 ```
 
 <a name="Callbacks"></a>
-## type [Callbacks](<terminal.go#L92-L127>)
+## type [Callbacks](<terminal.go#L97-L132>)
 
 Callbacks - обработчики событий терминала. Все поля необязательны:
 nil-функция просто не вызывается.
+
+ВАЖНО: строковые аргументы Title, IconName, WorkingDirectory, Hyperlink
+и Clipboard передаются СЫРЫМИ (неэкранированными) из потока PTY. Потребитель
+библиотеки обязан сам очищать управляющие символы перед выводом в UI,
+журнал или системный API (аудит AUD-1-19).
 
 ```go
 type Callbacks struct {
@@ -636,7 +641,7 @@ func RGBColor(r, g, b uint8) PackedColor
 ```
 
 <a name="Terminal"></a>
-## type [Terminal](<terminal.go#L151-L197>)
+## type [Terminal](<terminal.go#L156-L205>)
 
 Terminal - эмулятор терминала: разбирает поток байтов и ведёт модель
 экрана (основной экран, alternate screen, история строк, режимы).
@@ -690,6 +695,9 @@ type Terminal struct {
 	// из колбэка (иначе был бы самоблокирующийся вызов).
 	pending []func()
 
+	// damageQueued - cb.Damage уже поставлен в очередь с прошлого drain.
+	damageQueued bool
+
 	// noASCIIFast отключает пакетную запись печатных ASCII-символов
 	// (putASCIIRun): используется ТОЛЬКО в тестах для сверки быстрого
 	// пути с посимвольным.
@@ -698,7 +706,7 @@ type Terminal struct {
 ```
 
 <a name="MustNew"></a>
-### func [MustNew](<terminal.go#L242-L248>)
+### func [MustNew](<terminal.go#L250-L256>)
 
 MustNew - как New, но паникует при некорректном размере. Предназначен
 для тестов и инициализации с константами; в рабочем коде используйте New.
@@ -708,7 +716,7 @@ func MustNew(cols, rows int) *Terminal
 ```
 
 <a name="New"></a>
-### func [New](<terminal.go#L215-L238>)
+### func [New](<terminal.go#L223-L246>)
 
 New создаёт терминал заданного размера в знаках (колонки × строки).
 
@@ -721,7 +729,7 @@ func New(cols, rows int) (*Terminal, error)
 ```
 
 <a name="Terminal.Callbacks"></a>
-### func (*Terminal) [Callbacks](<terminal.go#L301-L305>)
+### func (*Terminal) [Callbacks](<terminal.go#L310-L314>)
 
 Callbacks возвращает текущие обработчики.
 
@@ -730,7 +738,7 @@ func (t *Terminal) Callbacks() Callbacks
 ```
 
 <a name="Terminal.Cell"></a>
-### func (*Terminal) [Cell](<terminal.go#L399-L403>)
+### func (*Terminal) [Cell](<terminal.go#L408-L412>)
 
 Cell возвращает клетку видимого экрана. Для координат вне экрана
 возвращается пустая клетка.
@@ -740,7 +748,7 @@ func (t *Terminal) Cell(x, y int) Cell
 ```
 
 <a name="Terminal.ClearScrollback"></a>
-### func (*Terminal) [ClearScrollback](<terminal.go#L613-L617>)
+### func (*Terminal) [ClearScrollback](<terminal.go#L622-L626>)
 
 ClearScrollback очищает историю.
 
@@ -749,7 +757,7 @@ func (t *Terminal) ClearScrollback()
 ```
 
 <a name="Terminal.Cursor"></a>
-### func (*Terminal) [Cursor](<terminal.go#L506-L510>)
+### func (*Terminal) [Cursor](<terminal.go#L515-L519>)
 
 Cursor возвращает позицию курсора и его видимость.
 
@@ -758,7 +766,7 @@ func (t *Terminal) Cursor() (x, y int, visible bool)
 ```
 
 <a name="Terminal.CursorShape"></a>
-### func (*Terminal) [CursorShape](<terminal.go#L513-L517>)
+### func (*Terminal) [CursorShape](<terminal.go#L522-L526>)
 
 CursorShape возвращает форму курсора (DECSCUSR: 0..6) и признак мигания.
 
@@ -767,7 +775,7 @@ func (t *Terminal) CursorShape() (shape int, blink bool)
 ```
 
 <a name="Terminal.Damage"></a>
-### func (*Terminal) [Damage](<terminal.go#L649-L661>)
+### func (*Terminal) [Damage](<terminal.go#L658-L670>)
 
 Damage сообщает, что-то изменилось с прошлого вызова, и сбрасывает
 признак. Используется рендером для решения «рисовать ли кадр».
@@ -777,7 +785,7 @@ func (t *Terminal) Damage() bool
 ```
 
 <a name="Terminal.Find"></a>
-### func (*Terminal) [Find](<find.go#L25-L88>)
+### func (*Terminal) [Find](<find.go#L25-L100>)
 
 Find ищет text (без учёта регистра) начиная с абсолютной строки from и
 колонки fromCol. backwards=true - в обратную сторону, до начала.
@@ -792,7 +800,7 @@ func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 ```
 
 <a name="Terminal.Flush"></a>
-### func (*Terminal) [Flush](<terminal.go#L286-L291>)
+### func (*Terminal) [Flush](<terminal.go#L295-L300>)
 
 Flush завершает разбор (сбрасывает неполную UTF-8 последовательность).
 Вызывается при закрытии потока, чтобы последний символ не потерялся.
@@ -802,7 +810,7 @@ func (t *Terminal) Flush()
 ```
 
 <a name="Terminal.HistoryCell"></a>
-### func (*Terminal) [HistoryCell](<terminal.go#L599-L610>)
+### func (*Terminal) [HistoryCell](<terminal.go#L608-L619>)
 
 HistoryCell возвращает клетку истории: 0 - самая старая строка.
 Для координат вне истории возвращается пустая клетка и false.
@@ -812,7 +820,7 @@ func (t *Terminal) HistoryCell(x, line int) (Cell, bool)
 ```
 
 <a name="Terminal.HistoryText"></a>
-### func (*Terminal) [HistoryText](<terminal.go#L628-L645>)
+### func (*Terminal) [HistoryText](<terminal.go#L637-L654>)
 
 HistoryText возвращает текст истории (0 - самая старая строка).
 
@@ -821,7 +829,7 @@ func (t *Terminal) HistoryText() string
 ```
 
 <a name="Terminal.LineExtra"></a>
-### func (*Terminal) [LineExtra](<terminal.go#L495-L503>)
+### func (*Terminal) [LineExtra](<terminal.go#L504-L512>)
 
 LineExtra возвращает комбинирующие символы, накопленные для колонки x
 строки y (пустая строка, если их нет).
@@ -831,7 +839,7 @@ func (t *Terminal) LineExtra(x, y int) string
 ```
 
 <a name="Terminal.LinkAt"></a>
-### func (*Terminal) [LinkAt](<terminal.go#L407-L417>)
+### func (*Terminal) [LinkAt](<terminal.go#L416-L426>)
 
 LinkAt возвращает гиперссылку (OSC 8) клетки экрана (x, y); y - строка
 экрана, x - колонка. Пустая строка - ссылки нет (TERM-03: Ctrl+клик).
@@ -841,7 +849,7 @@ func (t *Terminal) LinkAt(x, y int) string
 ```
 
 <a name="Terminal.Lock"></a>
-### func (*Terminal) [Lock](<terminal.go#L251>)
+### func (*Terminal) [Lock](<terminal.go#L259>)
 
 Lock захватывает блокировку терминала (для отрисовки кадра целиком).
 
@@ -859,7 +867,7 @@ func (t *Terminal) Logger() *xlog.Logger
 ```
 
 <a name="Terminal.Modes"></a>
-### func (*Terminal) [Modes](<terminal.go#L520-L524>)
+### func (*Terminal) [Modes](<terminal.go#L529-L533>)
 
 Modes возвращает текущие режимы терминала.
 
@@ -868,7 +876,7 @@ func (t *Terminal) Modes() Modes
 ```
 
 <a name="Terminal.Reset"></a>
-### func (*Terminal) [Reset](<terminal.go#L324-L329>)
+### func (*Terminal) [Reset](<terminal.go#L333-L338>)
 
 Reset выполняет полный сброс (RIS): экран, режимы, перо, история.
 
@@ -877,7 +885,7 @@ func (t *Terminal) Reset()
 ```
 
 <a name="Terminal.Resize"></a>
-### func (*Terminal) [Resize](<terminal.go#L376-L395>)
+### func (*Terminal) [Resize](<terminal.go#L385-L404>)
 
 Resize меняет размер экрана. Содержимое сохраняется, лишние строки
 сверху уходят в историю, строки истории ширину не меняют (reflow не
@@ -888,7 +896,7 @@ func (t *Terminal) Resize(cols, rows int) error
 ```
 
 <a name="Terminal.RowCells"></a>
-### func (*Terminal) [RowCells](<terminal.go#L570-L595>)
+### func (*Terminal) [RowCells](<terminal.go#L579-L604>)
 
 RowCells возвращает клетки строки в АБСОЛЮТНЫХ координатах
 (0..ScrollbackLen()-1 - история, ScrollbackLen().. - видимый экран) и
@@ -903,7 +911,7 @@ func (t *Terminal) RowCells(line int) (cells []Cell, extras []string, ok bool)
 ```
 
 <a name="Terminal.ScreenText"></a>
-### func (*Terminal) [ScreenText](<terminal.go#L621-L625>)
+### func (*Terminal) [ScreenText](<terminal.go#L630-L634>)
 
 ScreenText возвращает текст видимого экрана (строки через "\n",
 хвостовые пробелы обрезаны). Предназначено для тестов и отладки.
@@ -913,7 +921,7 @@ func (t *Terminal) ScreenText() string
 ```
 
 <a name="Terminal.ScrollbackLen"></a>
-### func (*Terminal) [ScrollbackLen](<terminal.go#L542-L546>)
+### func (*Terminal) [ScrollbackLen](<terminal.go#L551-L555>)
 
 ScrollbackLen возвращает число строк в истории.
 
@@ -922,7 +930,7 @@ func (t *Terminal) ScrollbackLen() int
 ```
 
 <a name="Terminal.ScrollbackMax"></a>
-### func (*Terminal) [ScrollbackMax](<terminal.go#L549-L553>)
+### func (*Terminal) [ScrollbackMax](<terminal.go#L558-L562>)
 
 ScrollbackMax возвращает предельную глубину истории (0 - отключена).
 
@@ -931,7 +939,7 @@ func (t *Terminal) ScrollbackMax() int
 ```
 
 <a name="Terminal.SetCallbacks"></a>
-### func (*Terminal) [SetCallbacks](<terminal.go#L294-L298>)
+### func (*Terminal) [SetCallbacks](<terminal.go#L303-L307>)
 
 SetCallbacks устанавливает обработчики событий.
 
@@ -954,7 +962,7 @@ func (t *Terminal) SetLogger(log *xlog.Logger)
 ```
 
 <a name="Terminal.SetScrollback"></a>
-### func (*Terminal) [SetScrollback](<terminal.go#L557-L561>)
+### func (*Terminal) [SetScrollback](<terminal.go#L566-L570>)
 
 SetScrollback задаёт предельную глубину истории в строках (0 -
 отключить историю, отрицательное значение игнорируется).
@@ -964,7 +972,7 @@ func (t *Terminal) SetScrollback(lines int)
 ```
 
 <a name="Terminal.SetTheme"></a>
-### func (*Terminal) [SetTheme](<terminal.go#L308-L314>)
+### func (*Terminal) [SetTheme](<terminal.go#L317-L323>)
 
 SetTheme устанавливает цветовую тему.
 
@@ -973,7 +981,7 @@ func (t *Terminal) SetTheme(th Theme)
 ```
 
 <a name="Terminal.Size"></a>
-### func (*Terminal) [Size](<terminal.go#L367-L371>)
+### func (*Terminal) [Size](<terminal.go#L376-L380>)
 
 Size возвращает текущий размер экрана в знаках.
 
@@ -982,7 +990,7 @@ func (t *Terminal) Size() (cols, rows int)
 ```
 
 <a name="Terminal.Theme"></a>
-### func (*Terminal) [Theme](<terminal.go#L317-L321>)
+### func (*Terminal) [Theme](<terminal.go#L326-L330>)
 
 Theme возвращает копию текущей темы.
 
@@ -991,7 +999,7 @@ func (t *Terminal) Theme() Theme
 ```
 
 <a name="Terminal.Title"></a>
-### func (*Terminal) [Title](<terminal.go#L527-L531>)
+### func (*Terminal) [Title](<terminal.go#L536-L540>)
 
 Title возвращает заголовок окна, установленный программой (OSC 0/2).
 
@@ -1000,7 +1008,7 @@ func (t *Terminal) Title() string
 ```
 
 <a name="Terminal.Unlock"></a>
-### func (*Terminal) [Unlock](<terminal.go#L254>)
+### func (*Terminal) [Unlock](<terminal.go#L262>)
 
 Unlock освобождает блокировку.
 
@@ -1019,7 +1027,7 @@ func (t *Terminal) UnsupportedSequences() map[string]int
 ```
 
 <a name="Terminal.VisibleCells"></a>
-### func (*Terminal) [VisibleCells](<terminal.go#L428-L491>)
+### func (*Terminal) [VisibleCells](<terminal.go#L437-L500>)
 
 VisibleCells отдаёт видимую часть экрана ДЛЯ ОТРИСОВКИ за один захват
 блокировки: cells[y*cols+x] - клетка, extras[y*cols+x] - её
@@ -1037,7 +1045,7 @@ func (t *Terminal) VisibleCells(off int, cells []Cell, extras []string) (
 ```
 
 <a name="Terminal.WorkingDirectory"></a>
-### func (*Terminal) [WorkingDirectory](<terminal.go#L535-L539>)
+### func (*Terminal) [WorkingDirectory](<terminal.go#L544-L548>)
 
 WorkingDirectory возвращает рабочий каталог из OSC 7 (если программа
 его сообщила).
@@ -1047,7 +1055,7 @@ func (t *Terminal) WorkingDirectory() string
 ```
 
 <a name="Terminal.Write"></a>
-### func (*Terminal) [Write](<terminal.go#L258-L264>)
+### func (*Terminal) [Write](<terminal.go#L266-L272>)
 
 Write разбирает порцию вывода программы. Реализует io.Writer, поэтому
 вывод pty можно копировать напрямую: io.Copy(term, ptmx).

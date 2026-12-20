@@ -41,4 +41,4 @@ README.md: *.go ~/go/bin/gomarkdoc
 	~/go/bin/gomarkdoc -o README.md
 
 ~/go/bin/gomarkdoc:
-	go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@latest
+	go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@v1.1.0

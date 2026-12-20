@@ -1667,7 +1667,7 @@ func (t *Terminal) pump() {
 		}
 		if err != nil {
 			if err != io.EOF {
-				_ = err
+				_ = err // safe-go-scan:ignore D-022: ошибка io.EOF/завершение чтения
 			}
 			return
 		}

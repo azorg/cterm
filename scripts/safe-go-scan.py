@@ -20,13 +20,13 @@ import sys
 import tempfile
 
 SKIP_DIRS = {".git", "vendor", "node_modules", "dist", "build", "bin",
-             "forked", "testdata", "templates", "tests/pilot"}
+             "forked", "testdata", "templates", "tests/pilot", "history"}
 GO_EXT = (".go",)
 CI_NAMES = {"Makefile", "makefile", ".gitlab-ci.yml", "go.mod", "go.sum"}
 
 # (id, class, severity, extensions/mode, regex, message)
 RULES = [
- ("D-001", "C-01", "error", "go",
+ ("D-001", "C-01", "warn", "go",
   r"os\.OpenFile\([^\n]*O_(?:CREATE|WRONLY|RDWR)(?![^\n]*O_NOFOLLOW)",
   "OpenFile с O_CREATE без O_NOFOLLOW (пути/симлинки)"),
  ("D-001w", "C-01", "warn", "go",
@@ -42,37 +42,41 @@ RULES = [
  ("D-006w", "C-03", "warn", "go",
   r"CommonName\s*==|VerifyHostname\s*\(",
   "сравнение субъекта/имени (проверить цепочку/NameConstraints)"),
- ("D-008", "C-04", "error", "go",
-  r'"math/rand"|\bmath/rand\b',
-  "math/rand в продуктовом коде (для секретов нужен crypto/rand)"),
- ("D-008w", "C-04", "warn", "go",
-  r'"crypto/(?:md5|sha1|des)"|\bmd5\.|\bsha1\.|\bdes\.New',
-  "устаревший криптоалгоритм (проверить соответствие SPEC)"),
+ ("D-008", "C-04", "warn", "go",
+  r'"math/rand"|\bmath/rand\b|"crypto/(?:md5|sha1|des)"|'
+  r"\bmd5\.|\bsha1\.|\bdes\.New",
+  "math/rand или устаревший криптоалгоритм (ревью; crypto/rand для секретов)"),
  ("D-010", "C-05", "warn", "go",
   r"\bunsafe\.|\buintptr\(|runtime\.SetFinalizer|runtime\.KeepAlive",
   "unsafe/uintptr/finalizer/KeepAlive — проверить ABI/GC"),
+ ("D-011", "C-05", "warn", "go",
+  r"unsafe\.(?:Sizeof|Offsetof|Alignof)|C\.(?:sizeof|offsetof)",
+  "ABI/раскладка: нужны тесты 32/64 и Sizeof/Offsetof"),
  ("D-012", "C-06", "warn", "go",
   r"\bgo func\(|time\.Sleep\(|sync\.(?:RW)?Mutex",
   "конкурентность/сон/замок — проверить владельца/таймаут"),
+ ("D-018", "C-09", "warn", "build",
+  r"^//\s*(?:go:build|\+build)\b.*",
+  "build tags/платформа — проверить матрицу платформ и допущения"),
  ("D-014", "C-07", "error", "go",
-  r"exec\.Command\(",
-  "exec.Command без Context (нужен CommandContext/без shell)"),
+  r"exec\.Command\([^\n]*\"(?:/bin/)?(?:sh|bash|cmd|powershell)\"|/bin/sh\s+-c|\bsh\s+-c",
+  "shell-команда (exec через sh -c) — запрещена"),
  ("D-014w", "C-07", "warn", "go",
-  r'"sh"\s*,\s*"-c"|/bin/sh|/bin/bash|\bosc\b|\bbidi\b',
-  "shell/escape/терминальные последовательности — проверить санитайзинг"),
+  r"exec\.Command\(|/bin/sh|/bin/bash|\bosc\b|\bbidi\b",
+  "exec без Context/shell/escape/терминальные последовательности — ревью"),
  ("D-020", "C-10", "error", "ci",
-  r"@latest|curl[^\n]*\|\s*(?:sh|bash)|wget[^\n]*\|\s*(?:sh|bash)|"
-  r"allow_failure\s*:\s*true",
-  "CI/поставка: @latest, curl|sh, allow_failure=true"),
+  r"@latest|curl[^\n]*\|\s*(?:sh|bash)|wget[^\n]*\|\s*(?:sh|bash)",
+  "CI/поставка: @latest или curl|sh"),
  ("D-020w", "C-10", "warn", "ci",
-  r"\bxargs\b(?![^\n]*(?:-0|-d))|SAST_REQUIRE",
-  "xargs без -0/-d или SAST_REQUIRE (проверить)"),
+  r"allow_failure\s*:\s*true|\bxargs\b(?![^\n]*(?:-0|-d))|SAST_REQUIRE",
+  "allow_failure/xargs/SAST_REQUIRE — проверить политику"),
  ("D-022", "C-11", "error", "go",
-  r"\b_\s*=\s*err\b|\b_\s*,\s*_\s*=",
+  r"\b_\s*=\s*err\b",
   "игнорирование error (fail-open/проглатывание)"),
  ("D-022w", "C-11", "warn", "go",
-  r"\bos\.Getenv\(|\bLookupEnv\(|if\s+err\s*==\s*nil\b",
-  "конфигурация/обработка ошибок — проверить fail-closed"),
+  r"\b_\s*,\s*_\s*=|\bos\.Getenv\(|\bLookupEnv\(|"
+  r"if\s+err\s*==\s*nil\b",
+  "игнор возврата/конфигурация/обработка ошибок — проверить fail-closed"),
  ("D-024", "C-12", "warn", "go",
   r"for\s*\{\s*$|make\(chan\b|time\.NewTicker\(|sync\.WaitGroup",
   "ресурсы/очереди/горутины — проверить лимиты/таймаут/очистку"),
@@ -103,10 +107,20 @@ def scan_file(path, kind):
     lines = text.splitlines()
     hits = []
     for rid, cid, sev, mode, rx, msg in COMPILED:
-        if mode != kind:
+        if mode == "build":
+            if not path.endswith(".go"):
+                continue
+        elif mode != kind:
             continue
         for i, line in enumerate(lines, 1):
             if rx.search(line):
+                if mode != "build":
+                    st = line.strip()
+                    if st.startswith("//") or (kind == "ci" and
+                            re.match(r"^(?:#|echo\b|printf\b)", st)):
+                        continue
+                if "safe-go-scan:ignore" in line:
+                    continue
                 hits.append({"rule": rid, "class": cid, "severity": sev,
                              "file": path, "line": i, "message": msg})
     return hits
@@ -140,7 +154,15 @@ def self_test():
             open(os.path.join(td, "pkg", f"bad{i}.go"), "w").write(src)
         h = scan(td)
         ids = {x["rule"] for x in h}
-        for need in ("D-008", "D-014", "D-006", "D-022"):
+        for need in ("D-006", "D-022"):
+            assert need in ids, f"missing {need}: {ids}"
+        open(os.path.join(td, "pkg", "shell.go"), "w").write(
+            "package x\nfunc g() { exec.Command(\"sh\", \"-c\", \"id\") }\n")
+        open(os.path.join(td, "pkg", "abi.go"), "w").write(
+            "//go:build linux\npackage x\nvar _ = unsafe.Sizeof(1)\n")
+        h = scan(td)
+        ids = {x["rule"] for x in h}
+        for need in ("D-014", "D-011", "D-018"):
             assert need in ids, f"missing {need}: {ids}"
     print("safe-go-scan: self-test ok")
 

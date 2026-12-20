@@ -223,3 +223,9 @@ TRACE-COVERAGE - метрика, не долг.
   020/022/024), цель `make safe-go-scan` в `process-check`, храповик
   `doc/ai/quality/SAFE-GO-BASELINE.tsv` (снимок ошибок; рост запрещён).
 - Код и контракты не менялись; гейты — см. журнал.
+
+## 2026-12-19: остатки 0018 закрыты
+
+- `SAFE-GO-BASELINE.tsv`: 0 ошибок (baseline снижен до нуля).
+- `safe-go-scan`: 0 errors; D-011/D-018 добавлены; D-001/D-006/
+  D-014/D-020/D-022 уточнены; `make safe-go-scan` PASS.

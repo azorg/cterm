@@ -271,7 +271,7 @@ func PreviewMigrate(cfg any, fileName string) (out []byte, changed int,
 ```
 
 <a name="PreviewMigrateCommented"></a>
-## func [PreviewMigrateCommented](<preview.go#L32-L79>)
+## func [PreviewMigrateCommented](<preview.go#L32-L75>)
 
 PreviewMigrateCommented - PreviewMigrate с комментариями ключей из
 DocComments: предпросмотр совпадает с тем, что записал бы
@@ -285,7 +285,7 @@ func PreviewMigrateCommented(cfg any, fileName string,
 ```
 
 <a name="Read"></a>
-## func [Read](<yconf.go#L118-L167>)
+## func [Read](<yconf.go#L118-L171>)
 
 Read читает YAML/JSON файл конфигурации
 
@@ -333,7 +333,7 @@ func RewriteCommented(cfg any, fileName string, backup bool,
 ```
 
 <a name="ShowJSON"></a>
-## func [ShowJSON](<yconf.go#L200-L208>)
+## func [ShowJSON](<yconf.go#L204-L212>)
 
 ShowJSON отображает на stdout конфигурацию в формате JSON
 
@@ -342,7 +342,7 @@ func ShowJSON(conf any) error
 ```
 
 <a name="ShowYAML"></a>
-## func [ShowYAML](<yconf.go#L184-L186>)
+## func [ShowYAML](<yconf.go#L188-L190>)
 
 ShowYAML отображает на stdout конфигурацию в формате YAML
 
@@ -351,7 +351,7 @@ func ShowYAML(conf any) error
 ```
 
 <a name="ShowYAMLCommented"></a>
-## func [ShowYAMLCommented](<yconf.go#L189-L197>)
+## func [ShowYAMLCommented](<yconf.go#L193-L201>)
 
 ShowYAMLCommented - ShowYAML с комментариями ключей из DocComments.
 

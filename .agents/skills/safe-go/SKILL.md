@@ -16,7 +16,7 @@ description: Безопасная разработка на Go: safety, security
 
 - Прочитаны локальные нормы: `doc/SPEC/SPEC-F-security.md`,
   `checklists/secure-development.md`,
-  `doc/AGENTS.md`/`AGENTS.md` и SPEC проекта.
+  `AGENTS.md` и SPEC проекта.
 - Инструменты: Go из go.mod, golangci-lint, gosec (если есть),
   gitleaks, govulncheck, go test/-race/-fuzz.
 

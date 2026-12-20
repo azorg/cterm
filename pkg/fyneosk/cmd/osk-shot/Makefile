@@ -36,7 +36,7 @@ README.md: *.go $(GOMARKDOC)
 	GOFLAGS=-tags=$(TAGS) CGO_ENABLED=0 $(GOMARKDOC) -o README.md
 
 $(GOMARKDOC):
-	go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@latest
+	go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@v1.1.0
 
 clean:
 	rm -f README.txt README.md test-cover.out test-cover.html

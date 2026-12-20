@@ -1,29 +1,29 @@
 # Карта пакетов cterm (сгенерировано ctermidx, не править руками)
-# commit: a0d7d90, built: 2026.12.17 18:09
+# commit: 831bd06, built: 2026.12.20 10:41
 
 PACKAGE                                         FILES  TESTS  LINES
-.                                                  13     24  12701
+.                                                  13     29  13057
 manual                                              1      1    203
-pkg/atomicwrite                                     1      1    139
+pkg/atomicwrite                                     2      2    255
 pkg/confdoc                                         2      0   1221
 pkg/duration                                        5      2    701
 pkg/expandhome                                      2      1    151
 pkg/flagoptional                                    3      1    335
 pkg/fynelayout                                      1      4   1353
-pkg/fynelog                                         6      6   1344
+pkg/fynelog                                         6      7   1380
 pkg/fynemd                                          4      2   1468
 pkg/fyneosk                                         4      4   6736
-pkg/fyneterm                                       59     54  37753
+pkg/fyneterm                                       60     57  38046
 pkg/fynetouch                                       4      3   1226
-pkg/genconf                                         2      3    928
+pkg/genconf                                         2      3    934
 pkg/proc                                            3      1    349
 pkg/tabtitle                                        1      1    356
 pkg/testify                                         1      0     19
 pkg/testify/assert                                  1      0    221
 pkg/testify/require                                 1      0    141
 pkg/touchscroll                                     4      1    572
-pkg/vt                                             11     21   7050
-pkg/yconf                                          16     11   5428
+pkg/vt                                             11     23   7296
+pkg/yconf                                          17     14   5620
 tools/ctermidx                                      5      2    998
 tools/yamldocs                                      3      1    886
 version                                             1      1     97

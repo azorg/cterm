@@ -98,9 +98,9 @@ func Test_Config_ErrorMessagesEnglish(t *testing.T) {
 }
 
 // Test_Config_RejectPrintableBinding - U-103 (остаток бага 0231):
-// привязка к печатной клавише без Ctrl/Alt отвергается: символ всё равно
-// приходит отдельным TypedRune и уходит программе. Служебные клавиши и
-// сочетания с Ctrl/Alt разрешены.
+// привязка к печатной клавише без Ctrl/Alt/Super отвергается: символ всё
+// равно приходит отдельным TypedRune и уходит программе. Служебные клавиши
+// и сочетания с Ctrl/Alt/Super разрешены.
 // spec: C1
 func Test_Config_RejectPrintableBinding(t *testing.T) {
 	// Интеграционно: Validate()/ValidateBindings() отвергают такую
@@ -131,6 +131,7 @@ func Test_Config_RejectPrintableBinding(t *testing.T) {
 	for _, binding := range []string{
 		"Ctrl+space", "Ctrl+c", "Alt+c", "F1", "Enter", "Tab",
 		"Shift+Tab", "Shift+PageUp", "Ctrl+Alt+K",
+		"Super+0", "Super+1", "Super+Left",
 	} {
 		require.NoError(t, check(binding),
 			"привязка %q должна приниматься", binding)

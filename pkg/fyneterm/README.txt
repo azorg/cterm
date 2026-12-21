@@ -2042,7 +2042,7 @@ type TabsConfig struct {
 	TitleMode tabtitle.Mode
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
-	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down (ключ
+	// подсказка к навигации Super+1..9 и Ctrl+PageUp/Down (ключ
 	// tabs.title-number). Приложение cterm включает номер по умолчанию
 	// (SPEC U3, решение 16.18); хозяин виджета решает сам - нулевое
 	// значение поля означает «без номера».

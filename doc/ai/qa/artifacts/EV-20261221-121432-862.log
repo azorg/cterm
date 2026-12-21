@@ -1,0 +1,20 @@
+$ bash -c make fmt vet arch api-check trace-check check-external sast-gate docs-check idea-check audit-check secdev-check code-docrefs
+exit=0 duration=5.007s
+--- stdout ---
+go fmt ./...
+go vet ./...
+go vet -tags "gui" ./...
+cterm-arch: OK (модуль самодостаточен, слои соблюдены)
+api-check: ok
+trace-check: ok
+check-external: ok (10 module(s), scope=full)
+sast: секретов 0 (база 0), находок SAST 0 (база 0)
+sast: ok
+md-list-check: files=210, findings=0
+docs-check: ok
+idea-check: IDEA.md principles=9 mapped=9
+idea-check: PASS
+audit-check: PASS (внешний аудит ведётся; шаблоны проверены)
+secdev-check: ok
+code-docrefs: ok
+--- stderr ---

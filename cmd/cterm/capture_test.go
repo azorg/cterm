@@ -32,6 +32,10 @@ func Test_SystemWarning(t *testing.T) {
 		require.True(t, systemWarning(mustBinding(t, s)) != "",
 			"ожидалось предупреждение для %q", s)
 	}
+	for _, s := range []string{"Super+1", "Super+0", "Win+9"} {
+		require.True(t, systemWarning(mustBinding(t, s)) != "",
+			"ожидалось предупреждение для %q", s)
+	}
 	for _, s := range []string{"Ctrl+Shift+C", "Ctrl+PageUp", "F11",
 		"Shift+PageUp", "Alt+1"} {
 		require.Equal(t, "", systemWarning(mustBinding(t, s)),

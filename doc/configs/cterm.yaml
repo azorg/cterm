@@ -95,7 +95,7 @@ tabs:
   # Пустое значение - auto (ключ появился в 2026.11.23).
   title-mode: auto
   # Показывать номер вкладки в подписи («2 · htop»):
-  # подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:
+  # подсказка к навигации Super+1..9 и Ctrl+PageUp/Down. Указатель:
   # nil - показывать (умолчание с 2026.12.11: номер - постоянная
   # часть подписи, как в ctty); false - скрыть (узкая панель).
   title-number: true
@@ -264,9 +264,9 @@ keybindings:
   # переключение НЕ по кругу).
   tab-prev:
     - Ctrl+PageUp
-  # Последняя вкладка (Alt+0).
+  # Последняя вкладка (Super+0).
   tab-last:
-    - Alt+0
+    - Super+0
   # Передвинуть активную вкладку влево на одну позицию
   # (Ctrl+Shift+PageUp; Ctrl+Shift+Left занят размером плиток).
   tab-move-left:
@@ -341,17 +341,17 @@ keybindings:
   layout-equalize:
     - Ctrl+Shift+0
   # Сочетания выбора вкладки по номеру: позиция в списке -
-  # номер вкладки (Alt+1..Alt+9).
+  # номер вкладки (Super+1..Super+9).
   tab-select:
-    - Alt+1
-    - Alt+2
-    - Alt+3
-    - Alt+4
-    - Alt+5
-    - Alt+6
-    - Alt+7
-    - Alt+8
-    - Alt+9
+    - Super+1
+    - Super+2
+    - Super+3
+    - Super+4
+    - Super+5
+    - Super+6
+    - Super+7
+    - Super+8
+    - Super+9
   # Сделать фон менее прозрачным (Ctrl+Shift+period).
   opacity-up:
     - Ctrl+Shift+.

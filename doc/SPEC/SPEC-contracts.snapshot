@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
-doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-18
-Ревизия: 4405e2f  Инструмент: go doc -all
+doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-21
+Ревизия: 6dc43c6  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 
@@ -1094,7 +1094,7 @@ type KeybindingsConfig struct {
 	// переключение НЕ по кругу).
 	TabPrev []string `yaml:"tab-prev,omitempty" json:"tab-prev,omitempty"`
 
-	// TabLast - последняя вкладка (Alt+0).
+	// TabLast - последняя вкладка/плитка (Super+0; Super - Win/Command).
 	TabLast []string `yaml:"tab-last,omitempty" json:"tab-last,omitempty"`
 
 	// TabMoveLeft - передвинуть активную вкладку влево на одну позицию
@@ -1151,8 +1151,8 @@ type KeybindingsConfig struct {
 	// LayoutEqualize - выровнять доли плиток (Ctrl+Shift+0).
 	LayoutEqualize []string `yaml:"layout-equalize,omitempty" json:"layout-equalize,omitempty"`
 
-	// TabSelect - сочетания выбора вкладки по номеру: позиция в списке -
-	// номер вкладки (Alt+1..Alt+9).
+	// TabSelect - сочетания выбора вкладки/плитки по номеру: позиция в
+	// списке - номер (Super+1..Super+9; Alt+цифры уходят программе).
 	TabSelect []string `yaml:"tab-select,omitempty" json:"tab-select,omitempty"`
 
 	// OpacityUp - сделать фон менее прозрачным (Ctrl+Shift+period).
@@ -1594,7 +1594,7 @@ type TabsConfig struct {
 	TitleMode string `yaml:"title-mode,omitempty" json:"title-mode,omitempty"`
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
-	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:
+	// подсказка к навигации Super+1..9 и Ctrl+PageUp/Down. Указатель:
 	// nil - ПОКАЗЫВАТЬ (умолчание с 2026.12.11, SPEC U3, решение 16.18:
 	// номер - постоянная часть подписи, как в ctty); false - скрыть
 	// (узкая панель, планшет); true - показать.
@@ -3394,10 +3394,10 @@ func Resolve(mode Mode, p Parts, numberPrefix bool) string
 
     Переименование пользователем важнее любого режима: выбранный вручную
     заголовок не должен исчезать при cd или запуске программы. Префикс номера
-    (numberPrefix) добавляется к НЕПУСТОЙ подписи - и вычисленной по режиму, и
-    заданной вручную (номер - постоянная часть подписи, SPEC U3, решение 16.18:
-    он держит подсказку Alt+1..9). Запасной текст Default префикса не получает:
-    «Tab 3» номер уже содержит.
+    (numberPrefix) добавляется к НЕПУСТОЙ подписи - и вычисленной по режиму,
+    и заданной вручную (номер - постоянная часть подписи, SPEC U3, решение
+    16.18: он держит подсказку Super+1..9). Запасной текст Default префикса не
+    получает: «Tab 3» номер уже содержит.
 
     Возвращает пустую строку, если источников нет и Default пуст: плитка без
     подписи (номера плиток рисуются отдельно, SPEC U9).
@@ -3926,7 +3926,7 @@ var Docs = yconf.DocComments{
 				"переключение НЕ по кругу).",
 			},
 			"TabLast": {
-				"Последняя вкладка (Alt+0).",
+				"Последняя вкладка/плитка (Super+0; Super - Win/Command).",
 			},
 			"TabMoveLeft": {
 				"Передвинуть активную вкладку влево на одну позицию",
@@ -3976,8 +3976,8 @@ var Docs = yconf.DocComments{
 				"Выровнять доли плиток (Ctrl+Shift+0).",
 			},
 			"TabSelect": {
-				"Сочетания выбора вкладки по номеру: позиция в списке -",
-				"номер вкладки (Alt+1..Alt+9).",
+				"Сочетания выбора вкладки/плитки по номеру: позиция в",
+				"списке - номер (Super+1..Super+9; Alt+цифры уходят программе).",
 			},
 			"OpacityUp": {
 				"Сделать фон менее прозрачным (Ctrl+Shift+period).",
@@ -4295,7 +4295,7 @@ var Docs = yconf.DocComments{
 			},
 			"TitleNumber": {
 				"Показывать номер вкладки в подписи («2 · htop»):",
-				"подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:",
+				"подсказка к навигации Super+1..9 и Ctrl+PageUp/Down. Указатель:",
 				"nil - ПОКАЗЫВАТЬ (умолчание с 2026.12.11, SPEC U3, решение 16.18:",
 				"номер - постоянная часть подписи, как в ctty); false - скрыть",
 				"(узкая панель, планшет); true - показать.",
@@ -6892,7 +6892,7 @@ type TabsConfig struct {
 	TitleMode tabtitle.Mode
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
-	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down (ключ
+	// подсказка к навигации Super+1..9 и Ctrl+PageUp/Down (ключ
 	// tabs.title-number). Приложение cterm включает номер по умолчанию
 	// (SPEC U3, решение 16.18); хозяин виджета решает сам - нулевое
 	// значение поля означает «без номера».

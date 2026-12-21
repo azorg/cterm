@@ -922,7 +922,7 @@ func Test_Tabs_TitleModes(t *testing.T) {
 	require.Equal(t, []string{"legacy-project"}, tabs.Titles(),
 		"режим cwd: имя каталога процесса")
 
-	// Префикс номера вкладки («1 · htop») - для навигации Alt+1..9.
+	// Префикс номера вкладки («1 · htop») - для навигации Super+1..9.
 	tabs.SetTitleMode(tabtitle.Program)
 	tabs.SetTitleNumber(true)
 	require.Equal(t, []string{"1 · htop"}, tabs.Titles())

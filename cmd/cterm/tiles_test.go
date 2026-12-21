@@ -540,10 +540,10 @@ func Test_SelectPaneWidget(t *testing.T) {
 	selectPaneWidget(tiles, nil)
 }
 
-// Test_TileAltNSelectsPane - регресс 2026.11.20: в режиме плиток Alt+1..9
-// и Alt+0 не переключали плитки (паритет с вкладками нарушался). Теперь
-// Alt+N выбирает ПЛИТКУ по порядку DFS, Alt+0 - последнюю.
-func Test_TileAltNSelectsPane(t *testing.T) {
+// Test_TileSuperNSelectsPane - регресс 2026.11.20: в режиме плиток
+// Super+1..9 и Super+0 переключают плитки (паритет с вкладками, SPEC
+// 16.21). Super+N выбирает ПЛИТКУ по порядку DFS, Super+0 - последнюю.
+func Test_TileSuperNSelectsPane(t *testing.T) {
 	app := test.NewApp()
 	t.Cleanup(app.Quit)
 	tiles := newTestTilesContainer(t)
@@ -554,15 +554,15 @@ func Test_TileAltNSelectsPane(t *testing.T) {
 
 	cfg := cterm.DefaultConfig()
 	reg := cfg.Actions()
-	// Действия вкладок (включая Alt+N = tab-select-N) добавляет приложение.
+	// Действия вкладок (включая Super+N = tab-select-N) добавляет приложение.
 	addTabActions(reg, func() *fyneterm.Tabs { return nil }, cfg.Keybindings)
 	mode := cterm.LayoutTiles
 	addTileActions(reg, func() *fyneterm.Tiles { return tiles },
 		func() string { return mode }, func() error { return nil },
 		func() *fyneterm.Tiles { return tiles }, nil,
 		func(dx, dy int) bool { return false }, cfg.Keybindings)
-	// Повторить логику приложения: Alt+N -> плитка по индексу.
-	bindAltN := func(i int, id fyneterm.ActionID) {
+	// Повторить логику приложения: Super+N -> плитка по индексу.
+	bindSuperN := func(i int, id fyneterm.ActionID) {
 		a := reg.Get(id)
 		require.NotNil(t, a, "нет действия %s", id)
 		index := i - 1
@@ -574,15 +574,15 @@ func Test_TileAltNSelectsPane(t *testing.T) {
 			}
 		}
 	}
-	bindAltN(2, "tab-select-2")
+	bindSuperN(2, "tab-select-2")
 	reg.Invoke("tab-select-2")
 	require.Equal(t, fyneterm.PaneID("b"), tiles.ActiveID(),
-		"Alt+2 выбирает вторую плитку")
+		"Super+2 выбирает вторую плитку")
 
-	bindAltN(3, "tab-select-3")
+	bindSuperN(3, "tab-select-3")
 	reg.Invoke("tab-select-3")
 	require.Equal(t, fyneterm.PaneID("c"), tiles.ActiveID(),
-		"Alt+3 выбирает третью плитку")
+		"Super+3 выбирает третью плитку")
 }
 
 // Test_WindowResizeAllowed - регресс баг 0130: в --mobile/полном экране

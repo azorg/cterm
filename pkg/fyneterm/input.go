@@ -7,6 +7,7 @@ import (
 	"math"
 	"os"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"fyne.io/fyne/v2"
@@ -172,6 +173,18 @@ func (t *Terminal) FocusLost() {
 	t.refresh()
 }
 
+// superHeld - физическая клавиша Super (Win/Command) нажата: состояние
+// общепроцессное, потому что при переключении вкладки/плитки фокус
+// переезжает на другой терминал, а модификатор остаётся зажат.
+//
+// superAction - обработан Super-shortcut; следующий TypedRune от GLFW для
+// той же печатной клавиши не должен уйти программе (GLFW шлёт char даже
+// при зажатом Super).
+var (
+	superHeld   atomic.Bool
+	superAction atomic.Bool
+)
+
 // KeyDown реализует desktop.Keyable: отслеживание модификаторов.
 //
 // Fyne присылает нажатия самих клавиш-модификаторов отдельными
@@ -179,6 +192,7 @@ func (t *Terminal) FocusLost() {
 // запоминается keyCode последней НЕ модификаторной клавиши: по нему
 // Terminal.TypedShortcut берёт символ из раскладки (баг 0227).
 func (t *Terminal) KeyDown(ev *fyne.KeyEvent) {
+	superAction.Store(false)
 	switch ev.Name {
 	case desktop.KeyControlLeft, desktop.KeyControlRight:
 		t.mods.Ctrl = true
@@ -188,6 +202,7 @@ func (t *Terminal) KeyDown(ev *fyne.KeyEvent) {
 		t.mods.Shift = true
 	case desktop.KeySuperLeft, desktop.KeySuperRight:
 		t.mods.Super = true
+		superHeld.Store(true)
 	default:
 		if ev.Physical.ScanCode > 0 {
 			t.keyCode = ev.Physical.ScanCode
@@ -206,6 +221,8 @@ func (t *Terminal) KeyUp(ev *fyne.KeyEvent) {
 		t.mods.Shift = false
 	case desktop.KeySuperLeft, desktop.KeySuperRight:
 		t.mods.Super = false
+		superHeld.Store(false)
+		superAction.Store(false)
 	}
 }
 
@@ -267,6 +284,13 @@ func (t *Terminal) TypedRune(r rune) {
 		fmt.Fprintf(os.Stderr, "DBG term rune %q sess=%v\n", r, t.sess != nil)
 	}
 	if t.sess == nil {
+		return
+	}
+	// Super-сочетания локальные (вкладки, фокус, WM): GLFW присылает
+	// TypedRune для печатной клавиши даже при зажатом Super, и без этой
+	// проверки Super+1 переключала бы вкладку И печатала «1» программе.
+	if superHeld.Load() || superAction.Load() {
+		superAction.Store(false)
 		return
 	}
 	t.clearSelectionOnInput()
@@ -345,6 +369,9 @@ func (t *Terminal) TypedKey(ev *fyne.KeyEvent) {
 	}
 	// Привязки из конфигурации (в т.ч. без модификаторов, например F11).
 	if t.runKeyBinding(ev.Name, t.mods) {
+		if t.mods.Super && superHeld.Load() {
+			superAction.Store(true)
+		}
 		return
 	}
 	// Пробел без Ctrl/Alt приходит ДВАЖДЫ: сначала нажатие клавиши
@@ -388,6 +415,9 @@ func (t *Terminal) TypedShortcut(s fyne.Shortcut) {
 	case *desktop.CustomShortcut:
 		// Сначала - действия из конфигурации (SPEC I9).
 		if t.runShortcutBinding(sc) {
+			if sc.Modifier&fyne.KeyModifierSuper != 0 && superHeld.Load() {
+				superAction.Store(true)
+			}
 			return
 		}
 		// Всё остальное с Ctrl/Alt (в т.ч. Ctrl+буква, Alt+Backspace)

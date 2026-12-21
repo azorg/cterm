@@ -99,7 +99,7 @@ type settingsWindow struct {
 	mobileAdvanced *widget.Check
 	mobileSections map[cterm.SettingsGroup]*fyne.Container
 	// mobileSection - индекс секции мобильного списка, к которой пришли
-	// Alt+N или Ctrl+PageUp/PageDown: нужен для относительного перехода
+	// Super+N или Ctrl+PageUp/PageDown: нужен для относительного перехода
 	// (без него оба сочетания уходили в первую секцию).
 	mobileSection int
 	mobileBox     *fyne.Container
@@ -209,7 +209,7 @@ func showSettingsEmbedded(st *cterm.App, term *fyneterm.Terminal,
 	// PgUp/PgDn листают форму, Esc/Enter - «Отмена»/«ОК»
 	// (баг 0096/E-0018).
 	host.keys = sw.handleEmbeddedKey
-	// Alt+1..9 и Ctrl+PageUp/PageDown переключают вкладки настроек и в
+	// Super+1..9 и Ctrl+PageUp/PageDown переключают вкладки настроек и в
 	// мобильном режиме - так же, как в отдельном окне (SPEC U9b/U9c).
 	installEmbeddedSettingsShortcuts(host.win)
 	host.Show(lang.L("Preferences"), sw.buildMobile(), func() {
@@ -305,7 +305,7 @@ type settingsShortcutAdder interface {
 	AddShortcut(fyne.Shortcut, func(fyne.Shortcut))
 }
 
-// installEmbeddedSettingsTabShortcuts регистрирует Alt+1..9 и
+// installEmbeddedSettingsTabShortcuts регистрирует Super+1..9 и
 // Ctrl+PageUp/PageDown для встроенных настроек на переданном приемнике
 // (канва главного окна). Обработчики no-op, когда настройки закрыты
 // (баг 0096, баг 0096).
@@ -322,7 +322,7 @@ func installEmbeddedSettingsTabShortcuts(c settingsShortcutAdder) {
 		fyne.Key4, fyne.Key5, fyne.Key6, fyne.Key7, fyne.Key8, fyne.Key9} {
 		idx := i
 		c.AddShortcut(&desktop.CustomShortcut{KeyName: key,
-			Modifier: fyne.KeyModifierAlt}, func(fyne.Shortcut) {
+			Modifier: fyne.KeyModifierSuper}, func(fyne.Shortcut) {
 			selectTab(idx)
 		})
 	}
@@ -396,7 +396,7 @@ func showSettingsWindow(st *cterm.App, term *fyneterm.Terminal,
 		fyne.Key4, fyne.Key5, fyne.Key6, fyne.Key7, fyne.Key8, fyne.Key9} {
 		idx := i
 		c.AddShortcut(&desktop.CustomShortcut{KeyName: key,
-			Modifier: fyne.KeyModifierAlt}, func(fyne.Shortcut) {
+			Modifier: fyne.KeyModifierSuper}, func(fyne.Shortcut) {
 			sw.selectTab(idx)
 		})
 	}
@@ -662,7 +662,7 @@ func mobileBaseGroups() map[cterm.SettingsGroup]bool {
 
 // mobileGroupsOrder — порядок секций мобильного списка: сначала базовые
 // (mobileBaseGroups), затем расширенные, внутри каждой части - порядок
-// SettingsGroups(). Такой же порядок использует Alt+N/Ctrl+PageUp/PageDown
+// SettingsGroups(). Такой же порядок использует Super+N/Ctrl+PageUp/PageDown
 // (баг 0169: визуальный порядок и навигация должны совпадать).
 func mobileGroupsOrder() []cterm.SettingsGroup {
 	base := mobileBaseGroups()

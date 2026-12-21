@@ -36,7 +36,7 @@ restarting sessions. Both modes share the same keyboard:
 |---------------------------------|-------------------------------------|
 | new tab / new pane (at the end) | `Ctrl+Shift+T`                      |
 | close tab / pane                | `Ctrl+Shift+W`                      |
-| select tab / pane N             | `Alt+1`..`Alt+9`, `Alt+0` - last    |
+| select tab / pane N             | `Super+1`..`Super+9`, `Super+0` - last    |
 | switch focus                    | `Ctrl+PageDown` / `Ctrl+PageUp` (tabs — no wrap, tiles — cyclic) |
 | previous/next tab               | `Super+Left` / `Super+Right` (no wrap) |
 | first/last tab                  | `Super+Up` / `Super+Down`              |
@@ -54,9 +54,10 @@ the panes are visible and the Super+arrows stay a geometric pane focus.
 
 `Super` is the Win key on PC keyboards (Command on macOS). Some window
 managers and desktop environments reserve `Super+arrows` (window tiling or
-maximizing); if focus does not move, assign other keys in
-`keybindings.layout-focus-*`. `Alt+arrows` are free by default and go to the
-program (pi, vim, readline).
+maximizing) or `Super+digits` (workspaces/apps); if a shortcut does not work,
+assign another one (`keybindings.layout-focus-*`, `tab-select`, `tab-last`).
+`Alt+arrows` and `Alt+digits` are free by default and go to the program
+(pi, vim, readline).
 
 A new pane is **added at the end**, existing panes stay in place; the last pane
 is split so that cells stay wider than tall. Layouts from the catalog (main
@@ -76,7 +77,7 @@ pane plus a grid) are switched by `Ctrl+Shift+L`.
 The title is polled once a second: `cd` and starting/exiting a program are
 visible without a restart (this works in `--mobile`, in tiles and on Wayland).
 **The tab number is shown in the title by default**, counting from 1:
-`1 · bash`, `2 · htop` - a hint for `Alt+1..9`. The number comes first and
+`1 · bash`, `2 · htop` - a hint for `Super+1..9`. The number comes first and
 survives any title change; a title set manually (tab context menu) wins over
 any mode, but the number stays in front of it - `3 · build`. Hide the number
 with `tabs.title-number: false` (Settings → "Tabs" → "Tab number in the

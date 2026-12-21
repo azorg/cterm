@@ -1091,7 +1091,7 @@ func DesktopWallpaper() (string, error)
 ```
 
 <a name="EncodeKey"></a>
-## func [EncodeKey](<keys.go#L90-L198>)
+## func [EncodeKey](<keys.go#L90-L204>)
 
 EncodeKey превращает событие в байты для программы.
 
@@ -3750,7 +3750,7 @@ type TabsConfig struct {
 	TitleMode tabtitle.Mode
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
-	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down (ключ
+	// подсказка к навигации Super+1..9 и Ctrl+PageUp/Down (ключ
 	// tabs.title-number). Приложение cterm включает номер по умолчанию
 	// (SPEC U3, решение 16.18); хозяин виджета решает сам - нулевое
 	// значение поля означает «без номера».
@@ -4023,7 +4023,7 @@ func NewTerminal(cfg Config) (*Terminal, error)
 ```
 
 <a name="Terminal.AcceptsTab"></a>
-### func (*Terminal) [AcceptsTab](<input.go#L144>)
+### func (*Terminal) [AcceptsTab](<input.go#L145>)
 
 AcceptsTab реализует fyne.Tabbable.
 
@@ -4128,7 +4128,7 @@ func (t *Terminal) CursorStyleSetting() CursorStyle
 ```
 
 <a name="Terminal.DragEnd"></a>
-### func (*Terminal) [DragEnd](<input.go#L1079-L1101>)
+### func (*Terminal) [DragEnd](<input.go#L1109-L1131>)
 
 DragEnd реализует fyne.Draggable.
 
@@ -4137,7 +4137,7 @@ func (t *Terminal) DragEnd()
 ```
 
 <a name="Terminal.Dragged"></a>
-### func (*Terminal) [Dragged](<input.go#L1027-L1076>)
+### func (*Terminal) [Dragged](<input.go#L1057-L1106>)
 
 Dragged реализует fyne.Draggable: перетаскивание бегунка полосы,
 прокрутка истории пальцем (TouchScroll) или выделение мышью с
@@ -4192,7 +4192,7 @@ func (t *Terminal) FindNext(text string, backward bool) bool
 ```
 
 <a name="Terminal.FocusGained"></a>
-### func (*Terminal) [FocusGained](<input.go#L147-L161>)
+### func (*Terminal) [FocusGained](<input.go#L148-L162>)
 
 FocusGained реализует fyne.Focusable.
 
@@ -4201,7 +4201,7 @@ func (t *Terminal) FocusGained()
 ```
 
 <a name="Terminal.FocusLost"></a>
-### func (*Terminal) [FocusLost](<input.go#L164-L173>)
+### func (*Terminal) [FocusLost](<input.go#L165-L174>)
 
 FocusLost реализует fyne.Focusable.
 
@@ -4237,7 +4237,7 @@ func (t *Terminal) InTouchSelection() bool
 ```
 
 <a name="Terminal.KeyDown"></a>
-### func (*Terminal) [KeyDown](<input.go#L181-L196>)
+### func (*Terminal) [KeyDown](<input.go#L194-L211>)
 
 KeyDown реализует desktop.Keyable: отслеживание модификаторов.
 
@@ -4251,7 +4251,7 @@ func (t *Terminal) KeyDown(ev *fyne.KeyEvent)
 ```
 
 <a name="Terminal.KeyUp"></a>
-### func (*Terminal) [KeyUp](<input.go#L199-L210>)
+### func (*Terminal) [KeyUp](<input.go#L214-L227>)
 
 KeyUp реализует desktop.Keyable.
 
@@ -4293,7 +4293,7 @@ func (t *Terminal) MinSize() fyne.Size
 ```
 
 <a name="Terminal.MouseDown"></a>
-### func (*Terminal) [MouseDown](<input.go#L829-L946>)
+### func (*Terminal) [MouseDown](<input.go#L859-L976>)
 
 MouseDown реализует desktop.Mouseable.
 
@@ -4302,7 +4302,7 @@ func (t *Terminal) MouseDown(ev *desktop.MouseEvent)
 ```
 
 <a name="Terminal.MouseIn"></a>
-### func (*Terminal) [MouseIn](<input.go#L1019>)
+### func (*Terminal) [MouseIn](<input.go#L1049>)
 
 MouseIn реализует desktop.Hoverable.
 
@@ -4311,7 +4311,7 @@ func (t *Terminal) MouseIn(*desktop.MouseEvent)
 ```
 
 <a name="Terminal.MouseMoved"></a>
-### func (*Terminal) [MouseMoved](<input.go#L1002-L1016>)
+### func (*Terminal) [MouseMoved](<input.go#L1032-L1046>)
 
 MouseMoved реализует desktop.Hoverable: движение мыши без нажатия.
 
@@ -4320,7 +4320,7 @@ func (t *Terminal) MouseMoved(ev *desktop.MouseEvent)
 ```
 
 <a name="Terminal.MouseOut"></a>
-### func (*Terminal) [MouseOut](<input.go#L1022>)
+### func (*Terminal) [MouseOut](<input.go#L1052>)
 
 MouseOut реализует desktop.Hoverable.
 
@@ -4329,7 +4329,7 @@ func (t *Terminal) MouseOut()
 ```
 
 <a name="Terminal.MouseUp"></a>
-### func (*Terminal) [MouseUp](<input.go#L949-L999>)
+### func (*Terminal) [MouseUp](<input.go#L979-L1029>)
 
 MouseUp реализует desktop.Mouseable.
 
@@ -4498,7 +4498,7 @@ func (t *Terminal) Scrollbar() ScrollbarMode
 ```
 
 <a name="Terminal.Scrolled"></a>
-### func (*Terminal) [Scrolled](<input.go#L560-L655>)
+### func (*Terminal) [Scrolled](<input.go#L590-L685>)
 
 Scrolled реализует fyne.Scrollable.
 
@@ -4536,7 +4536,7 @@ func (t *Terminal) SelectionText() string
 ```
 
 <a name="Terminal.SendKey"></a>
-### func (*Terminal) [SendKey](<input.go#L241-L262>)
+### func (*Terminal) [SendKey](<input.go#L258-L279>)
 
 SendKey отправляет НАЗВАННУЮ клавишу с модификаторами так же, как
 физическую: сначала привязки из конфигурации, затем кодирование с учётом
@@ -4944,7 +4944,7 @@ func (t *Terminal) ShowTransparencyHint(v float64)
 ```
 
 <a name="Terminal.Tapped"></a>
-### func (*Terminal) [Tapped](<input.go#L1269-L1303>)
+### func (*Terminal) [Tapped](<input.go#L1299-L1333>)
 
 Tapped реализует fyne.Tappable: клик передаёт терминалу фокус, второй
 клик в том же месте выделяет слово, третий - строку (SPEC I5).
@@ -4975,7 +4975,7 @@ func (t *Terminal) Terminal() *vt.Terminal
 ```
 
 <a name="Terminal.TypedKey"></a>
-### func (*Terminal) [TypedKey](<input.go#L306-L376>)
+### func (*Terminal) [TypedKey](<input.go#L330-L403>)
 
 TypedKey реализует fyne.Focusable: служебная клавиша.
 
@@ -4984,7 +4984,7 @@ func (t *Terminal) TypedKey(ev *fyne.KeyEvent)
 ```
 
 <a name="Terminal.TypedRune"></a>
-### func (*Terminal) [TypedRune](<input.go#L265-L285>)
+### func (*Terminal) [TypedRune](<input.go#L282-L309>)
 
 TypedRune реализует fyne.Focusable: печатный символ.
 
@@ -4993,7 +4993,7 @@ func (t *Terminal) TypedRune(r rune)
 ```
 
 <a name="Terminal.TypedShortcut"></a>
-### func (*Terminal) [TypedShortcut](<input.go#L383-L494>)
+### func (*Terminal) [TypedShortcut](<input.go#L410-L524>)
 
 TypedShortcut реализует fyne.Shortcutable: сочетания клавиш.
 

@@ -197,9 +197,11 @@ xterm/vte; работает и при отправке Fyne через CustomSho
 меню) возвращает общий вид. Пока плитка развёрнута,
 переключение (Ctrl+PageUp/PageDown, Super+стрелки) ПЕРЕНОСИТ разворот на
 выбранную плитку. Super - клавиша Win (Command в macOS); если оконный
-менеджер занимает Super+стрелки, назначьте другие сочетания в
-.BR keybindings.layout\-focus\-* .
-Alt+стрелки по умолчанию не заняты и уходят программе (pi, vim, readline).
+менеджер занимает Super+стрелки или Super+цифры, назначьте другие
+сочетания в
+.BR keybindings.layout\-focus\-* " / " tab\-select " / " tab\-last .
+Alt+стрелки и Alt+цифры по умолчанию не заняты и уходят программе (pi,
+vim, readline).
 Меню плитки («три точки» в правом верхнем углу и ручка)
 показывает пункты с подсказками сочетаний; сплиты - Ctrl+Shift+E (вправо,
 как в terminator) и Ctrl+Shift+O (вниз), альтернативы - Ctrl+Alt+Right и
@@ -212,7 +214,7 @@ Ctrl+Alt+Down (как в tilix). Все сочетания настраиваю�
 .nf
 создать лист (в конец)      Ctrl+Shift+T
 закрыть лист                Ctrl+Shift+W
-выбрать лист N              Alt+1..9, Alt+0 - последний
+выбрать лист N              Super+1..9, Super+0 - последний
 переключить фокус           Ctrl+PageDown / Ctrl+PageUp
 переместить по порядку      Ctrl+Shift+PgDown / Ctrl+Shift+PgUp
 в начало/конец              Ctrl+Shift+Home / Ctrl+Shift+End
@@ -220,7 +222,7 @@ Ctrl+Alt+Down (как в tilix). Все сочетания настраиваю�
 .fi
 .RE
 Вкладки окна НАСТРОЕК переключаются теми же сочетаниями
-(Ctrl+PageDown/PageUp и Alt+1..9) - клавиатурная навигация одинакова в
+(Ctrl+PageDown/PageUp и Super+1..9) - клавиатурная навигация одинакова в
 терминале и в настройках (SPEC U9c).
 Сочетания настраиваются
 .RB ( keybindings.tab\-new ", " tab\-close ", " tab\-next ,
@@ -753,9 +755,9 @@ cterm \-c cterm.yaml \-\-showconf
 \- закрыть,
 .BR Ctrl+PageDown / Ctrl+PageUp
 \- следующая/предыдущая по кругу,
-.BR Alt+0
+.BR Super+0
 \- последняя,
-.BR Alt+1..Alt+9
+.BR Super+1..Super+9
 \- вкладка по номеру. Сочетания задаются в секции
 .B keybindings
 (tab\-new, tab\-close, tab\-next, tab\-prev, tab\-last, tab\-select).

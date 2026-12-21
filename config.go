@@ -256,7 +256,7 @@ type KeybindingsConfig struct {
 	// переключение НЕ по кругу).
 	TabPrev []string `yaml:"tab-prev,omitempty" json:"tab-prev,omitempty"`
 
-	// TabLast - последняя вкладка (Alt+0).
+	// TabLast - последняя вкладка/плитка (Super+0; Super - Win/Command).
 	TabLast []string `yaml:"tab-last,omitempty" json:"tab-last,omitempty"`
 
 	// TabMoveLeft - передвинуть активную вкладку влево на одну позицию
@@ -313,8 +313,8 @@ type KeybindingsConfig struct {
 	// LayoutEqualize - выровнять доли плиток (Ctrl+Shift+0).
 	LayoutEqualize []string `yaml:"layout-equalize,omitempty" json:"layout-equalize,omitempty"`
 
-	// TabSelect - сочетания выбора вкладки по номеру: позиция в списке -
-	// номер вкладки (Alt+1..Alt+9).
+	// TabSelect - сочетания выбора вкладки/плитки по номеру: позиция в
+	// списке - номер (Super+1..Super+9; Alt+цифры уходят программе).
 	TabSelect []string `yaml:"tab-select,omitempty" json:"tab-select,omitempty"`
 
 	// OpacityUp - сделать фон менее прозрачным (Ctrl+Shift+period).
@@ -413,19 +413,18 @@ func DefaultKeybindingsConfig() KeybindingsConfig {
 		LayoutEqualize:    fb.LayoutEqualize,
 		ScrollLineUp:      []string{"Shift+Up"},
 		ScrollLineDown:    []string{"Shift+Down"},
-		TabSelect: []string{"Alt+1", "Alt+2", "Alt+3", "Alt+4",
-			"Alt+5", "Alt+6", "Alt+7", "Alt+8", "Alt+9"},
-		OpacityUp:    conv(def.OpacityUp),
-		OpacityDown:  conv(def.OpacityDown),
-		OpacityReset: conv(def.OpacityReset),
-		Copy:         conv(def.Copy),
-		Paste:        conv(def.Paste),
-		SelectAll:    conv(def.SelectAll),
-		Clear:        conv(def.Clear),
-		ScrollUp:     conv(def.ScrollUp),
-		ScrollDown:   conv(def.ScrollDown),
-		ScrollTop:    conv(def.ScrollTop),
-		ScrollBottom: conv(def.ScrollBottom),
+		TabSelect:         fb.TabSelect,
+		OpacityUp:         conv(def.OpacityUp),
+		OpacityDown:       conv(def.OpacityDown),
+		OpacityReset:      conv(def.OpacityReset),
+		Copy:              conv(def.Copy),
+		Paste:             conv(def.Paste),
+		SelectAll:         conv(def.SelectAll),
+		Clear:             conv(def.Clear),
+		ScrollUp:          conv(def.ScrollUp),
+		ScrollDown:        conv(def.ScrollDown),
+		ScrollTop:         conv(def.ScrollTop),
+		ScrollBottom:      conv(def.ScrollBottom),
 	}
 }
 
@@ -860,7 +859,7 @@ type TabsConfig struct {
 	TitleMode string `yaml:"title-mode,omitempty" json:"title-mode,omitempty"`
 
 	// TitleNumber - показывать номер вкладки в подписи («2 · htop»):
-	// подсказка к навигации Alt+1..9 и Ctrl+PageUp/Down. Указатель:
+	// подсказка к навигации Super+1..9 и Ctrl+PageUp/Down. Указатель:
 	// nil - ПОКАЗЫВАТЬ (умолчание с 2026.12.11, SPEC U3, решение 16.18:
 	// номер - постоянная часть подписи, как в ctty); false - скрыть
 	// (узкая панель, планшет); true - показать.
@@ -1487,29 +1486,29 @@ func (c *Config) ValidateBindings() error {
 	if err := c.ApplyBindings(reg); err != nil {
 		return err
 	}
-	// U-103: привязка на ПЕЧАТНУЮ клавишу без Ctrl/Alt не может работать
-	// надёжно: Fyne присылает и привязку, и отдельный TypedRune, поэтому
-	// символ всё равно уходит программе (баг 0231). Fail-closed на этапе
-	// проверки конфигурации - с подсказкой добавить модификатор.
+	// U-103: привязка на ПЕЧАТНУЮ клавишу без Ctrl/Alt/Super не может
+	// работать надёжно: Fyne присылает и привязку, и отдельный TypedRune,
+	// поэтому символ всё равно уходит программе (баг 0231). Fail-closed на
+	// этапе проверки конфигурации - с подсказкой добавить модификатор.
 	return rejectPrintableBindings(reg)
 }
 
 // rejectPrintableBindings отвергает привязки к печатным клавишам без
-// Ctrl/Alt (буквы, цифры, знаки, пробел, в том числе с Shift): такое
+// Ctrl/Alt/Super (буквы, цифры, знаки, пробел, в том числе с Shift): такое
 // сочетание не «съедает» символ, и программа получает его дважды
 // (U-103, баг 0231). Служебные клавиши (Enter/Tab/Esc/стрелки/F-keys)
 // разрешены - они не приходят через TypedRune.
 func rejectPrintableBindings(reg *fyneterm.Registry) error {
 	for _, a := range reg.All() {
 		for _, b := range a.Bindings {
-			if b.Mods.Ctrl || b.Mods.Alt {
+			if b.Mods.Ctrl || b.Mods.Alt || b.Mods.Super {
 				continue
 			}
 			if !printableKey(b.Key) {
 				continue
 			}
 			return fmt.Errorf("%w: action %q: key %q is printable; "+
-				"add Ctrl or Alt (e.g. Ctrl+%s)", ErrBadConfig,
+				"add Ctrl, Alt or Super (e.g. Ctrl+%s)", ErrBadConfig,
 				string(a.ID), string(b.Key), string(b.Key))
 		}
 	}

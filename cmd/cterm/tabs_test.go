@@ -79,7 +79,7 @@ func Test_TabActions(t *testing.T) {
 	list := tabActions(kb)
 	require.Equal(t, 7+2+10+9, len(list),
 		"7 базовых действий вкладок + в начало/конец + на позицию 1..10 "+
-			"+ Alt+1..Alt+9")
+			"+ Super+1..Super+9")
 
 	reg := fyneterm.NewRegistry()
 	var tabs *fyneterm.Tabs

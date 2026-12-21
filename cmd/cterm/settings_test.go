@@ -1773,7 +1773,7 @@ func Test_Settings_WallpaperSeparateFileRow(t *testing.T) {
 
 // Test_SettingsWindow_TabHotkeys - регресс 2026.11.20: вкладки окна
 // настроек переключаются ТЕМИ ЖЕ сочетаниями, что вкладки терминала
-// (SPEC U9b): Ctrl+PageDown/PageUp по кругу и Alt+1..9 по номеру, в том
+// (SPEC U9b): Ctrl+PageDown/PageUp по кругу и Super+1..9 по номеру, в том
 // числе когда фокус в поле ввода (через scHook) и когда фокуса нет (канва).
 func Test_SettingsWindow_TabHotkeys(t *testing.T) {
 	st, w, _ := testSettingsApp(t)
@@ -1797,8 +1797,12 @@ func Test_SettingsWindow_TabHotkeys(t *testing.T) {
 		KeyName: fyne.KeyPageUp, Modifier: fyne.KeyModifierControl}))
 	require.Equal(t, 0, sw.currentTab())
 
-	// Alt+3 - третья вкладка (по номеру, как Alt+3 в терминале).
+	// Super+3 - третья вкладка (по номеру, как Super+3 в терминале).
 	require.True(t, sw.shortcut(&desktop.CustomShortcut{
+		KeyName: fyne.Key3, Modifier: fyne.KeyModifierSuper}))
+	require.Equal(t, 2, sw.currentTab())
+	// Alt+3 окном настроек больше не перехватывается (решение 16.21).
+	require.False(t, sw.shortcut(&desktop.CustomShortcut{
 		KeyName: fyne.Key3, Modifier: fyne.KeyModifierAlt}))
 	require.Equal(t, 2, sw.currentTab())
 
@@ -2077,7 +2081,7 @@ func Test_SettingsEmbedded_MobileList(t *testing.T) {
 }
 
 // Test_SettingsEmbedded_TabShortcuts - регресс баг 0096:
-// во ВСТРОЕННЫХ (мобильных) настройках Alt+1..9 и Ctrl+PageUp/PageDown
+// во ВСТРОЕННЫХ (мобильных) настройках Super+1..9 и Ctrl+PageUp/PageDown
 // переключают секции — раньше сочетания висели только на канве отдельного
 // окна настроек. Здесь проверяется сама регистрация и обработчики: в
 // тестовом драйвере Fyne сочетание «нажать» нельзя.
@@ -2105,7 +2109,13 @@ func Test_SettingsEmbedded_TabShortcuts(t *testing.T) {
 
 	// До открытия настроек обработчики no-op (не паникуют).
 	installEmbeddedSettingsTabShortcuts(rec)
-	require.Len(t, regs, 11, "Alt+1..9 + Ctrl+PageUp/PageDown")
+	require.Len(t, regs, 11, "Super+1..9 + Ctrl+PageUp/PageDown")
+	for i, r := range regs[:9] {
+		sc, ok := r.shortcut.(*desktop.CustomShortcut)
+		require.True(t, ok, "секция %d: не CustomShortcut", i+1)
+		require.Equal(t, fyne.KeyModifierSuper, sc.Modifier,
+			"секция %d должна быть Super+%d", i+1, i+1)
+	}
 	for _, r := range regs {
 		r.handler(r.shortcut)
 	}
@@ -2115,10 +2125,10 @@ func Test_SettingsEmbedded_TabShortcuts(t *testing.T) {
 	require.Nil(t, openSettings.tabs,
 		"в мобильном режиме вкладок нет — секции одного списка")
 
-	// Alt+3 (третий зарегистрированный) — переход к третьей секции.
+	// Super+3 (третий зарегистрированный) — переход к третьей секции.
 	regs[2].handler(regs[2].shortcut)
 	require.True(t, openSettings.body.Offset.Y > 0,
-		"Alt+3 прокручивает список к секции: %v",
+		"Super+3 прокручивает список к секции: %v",
 		openSettings.body.Offset)
 
 	// Ctrl+PageUp возвращает выше.

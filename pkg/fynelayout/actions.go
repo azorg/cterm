@@ -103,11 +103,16 @@ type Bindings struct {
 // DefaultBindings - умолчания cterm/ctty (SPEC SESS-06).
 func DefaultBindings() Bindings {
 	return Bindings{
-		TabNew:       []string{"Ctrl+Shift+T"},
-		TabClose:     []string{"Ctrl+Shift+W"},
-		TabNext:      []string{"Ctrl+PageDown"},
-		TabPrev:      []string{"Ctrl+PageUp"},
-		TabLast:      []string{"Alt+0"},
+		TabNew:   []string{"Ctrl+Shift+T"},
+		TabClose: []string{"Ctrl+Shift+W"},
+		TabNext:  []string{"Ctrl+PageDown"},
+		TabPrev:  []string{"Ctrl+PageUp"},
+		// Выбор по номеру: Super+1..9 - вкладка/плитка по порядку, Super+0 -
+		// последняя. Alt+цифры не заняты и уходят программе (readline
+		// digit-argument, mc); Super - Win в Windows, Command в macOS.
+		// Некоторые WM/DE занимают и Super+цифры - сочетания настраиваются
+		// (tab-select/tab-last).
+		TabLast:      []string{"Super+0"},
 		TabMoveLeft:  []string{"Ctrl+Shift+PageUp"},
 		TabMoveRight: []string{"Ctrl+Shift+PageDown"},
 		TabMoveFirst: []string{"Ctrl+Shift+Home"},
@@ -116,8 +121,8 @@ func DefaultBindings() Bindings {
 			"Ctrl+Shift+3", "Ctrl+Shift+4", "Ctrl+Shift+5",
 			"Ctrl+Shift+6", "Ctrl+Shift+7", "Ctrl+Shift+8",
 			"Ctrl+Shift+9", "Ctrl+Alt+Shift+0"},
-		TabSelect: []string{"Alt+1", "Alt+2", "Alt+3", "Alt+4",
-			"Alt+5", "Alt+6", "Alt+7", "Alt+8", "Alt+9"},
+		TabSelect: []string{"Super+1", "Super+2", "Super+3", "Super+4",
+			"Super+5", "Super+6", "Super+7", "Super+8", "Super+9"},
 
 		LayoutTile:        []string{"Ctrl+Shift+backslash"},
 		LayoutSplitH:      []string{"Ctrl+Shift+E", "Ctrl+Alt+Right"},

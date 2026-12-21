@@ -211,7 +211,7 @@ func (sw *settingsWindow) overlayOpen() bool {
 }
 
 // shortcut переключает вкладки окна настроек ТЕМИ ЖЕ сочетаниями, что и
-// вкладки терминала (SPEC U9b): Ctrl+PageDown/PageUp и Alt+1..9.
+// вкладки терминала (SPEC U9b): Ctrl+PageDown/PageUp и Super+1..9.
 //
 // Fyne отдаёт сочетания объекту в фокусе, поэтому обёртки элементов формы
 // вызывают этот обработчик (scHook), а для случая «ничего не в фокусе»
@@ -231,7 +231,7 @@ func (sw *settingsWindow) shortcut(s fyne.Shortcut) bool {
 			return true
 		}
 	}
-	if cs.Modifier == fyne.KeyModifierAlt {
+	if cs.Modifier == fyne.KeyModifierSuper {
 		if n, ok := tabDigit(cs.KeyName); ok {
 			sw.selectTab(n)
 			return true
@@ -295,7 +295,7 @@ func (sw *settingsWindow) selectSection(delta int) {
 // selectTab делает вкладку окна настроек активной (с зажимом по кругу):
 // страница строится лениво, как и при клике.
 func (sw *settingsWindow) selectTab(index int) {
-	// Мобильный список (SPEC-MOBILE 6A/M13): вкладок нет — Alt+1..9 и
+	// Мобильный список (SPEC-MOBILE 6A/M13): вкладок нет — Super+1..9 и
 	// Ctrl+PageUp/PageDown переходят к СЕКЦИИ (прокрутка к заголовку).
 	if sw.tabs == nil {
 		groups := mobileGroupsOrder()

@@ -59,6 +59,10 @@ func Test_Defaults(t *testing.T) {
 	}
 	require.Equal(t, 10, len(kb.TabMoveTo))
 	require.Equal(t, 9, len(kb.TabSelect))
+	require.Equal(t, []string{"Super+0"}, kb.TabLast)
+	require.Equal(t, []string{"Super+1", "Super+2", "Super+3",
+		"Super+4", "Super+5", "Super+6", "Super+7", "Super+8",
+		"Super+9"}, kb.TabSelect)
 }
 
 // Test_TabEnabled_Nil - без контейнера действия недоступны.

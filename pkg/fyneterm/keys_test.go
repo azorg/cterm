@@ -296,4 +296,19 @@ func Test_Terminal_MetaUsesLayout(t *testing.T) {
 	require.Equal(t, "\x1b\x1f", string(sess.Written()))
 }
 
+// Test_EncodeKey_SuperIsLocal - Super-сочетания (Win/Command) - локальные
+// действия приложения/WM и не кодируются в терминальные последовательности
+// (SPEC 16.21): иначе Super+1 после действия печатал бы «1» программе.
+func Test_EncodeKey_SuperIsLocal(t *testing.T) {
+	for _, ev := range []KeyEvent{
+		{Rune: '1', Mod: Modifiers{Super: true}},
+		{Name: fyne.KeyLeft, Mod: Modifiers{Super: true}},
+		{Name: fyne.KeySpace, Mod: Modifiers{Super: true}},
+		{Rune: '1', Mod: Modifiers{Super: true, Shift: true}},
+	} {
+		require.Equal(t, 0, len(EncodeKey(ev)),
+			"Super-событие %+v не должно давать байтов программе", ev)
+	}
+}
+
 // EOF: "keys_test.go"

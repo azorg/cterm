@@ -784,7 +784,7 @@ func tabsSettings() []Setting {
 		{
 			Key: "tabs.title-number", Group: GroupTabs,
 			Label: lang.L("Tab number in the title"),
-			Help:  lang.L("Prefix like «2 · htop», on by default: a hint for Alt+1..9 and Ctrl+PageUp/Down"),
+			Help:  lang.L("Prefix like «2 · htop», on by default: a hint for Super+1..9 and Ctrl+PageUp/Down"),
 			Kind:  SettingBool,
 			Get: func(cfg *Config) string {
 				return strconv.FormatBool(cfg.Tabs.TitleNumberEnabled())

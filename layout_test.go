@@ -7,6 +7,7 @@ import (
 	"os"
 	"testing"
 
+	"github.com/azorg/cterm/pkg/fynelayout"
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/testify/require"
 	"github.com/azorg/cterm/pkg/vt"
@@ -77,6 +78,44 @@ func Test_Layout_Validate(t *testing.T) {
 		bad := DefaultConfig()
 		bad.Layout.MinCols, bad.Layout.MinRows = size[0], size[1]
 		require.ErrorIs(t, bad.Validate(), ErrBadConfig, "min=%v", size)
+	}
+}
+
+// Test_TabSelect_DefaultsSuper - выбор вкладки/плитки по номеру и
+// последняя по умолчанию - Super+1..9/Super+0 (SPEC 16.21, CT-0064):
+// Alt+цифры не заняты и уходят программе.
+// spec: U3
+func Test_TabSelect_DefaultsSuper(t *testing.T) {
+	kb := DefaultKeybindingsConfig()
+	require.Equal(t, []string{"Super+0"}, kb.TabLast)
+	require.Equal(t, []string{"Super+1", "Super+2", "Super+3",
+		"Super+4", "Super+5", "Super+6", "Super+7", "Super+8",
+		"Super+9"}, kb.TabSelect)
+
+	cfg := DefaultConfig()
+	require.NoError(t, cfg.ValidateBindings())
+	byID := make(map[string][]string)
+	for _, a := range TabActions(cfg.Keybindings) {
+		byID[a.ID] = a.Defaults
+	}
+	require.Equal(t, []string{"Super+1"}, byID["tab-select-1"])
+	require.Equal(t, []string{"Super+0"}, byID["tab-last"])
+
+	// Alt+цифры не должны совпадать ни с одним действием по умолчанию.
+	defaults := []fynelayout.Action{}
+	defaults = append(defaults, TabActions(cfg.Keybindings)...)
+	defaults = append(defaults, LayoutActions(cfg.Keybindings)...)
+	for _, s := range []string{"Alt+0", "Alt+1", "Alt+9"} {
+		b, err := fyneterm.ParseBinding(s)
+		require.NoError(t, err, "разбор %q", s)
+		for _, a := range defaults {
+			for _, ds := range a.Defaults {
+				got, err := fyneterm.ParseBinding(ds)
+				require.NoError(t, err, "%s: %q", a.ID, ds)
+				require.False(t, got.Matches(b.Key, b.Mods),
+					"действие %q не должно занимать %q", a.ID, s)
+			}
+		}
 	}
 }
 

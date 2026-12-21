@@ -2,6 +2,17 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+2026.12.21 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0064, SPEC 16.21, план 0022): окно настроек и встроенные
+   мобильные настройки переключают вкладки/секции Super+1..9 вместо
+   Alt+1..9 (SPEC U9b/U9c, SPEC-MOBILE M13.4); Alt+3 в настройках больше не
+   перехватывается. Settings_test проверяет Super+3, отсутствие перехвата
+   Alt+3 и модификатор Super в регистрации встроенных сочетаний.
+   Комментарии main.go/menu.go о tab-select-N/tab-last - Super+N;
+   tiles_test переименован в Test_TileSuperNSelectsPane; capture_test
+   ждёт предупреждение systemWarning для Super+1/Super+0/Win+9;
+   translations/ru.json - подсказка tabs.title-number про Super+1..9.
+
 2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (Audit-1 AUD-1-11/22/23/24/25, баги 0043/0054/0055/0056/0057):
    winRef через ленивый геттер и fail-closed; очистка меток диалогов,

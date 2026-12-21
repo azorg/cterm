@@ -13,7 +13,7 @@ ECMA-48: CSI/OSC/DCS, SGR, курсор, экран/скролл, UTF-8 на г�
 
 ## 2. Ввод и мышь (I)
 
-Клавиатура, модификаторы, Alt+1..9, Ctrl+PageUp/Down; mouse-report; вставка (bracketed paste), OSC 52 политика deny/ask/allow; тач.
+Клавиатура, модификаторы, Super+1..9, Ctrl+PageUp/Down; mouse-report; вставка (bracketed paste), OSC 52 политика deny/ask/allow; тач.
 
 ## 3. Вкладки, плитки, окно (W/U/L)
 

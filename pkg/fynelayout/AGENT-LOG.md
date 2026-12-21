@@ -2,6 +2,11 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+2026.12.21 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0064, SPEC 16.21, план 0022): умолчания `tab-select` -
+   Super+1..Super+9, `tab-last` - Super+0 вместо Alt+N; Alt+цифры не
+   заняты и уходят программе. actions_test.go проверяет новые умолчания.
+
 2026.12.13 [Вс] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (CT-0061, SPEC 16.19, план 0012): умолчания
    LayoutFocusLeft/Right/Up/Down - Super+Left/Right/Up/Down вместо

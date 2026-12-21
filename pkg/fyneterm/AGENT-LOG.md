@@ -3,6 +3,20 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
 2026.12.21 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (CT-0064, SPEC 16.21, план 0022): Super-сочетания полностью
+   локальные и не попадают в PTY. EncodeKey возвращает nil при
+   Modifiers.Super; Terminal.TypedRune подавляет символ, пока Super зажат
+   или обработан Super-shortcut (общепроцессные superHeld/superAction:
+   при переключении вкладки фокус уже на другом терминале, и локальный
+   t.mods.Super сброшен FocusLost); иначе Super+1 переключала бы вкладку
+   И печатала «1» программе. Комментарии подсказки title-number переведены
+   на Super+1..9.
+ * ТЕСТЫ: keys_test.go Test_EncodeKey_SuperIsLocal; widget_test.go
+   Test_Terminal_SuperDigitDoesNotLeak (Super+1 выбирает вкладку, в PTY
+   пусто; после отпускания Super цифра снова уходит). E2E:
+   harness/tile-exit-cascade.sh (super+2) — PASS.
+
+2026.12.21 [Вс] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0061, SPEC U3 п.7): нумерация вкладок в подписи
    (tabs.title-number). Номер кэшировался в tab.title и не пересчитывался
    при смене порядка/состава: CloseTab и moveLocked (MoveTab/dragBy)

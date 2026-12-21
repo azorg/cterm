@@ -5,6 +5,33 @@
 
 ## 2026-12-21 [Вс] (модель AI-ассистент, pi) <AI/pi>
 
+- CT-0064 (SPEC 16.21, план 0022): выбор вкладки/плитки по номеру —
+  умолчания `tab-select` Super+1..9, `tab-last` Super+0 вместо Alt+N;
+  Alt+цифры освобождены для программ (readline/mc). Окно и встроенные
+  (мобильные) настройки переключаются Super+1..9. Super сделан полностью
+  локальным: `EncodeKey` не кодирует события с Super, `Terminal.TypedRune`
+  подавляет символ, пока Super зажат или обработан Super-shortcut
+  (общепроцессные `superHeld`/`superAction` — фокус переезжает на другую
+  вкладку до char-колбэка), `rejectPrintableBindings` принимает Super;
+  иначе Super+1 печатала бы «1» программе. Тесты:
+  `Test_TabSelect_DefaultsSuper`, `Test_EncodeKey_SuperIsLocal`,
+  `Test_Terminal_SuperDigitDoesNotLeak`, Super-сочетания в окне/встроенных
+  настройках, `Test_SystemWarning`; e2e `harness/tile-exit-cascade.sh`
+  (Super+2) — PASS.
+- Документация: SPEC U3/16.21/матрица, SPEC-MOBILE, manual RU/EN, man,
+  FEATURES.md/.pdf, doc/configs, ru.json; пересобраны confdoc, README
+  пакетов, SPEC-contracts.snapshot, TRACE/index. Рабочий конфиг ПК Автора
+  `~/.config/cterm/cterm.yaml` мигрирован вручную (резервная копия
+  `/tmp/cterm.yaml.pre-super-n`); запущенный cterm подхватит после
+  перезапуска.
+- Гигиена: в `doc/ai/bugs/0061.tab-number-stale.md` добавлена пустая строка
+  перед списком (MD-01, `make docs-check`). Проверки: `go test ./...`,
+  `go vet ./...` (+gui), GUI-тесты `cmd/cterm`, `make trace-check`,
+  `confdocs-check`, `api-check`, `man`, `plan-check`, `process-check`,
+  `make check` — PASS.
+
+## 2026-12-21 [Вс] (модель AI-ассистент, pi) <AI/pi>
+
 - Баг 0061 (скриншот Автора): неверная нумерация вкладок (`4 · …`,
   `2 · …`, `4 · …`) — префикс номера в подписи не пересчитывался при
   закрытии/перестановке вкладок. Фикс в `pkg/fyneterm` (`CloseTab`,

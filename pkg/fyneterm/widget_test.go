@@ -2035,6 +2035,39 @@ func Test_Terminal_CtrlUndoExplicitBinding(t *testing.T) {
 		"явная привязка очистки к Ctrl+Z: в программу не пишем")
 }
 
+// Test_Terminal_SuperDigitDoesNotLeak - решение 16.21: Super+1 выбирает
+// вкладку и НЕ печатает «1» в программу. GLFW присылает TypedRune для
+// печатной клавиши даже при зажатом Super; после отпускания Super
+// обычная цифра снова уходит программе.
+func Test_Terminal_SuperDigitDoesNotLeak(t *testing.T) {
+	called := 0
+	reg := NewRegistry()
+	reg.Add(&Action{
+		ID: "tab-select-1", Label: "Tab 1",
+		Category: CategoryTab, Bindings: mustBind(t, "Super+1"),
+		Handler: func() { called++ },
+	})
+	w, sess := newTestTerminal(t, 40, 6, Config{Actions: reg})
+	t.Cleanup(func() {
+		superHeld.Store(false)
+		superAction.Store(false)
+	})
+
+	w.KeyDown(&fyne.KeyEvent{Name: desktop.KeySuperLeft})
+	w.TypedShortcut(&desktop.CustomShortcut{
+		KeyName: fyne.Key1, Modifier: fyne.KeyModifierSuper,
+	})
+	w.TypedRune('1')
+	require.Equal(t, 1, called, "Super+1 выбирает вкладку")
+	require.Equal(t, 0, len(sess.Written()),
+		"Super+1 не должен печатать цифру программе")
+
+	w.KeyUp(&fyne.KeyEvent{Name: desktop.KeySuperLeft})
+	w.TypedRune('1')
+	require.Equal(t, "1", string(sess.Written()),
+		"после отпускания Super цифра снова уходит программе")
+}
+
 // EOF: "widget_test.go"
 
 // Test_Terminal_WallpaperMaximizeCoversScreen - U-106: при

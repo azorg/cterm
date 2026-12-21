@@ -133,7 +133,7 @@ var ErrNoLayout = errors.New("fynelayout: no layout containers")
 ```
 
 <a name="BindFocusToTabs"></a>
-## func [BindFocusToTabs](<actions.go#L625-L670>)
+## func [BindFocusToTabs](<actions.go#L630-L675>)
 
 BindFocusToTabs делает Super+стрелки контекстными: в режиме вкладок они
 переключают ВКЛАДКИ (Left/Right - соседняя, Up/Down - первая/последняя),
@@ -145,7 +145,7 @@ func BindFocusToTabs(reg *fyneterm.Registry, mode func() string,
 ```
 
 <a name="LockTabActions"></a>
-## func [LockTabActions](<actions.go#L603-L620>)
+## func [LockTabActions](<actions.go#L608-L625>)
 
 LockTabActions отключает действия вкладок в режиме плиток, кроме
 закрытия и выбора по номеру (они работают с плитками).
@@ -155,7 +155,7 @@ func LockTabActions(reg *fyneterm.Registry, mode func() string)
 ```
 
 <a name="MoveActiveTab"></a>
-## func [MoveActiveTab](<actions.go#L321-L328>)
+## func [MoveActiveTab](<actions.go#L326-L333>)
 
 MoveActiveTab сдвигает активную вкладку на delta.
 
@@ -164,7 +164,7 @@ func MoveActiveTab(tabs *fyneterm.Tabs, delta int)
 ```
 
 <a name="MoveActiveTo"></a>
-## func [MoveActiveTo](<actions.go#L309-L318>)
+## func [MoveActiveTo](<actions.go#L314-L323>)
 
 MoveActiveTo перемещает активную вкладку на позицию index (0-based).
 
@@ -173,7 +173,7 @@ func MoveActiveTo(tabs *fyneterm.Tabs, index int)
 ```
 
 <a name="NewPaneOrTab"></a>
-## func [NewPaneOrTab](<actions.go#L510-L529>)
+## func [NewPaneOrTab](<actions.go#L515-L534>)
 
 NewPaneOrTab - «новый лист»: вкладка/плитка в конец.
 
@@ -184,7 +184,7 @@ func NewPaneOrTab(tabs *fyneterm.Tabs, tiles *fyneterm.Tiles,
 ```
 
 <a name="SwitchMode"></a>
-## func [SwitchMode](<actions.go#L538-L599>)
+## func [SwitchMode](<actions.go#L543-L604>)
 
 SwitchMode переносит терминалы между вкладками и плитками.
 
@@ -198,7 +198,7 @@ func SwitchMode(target, preset string, tabs *fyneterm.Tabs,
 ```
 
 <a name="TabEnabled"></a>
-## func [TabEnabled](<actions.go#L275-L306>)
+## func [TabEnabled](<actions.go#L280-L311>)
 
 TabEnabled сообщает, доступно ли действие вкладки.
 
@@ -207,7 +207,7 @@ func TabEnabled(tabs *fyneterm.Tabs, id fyneterm.ActionID) bool
 ```
 
 <a name="TabHandler"></a>
-## func [TabHandler](<actions.go#L231-L272>)
+## func [TabHandler](<actions.go#L236-L277>)
 
 TabHandler возвращает обработчик действия вкладки.
 
@@ -216,7 +216,7 @@ func TabHandler(id fyneterm.ActionID) func(*fyneterm.Tabs)
 ```
 
 <a name="TabMovePos"></a>
-## func [TabMovePos](<actions.go#L331>)
+## func [TabMovePos](<actions.go#L336>)
 
 TabMovePos разбирает tab-move-to-N (N=1..10) в 0-based позицию.
 
@@ -225,7 +225,7 @@ func TabMovePos(id fyneterm.ActionID) (int, bool)
 ```
 
 <a name="TileEnabled"></a>
-## func [TileEnabled](<actions.go#L483-L507>)
+## func [TileEnabled](<actions.go#L488-L512>)
 
 TileEnabled сообщает, доступно ли действие раскладки.
 
@@ -234,7 +234,7 @@ func TileEnabled(id fyneterm.ActionID, t *fyneterm.Tiles, mode string) bool
 ```
 
 <a name="TileHandler"></a>
-## func [TileHandler](<actions.go#L357-L433>)
+## func [TileHandler](<actions.go#L362-L438>)
 
 TileHandler возвращает обработчик действия раскладки.
 
@@ -243,7 +243,7 @@ func TileHandler(id fyneterm.ActionID, c TileCallbacks) func()
 ```
 
 <a name="TileMove"></a>
-## func [TileMove](<actions.go#L700-L718>)
+## func [TileMove](<actions.go#L705-L723>)
 
 TileMove перемещает активную плитку действием перемещения вкладок.
 
@@ -252,7 +252,7 @@ func TileMove(t *fyneterm.Tiles, id fyneterm.ActionID)
 ```
 
 <a name="TileMoveEnabled"></a>
-## func [TileMoveEnabled](<actions.go#L674-L697>)
+## func [TileMoveEnabled](<actions.go#L679-L702>)
 
 TileMoveEnabled - доступность перемещения активной плитки действием
 вкладок (паритет клавиш).
@@ -275,7 +275,7 @@ type Action struct {
 ```
 
 <a name="LayoutActions"></a>
-### func [LayoutActions](<actions.go#L196-L228>)
+### func [LayoutActions](<actions.go#L201-L233>)
 
 LayoutActions возвращает действия раскладки в порядке меню/справки.
 
@@ -284,7 +284,7 @@ func LayoutActions(kb Bindings) []Action
 ```
 
 <a name="TabActions"></a>
-### func [TabActions](<actions.go#L152-L193>)
+### func [TabActions](<actions.go#L157-L198>)
 
 TabActions возвращает действия вкладок в порядке справки/меню.
 
@@ -329,7 +329,7 @@ type Bindings struct {
 ```
 
 <a name="DefaultBindings"></a>
-### func [DefaultBindings](<actions.go#L104-L141>)
+### func [DefaultBindings](<actions.go#L104-L146>)
 
 DefaultBindings - умолчания cterm/ctty (SPEC SESS-06).
 
@@ -338,7 +338,7 @@ func DefaultBindings() Bindings
 ```
 
 <a name="TileCallbacks"></a>
-## type [TileCallbacks](<actions.go#L347-L354>)
+## type [TileCallbacks](<actions.go#L352-L359>)
 
 TileCallbacks - то, что нужно обработчику раскладки от приложения.
 

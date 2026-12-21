@@ -37,3 +37,4 @@
 | 0020 | plan-ai-rnd-secure-development | выполнен 2026.12.18 |
 
 | 0021 | plan-external-audit-quality | выполнен 2026.12.18 (Audit-1: 28 баг-отчётов, меры SPEC/чек-лист/инварианты) |
+| 0022 | plan-super-tab-select | выполнен 2026.12.21 (CT-0064; SPEC 16.21) |

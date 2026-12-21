@@ -949,9 +949,9 @@ func runGUI(state *cterm.App) error {
 			actionID := id
 			a.Handler = func() { applyOpacity(actionID) }
 		}
-		// Alt+1..9 / Alt+0 в режиме ПЛИТОК выбирают ПЛИТКУ по порядку DFS -
-		// паритет со вкладками (SPEC U3/U4, замечание пользователя
-		// 2026.11.20: «Alt+1 в плитках ничего не делает»).
+		// Super+1..9 / Super+0 в режиме ПЛИТОК выбирают ПЛИТКУ по порядку
+		// DFS - паритет со вкладками (SPEC U3/U4, решение 16.21; раньше
+		// Alt+1..9: замечание 2026.11.20 «Alt+1 в плитках ничего не делает»).
 		selectPaneByIndex := func(index int) {
 			if tiles == nil {
 				return
@@ -984,7 +984,7 @@ func runGUI(state *cterm.App) error {
 				}
 			}
 		}
-		// Alt+0 - последняя вкладка/плитка.
+		// Super+0 - последняя вкладка/плитка.
 		if a := wc.Actions.Get(actionTabLast); a != nil {
 			a.Enabled = func() bool {
 				if inTiles() {

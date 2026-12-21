@@ -135,15 +135,18 @@ func confirmUnsafePaste(win fyne.Window, cfg *cterm.Config, text string,
 		return true
 	case pasteBlock:
 		var d *appDialog
-		okBtn := widget.NewButton(lang.L("OK"), func() {
+		hide := func() {
 			if d != nil {
 				d.Hide()
 			}
-		})
+		}
+		keys := newDialogKeys(hide, hide)
+		okBtn := newKeyedButton(lang.L("OK"), keys.handle, hide)
 		d = showAppDialog(win, dialogOpts{
 			Compact: true,
 			Width:   420,
 			Buttons: []fyne.CanvasObject{okBtn},
+			Keys:    keys,
 		}, widget.NewLabel(lang.L("Paste blocked by terminal.unsafe-paste=block.")))
 		if d != nil && win != nil && win.Canvas() != nil {
 			win.Canvas().Focus(okBtn)
@@ -152,32 +155,35 @@ func confirmUnsafePaste(win fyne.Window, cfg *cterm.Config, text string,
 	}
 
 	var pop *widget.PopUp
-	insertAnd := func(extra func()) {
+	hide := func() {
 		if pop != nil {
 			pop.Hide()
 		}
+	}
+	insertAnd := func(extra func()) {
+		hide()
 		if extra != nil {
 			extra()
 		}
 		insert()
 	}
-	cancel := widget.NewButton(lang.L("Cancel"), func() {
-		if pop != nil {
-			pop.Hide()
-		}
-	})
+	insertAction := func() { insertAnd(nil) }
+	// Esc = отмена, Enter = OK (вставка). «Не спрашивать 15 минут»
+	// остаётся отдельной кнопкой (SPEC U13).
+	keys := newDialogKeys(hide, insertAction)
+	cancel := newKeyedButton(lang.L("Cancel"), keys.handle, hide)
 	cancel.Importance = widget.LowImportance
-	insertBtn := widget.NewButton(lang.L("Insert"), func() {
-		insertAnd(nil)
-	})
-	dont5 := widget.NewButton(lang.L("Don't ask for 5 min"), func() {
-		insertAnd(func() { unsafePasteGuard.suppressFor(5 * time.Minute) })
-	})
-	dont15 := widget.NewButton(lang.L("Don't ask for 15 min"), func() {
-		insertAnd(func() { unsafePasteGuard.suppressFor(15 * time.Minute) })
-	})
-	dontRestart := widget.NewButton(lang.L("Don't ask until restart"),
-		func() { insertAnd(unsafePasteGuard.suppressUntilRestart) })
+	insertBtn := newKeyedButton(lang.L("Insert"), keys.handle, insertAction)
+	dont5 := newKeyedButton(lang.L("Don't ask for 5 min"), keys.handle,
+		func() {
+			insertAnd(func() { unsafePasteGuard.suppressFor(5 * time.Minute) })
+		})
+	dont15 := newKeyedButton(lang.L("Don't ask for 15 min"), keys.handle,
+		func() {
+			insertAnd(func() { unsafePasteGuard.suppressFor(15 * time.Minute) })
+		})
+	dontRestart := newKeyedButton(lang.L("Don't ask until restart"),
+		keys.handle, func() { insertAnd(unsafePasteGuard.suppressUntilRestart) })
 
 	body := container.NewVBox(widget.NewLabel(lang.L("The clipboard text may contain commands. Insert it?")))
 	snippet := []rune(cleanDisplay(text))
@@ -198,6 +204,7 @@ func confirmUnsafePaste(win fyne.Window, cfg *cterm.Config, text string,
 		Width:   520,
 		Buttons: []fyne.CanvasObject{cancel, dont5, dont15,
 			dontRestart, insertBtn},
+		Keys: keys,
 	}, body); d != nil {
 		pop = d.pop
 	}

@@ -165,8 +165,8 @@ type filePicker struct {
 	items []pickerEntry
 
 	pop    *widget.PopUp
-	path   *widget.Entry
-	list   *widget.List
+	path   *keyedEntry
+	list   *keyedList
 	status *widget.Label
 	// listSpacer - «распорка» высоты списка: считается от площади диалога
 	// (баг 0142: фиксированные 560x320 оставляли диалог маленьким).
@@ -212,13 +212,16 @@ func showFilePicker(win fyne.Window, title, startDir string, exts []string,
 
 // build собирает содержимое диалога (без загрузки каталога).
 func (p *filePicker) build(win fyne.Window) {
-	p.path = widget.NewEntry()
+	// Esc = «Отмена», Enter = OK (принять путь) — SPEC U13.
+	keys := newDialogKeys(p.refuse, p.accept)
+	p.path = newKeyedEntry(keys.handle, false)
 	p.status = widget.NewLabel("")
-	up := widget.NewButtonWithIcon(lang.L("Up"), theme.MoveUpIcon(), func() {
-		p.load(filepath.Dir(p.dir))
-	})
+	up := newKeyedButtonWithIcon(lang.L("Up"), theme.MoveUpIcon(),
+		keys.handle, func() {
+			p.load(filepath.Dir(p.dir))
+		})
 	up.Importance = widget.LowImportance
-	p.list = widget.NewList(
+	p.list = newKeyedList(keys.handle,
 		func() int { return len(p.items) },
 		func() fyne.CanvasObject { return widget.NewLabel("") },
 		func(id widget.ListItemID, obj fyne.CanvasObject) {
@@ -248,8 +251,9 @@ func (p *filePicker) build(win fyne.Window) {
 		p.status.SetText("")
 	}
 
-	okBtn := widget.NewButton(lang.L("OK"), func() { p.accept() })
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() { p.refuse() })
+	okBtn := newKeyedButton(lang.L("OK"), keys.handle, func() { p.accept() })
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle,
+		func() { p.refuse() })
 	cancelBtn.Importance = widget.LowImportance
 	p.path.OnSubmitted = func(string) { p.accept() }
 
@@ -274,6 +278,7 @@ func (p *filePicker) build(win fyne.Window) {
 		Height:  520,
 		MinBody: 260,
 		Grow:    true,
+		Keys:    keys,
 	}, body); d != nil {
 		p.pop = d.pop
 		// Список получает основную площадь диалога (баг 0142: фиксированные

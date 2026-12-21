@@ -252,7 +252,7 @@ func showRenameTab(win fyne.Window, tabs *fyneterm.Tabs,
 	if win == nil || tabs == nil {
 		return nil
 	}
-	entry := widget.NewEntry()
+	entry := newKeyedEntry(nil, false)
 	index := tabs.IndexOf(w)
 	titles := tabs.Titles()
 	if index >= 0 && index < len(titles) {
@@ -260,16 +260,24 @@ func showRenameTab(win fyne.Window, tabs *fyneterm.Tabs,
 	}
 
 	var pop *widget.PopUp
+	hide := func() {
+		if pop != nil {
+			pop.Hide()
+		}
+	}
 	apply := func() {
-		pop.Hide()
+		hide()
 		if err := tabs.Rename(w, entry.Text); err != nil {
 			// Пустой заголовок - не ошибка пользователя на экране:
 			// просто не переименовываем (fail-closed).
 			return
 		}
 	}
-	okBtn := widget.NewButton("OK", apply)
-	cancelBtn := widget.NewButton("Cancel", func() { pop.Hide() })
+	// Esc = «Отмена», Enter = OK (применить) — SPEC U13.
+	keys := newDialogKeys(hide, apply)
+	entry.hook = keys.handle
+	okBtn := newKeyedButton("OK", keys.handle, apply)
+	cancelBtn := newKeyedButton("Cancel", keys.handle, hide)
 	cancelBtn.Importance = widget.LowImportance
 	entry.OnSubmitted = func(string) { apply() }
 
@@ -279,6 +287,7 @@ func showRenameTab(win fyne.Window, tabs *fyneterm.Tabs,
 		Title:   "Tab title:",
 		Buttons: []fyne.CanvasObject{cancelBtn, okBtn},
 		Width:   460,
+		Keys:    keys,
 	}, body); d != nil {
 		pop = d.pop
 	}

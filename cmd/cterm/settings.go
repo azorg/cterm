@@ -1485,10 +1485,10 @@ type fontDialog struct {
 	// рисует каждое имя своим шрифтом, поэтому widget.Select не годится).
 	families   []string
 	familyName string
-	familyList *widget.List
+	familyList *keyedList
 
-	size  *widget.Entry
-	style *widget.Select
+	size  *keyedEntry
+	style *keyedSelect
 
 	// minus/plus - кнопки шага размера (проверяются нажатием в тестах).
 	minus *keyedButton
@@ -1523,11 +1523,13 @@ func (d *fontDialog) build(win fyne.Window) {
 		d.familyName = d.families[0]
 	}
 
+	// Esc = «Отмена», Enter = OK (применить шрифт) — SPEC U13.
+	keys := newDialogKeys(d.cancel, d.accept)
 	// Список семейств: каждое имя нарисовано СВОИМ шрифтом
 	// (canvas.Text.FontSource), поэтому видно, как выглядит начертание,
 	// ещё до выбора (замечание пользователя 2026.11.21). Widget.Select
 	// так не умеет: его пункты рисуются шрифтом темы.
-	d.familyList = widget.NewList(
+	d.familyList = newKeyedList(keys.handle,
 		func() int { return len(d.families) },
 		newFontFamilyRow,
 		func(id widget.ListItemID, obj fyne.CanvasObject) {
@@ -1543,17 +1545,16 @@ func (d *fontDialog) build(win fyne.Window) {
 		d.selectFamily(d.families[id])
 	}
 
-	d.size = widget.NewEntry()
+	d.size = newKeyedEntry(keys.handle, false)
 	d.size.SetText(strconv.FormatFloat(sw.cfg.Font.Size, 'f', -1, 64))
 	cur := sw.cfg.Font.Style
 	if cur == "" {
 		cur = "regular"
 	}
-	d.style = &widget.Select{
+	d.style = newKeyedSelect(&widget.Select{
 		Options:     []string{"regular", "bold", "italic", "bold-italic"},
 		PlaceHolder: "—",
-	}
-	d.style.ExtendBaseWidget(d.style)
+	}, keys.handle)
 	d.style.SetSelected(cur)
 
 	// Образец - canvas.Text, а НЕ Label: размер и СЕМЕЙСТВО у Label
@@ -1585,8 +1586,8 @@ func (d *fontDialog) build(win fyne.Window) {
 
 	// Кнопки [+] [-] одной высоты с полем: без GridWrap они выходили
 	// узкими полосками и в них было трудно попасть мышью.
-	d.minus = newKeyedButton("−", sw.escCancel, func() { d.step(-1) })
-	d.plus = newKeyedButton("+", sw.escCancel, func() { d.step(1) })
+	d.minus = newKeyedButton("−", keys.handle, func() { d.step(-1) })
+	d.plus = newKeyedButton("+", keys.handle, func() { d.step(1) })
 	d.minus.Importance = widget.LowImportance
 	d.plus.Importance = widget.LowImportance
 	minus, plus := d.minus, d.plus
@@ -1602,8 +1603,8 @@ func (d *fontDialog) build(win fyne.Window) {
 		widget.NewFormItem(lang.L("Font size (pt)"), sizeBox),
 		widget.NewFormItem(lang.L("Font style"), d.style),
 	)
-	okBtn := newKeyedButton(lang.L("OK"), sw.escCancel, d.accept)
-	cancelBtn := newKeyedButton(lang.L("Cancel"), sw.escCancel, d.cancel)
+	okBtn := newKeyedButton(lang.L("OK"), keys.handle, d.accept)
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, d.cancel)
 	cancelBtn.Importance = widget.LowImportance
 	body := container.NewVBox(
 		widget.NewLabel(lang.L("Font family")),
@@ -1624,11 +1625,17 @@ func (d *fontDialog) build(win fyne.Window) {
 		Height:  520,
 		MinBody: 380,
 		Grow:    true,
+		Keys:    keys,
 	}, body)
 	d.layoutAreas()
 
 	// Начальное выделение - текущее семейство (подсветка строки).
 	d.familyList.Select(d.indexOfFamily(d.familyName))
+	// Фокус на список семейств: Esc/Enter работают сразу после открытия
+	// (SPEC U13), а стрелки листают список.
+	if win != nil && win.Canvas() != nil {
+		win.Canvas().Focus(d.familyList)
+	}
 }
 
 // layoutAreas распределяет площадь диалога между списком семейств и

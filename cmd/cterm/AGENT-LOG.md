@@ -4,6 +4,17 @@
 
 
 2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
+ * ДОБАВЛЕНО (SPEC U13, план 0024, требование Автора): клавиатура всех
+   модальных диалогов — ESC = «Отмена», ENTER = «ОК». dialog_keys.go:
+   dialogKeys, keyedList, keyedSlider; dialog.go: dialogOpts.Keys и
+   страховочный canvas.OnTypedKey при снятом фокусе. Проводка во всех
+   диалогах: paste.go (ESC отмена, ENTER «Вставить», block — OK), osc52.go,
+   link.go, tabs.go, closewin.go, menu.go (переименование), capture.go,
+   colors.go (пикер цвета/путь темы), filepick.go, settings.go (шрифт).
+   Тесты: dialog_keys_test.go (обработчик, все виды элементов, каждый
+   диалог, структурный страж Keys), colors_test.go (распаковка keyedSlider).
+
+2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (Audit-2 AUD-2-11/34/35/48/49/52/57, баги 0072/0095/0096/0109/
    0110/0113/0118): link.go — отказ Opaque/\///, полный URL в диалоге,
    CleanText для Cf/тегов; prof.go закрывает f; title.go очищает Cf/теги;

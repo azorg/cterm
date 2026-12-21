@@ -283,24 +283,33 @@ func probeWindow() error {
 // в котором работают сессии (SPEC U3 п.8, баг 0021).
 //
 // Тот же вид диалога, что у закрытия вкладки (dialog.go, баг 0139), но
-// вопрос - про ОКНО: закрытие убивает все вкладки и плитки сразу. Фокус по
-// умолчанию - на «Cancel»: случайный Enter не должен убивать сеансы.
+// вопрос - про ОКНО: закрытие убивает все вкладки и плитки сразу. Клавиатура
+// (SPEC U13): Esc - «Отмена», Enter - OK («Закрыть окно»); начальный фокус
+// остаётся на «Cancel».
 func showCloseWindowConfirm(win fyne.Window, sessions int,
 	onClose, onCancel func()) *appDialog {
 
 	var pop *widget.PopUp
-	closeBtn := widget.NewButton(lang.L("Close Window"), func() {
-		pop.Hide()
+	hide := func() {
+		if pop != nil {
+			pop.Hide()
+		}
+	}
+	closeAction := func() {
+		hide()
 		if onClose != nil {
 			onClose()
 		}
-	})
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() {
-		pop.Hide()
+	}
+	cancelAction := func() {
+		hide()
 		if onCancel != nil {
 			onCancel()
 		}
-	})
+	}
+	keys := newDialogKeys(cancelAction, closeAction)
+	closeBtn := newKeyedButton(lang.L("Close Window"), keys.handle, closeAction)
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, cancelAction)
 	cancelBtn.Importance = widget.LowImportance
 
 	body := container.NewVBox(
@@ -311,6 +320,7 @@ func showCloseWindowConfirm(win fyne.Window, sessions int,
 	d := showAppDialog(win, dialogOpts{
 		Buttons: []fyne.CanvasObject{cancelBtn, closeBtn},
 		Width:   460,
+		Keys:    keys,
 	}, body)
 	if d == nil {
 		return nil

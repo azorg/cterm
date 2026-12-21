@@ -224,6 +224,8 @@ func colorPickerSliders(pop *widget.PopUp) []*widget.Slider {
 		switch v := o.(type) {
 		case *widget.Slider:
 			out = append(out, v)
+		case *keyedSlider:
+			out = append(out, v.Slider)
 		case *fyne.Container:
 			for _, c := range v.Objects {
 				walk(c)

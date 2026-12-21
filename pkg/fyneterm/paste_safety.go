@@ -2,7 +2,11 @@
 
 package fyneterm
 
-import "strings"
+import (
+	"strings"
+	"unicode"
+	"unicode/utf8"
+)
 
 // PasteRiskReason - причина, по которой вставка текста считается
 // небезопасной (SPEC U8): такой текст похож на команды, которые могут
@@ -58,6 +62,7 @@ func PasteRisks(text string) []PasteRiskReason {
 	normalized := strings.ReplaceAll(text, "\r\n", "\n")
 	normalized = strings.ReplaceAll(normalized, "\r", "\n")
 	normalized = strings.ReplaceAll(normalized, "\u0085", "\n")
+	normalized = strings.ReplaceAll(normalized, "\x85", "\n")
 	normalized = strings.ReplaceAll(normalized, "\u2028", "\n")
 	normalized = strings.ReplaceAll(normalized, "\u2029", "\n")
 	lines := strings.Split(normalized, "\n")
@@ -83,10 +88,21 @@ func PasteRisks(text string) []PasteRiskReason {
 			}
 		}
 	}
+	if !utf8.ValidString(text) {
+		add(PasteRiskControlChars)
+	}
+	for i := 0; i < len(text); i++ {
+		if b := text[i]; b >= 0x80 && b <= 0x9f {
+			add(PasteRiskControlChars)
+			break
+		}
+	}
 	for _, r := range text {
 		if (r < 0x20 && r != '\n' && r != '\r' && r != '\t') ||
 			r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
-			r == '\u2028' || r == '\u2029' || r == '\r' {
+			r == '\u2028' || r == '\u2029' || r == '\r' ||
+			unicode.IsControl(r) || unicode.Is(unicode.Cf, r) ||
+			(r >= 0xe0000 && r <= 0xe007f) {
 			add(PasteRiskControlChars)
 			break
 		}

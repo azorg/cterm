@@ -36,6 +36,9 @@ PASS=${AURORA_PASS-}
 DIR=${AURORA_DIR:-$HOME/work/cterm}
 VER=${AURORA_VER:-$(cat "$ROOT/VERSION.txt" 2>/dev/null || echo 0.0.0)}
 VER=$(echo "$VER" | tr -d '[:space:]')
+# Строгая проверка версии: значение попадает в RPM-макросы/имена файлов.
+printf '%s' "$VER" | grep -Eq '^[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$' || {
+	log "bad version: $VER"; exit 2; }
 SYNC=${AURORA_SYNC:-1}
 DIST=${AURORA_DIST:-$ROOT/dist}
 # Стенд на планшете (08-DEVICE-FACTS.md): Go 1.27 и патченный GLFW v3.4
@@ -55,16 +58,22 @@ if [ -n "$PASS" ]; then
 	exit 1
 fi
 
+# shq — безопасное экранирование аргумента для POSIX-оболочки удалённой
+# стороны (OpenSSH склеивает аргументы пробелами; аудит AUD-2-01).
+shq() {
+	printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\''/g")"
+}
+
 ssh_run() {
-	ssh "$HOST" "$@"
+	ssh -- "$HOST" "$@"
 }
 
 scp_run() {
-	scp "$@"
+	scp -- "$@"
 }
 
 rsync_run() {
-	rsync -a -e "ssh" "$@"
+	rsync -a -e ssh -- "$@"
 }
 
 # sync_sources — передать на планшет то, что нужно для сборки cterm и RPM.
@@ -94,13 +103,15 @@ sync_sources() {
 build_remote() {
 	ver=$1
 	log "сборка RPM $ver на планшете"
-	ssh_run sh -s -- "$DIR" "$ver" "$GO_BIN" "$GOPATH" "$GLFW_DIR" "$TAGS" "$SYS_HOME" <<'REMOTE'
+	# Параметры передаются в удалённую оболочку уже экранированными.
+	# Постоянное снятие noexec с /home убрано (аудит AUD-2-16).
+	printf '%s' "$ver" | grep -Eq '^[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$' || {
+		log "bad version: $ver"; exit 2; }
+	cmdline="sh -s -- $(shq "$DIR") $(shq "$ver") $(shq "$GO_BIN") $(shq "$GOPATH") $(shq "$GLFW_DIR") $(shq "$TAGS") $(shq "$SYS_HOME")"
+	ssh_run "$cmdline" <<'REMOTE'
 set -eu
 DIR=$1; VER=$2; GO_BIN=$3; GOPATH=$4; GLFW_DIR=$5; TAGS=$6; SYS_HOME=$7
 OPT=$SYS_HOME/opt
-# /home на планшете смонтирован noexec (08-DEVICE-FACTS.md): тулчейн и
-# бинарники из /home иначе не запускаются («sh: go: Permission denied»).
-mount -o remount,exec "$SYS_HOME" 2>/dev/null || true
 cd "$DIR"
 export PATH="$GO_BIN:$PATH"
 export GOPATH GOMODCACHE="$GOPATH/pkg/mod" GOCACHE="$OPT/gocache127"
@@ -163,14 +174,26 @@ install)
 	log "устанавливаю $base на $HOST"
 	remdir=$(ssh_run 'mktemp -d')
 	[ -n "$remdir" ] || { log "не удалось создать каталог на устройстве"; exit 1; }
+	# remdir приходит с устройства: проверяем формат до rm -rf/scp.
+	printf '%s' "$remdir" | grep -Eq '^/[A-Za-z0-9._/-]+$' || {
+		log "недопустимые символы в remdir: $remdir"; exit 1; }
+	case "/$remdir/" in
+	*/../*) log "небезопасный удалённый каталог: $remdir"; exit 1 ;;
+	esac
+	case "$base" in
+	*[!A-Za-z0-9._+-]*|"") log "недопустимое имя RPM: $base"; exit 1 ;;
+	esac
 	scp_run "$rpm" "$HOST:$remdir/$base"
-	ssh_run sh -s -- "$base" "${AURORA_RESTART:-0}" "$remdir" <<'REMOTE'
+	restart=${AURORA_RESTART:-0}
+	cmdline="sh -s -- $(shq "$base") $(shq "$restart") $(shq "$remdir")"
+	ssh_run "$cmdline" <<'REMOTE'
 set -eu
 BASE=$1; RESTART=$2; REMDIR=$3
+trap 'rm -rf -- "$REMDIR"' EXIT INT TERM
 # --force: NEVRA может совпадать с установленной; валидацию подписей не
 # отключаем.
-rpm -U --force "$REMDIR/$BASE"
-rm -rf "$REMDIR"
+rpm -U --force -- "$REMDIR/$BASE"
+rm -rf -- "$REMDIR"
 echo "== rpm -q cterm"; rpm -q cterm
 echo "== файлы"; ls -l /usr/bin/cterm /usr/bin/cterm-launcher
 echo "== .desktop"; grep -E '^(Exec|TryExec)=' /usr/share/applications/cterm.desktop

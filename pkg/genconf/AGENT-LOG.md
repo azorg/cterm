@@ -2,6 +2,12 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+
+2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (Audit-2 AUD-2-10/12, баги 0071/0073): force-запись через
+   временный файл (atomicFileWriter, без O_TRUNC/симлинков), чтение Apply через
+   yconf.ReadRegularLimited. Тесты пакета.
+
 2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (Audit-1 AUD-1-06, баг 0038): Open — атомарный O_EXCL и
    отказ перезаписи не-regular файлов вместо гонки os.Stat/os.OpenFile.

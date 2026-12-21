@@ -36,6 +36,7 @@ done
 }
 
 tmp="$(mktemp -d)"
+artifacts="$(mktemp -d "${TMPDIR:-/tmp}/cterm-osk-artifacts.XXXXXX")"
 log="$tmp/cterm.log"
 rc=0
 
@@ -43,9 +44,14 @@ cleanup() {
 	[ -n "${pid:-}" ] && kill -- -"$pid" 2>/dev/null
 	[ -n "${pid:-}" ] && kill "$pid" 2>/dev/null
 	[ -n "${xvfb_pid:-}" ] && kill "$xvfb_pid" 2>/dev/null
-	rm -rf "$tmp"
+	if [ "${rc:-1}" = 0 ]; then
+		rm -rf -- "$artifacts"
+	else
+		echo "  артефакты: $artifacts" >&2
+	fi
+	rm -rf -- "$tmp"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 for d in $(seq 80 100); do
 	if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
@@ -138,7 +144,7 @@ echo "  старт: mean=$mean std=$std"
 awk -v m="$mean" -v s="$std" 'BEGIN{exit !(m > 0.10 && s > 0.04)}' || {
 	echo "FAIL: клавиатура не видна при старте с сохранённым key-scale" \
 		"(снимок: $tmp/start.png)"
-	cp "$tmp/start.png" "$tmp/cterm-osk-start.png" 2>/dev/null
+	cp "$tmp/start.png" "$artifacts/cterm-osk-start.png" 2>/dev/null
 	rc=1
 }
 
@@ -155,7 +161,7 @@ for i in 1 2; do
 	awk -v m="$mean" -v s="$std" 'BEGIN{exit !(m > 0.10 && s > 0.04)}' || {
 		echo "FAIL: после уменьшения клавиш клавиатура пропала/обрезалась" \
 			"(снимок: $tmp/step$i.png)"
-		cp "$tmp/step$i.png" "$tmp/cterm-osk-step$i.png" 2>/dev/null
+		cp "$tmp/step$i.png" "$artifacts/cterm-osk-step$i.png" 2>/dev/null
 		rc=1
 	}
 done

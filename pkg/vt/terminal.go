@@ -197,12 +197,22 @@ type Terminal struct {
 
 	// damageQueued - cb.Damage уже поставлен в очередь с прошлого drain.
 	damageQueued bool
+	// pendingKeys - индексы коалесцируемых событий в pending.
+	pendingKeys map[string]int
+	// pendingReply - накопленные ответы терминалу (DSR/DA/OSC) с
+	// ограничением размера; отдаются одним cb.Reply после drain.
+	pendingReply []byte
+	replyQueued  bool
 
 	// noASCIIFast отключает пакетную запись печатных ASCII-символов
 	// (putASCIIRun): используется ТОЛЬКО в тестах для сверки быстрого
 	// пути с посимвольным.
 	noASCIIFast bool
 }
+
+// maxPendingReplyBytes - предел накопленных ответов терминала за один
+// drain: защита от переполнения очереди на потоке запросов.
+const maxPendingReplyBytes = 64 << 10
 
 // clampValue ограничивает значение отрезком [lo, hi].
 func clampValue(v, lo, hi int) int {
@@ -278,15 +288,53 @@ func (t *Terminal) emit(f func()) {
 	}
 }
 
+// emitKey ставит обработчик с коалесцированием по ключу: повторное
+// событие того же типа заменяет отложенный обработчик (аудит AUD-2-04).
+func (t *Terminal) emitKey(key string, f func()) {
+	if f == nil {
+		return
+	}
+	if t.pendingKeys == nil {
+		t.pendingKeys = make(map[string]int, 8)
+	}
+	if idx, ok := t.pendingKeys[key]; ok && idx < len(t.pending) {
+		t.pending[idx] = f
+		return
+	}
+	t.pendingKeys[key] = len(t.pending)
+	t.pending = append(t.pending, f)
+}
+
+// queueReply накапливает ответ терминала в ограниченном буфере.
+func (t *Terminal) queueReply(b []byte) {
+	if len(b) == 0 {
+		return
+	}
+	if len(t.pendingReply)+len(b) > maxPendingReplyBytes {
+		return
+	}
+	t.pendingReply = append(t.pendingReply, b...)
+	t.replyQueued = true
+}
+
 // drain выполняет накопленные обработчики вне блокировки.
 func (t *Terminal) drain() {
 	t.mu.Lock()
 	ev := t.pending
 	t.pending = nil
+	clear(t.pendingKeys)
 	t.damageQueued = false
+	reply := t.pendingReply
+	t.pendingReply = nil
+	hasReply := t.replyQueued
+	t.replyQueued = false
+	cb := t.cb.Reply
 	t.mu.Unlock()
 	for _, f := range ev {
 		f()
+	}
+	if hasReply && cb != nil {
+		cb(reply)
 	}
 }
 
@@ -413,6 +461,7 @@ func (t *Terminal) Cell(x, y int) Cell {
 
 // LinkAt возвращает гиперссылку (OSC 8) клетки экрана (x, y); y - строка
 // экрана, x - колонка. Пустая строка - ссылки нет (TERM-03: Ctrl+клик).
+// URL СЫРОЙ: очищайте перед показом/открытием (аудит AUD-2-28).
 func (t *Terminal) LinkAt(x, y int) string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -533,6 +582,8 @@ func (t *Terminal) Modes() Modes {
 }
 
 // Title возвращает заголовок окна, установленный программой (OSC 0/2).
+// Строка СЫРАЯ (управляющие символы не удалены): потребитель обязан
+// очистить её перед показом/журналом (аудит AUD-2-28).
 func (t *Terminal) Title() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -540,7 +591,7 @@ func (t *Terminal) Title() string {
 }
 
 // WorkingDirectory возвращает рабочий каталог из OSC 7 (если программа
-// его сообщила).
+// его сообщила). Строка СЫРАЯ: очищайте перед показом (аудит AUD-2-28).
 func (t *Terminal) WorkingDirectory() string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
@@ -835,7 +886,8 @@ func (t *Terminal) setAltScreen(on, saveCursor bool) {
 		}
 	}
 	if cb := t.cb.AltScreen; cb != nil {
-		t.emit(func() { cb(on) })
+		v := on
+		t.emitKey("altscreen", func() { cb(v) })
 	}
 	t.touch()
 }

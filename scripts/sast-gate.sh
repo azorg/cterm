@@ -7,7 +7,7 @@
 #   <tool>\t<находок>\t<дата>   (tool: secrets | sast)
 # Рост над базой — FAIL; снижение — обновить отдельным коммитом (--update).
 # Известные находки живут с дефектом и сроком (как KNOWN-FAILURES, §6.5).
-set -uo pipefail
+set -euo pipefail
 SELF=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 ROOT=$SELF
 while [ "$ROOT" != "/" ] && [ ! -d "$ROOT/.git" ] && [ ! -f "$ROOT/VERSION.txt" ]; do
@@ -16,6 +16,8 @@ done
 cd "$ROOT" || exit 2
 BASE=${SAST_BASELINE:-doc/ai/quality/SAST-BASELINE.tsv}
 mkdir -p "$(dirname "$BASE")"
+TMPD=$(mktemp -d "${TMPDIR:-/tmp}/cterm-sast.XXXXXX")
+trap 'rm -rf -- "$TMPD"' EXIT INT TERM
 
 files=$(git ls-files 2>/dev/null | grep -vE '^(vendor|node_modules|build|dist|bin)/') \
     || files=$(find . -type f -not -path './.git/*' -not -path './vendor/*')
@@ -23,15 +25,15 @@ files=$(git ls-files 2>/dev/null | grep -vE '^(vendor|node_modules|build|dist|bi
 
 # Исключения (§6.9): именованные отклонения с решением и сроком.
 EXC=${SAST_EXCEPTIONS:-doc/ai/quality/SAST-EXCEPTIONS.tsv}
+EXC_EXPIRED=0
 apply_exceptions() { # stdin: пути находок -> stdout: вне исключений; побочно WARN/FAIL
     [ -f "$EXC" ] || { cat; return; }
-    local f line rx why dec until today
+    local f line why dec until today
     today=$(date -u +%F)
     while IFS= read -r f; do
         [ -n "$f" ] || continue
-        line=$(awk -F'\t' -v p="$f" '$1 !~ /^#/ && $1 != "" && p ~ $1 {print; exit}' "$EXC")
+        line=$(awk -F'\t' -v p="$f" '$1 !~ /^#/ && $1 != "" && p ~ "^(" $1 ")$" {print; exit}' "$EXC")
         if [ -z "$line" ]; then printf '%s\n' "$f"; continue; fi
-        rx=$(printf '%s' "$line" | cut -f1)
         why=$(printf '%s' "$line" | cut -f2)
         dec=$(printf '%s' "$line" | cut -f3)
         until=$(printf '%s' "$line" | cut -f4)
@@ -46,15 +48,24 @@ apply_exceptions() { # stdin: пути находок -> stdout: вне искл
 
 secret_hits=$(printf '%s\n' "$files" \
     | xargs -r -d '\n' grep -IlE -- 'BEGIN [A-Z ]*PRIVATE KEY|glpat-[A-Za-z0-9_-]{15,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|sk-[A-Za-z0-9]{32,}' 2>/dev/null \
-    | grep -vE '(testdata|/test/|_test\.go$|/examples?/|\.example$)' | head -n 20)
-EXC_EXPIRED=0
+    | grep -vE '(testdata|/test/|_test\.go$|/examples?/|\.example$)' || true)
 if [ -n "$secret_hits" ]; then
     secret_hits=$(printf '%s\n' "$secret_hits" | apply_exceptions)
 fi
 secret_count=$(printf '%s' "$secret_hits" | grep -c . || true)
 if command -v gitleaks >/dev/null 2>&1; then
-    gl=$(gitleaks detect --no-git --redact -q -f json -r /dev/stdout 2>/dev/null \
-        | grep -o '"File":' | wc -l | tr -d ' ')
+    set +e
+    gitleaks detect --no-git --redact -q -f json -r /dev/stdout >"$TMPD/gitleaks.json" 2>"$TMPD/gitleaks.err"
+    gl_rc=$?
+    set -e
+    if [ "$gl_rc" -gt 1 ]; then
+        if [ "${SAST_REQUIRE:-0}" = "1" ]; then
+            echo "FAIL: gitleaks завершился с кодом $gl_rc" >&2
+            cat "$TMPD/gitleaks.err" >&2 || true
+            exit 1
+        fi
+    fi
+    gl=$(grep -o '"File":' "$TMPD/gitleaks.json" 2>/dev/null | wc -l | tr -d ' ' || true)
     [ "${gl:-0}" -gt "$secret_count" ] && secret_count=$gl
 elif [ "${SAST_REQUIRE:-0}" = "1" ]; then
     echo "FAIL: SAST_REQUIRE=1, но gitleaks не установлен" >&2
@@ -62,11 +73,22 @@ elif [ "${SAST_REQUIRE:-0}" = "1" ]; then
 fi
 
 sast_count=0
-if [ -n "${SAST_CMD:-}" ]; then
-    sast_count=$(eval "$SAST_CMD" 2>/dev/null | grep -cE '^[^:]+\.go:[0-9]+' || true)
-elif command -v golangci-lint >/dev/null 2>&1; then
-    sast_count=$(golangci-lint run --out-format=line-number ./... 2>/dev/null \
-        | grep -cE '^[^:]+\.go:[0-9]+' || true)
+if command -v golangci-lint >/dev/null 2>&1; then
+    set +e
+    golangci-lint run --out-format=line-number ./... >"$TMPD/lint.out" 2>"$TMPD/lint.err"
+    lint_rc=$?
+    set -e
+    if [ "$lint_rc" -gt 1 ]; then
+        if [ "${SAST_REQUIRE:-0}" = "1" ]; then
+            echo "FAIL: golangci-lint завершился с кодом $lint_rc" >&2
+            tail -n 20 "$TMPD/lint.err" >&2 || true
+            exit 1
+        fi
+    fi
+    sast_count=$(grep -cE '^[^:]+\.go:[0-9]+' "$TMPD/lint.out" || true)
+elif [ "${SAST_REQUIRE:-0}" = "1" ]; then
+    echo "FAIL: SAST_REQUIRE=1, но golangci-lint не установлен" >&2
+    exit 1
 fi
 
 show() { awk -F'\t' -v k="$1" '$1==k{print $2}' "$BASE" 2>/dev/null | tail -n1; }

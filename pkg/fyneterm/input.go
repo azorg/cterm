@@ -475,7 +475,9 @@ func (t *Terminal) TypedShortcut(s fyne.Shortcut) {
 		}
 		return
 	case *fyne.ShortcutPaste:
-		if t.Paste() {
+		// Различаем пустой буфер и отложенную/заблокированную вставку
+		// (аудит AUD-2-07): Ctrl+V шлём только при пустом буфере.
+		if t.PasteOutcome() != PasteEmpty {
 			return
 		}
 		// Вставлять нечего (буфер пуст): Ctrl+V уходит программе как 0x16,

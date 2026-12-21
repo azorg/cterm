@@ -35,7 +35,19 @@ set -uo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/.." && pwd)"
 bin="${CTERM_BIN:-$root/bin/cterm}"
-logs="${FULL_LOG_DIR:-$(mktemp -d)}"
+if [ -n "${FULL_LOG_DIR:-}" ]; then
+	logs=$FULL_LOG_DIR
+	own_logs=0
+else
+	logs=$(mktemp -d)
+	own_logs=1
+fi
+cleanup_full() {
+	if [ "${own_logs:-0}" = 1 ] && [ -d "$logs" ]; then
+		rm -rf -- "$logs"
+	fi
+}
+trap cleanup_full EXIT INT TERM
 do_stress="${FULL_STRESS:-1}"
 do_hidpi="${FULL_HIDPI:-1}"
 mkdir -p "$logs"

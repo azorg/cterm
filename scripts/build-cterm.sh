@@ -39,11 +39,12 @@ esac
 "$ROOT/scripts/patch-fyne.sh" >/dev/null
 DST=${FYNE_PATCH_DIR:-$HOME/.cache/cterm/fyne-patched}
 
-MOD="$ROOT/build-cterm.mod"
-SUM="$ROOT/build-cterm.sum"
+TMPMOD=$(mktemp -d "${TMPDIR:-/tmp}/cterm-build.XXXXXX") || exit 1
+MOD="$TMPMOD/build.mod"
+SUM="$TMPMOD/build.sum"
 cp "$ROOT/go.mod" "$MOD"
 [ -f "$ROOT/go.sum" ] && cp "$ROOT/go.sum" "$SUM"
-trap 'rm -f "$MOD" "$SUM"' EXIT INT TERM
+trap 'rm -rf -- "$TMPMOD"' EXIT INT TERM
 
 (cd "$ROOT" && go mod edit -modfile="$MOD" \
 	-replace "fyne.io/fyne/v2=$DST")

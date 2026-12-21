@@ -23,6 +23,7 @@ import (
 	"fyne.io/fyne/v2/lang"
 	"fyne.io/fyne/v2/widget"
 
+	"github.com/azorg/cterm"
 	"github.com/azorg/xlog"
 )
 
@@ -32,15 +33,23 @@ const maxLinkLen = 300
 // allowedLinkScheme сообщает, разрешена ли схема гиперссылки
 // (SPEC S4: http/https/file, регистр не важен).
 func allowedLinkScheme(raw string) bool {
-	u, err := url.Parse(strings.TrimSpace(raw))
-	if err != nil || u.Scheme == "" {
+	s := strings.TrimSpace(raw)
+	if s == "" || strings.ContainsAny(s, "\\\r\n\x00") {
+		return false
+	}
+	u, err := url.Parse(s)
+	if err != nil || u.Scheme == "" || u.Opaque != "" {
+		return false
+	}
+	if strings.HasPrefix(u.Path, "//") || strings.Contains(u.Path, "\\") {
 		return false
 	}
 	switch strings.ToLower(u.Scheme) {
 	case "http", "https":
-		return true
+		return u.Host != ""
 	case "file":
-		// Только локальный путь: сетевые хосты (SMB/UNC) запрещены.
+		// Только локальный путь: сетевые хосты (SMB/UNC) запрещены;
+		// u.Opaque и пути // отвергнуты выше (аудит AUD-2-11).
 		return u.Host == "" || strings.EqualFold(u.Host, "localhost")
 	}
 	return false
@@ -49,17 +58,7 @@ func allowedLinkScheme(raw string) bool {
 // cleanDisplay очищает строку от управляющих символов и Bidi/разделителей
 // строк, чтобы метки диалогов и журнал не подменялись.
 func cleanDisplay(s string) string {
-	var b strings.Builder
-	for _, r := range s {
-		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
-			r == 0x2028 || r == 0x2029 ||
-			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) ||
-			(r >= 0x200e && r <= 0x200f) || r == 0x061c {
-			continue
-		}
-		b.WriteRune(r)
-	}
-	return b.String()
+	return cterm.CleanText(s)
 }
 
 // shortLink обрезает адрес для показа (диалог/журнал).
@@ -110,6 +109,12 @@ func linkClicker(linkAt func(x, y int) string, win func() fyne.Window,
 
 // openLink открывает адрес через стандартный механизм ОС.
 func openLink(link string, log *xlog.Logger) {
+	if !allowedLinkScheme(link) {
+		if log != nil {
+			log.Notice("open hyperlink: rejected scheme/url", "url", shortLink(link))
+		}
+		return
+	}
 	u, err := url.Parse(strings.TrimSpace(link))
 	if err != nil {
 		if log != nil {
@@ -147,10 +152,9 @@ func showLinkConfirm(win fyne.Window, link string, log *xlog.Logger) {
 	})
 	cancelBtn.Importance = widget.LowImportance
 
+	// Показываем полный очищенный и усечённый URL (аудит AUD-2-34):
+	// user/query/fragment/opaque не теряются и лимит длины соблюдается.
 	summary := shortLink(link)
-	if u, err := url.Parse(strings.TrimSpace(link)); err == nil {
-		summary = cleanDisplay(u.Scheme + "://" + u.Host + u.Path)
-	}
 	body := widget.NewLabel(summary)
 	body.Wrapping = fyne.TextWrapWord
 	d = showAppDialog(win, dialogOpts{

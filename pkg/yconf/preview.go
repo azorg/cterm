@@ -36,8 +36,8 @@ func PreviewMigrateCommented(cfg any, fileName string,
 	if fileName == "" {
 		return nil, 0, false, ErrEmptyFileName
 	}
-	_, statErr := statRegularConfig(fileName)
-	if errors.Is(statErr, os.ErrNotExist) {
+	data, _, readErr := readRegularConfig(fileName)
+	if errors.Is(readErr, os.ErrNotExist) {
 		data, merr := marshalYAML(cfg, docs)
 		if merr != nil {
 			return nil, 0, false, fmt.Errorf(
@@ -45,12 +45,8 @@ func PreviewMigrateCommented(cfg any, fileName string,
 		}
 		return data, countLines(data), true, nil
 	}
-	if statErr != nil {
-		return nil, 0, false, statErr
-	}
-	data, rerr := os.ReadFile(fileName)
-	if rerr != nil {
-		return nil, 0, false, rerr
+	if readErr != nil {
+		return nil, 0, false, readErr
 	}
 	// Пустой файл - «файла нет»: полная конфигурация.
 	if len(bytes.TrimSpace(data)) == 0 {

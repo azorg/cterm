@@ -36,6 +36,7 @@ done
 }
 
 tmp="$(mktemp -d)"
+artifacts="$(mktemp -d "${TMPDIR:-/tmp}/cterm-osk-artifacts.XXXXXX")"
 export XDG_CONFIG_HOME="$tmp/cfg" XDG_STATE_HOME="$tmp/state"
 export LANG=ru_RU.UTF-8
 mkdir -p "$tmp/cfg/cterm" "$tmp/state/cterm"
@@ -46,9 +47,14 @@ cleanup() {
 	[ -n "${pid:-}" ] && kill -- -"$pid" 2>/dev/null
 	[ -n "${pid:-}" ] && kill "$pid" 2>/dev/null
 	[ -n "$xvfb_pid" ] && kill "$xvfb_pid" 2>/dev/null
-	rm -rf "$tmp"
+	if [ "${rc:-1}" = 0 ]; then
+		rm -rf -- "$artifacts"
+	else
+		echo "  артефакты: $artifacts" >&2
+	fi
+	rm -rf -- "$tmp"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 for d in $(seq 80 100); do
 	if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then
@@ -150,8 +156,8 @@ echo "  key-scale после протяжки вниз на 40 px: ${scale:-не
 awk -v s="${scale:-0}" 'BEGIN{exit !(s > 0.4 && s < 0.75)}' || {
 	echo "FAIL: ручка не уменьшила высоту плавно (ждали 0.4..0.75," \
 		"получили ${scale:-нет}; минимум 0.2 — это баг 0192)"
-	cp "$tmp/before.png" "$tmp/cterm-osk-drag-before.png" 2>/dev/null
-	cp "$tmp/after.png" "$tmp/cterm-osk-drag-after.png" 2>/dev/null
+	cp "$tmp/before.png" "$artifacts/cterm-osk-drag-before.png" 2>/dev/null
+	cp "$tmp/after.png" "$artifacts/cterm-osk-drag-after.png" 2>/dev/null
 	rc=1
 }
 

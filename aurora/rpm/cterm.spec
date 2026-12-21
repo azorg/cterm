@@ -2,8 +2,7 @@
 # Собирается целью `make aurora4-rpm-arm7` в cterm/Makefile: бинарник
 # кросс-собирается на планшете (Aurora) и упаковывается здесь.
 # Сборка: aurora/rpm/build-rpm.sh <arm-binary> [version]
-# Установка на Aurora: rpm -U --force --nodeps \
-#   --define '__transaction_validation %{nil}' cterm-<ver>-1.armv7hl.rpm
+# Установка на Aurora: rpm -U --force cterm-<ver>-1.armv7hl.rpm
 Name:           cterm
 Version:        %{?ver}%{!?ver:0.0.0}
 Release:        1
@@ -26,7 +25,6 @@ cp -a %{_sourcedir}/root/. %{buildroot}/
 %{_bindir}/cterm
 %{_bindir}/cterm-launcher
 %{_datadir}/applications/cterm.desktop
-%{_datadir}/applications/cterm-debian.desktop
 %{_datadir}/icons/hicolor/scalable/apps/cterm.svg
 %{_datadir}/icons/hicolor/256x256/apps/cterm.png
 %{_mandir}/man1/cterm.1.gz

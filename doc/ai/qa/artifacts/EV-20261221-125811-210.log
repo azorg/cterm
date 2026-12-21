@@ -1,0 +1,5 @@
+$ make audit-check
+exit=0 duration=0.360s
+--- stdout ---
+audit-check: PASS (внешний аудит ведётся; шаблоны проверены)
+--- stderr ---

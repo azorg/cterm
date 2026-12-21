@@ -49,7 +49,6 @@ type x11Client struct {
 
 	xCloseDisplay         func(dpy uintptr) int32
 	xDefaultScreen        func(dpy uintptr) int32
-	xInitThreads          func() int32
 	xRootWindow           func(dpy uintptr, screen int32) uintptr
 	xInternAtom           func(dpy uintptr, name *byte, onlyIfExists int32) uintptr
 	xQueryTree            func(dpy uintptr, w uintptr, root, parent *uintptr, children **uintptr, n *uint32) int32
@@ -145,8 +144,10 @@ func (c *x11Client) connect() error {
 		}
 		purego.RegisterLibFunc(&c.xCloseDisplay, lib, "XCloseDisplay")
 		purego.RegisterLibFunc(&c.xDefaultScreen, lib, "XDefaultScreen")
-		purego.RegisterLibFunc(&c.xInitThreads, lib, "XInitThreads")
-		c.xInitThreads()
+		if err := ensureXThreads(); err != nil {
+			c.err = err
+			return
+		}
 		purego.RegisterLibFunc(&c.xRootWindow, lib, "XRootWindow")
 		purego.RegisterLibFunc(&c.xInternAtom, lib, "XInternAtom")
 		purego.RegisterLibFunc(&c.xQueryTree, lib, "XQueryTree")

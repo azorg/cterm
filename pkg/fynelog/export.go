@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 )
 
 // Format - формат экспорта.
@@ -75,9 +76,9 @@ func exportCSV(w io.Writer, entries []Entry) error {
 		if err := cw.Write([]string{
 			timeStr,
 			LevelLabel(e.Level),
-			e.Source,
-			e.Message,
-			fieldsString(e.Fields),
+			csvCell(e.Source),
+			csvCell(e.Message),
+			csvCell(fieldsString(e.Fields)),
 		}); err != nil {
 			return err
 		}
@@ -86,14 +87,24 @@ func exportCSV(w io.Writer, entries []Entry) error {
 	return cw.Error()
 }
 
-// fieldsString склеивает поля "key=value" через пробел.
+// csvCell обезвреживает поле CSV: удаляет управляющие/Bidi/Cf и
+// экранирует формульные префиксы (аудит AUD-2-14, CWE-1236).
+func csvCell(s string) string {
+	s = escapeLogString(s)
+	if s != "" && strings.ContainsRune("=+-@\t\r", rune(s[0])) {
+		return "'" + s
+	}
+	return s
+}
+
+// fieldsString склеивает поля "key=value" через пробел (с очисткой).
 func fieldsString(fields []Field) string {
 	out := ""
 	for i, f := range fields {
 		if i > 0 {
 			out += " "
 		}
-		out += f.Key + "=" + f.Value
+		out += escapeLogString(f.Key) + "=" + escapeLogString(f.Value)
 	}
 	return out
 }
@@ -112,8 +123,8 @@ func exportJSON(w io.Writer, entries []Entry) error {
 	for _, e := range entries {
 		je := jsonEntry{
 			Level:   LevelLabel(e.Level),
-			Source:  e.Source,
-			Message: e.Message,
+			Source:  escapeLogString(e.Source),
+			Message: escapeLogString(e.Message),
 		}
 		if !e.Time.IsZero() {
 			je.Time = e.Time.Format("2006-01-02T15:04:05.000Z07:00")
@@ -121,7 +132,7 @@ func exportJSON(w io.Writer, entries []Entry) error {
 		if len(e.Fields) > 0 {
 			je.Fields = make(map[string]string, len(e.Fields))
 			for _, f := range e.Fields {
-				je.Fields[f.Key] = f.Value
+				je.Fields[escapeLogString(f.Key)] = escapeLogString(f.Value)
 			}
 		}
 		out = append(out, je)

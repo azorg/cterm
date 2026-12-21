@@ -2,7 +2,10 @@
 
 package vt
 
-import "fmt"
+import (
+	"fmt"
+	"unicode/utf8"
+)
 
 // line - строка экрана: срез клеток, обрезанный до последней непустой,
 // цвет фона пустой части и признаки переноса/комбинирующих символов.
@@ -58,6 +61,41 @@ func (l *line) reset(bg PackedColor) {
 	l.wrapped = false
 	l.extra = nil
 	l.links = nil
+}
+
+// shiftExtraLinks сдвигает карты extra/links при вставке/удалении клеток.
+func (l *line) shiftExtraLinks(at, delta, cols int, insert bool) {
+	shift := func(m map[int]string) {
+		if m == nil {
+			return
+		}
+		out := make(map[int]string, len(m))
+		for x, v := range m {
+			nx := x
+			if insert {
+				if x >= at {
+					nx = x + delta
+				}
+			} else if x >= at+(-delta) {
+				nx = x + delta
+			}
+			if nx >= 0 && nx < cols {
+				out[nx] = v
+			}
+		}
+		if len(out) == 0 {
+			clear(m)
+			return
+		}
+		for k := range m {
+			delete(m, k)
+		}
+		for k, v := range out {
+			m[k] = v
+		}
+	}
+	shift(l.extra)
+	shift(l.links)
 }
 
 // width возвращает число занятых колонок строки (для копирования).
@@ -310,13 +348,21 @@ func (s *screen) clearWideLine(l *line, x int) {
 	if l == nil {
 		return
 	}
+	delExtra := func(c int) {
+		if l.extra != nil {
+			delete(l.extra, c)
+		}
+	}
 	if x >= 0 && x < len(l.cells) && l.cells[x].Width() == 2 {
 		if x+1 < len(l.cells) {
 			l.cells[x+1] = Cell{BG: l.bg}
+			delExtra(x + 1)
 		}
+		delExtra(x)
 	}
 	if x > 0 && x-1 < len(l.cells) && l.cells[x-1].Width() == 2 {
 		l.cells[x-1] = Cell{BG: l.bg}
+		delExtra(x - 1)
 	}
 }
 
@@ -329,6 +375,9 @@ func (s *screen) setCell(x, y int, c Cell) {
 	}
 	s.clearWideLine(l, x)
 	s.ensure(l, x)
+	if l.extra != nil {
+		delete(l.extra, x)
+	}
 	l.cells[x] = c
 	// Перезапись клетки без ссылки снимает старую: иначе Ctrl+клик
 	// открывал бы URL там, где его уже нет.
@@ -371,6 +420,9 @@ func (s *screen) putASCIIRun(b []byte, cell Cell) int {
 			s.clearWideLine(l, x)
 		}
 		cell.R = rune(b[k])
+		if l.extra != nil {
+			delete(l.extra, x)
+		}
 		l.cells[x] = cell
 		// Гиперссылка OSC 8 распространяется и на быстрый путь вывода
 		// ASCII (иначе Ctrl+клик не работал бы для обычного текста).
@@ -518,7 +570,10 @@ func (s *screen) putRune(r rune, c Cell, w int) {
 		if l.extra == nil {
 			l.extra = make(map[int]string, 1)
 		}
-		if len(l.extra[x]) < maxExtraBytes {
+		if invisibleExtra(r) {
+			return
+		}
+		if len(l.extra[x])+utf8.RuneLen(r) <= maxExtraBytes {
 			l.extra[x] += string(r)
 		}
 		return
@@ -588,6 +643,7 @@ func (s *screen) insertChars(n int, bg PackedColor) {
 	for i := 0; i < n; i++ {
 		l.cells[s.cx+i] = Cell{BG: bg}
 	}
+	l.shiftExtraLinks(s.cx, n, s.cols, true)
 }
 
 // deleteChars удаляет n клеток в позиции курсора (DCH).
@@ -607,6 +663,7 @@ func (s *screen) deleteChars(n int, bg PackedColor) {
 	for i := s.cols - n; i < s.cols; i++ {
 		l.cells[i] = Cell{BG: bg}
 	}
+	l.shiftExtraLinks(s.cx, -n, s.cols, false)
 }
 
 // eraseChars стирает n клеток с текущей позиции (ECH).
@@ -702,6 +759,11 @@ func (s *screen) eraseInLine(mode int, bg PackedColor) {
 		for x := range l.links {
 			if x >= s.cx {
 				delete(l.links, x)
+			}
+		}
+		for x := range l.extra {
+			if x >= s.cx {
+				delete(l.extra, x)
 			}
 		}
 		l.bg = bg

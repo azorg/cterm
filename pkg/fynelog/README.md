@@ -87,7 +87,7 @@ const DEFAULT_CAPACITY = 10000
 ```
 
 <a name="Export"></a>
-## func [Export](<export.go#L40-L49>)
+## func [Export](<export.go#L41-L50>)
 
 Export записывает записи в w в заданном формате.
 
@@ -96,7 +96,7 @@ func Export(w io.Writer, entries []Entry, format Format) error
 ```
 
 <a name="LevelLabel"></a>
-## func [LevelLabel](<entry.go#L38-L57>)
+## func [LevelLabel](<entry.go#L39-L58>)
 
 LevelLabel возвращает метку уровня без выравнивания (ERROR, WARN, ...).
 
@@ -124,7 +124,7 @@ type Config struct {
 ```
 
 <a name="Entry"></a>
-## type [Entry](<entry.go#L20-L35>)
+## type [Entry](<entry.go#L21-L36>)
 
 Entry - одна запись журнала.
 
@@ -157,7 +157,7 @@ func FilterEntries(entries []Entry, f Filter) []Entry
 ```
 
 <a name="Entry.String"></a>
-### func (Entry) [String](<entry.go#L62-L86>)
+### func (Entry) [String](<entry.go#L63-L87>)
 
 String возвращает запись одной строкой в текстовом формате:
 
@@ -170,7 +170,7 @@ func (e Entry) String() string
 ```
 
 <a name="Field"></a>
-## type [Field](<entry.go#L13-L17>)
+## type [Field](<entry.go#L14-L18>)
 
 Field - дополнительное поле записи (ключ/значение).
 
@@ -215,7 +215,7 @@ func (f Filter) Match(e Entry) bool
 ```
 
 <a name="Format"></a>
-## type [Format](<export.go#L14>)
+## type [Format](<export.go#L15>)
 
 Format - формат экспорта.
 
@@ -240,7 +240,7 @@ const (
 ```
 
 <a name="Format.String"></a>
-### func (Format) [String](<export.go#L28-L37>)
+### func (Format) [String](<export.go#L29-L38>)
 
 String реализует fmt.Stringer для удобной диагностики.
 

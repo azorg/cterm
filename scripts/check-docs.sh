@@ -37,8 +37,7 @@ if [ -f "$MD_CHECK" ]; then
 		printf '%s\n' "$f"
 	done > "$tmp"
 	if [ -s "$tmp" ]; then
-		# shellcheck disable=SC2046
-		if ! python3 "$MD_CHECK" --check $(cat "$tmp"); then
+		if ! xargs -r -d '\n' python3 "$MD_CHECK" --check <"$tmp"; then
 			echo "docs-check: MD-01 findings" >&2
 			exit 1
 		fi

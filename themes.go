@@ -186,11 +186,8 @@ func ThemeDir() string { return defaultThemeDir() }
 // (Build/LoadTheme), чтобы в файл не попал несогласованный набор цветов.
 func SaveTheme(name string, th vt.Theme) (string, error) {
 	name = strings.TrimSpace(name)
-	if name == "" {
-		return "", fmt.Errorf("%w: empty theme name", ErrBadConfig)
-	}
-	if strings.ContainsAny(name, `/\`) || name == "." || name == ".." {
-		return "", fmt.Errorf("%w: bad theme name %q", ErrBadConfig, name)
+	if err := validThemeName(name); err != nil {
+		return "", err
 	}
 	dir := ThemeDir()
 	if dir == "" {
@@ -223,6 +220,16 @@ func writeThemeFile(path string, th vt.Theme, name string) error {
 	if err := out.Build(); err != nil {
 		return err
 	}
+	if err := checkParentsNoSymlink(path, os.Geteuid()); err != nil {
+		return fmt.Errorf("cterm: theme path: %w", err)
+	}
+	if fi, lerr := os.Lstat(path); lerr == nil {
+		if fi.Mode()&os.ModeSymlink != 0 || !fi.Mode().IsRegular() {
+			return fmt.Errorf("cterm: refusing to replace non-regular/symlink theme %q", path)
+		}
+	} else if !errors.Is(lerr, os.ErrNotExist) {
+		return fmt.Errorf("cterm: theme path %q: %w", path, lerr)
+	}
 	data, err := vt.MarshalTheme(out)
 	if err != nil {
 		return fmt.Errorf("cterm: marshal theme: %w", err)
@@ -254,6 +261,14 @@ func writeThemeFile(path string, th vt.Theme, name string) error {
 	if err := tmp.Close(); err != nil {
 		return err
 	}
+	// Повторная проверка непосредственно перед rename (TOCTOU).
+	if fi, lerr := os.Lstat(path); lerr == nil {
+		if fi.Mode()&os.ModeSymlink != 0 || !fi.Mode().IsRegular() {
+			return fmt.Errorf("cterm: refusing to replace non-regular/symlink theme %q", path)
+		}
+	} else if !errors.Is(lerr, os.ErrNotExist) {
+		return fmt.Errorf("cterm: theme path %q: %w", path, lerr)
+	}
 	if err := os.Rename(tmpName, path); err != nil {
 		return fmt.Errorf("cterm: replace theme %q: %w", path, err)
 	}
@@ -277,7 +292,7 @@ func LoadThemeFile(path string) (vt.Theme, error) {
 	if path == "" {
 		return vt.Theme{}, fmt.Errorf("%w: empty theme path", ErrBadConfig)
 	}
-	data, err := os.ReadFile(path)
+	data, err := ReadRegularLimited(path, maxConfigReadBytes)
 	if err != nil {
 		return vt.Theme{}, fmt.Errorf("cterm: read theme %q: %w", path, err)
 	}

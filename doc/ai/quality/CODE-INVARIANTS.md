@@ -89,3 +89,54 @@
   `append`; `tab.displayTitleLocked(prefix)`; `DetachAll` — без префикса.
 - **Регресс-тест:** `pkg/fyneterm/tabs_test.go:Test_Tabs_TitleNumberOrder`,
   `pkg/fyneterm/mode_test.go:Test_Mode_TitleNumberRoundTrip`.
+
+
+### INV-R-07: недоверенный поток и вставка — единые лимиты и коалесцирование
+
+- **Правило:** события vt коалесцируются по типу, ответы терминала
+  ограничены неблокирующей очередью; PasteRisks проверяет сырые C1/
+  utf8.ValidString/Cf/Bidi/теги; pasteRaw удаляет маркеры в цикле до
+  неподвижной точки; maxExtraBytes проверяется с учётом длины руны, а
+  extra/links очищаются и сдвигаются при любой операции с клеткой.
+- **Почему нельзя иначе:** короткая последовательность/вложенный маркер
+  дают OOM, зависание или выход из bracketed paste (Audit-2 AUD-2-04..08,
+  -27..-29).
+- **Куплено:** внешний аудит Audit-2 (2026-12-21).
+- **Граница:** `pkg/vt`, `pkg/fyneterm` (вставка/рендер/подписи).
+- **Механизм:** `emitKey`, `queueReply`, `PasteOutcome`, цикл `stripBracketedControls`.
+- **Регресс-тест:** `pkg/vt/audit_ext2_test.go`, `pkg/fyneterm/audit_ext2_test.go`.
+
+### INV-R-08: файлы/пути/скрипты — один дескриптор и fail-closed
+
+- **Правило:** путь разбирается по компонентам без `filepath.Abs`;
+  чтение — один дескриптор `O_NOFOLLOW|O_NONBLOCK`, `f.Stat().IsRegular()`
+  и `LimitReader`; запись — temp+rename с проверкой цели; аргументы в
+  SSH/su/Makefile экранируются, временные файлы только `mktemp`/0700,
+  архивы проверяются SHA-256, `trap` включает EXIT INT TERM.
+- **Почему нельзя иначе:** TOCTOU/симлинки/FIFO, инъекции в удалённый
+  shell/RPM и утечки временных файлов (Audit-2 AUD-2-01..03, -09..13,
+  -15/-16/-18/-21..-25, -30/-33/-37/-38/-43/-44/-54/-56/-58).
+- **Куплено:** внешний аудит Audit-2 (2026-12-21).
+- **Граница:** `pkg/yconf`, `pkg/genconf`, `pkg/atomicwrite`, `state.go`,
+  `themes.go`, `reset.go`, `tool/ctermidx`, `scripts/`, `aurora/`, `harness/`.
+- **Механизм:** `pathsafe.go`, `ReadRegularLimited`, `validateTarget`,
+  `check_under_R`, sidecar SHA-256.
+- **Регресс-тест:** `pkg/yconf/audit_ext2_test.go`,
+  `pkg/atomicwrite/audit_ext2_test.go`, `root_audit_ext1_test.go`.
+
+### INV-R-09: гейты и CI — только fail-closed и поведенческие проверки
+
+- **Правило:** `sast-gate.sh` проверяет коды возврата обоих сканеров,
+  `SAST_REQUIRE=1` даёт FAIL при отсутствии любого, исключения анкорированы,
+  подсчёт без `head`; Actions закреплены 40-hex SHA, сканеры проверяются
+  SHA-256; `safe-go-scan.py` сканирует CI yml, многострочные вызовы и не
+  принимает ignore без срока/причины; регресс-тесты проверяют поведение,
+  а не отдельные подстроки.
+- **Почему нельзя иначе:** фиктивный зелёный гейт скрывает уязвимости
+  (Audit-2 AUD-2-03/-19/-20/-42/-45/-47).
+- **Куплено:** внешний аудит Audit-2 (2026-12-21).
+- **Граница:** `.github/`, `scripts/sast-gate.sh`, `scripts/safe-go-scan.py`,
+  тесты.
+- **Механизм:** коды возврата сканеров, sha256sum, `IGNORE_RE`, `logical_lines`.
+- **Регресс-тест:** `Test_Audit_SastGateFailClosed`,
+  `python3 scripts/safe-go-scan.py --self-test`.

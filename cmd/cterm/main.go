@@ -55,7 +55,7 @@ func main() {
 	// строятся в cterm.DefaultConfig (реестр действий), и без этого они
 	// остались бы английскими.
 	if err := initTranslations(); err != nil {
-		fmt.Fprintf(os.Stderr, "%s: translations: %v\n", cterm.ProgName, err)
+		fmt.Fprintf(os.Stderr, "%s: translations: %s\n", cterm.ProgName, cterm.CleanText(err.Error()))
 	}
 	if err := run(os.Args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
@@ -66,7 +66,7 @@ func main() {
 		if errors.As(err, &ec) {
 			os.Exit(ec.code)
 		}
-		fmt.Fprintf(os.Stderr, "%s: %v\n", cterm.ProgName, err)
+		fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, cterm.CleanText(err.Error()))
 		os.Exit(1)
 	}
 }
@@ -78,7 +78,7 @@ func run(args []string) error {
 		return err
 	}
 	for _, w := range appState.Warnings {
-		fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, w)
+		fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, cterm.CleanText(w))
 	}
 	// Дисплей проверяется ПОСЛЕ Setup: --help, --version и прочие режимы
 	// без окна остаются доступны в headless-окружении (баг 0018).
@@ -1628,6 +1628,12 @@ func runGUI(state *cterm.App) error {
 	// Окно. Тема Fyne перекрашивается под фон терминала: пока кадр
 	// после изменения размера не отрисован, открывшаяся область
 	// закрашивается цветом канвы (белым в светлой теме Fyne - баг 0018).
+	// XInitThreads ДО создания первого подключения Xlib (Fyne/GLFW):
+	// ленивый вызов после NewWithID небезопасен (аудит AUD-2-06).
+	if err := fyneterm.InitX11Threads(); err != nil &&
+		!errors.Is(err, fyneterm.ErrUnsupportedPlatform) {
+		return fmt.Errorf("XInitThreads: %w", err)
+	}
 	a := app.NewWithID(appID)
 	// Иконка приложения (панель задач, док, заголовок окна): встроенная
 	// "$_" или файл window.icon (SPEC W13).
@@ -3188,7 +3194,7 @@ func runGUI(state *cterm.App) error {
 				// в фоне (CT-0037), - сообщаем тем же текстом.
 				if msg := cterm.WallpaperWarnMessage(err,
 					state.Config.Window.Opacity); msg != "" {
-					fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, msg)
+					fmt.Fprintf(os.Stderr, "%s: %s\n", cterm.ProgName, cterm.CleanText(msg))
 				}
 				return
 			}
@@ -3399,8 +3405,8 @@ func fallbackState(prev cterm.WindowState, cols, rows int, pos [2]int,
 // оборванный запуск не оставит半-записанный window.yaml.
 func saveWindowState(app *cterm.App, st cterm.WindowState) {
 	if err := cterm.SaveState(app.StatePath, st); err != nil {
-		fmt.Fprintf(os.Stderr, "%s: save window state: %v\n",
-			cterm.ProgName, err)
+		fmt.Fprintf(os.Stderr, "%s: save window state: %s\n",
+			cterm.ProgName, cterm.CleanText(err.Error()))
 		if app.Log != nil {
 			app.Log.Warn("save window state failed",
 				"path", app.StatePath, "err", err)

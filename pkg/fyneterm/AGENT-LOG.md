@@ -2,6 +2,20 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+
+2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (Audit-2 AUD-2-05/06/07/08/30/31/32/40/41/48/50/51/53, баги
+   0066/0067/0068/0069/0091/0092/0093/0101/0102/0109/0111/0112/0114):
+   циклическое удаление маркеров bracketed paste и UTF-8 U+009B; PasteOutcome
+   (Ctrl+V только при пустом буфере); PasteRisks raw C1/Cf/Bidi/теги; XInitThreads
+   до UI/NewWithID, блокировка Display* owner/reader, закрытие Display* при
+   отказе окна; LoadWallpaper O_NOFOLLOW+LimitReader; parseXWD границы/24bpp;
+   titleHook без накопления замыканий; чтение BellMode/BracketedPasteOff под
+   t.mu; trimTitle/tabtitle против Cf/тегов; независимые touch-фиксы патчеров.
+   Тесты `audit_ext2_test.go`.
+ * ИСПРАВЛЕНО (GLFW): пересчитаны hunk-счётчики glfw-aurora.patch, исправлены
+   dead else if и NULL/повторный вход в wl_touch.
+
 2026.12.21 [Вс] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (CT-0064, SPEC 16.21, план 0022): Super-сочетания полностью
    локальные и не попадают в PTY. EncodeKey возвращает nil при

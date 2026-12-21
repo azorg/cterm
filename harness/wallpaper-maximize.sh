@@ -36,7 +36,7 @@ cleanup() {
 	[ -n "$xpid" ] && kill "$xpid" 2>/dev/null
 	[ "$KEEP" = "--keep" ] || rm -rf "$tmp"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 ok() { printf 'OK: %s\n' "$*"; }
 bad() { printf 'FAIL: %s\n' "$*"; fail=1; }

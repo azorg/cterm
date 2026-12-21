@@ -1638,9 +1638,32 @@ func ParseBackspace(v string) byte { return backspaceCode(v) }
 // тему, что и при запуске (SPEC W6).
 func ResolveTheme(cfg ThemeConfig) (vt.Theme, error) { return resolveTheme(cfg) }
 
+// validThemeName проверяет имя темы: запрещены пустое имя, разделители
+// пути, ".", ".." и управляющие символы (аудит AUD-2-52).
+func ValidThemeName(name string) error { return validThemeName(name) }
+
+func validThemeName(name string) error {
+	name = strings.TrimSpace(name)
+	if name == "" || name == "." || name == ".." ||
+		strings.ContainsAny(name, "/\\") || strings.ContainsRune(name, 0) {
+		return fmt.Errorf("%w: bad theme name %q", ErrBadConfig, name)
+	}
+	for _, r := range name {
+		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
+			return fmt.Errorf("%w: bad theme name %q", ErrBadConfig, name)
+		}
+	}
+	return nil
+}
+
 func resolveTheme(cfg ThemeConfig) (vt.Theme, error) {
 	if cfg.File != "" {
-		data, err := os.ReadFile(expandHome(cfg.File))
+		// явный файл допустим (путь выбирает пользователь)
+	} else if err := validThemeName(cfg.Name); err != nil {
+		return vt.Theme{}, err
+	}
+	if cfg.File != "" {
+		data, err := ReadRegularLimited(expandHome(cfg.File), maxConfigReadBytes)
 		if err != nil {
 			return vt.Theme{}, fmt.Errorf("cterm: read theme: %w", err)
 		}
@@ -1657,7 +1680,7 @@ func resolveTheme(cfg ThemeConfig) (vt.Theme, error) {
 			continue
 		}
 		path := filepath.Join(expandHome(dir), cfg.Name+".yaml")
-		if data, err := os.ReadFile(path); err == nil {
+		if data, err := ReadRegularLimited(path, maxConfigReadBytes); err == nil {
 			return vt.LoadTheme(data)
 		}
 	}

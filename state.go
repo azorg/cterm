@@ -5,6 +5,7 @@ package cterm
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 
@@ -162,23 +163,11 @@ func LoadState(path string) (WindowState, bool, error) {
 	if path == "" {
 		return WindowState{}, false, nil
 	}
-	info, err := stateReadInfo(path)
+	data, err := readStateRegular(path, maxStateFileSize)
 	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return WindowState{}, false, nil
 		}
-		return WindowState{}, false, fmt.Errorf("%w: %v", ErrBadState, err)
-	}
-	if !info.Mode().IsRegular() {
-		return WindowState{}, false, fmt.Errorf("%w: %q is not a regular file",
-			ErrBadState, path)
-	}
-	if info.Size() > maxStateFileSize {
-		return WindowState{}, false, fmt.Errorf("%w: %s too large",
-			ErrBadState, path)
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
 		return WindowState{}, false, fmt.Errorf("%w: %v", ErrBadState, err)
 	}
 	var st WindowState
@@ -302,7 +291,7 @@ func configSetsWindowSize(path string) (width, height bool) {
 	if path == "" {
 		return false, false
 	}
-	data, err := os.ReadFile(path)
+	data, err := ReadRegularLimited(path, maxConfigReadBytes)
 	if err != nil {
 		return false, false
 	}
@@ -628,6 +617,14 @@ func ResetState(path string) error {
 	if path == "" {
 		return fmt.Errorf("%w: empty state path", ErrBadState)
 	}
+	if err := checkStateParents(path); err != nil {
+		return err
+	}
+	if fi, lerr := os.Lstat(path); lerr == nil &&
+		fi.Mode()&os.ModeSymlink != 0 && stateEUID() == 0 {
+		return fmt.Errorf("%w: refusing to remove symlink under root: %q",
+			ErrBadState, path)
+	}
 	if err := os.Remove(path); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("cterm: reset state %q: %w", path, err)
 	}
@@ -642,7 +639,7 @@ func legacyOpacity(path string) (float64, bool) {
 	if path == "" {
 		return 0, false
 	}
-	data, err := os.ReadFile(path)
+	data, err := ReadRegularLimited(path, maxConfigReadBytes)
 	if err != nil {
 		return 0, false
 	}
@@ -666,37 +663,23 @@ func legacyOpacity(path string) (float64, bool) {
 // EOF: "state.go"
 
 // checkStateParents отклоняет симлинки в родительских каталогах пути
-// состояния при запуске с правами root.
+// состояния при запуске с правами root. Путь разбирается без
+// лексического сворачивания ".." (аудит AUD-2-09).
 func checkStateParents(path string) error {
-	if stateEUID() != 0 {
-		return nil
-	}
-	abs, err := filepath.Abs(path)
-	if err != nil {
+	if err := checkParentsNoSymlink(path, stateEUID()); err != nil {
 		return fmt.Errorf("%w: %v", ErrBadState, err)
-	}
-	dir := filepath.Dir(abs)
-	for {
-		fi, lerr := os.Lstat(dir)
-		if lerr == nil && fi.Mode()&os.ModeSymlink != 0 {
-			return fmt.Errorf("%w: parent %q is a symlink",
-				ErrBadState, dir)
-		}
-		parent := filepath.Dir(dir)
-		if parent == dir {
-			break
-		}
-		dir = parent
 	}
 	return nil
 }
 
-// stateReadInfo возвращает FileInfo цели чтения состояния, отвергая
-// симлинки под root и родительские симлинки.
-func stateReadInfo(path string) (os.FileInfo, error) {
+// readStateRegular читает файл состояния через один дескриптор:
+// O_NOFOLLOW|O_NONBLOCK, проверка обычного файла и предела размера,
+// io.LimitReader (аудит AUD-2-10/-12/-30).
+func readStateRegular(path string, maxBytes int64) ([]byte, error) {
 	if err := checkStateParents(path); err != nil {
 		return nil, err
 	}
+	target := path
 	fi, err := os.Lstat(path)
 	if err != nil {
 		return nil, err
@@ -705,7 +688,39 @@ func stateReadInfo(path string) (os.FileInfo, error) {
 		if stateEUID() == 0 {
 			return nil, fmt.Errorf("%q is a symlink under root", path)
 		}
-		return os.Stat(path)
+		target, err = filepath.EvalSymlinks(path)
+		if err != nil {
+			return nil, err
+		}
 	}
-	return fi, nil
+	f, err := openReadNoFollow(target)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	st, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !st.Mode().IsRegular() {
+		return nil, fmt.Errorf("%q is not a regular file", path)
+	}
+	if st.Size() > maxBytes {
+		return nil, fmt.Errorf("%s too large", path)
+	}
+	data, rerr := io.ReadAll(io.LimitReader(f, maxBytes+1))
+	if rerr != nil {
+		return nil, rerr
+	}
+	if int64(len(data)) > maxBytes {
+		return nil, fmt.Errorf("%s too large", path)
+	}
+	return data, nil
+}
+
+func minInt64(a, b int64) int64 {
+	if a < b {
+		return a
+	}
+	return b
 }

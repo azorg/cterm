@@ -30,6 +30,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 // Mode - режим подписи вкладки (значение ключа tabs.title-mode).
@@ -123,6 +124,26 @@ type Parts struct {
 // Возвращает пустую строку, если источников нет и Default пуст: плитка
 // без подписи (номера плиток рисуются отдельно, SPEC U9).
 func Resolve(mode Mode, p Parts, numberPrefix bool) string {
+	clean := func(s string) string {
+		if s == "" {
+			return ""
+		}
+		var b strings.Builder
+		for _, r := range s {
+			if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) ||
+				r == 0x2028 || r == 0x2029 ||
+				(r >= 0xe0000 && r <= 0xe007f) {
+				continue
+			}
+			b.WriteRune(r)
+		}
+		return strings.TrimSpace(b.String())
+	}
+	p.Manual = clean(p.Manual)
+	p.OSC = clean(p.OSC)
+	p.Program = clean(p.Program)
+	p.Dir = clean(p.Dir)
+	p.Default = clean(p.Default)
 	if p.Manual != "" {
 		return withNumber(p.Manual, p.Number, numberPrefix)
 	}

@@ -24,9 +24,37 @@ FLAG=/run/ns220-svc.active
 AURORA_HOME=$SYS_HOME/user
 AURORA_MEDIA=/run/media/user
 
-[ -d "$R" ] || { echo "нет rootfs: $R" >&2; exit 1; }
+[ -d "$R" ] && [ ! -L "$R" ] || { echo "нет rootfs/симлинк: $R" >&2; exit 1; }
 [ "$(stat -c %u "$R")" = "0" ] || {
     echo "rootfs должен принадлежать root: $R" >&2; exit 1; }
+R_REAL=$(readlink -f "$R") || { echo "не разрешить $R" >&2; exit 1; }
+
+# check_under_R отвергает симлинки на цели и в цепочке компонентов
+# внутри chroot (аудит AUD-2-18).
+check_under_R() {
+    _p=$1
+    case "$_p" in
+        "$R"/*) ;;
+        *) echo "путь вне chroot: $_p" >&2; exit 1 ;;
+    esac
+    [ ! -L "$_p" ] || { echo "симлинк запрещён: $_p" >&2; exit 1; }
+    _cur=$R
+    _rest=${_p#"$R"/}
+    _oldIFS=$IFS; IFS=/
+    for _c in $_rest; do
+        [ -n "$_c" ] || continue
+        _cur=$_cur/$_c
+        [ ! -L "$_cur" ] || { echo "компонент-симлинк запрещён: $_cur" >&2; IFS=$_oldIFS; exit 1; }
+    done
+    IFS=$_oldIFS
+    _parent=$(dirname "$_p")
+    while [ ! -e "$_parent" ] && [ "$_parent" != "/" ]; do _parent=$(dirname "$_parent"); done
+    _real=$(readlink -f "$_parent" 2>/dev/null || true)
+    case "$_real" in
+        "$R_REAL"|"$R_REAL"/*) ;;
+        *) echo "родитель вне chroot: $_p" >&2; exit 1 ;;
+    esac
+}
 
 # Не root — только через sudo (без захардкоженного пароля и env).
 if [ "$(id -u)" != "0" ]; then
@@ -56,6 +84,7 @@ umount_all() {
 }
 
 mount_one() {  # $1 = путь внутри системы (proc, sys, dev, dev/pts)
+    check_under_R "$R/$1"
     [ -d "$R/$1" ] || mkdir -p "$R/$1"
     if mountpoint -q "$R/$1" 2>/dev/null; then
         return
@@ -74,6 +103,7 @@ mount_one() {  # $1 = путь внутри системы (proc, sys, dev, dev/
 # bind каталога хоста внутрь chroot (идемпотентно)
 mount_dir() {  # $1 = источник на хосте, $2 = цель внутри chroot
     [ -d "$1" ] || return 0
+    check_under_R "$2"
     mkdir -p "$2"
     if ! mountpoint -q "$2" 2>/dev/null; then
         mount --bind "$1" "$2" && remember "$2"
@@ -89,9 +119,10 @@ mount_home() {
     # медиа: SD-карта и точки монтирования пользователя
     mount_dir "$AURORA_MEDIA" "$R/media/aurora"
     # удобный симлинк внутри chroot: /root/aurora -> /home/aurora
-    [ -L "$R/root/aurora" ] || ln -sfn /home/aurora "$R/root/aurora" 2>/dev/null || true
+    check_under_R "$R/root"
+    [ -e "$R/root/aurora" ] || ln -sfn /home/aurora "$R/root/aurora" 2>/dev/null || true
     # и короткий путь /aurora -> /home/aurora
-    [ -L "$R/aurora" ] || ln -sfn /home/aurora "$R/aurora" 2>/dev/null || true
+    [ -e "$R/aurora" ] || ln -sfn /home/aurora "$R/aurora" 2>/dev/null || true
 }
 
 mount_one proc
@@ -104,12 +135,15 @@ if [ ! -e "$R/proc/self" ]; then
     mount -t proc proc "$R/proc" 2>/dev/null && remember "$R/proc"
 fi
 if [ -d "$R/tmp" ] && ! mountpoint -q "$R/tmp" 2>/dev/null; then
+    check_under_R "$R/tmp"
     mount -t tmpfs tmpfs "$R/tmp" 2>/dev/null && remember "$R/tmp"
 fi
 mount_home
 
 # DNS/hosts
+check_under_R "$R/etc/resolv.conf"
 cp /etc/resolv.conf "$R/etc/resolv.conf" 2>/dev/null || true
+check_under_R "$R/etc/hosts"
 grep -q "127.0.0.1" "$R/etc/hosts" 2>/dev/null || echo "127.0.0.1 localhost" > "$R/etc/hosts"
 
 # Если стенд сервисов держит монтирования — их не снимаем.

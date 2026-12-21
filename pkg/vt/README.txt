@@ -447,6 +447,7 @@ func (t *Terminal) LineExtra(x, y int) string
 func (t *Terminal) LinkAt(x, y int) string
     LinkAt возвращает гиперссылку (OSC 8) клетки экрана (x, y); y - строка
     экрана, x - колонка. Пустая строка - ссылки нет (TERM-03: Ctrl+клик).
+    URL СЫРОЙ: очищайте перед показом/открытием (аудит AUD-2-28).
 
 func (t *Terminal) Lock()
     Lock захватывает блокировку терминала (для отрисовки кадра целиком).
@@ -508,7 +509,9 @@ func (t *Terminal) Theme() Theme
     Theme возвращает копию текущей темы.
 
 func (t *Terminal) Title() string
-    Title возвращает заголовок окна, установленный программой (OSC 0/2).
+    Title возвращает заголовок окна, установленный программой (OSC 0/2). Строка
+    СЫРАЯ (управляющие символы не удалены): потребитель обязан очистить её перед
+    показом/журналом (аудит AUD-2-28).
 
 func (t *Terminal) Unlock()
     Unlock освобождает блокировку.
@@ -531,7 +534,7 @@ func (t *Terminal) VisibleCells(off int, cells []Cell, extras []string) (
 
 func (t *Terminal) WorkingDirectory() string
     WorkingDirectory возвращает рабочий каталог из OSC 7 (если программа его
-    сообщила).
+    сообщила). Строка СЫРАЯ: очищайте перед показом (аудит AUD-2-28).
 
 func (t *Terminal) Write(b []byte) (int, error)
     Write разбирает порцию вывода программы. Реализует io.Writer, поэтому вывод

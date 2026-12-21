@@ -26,6 +26,7 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 PATCH="$ROOT/patches/fyne-nofocus.patch"
 DST=${FYNE_PATCH_DIR:-$HOME/.cache/cterm/fyne-patched}
+case "$DST" in ""|"/"|"."|"..") echo "error: unsafe FYNE_PATCH_DIR: $DST" >&2; exit 1 ;; esac
 
 command -v go >/dev/null 2>&1 || { echo "error: go not found" >&2; exit 1; }
 [ -f "$PATCH" ] || { echo "error: patch not found: $PATCH" >&2; exit 1; }
@@ -45,7 +46,7 @@ VER=$(cd "$ROOT" && go list -m -f '{{.Version}}' fyne.io/fyne/v2)
 SRC="$MODCACHE/fyne.io/fyne/v2@$VER"
 [ -d "$SRC" ] || { echo "error: Fyne module not found in cache: $SRC" >&2; exit 1; }
 
-rm -rf "$DST"
+rm -rf -- "$DST"
 mkdir -p "$(dirname "$DST")"
 cp -a "$SRC" "$DST"
 chmod -R u+w "$DST"

@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"image"
 	"image/draw"
+	"io"
 	"math"
 
 	_ "image/gif"  // регистрация декодера GIF
@@ -231,16 +232,31 @@ func boxBlur(src *image.RGBA, radius int) *image.RGBA {
 
 // LoadWallpaper читает подложку из файла (PNG/JPEG/GIF).
 func LoadWallpaper(path string) (image.Image, error) {
-	fi, err := os.Lstat(path)
+	if fi, err := os.Lstat(path); err == nil {
+		if fi.Mode()&os.ModeSymlink != 0 {
+			return nil, fmt.Errorf("wallpaper: %q is a symlink", path)
+		}
+	} else {
+		return nil, err
+	}
+	f, err := openReadNoFollow(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
 	if err != nil {
 		return nil, err
 	}
 	if !fi.Mode().IsRegular() || fi.Size() > maxImageBytes {
 		return nil, fmt.Errorf("wallpaper: %q is not a regular file or is too large", path)
 	}
-	data, err := os.ReadFile(path)
+	data, err := io.ReadAll(io.LimitReader(f, maxImageBytes+1))
 	if err != nil {
 		return nil, err
+	}
+	if len(data) > maxImageBytes {
+		return nil, fmt.Errorf("wallpaper: %q is too large", path)
 	}
 	return decodeImageFile(data)
 }

@@ -65,7 +65,6 @@ type primaryX11 struct {
 	sAtomText    uintptr
 	sAtomTargets uintptr
 
-	xInitThreads        func() int32
 	xCloseDisplay       func(dpy uintptr) int32
 	xDefaultRootWindow  func(dpy uintptr) uintptr
 	xCreateSimpleWindow func(dpy uintptr, parent uintptr, x, y int32,
@@ -135,8 +134,10 @@ func (p *primaryX11) connect() error {
 			p.err = ErrUnsupportedPlatform
 			return
 		}
-		purego.RegisterLibFunc(&p.xInitThreads, lib, "XInitThreads")
-		p.xInitThreads()
+		if err := ensureXThreads(); err != nil {
+			p.err = err
+			return
+		}
 		purego.RegisterLibFunc(&p.xCloseDisplay, lib, "XCloseDisplay")
 		purego.RegisterLibFunc(&p.xDefaultRootWindow, lib, "XDefaultRootWindow")
 		purego.RegisterLibFunc(&p.xCreateSimpleWindow, lib, "XCreateSimpleWindow")
@@ -170,6 +171,9 @@ func (p *primaryX11) connect() error {
 		// адрес для SelectionRequest/SelectionClear.
 		p.win = p.xCreateSimpleWindow(p.dpy, root, 0, 0, 1, 1, 0, 0, 0)
 		if p.win == 0 {
+			// Не теряем Display* при отказе создания окна (аудит AUD-2-50).
+			p.xCloseDisplay(p.dpy)
+			p.dpy = 0
 			p.err = ErrUnsupportedPlatform
 		}
 	})
@@ -190,12 +194,8 @@ func (p *primaryX11) setPrimary(text string) bool {
 	}
 	p.mu.Lock()
 	p.text = text
-	p.mu.Unlock()
-
 	p.xSetSelectionOwner(p.dpy, p.sAtomPrimary, p.win, 0 /* CurrentTime */)
 	p.xSync(p.dpy, 0)
-
-	p.mu.Lock()
 	owns := p.xGetSelectionOwner(p.dpy, p.sAtomPrimary) == p.win
 	p.owns = owns
 	p.mu.Unlock()
@@ -215,30 +215,37 @@ func (p *primaryX11) setPrimary(text string) bool {
 func (p *primaryX11) loop() {
 	var ev xEventBuffer
 	for {
+		p.mu.Lock()
+		if p.dpy == 0 {
+			p.mu.Unlock()
+			return
+		}
+		if p.xPending(p.dpy) <= 0 {
+			p.mu.Unlock()
+			time.Sleep(5 * time.Millisecond)
+			continue
+		}
 		if p.xNextEvent(p.dpy, (*byte)(unsafe.Pointer(&ev[0]))) != 0 {
+			p.mu.Unlock()
 			return
 		}
 		switch ev.typeOf() {
 		case xSelectionRequest:
-			p.handleRequest(&ev)
+			p.handleRequestLocked(&ev)
 		case xSelectionClear:
-			// Выделение забрал другой клиент - отдаём без борьбы
-			// (так же ведут себя xterm и VTE).
-			p.mu.Lock()
+			// Выделение забрал другой клиент - отдаём без борьбы.
 			if ev.word(5) == p.sAtomPrimary {
 				p.owns = false
 			}
-			p.mu.Unlock()
 		}
+		p.mu.Unlock()
 	}
 }
 
-// handleRequest отвечает на запрос данных выделения.
-//
-// Раскладка XSelectionRequestEvent (64-бит): type 0, serial 8,
-// send_event 16, display 24, owner 32, requestor 40, selection 48,
-// target 56, property 64, time 72.
-func (p *primaryX11) handleRequest(ev *xEventBuffer) {
+// handleRequestLocked отвечает на запрос данных выделения; p.mu
+// удерживается вызывающим (аудит AUD-2-06: все вызовы Xlib на p.dpy под
+// одним мьютексом).
+func (p *primaryX11) handleRequestLocked(ev *xEventBuffer) {
 	requestor := ev.word(5)
 	selection := ev.word(6)
 	target := ev.word(7)
@@ -246,20 +253,16 @@ func (p *primaryX11) handleRequest(ev *xEventBuffer) {
 	if selection != p.sAtomPrimary {
 		return
 	}
-	// Пустое property означает «возьми target» (ICCCM).
 	if property == propertyNone {
 		property = target
 	}
-	p.mu.Lock()
 	text := p.text
-	p.mu.Unlock()
 
 	var data []byte
 	var typ uintptr
 	ok := true
 	switch target {
 	case p.sAtomTargets:
-		// Список поддерживаемых целей: UTF8_STRING, STRING, TEXT.
 		typ = 4 // XA_ATOM
 		atoms := []uintptr{p.sAtomUTF8, p.sAtomString, p.sAtomText}
 		wsize := int(unsafe.Sizeof(uintptr(0)))
@@ -282,8 +285,12 @@ func (p *primaryX11) handleRequest(ev *xEventBuffer) {
 		ok = false
 	}
 	if ok {
+		var ptr *byte
+		if len(data) > 0 {
+			ptr = &data[0]
+		}
 		p.xChangeProperty(p.dpy, requestor, property, typ, 8, 0,
-			(*byte)(unsafe.Pointer(&data[0])), int32(len(data)))
+			ptr, int32(len(data)))
 	}
 	p.sendNotify(requestor, selection, target, property, ok)
 	p.xFlush(p.dpy)
@@ -320,6 +327,10 @@ func (p *primaryX11) getPrimary(timeout time.Duration) (string, bool) {
 	if err := p.connect(); err != nil {
 		return "", false
 	}
+	// Всё соединение читателя и его Xlib-вызовы под одним мьютексом
+	// (аудит AUD-2-06: раньше getPrimary работал без блокировки).
+	p.mu.Lock()
+	defer p.mu.Unlock()
 	prop := p.intern("CTERM_PRIMARY")
 
 	p.xConvertSelection(p.dpy, p.sAtomPrimary, p.sAtomUTF8, prop, p.win, 0)

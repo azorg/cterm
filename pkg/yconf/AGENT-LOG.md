@@ -2,6 +2,15 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+
+2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (Audit-2 AUD-2-09/10/12/13/38, баги 0070/0071/0073/0074/0099):
+   raw-walk компонентов пути без filepath.Abs (закрыт <symlink>/..), fail-closed
+   на ошибках Lstat; openRegularRead одним дескриптором O_NOFOLLOW|O_NONBLOCK,
+   f.Stat IsRegular и лимит; O_NONBLOCK/IsRegular для lock_unix; LockFileEx и
+   reparse-point для Windows; ReadRegularLimited для genconf. Тесты
+   `audit_ext2_test.go`.
+
 2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (Audit-1 AUD-1-06, баг 0038): pathsafe.go — проверка
    родительских симлинков под root, O_NOFOLLOW для .lock, IsRegular до

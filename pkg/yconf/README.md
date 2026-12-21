@@ -75,6 +75,7 @@ ShowJSON() - отображает на stdout конфигурацию в фор
 - [func PreviewMigrate](#PreviewMigrate)
 - [func PreviewMigrateCommented](#PreviewMigrateCommented)
 - [func Read](#Read)
+- [func ReadRegularLimited](#ReadRegularLimited)
 - [func Rewrite](#Rewrite)
 - [func RewriteCommented](#RewriteCommented)
 - [func ShowJSON](#ShowJSON)
@@ -155,7 +156,7 @@ var YAML_EXTS = []string{
 ```
 
 <a name="IsJSON"></a>
-## func [IsJSON](<yconf.go#L33-L43>)
+## func [IsJSON](<yconf.go#L34-L44>)
 
 IsJSON возвращает true, если расширение файла
 соответствует шаблону JSON файла.
@@ -166,7 +167,7 @@ func IsJSON(fileName string) bool
 ```
 
 <a name="IsYAML"></a>
-## func [IsYAML](<yconf.go#L18-L28>)
+## func [IsYAML](<yconf.go#L19-L29>)
 
 IsYAML возвращает true, если расширение файла
 соответствует шаблону YAML файла.
@@ -271,7 +272,7 @@ func PreviewMigrate(cfg any, fileName string) (out []byte, changed int,
 ```
 
 <a name="PreviewMigrateCommented"></a>
-## func [PreviewMigrateCommented](<preview.go#L32-L75>)
+## func [PreviewMigrateCommented](<preview.go#L32-L71>)
 
 PreviewMigrateCommented - PreviewMigrate с комментариями ключей из
 DocComments: предпросмотр совпадает с тем, что записал бы
@@ -285,12 +286,22 @@ func PreviewMigrateCommented(cfg any, fileName string,
 ```
 
 <a name="Read"></a>
-## func [Read](<yconf.go#L118-L171>)
+## func [Read](<yconf.go#L119-L145>)
 
 Read читает YAML/JSON файл конфигурации
 
 ```go
 func Read(conf any, fileName string) error
+```
+
+<a name="ReadRegularLimited"></a>
+## func [ReadRegularLimited](<pathsafe.go#L152-L172>)
+
+ReadRegularLimited читает обычный файл с жёстким пределом размера
+(аудит AUD-2-12). Используется genconf и внутренними путями.
+
+```go
+func ReadRegularLimited(fileName string, maxBytes int64) ([]byte, error)
 ```
 
 <a name="Rewrite"></a>
@@ -333,7 +344,7 @@ func RewriteCommented(cfg any, fileName string, backup bool,
 ```
 
 <a name="ShowJSON"></a>
-## func [ShowJSON](<yconf.go#L204-L212>)
+## func [ShowJSON](<yconf.go#L178-L186>)
 
 ShowJSON отображает на stdout конфигурацию в формате JSON
 
@@ -342,7 +353,7 @@ func ShowJSON(conf any) error
 ```
 
 <a name="ShowYAML"></a>
-## func [ShowYAML](<yconf.go#L188-L190>)
+## func [ShowYAML](<yconf.go#L162-L164>)
 
 ShowYAML отображает на stdout конфигурацию в формате YAML
 
@@ -351,7 +362,7 @@ func ShowYAML(conf any) error
 ```
 
 <a name="ShowYAMLCommented"></a>
-## func [ShowYAMLCommented](<yconf.go#L193-L201>)
+## func [ShowYAMLCommented](<yconf.go#L167-L175>)
 
 ShowYAMLCommented - ShowYAML с комментариями ключей из DocComments.
 
@@ -382,7 +393,7 @@ func WithLock(fileName string, fn func() error) error
 ```
 
 <a name="Write"></a>
-## func [Write](<yconf.go#L47-L49>)
+## func [Write](<yconf.go#L48-L50>)
 
 Write сохраняет YAML/JSON файл конфигурации.
 Формат выбирается по расширению имени файла.
@@ -392,7 +403,7 @@ func Write(conf any, fileName string) error
 ```
 
 <a name="WriteCommented"></a>
-## func [WriteCommented](<yconf.go#L55-L57>)
+## func [WriteCommented](<yconf.go#L56-L58>)
 
 WriteCommented - Write с комментариями ключей YAML из документации
 Go-структур конфигурации (см. DocComments).
@@ -404,7 +415,7 @@ func WriteCommented(conf any, fileName string, docs DocComments) error
 ```
 
 <a name="WriteJSON"></a>
-## func [WriteJSON](<yconf.go#L72-L74>)
+## func [WriteJSON](<yconf.go#L73-L75>)
 
 WriteJSON сохраняет конфигурацию в JSON независимо от расширения.
 
@@ -413,7 +424,7 @@ func WriteJSON(conf any, fileName string) error
 ```
 
 <a name="WriteYAML"></a>
-## func [WriteYAML](<yconf.go#L60-L62>)
+## func [WriteYAML](<yconf.go#L61-L63>)
 
 WriteYAML сохраняет конфигурацию в YAML независимо от расширения.
 
@@ -422,7 +433,7 @@ func WriteYAML(conf any, fileName string) error
 ```
 
 <a name="WriteYAMLCommented"></a>
-## func [WriteYAMLCommented](<yconf.go#L65-L69>)
+## func [WriteYAMLCommented](<yconf.go#L66-L70>)
 
 WriteYAMLCommented - WriteYAML с комментариями ключей из DocComments.
 

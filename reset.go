@@ -134,6 +134,11 @@ func ResetTargets(cfgPath, statePath string, extraDirs ...string) []string {
 func Reset(cfgPath, statePath string, extraDirs ...string) (ResetResult, error) {
 	var res ResetResult
 	for _, p := range ResetTargets(cfgPath, statePath, extraDirs...) {
+		if stateEUID() == 0 {
+			if perr := checkParentsNoSymlink(p, 0); perr != nil {
+				return res, fmt.Errorf("%s: reset path %q: %w", ProgName, p, perr)
+			}
+		}
 		err := os.Remove(p)
 		switch {
 		case err == nil:
@@ -180,7 +185,7 @@ func resetSettings(fl *Flags) (*App, error) {
 	}
 	res, err := Reset(fl.ResolveConfigPath(), StatePath(), extra...)
 	for _, w := range res.Warnings {
-		fmt.Fprintf(os.Stderr, "%s: warning: %s\n", ProgName, w)
+		fmt.Fprintf(os.Stderr, "%s: warning: %s\n", ProgName, CleanText(w))
 	}
 	if err != nil {
 		return nil, err

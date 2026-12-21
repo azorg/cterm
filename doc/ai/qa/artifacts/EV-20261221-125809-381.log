@@ -1,0 +1,11 @@
+$ bash -c bash -n scripts/*.sh agents/*.sh aurora/rpm/*.sh aurora/env.sh && python3 -m py_compile aurora/patches/*.py && bash aurora/rpm/aurora-rpm_test.sh
+exit=0 duration=0.283s
+--- stdout ---
+== build: контракт сборки на планшете и доставка в dist/
+== install: rpm -U --force, проверки, перезапуск с --mobile
+== AURORA_SYNC=0: без передачи исходников
+== sync: передаётся дерево репозитория, а не пути legacy-project
+== build.sh: патченный GLFW v3.4 (Fyne 2.8) под Wayland 1.19
+== build-rpm.sh: ROOT = корень репозитория (deploy/, doc/man/)
+OK: цели aurora-rpm/aurora-rpm-install соблюдают контракт
+--- stderr ---

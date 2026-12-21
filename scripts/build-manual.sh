@@ -57,12 +57,16 @@ convert() {
 	fi
 	if command -v soffice >/dev/null 2>&1; then
 		profile=$(mktemp -d) || return 1
+		trap 'rm -rf -- "$profile"' EXIT INT TERM
+		set +e
 		timeout 120 soffice --headless \
 			"-env:UserInstallation=file://$profile" \
 			--convert-to pdf --outdir "$OUT" "$OUT/$name.odt" \
 			>/dev/null 2>&1
 		rc=$?
-		rm -rf "$profile"
+		set -e
+		rm -rf -- "$profile"
+		trap - EXIT INT TERM
 		[ "$rc" = 0 ] && return 0
 	fi
 	echo "warning: no PDF engine found, $name.pdf not built" >&2

@@ -1154,6 +1154,10 @@ func (sw *settingsWindow) importThemeFrom(path string) {
 	}
 	sw.theme = th
 	if th.Name != "" {
+		if err := cterm.ValidThemeName(th.Name); err != nil {
+			sw.setStatus(lang.L("Error: ") + err.Error())
+			return
+		}
 		// Импорт тоже меняет настройку: иначе Apply вернул бы прежнюю
 		// тему (баг 0043).
 		sw.cfg.Theme.Name = th.Name

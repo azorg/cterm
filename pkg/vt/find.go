@@ -58,13 +58,17 @@ func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 	if backward {
 		for line := from; line >= 0; line-- {
 			l := textAt(line)
-			flat, cellAt, cellOfRune := foldWithCells(l)
+			flat, cellAt, cellOfRune, starts := foldWithCells(l)
 			end := len(flat)
 			if line == from {
 				end = 0
 				for i, c := range cellOfRune {
 					if c <= fromCol {
-						end = flatStart(l, i+1)
+						if i+1 < len(starts) {
+							end = starts[i+1]
+						} else {
+							end = len(flat)
+						}
 					}
 				}
 			}
@@ -80,13 +84,13 @@ func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 	}
 	for line := from; line < total; line++ {
 		l := textAt(line)
-		flat, cellAt, cellOfRune := foldWithCells(l)
+		flat, cellAt, cellOfRune, starts := foldWithCells(l)
 		start := 0
 		if line == from {
 			start = len(flat)
 			for i, c := range cellOfRune {
 				if c >= fromCol {
-					start = flatStart(l, i)
+					start = starts[i]
 					break
 				}
 			}
@@ -104,9 +108,10 @@ func (t *Terminal) Find(text string, from, fromCol int, backward bool) (
 // Регистронезависимое преобразование может менять число рун/байт
 // (например, İ -> i + combining). Возвращает также cellOfRune - колонку
 // исходной руны (по индексу исходной руны).
-func foldWithCells(s string) (flat []rune, cellAt []int, cellOfRune []int) {
+func foldWithCells(s string) (flat []rune, cellAt []int, cellOfRune []int, starts []int) {
 	col := 0
 	for _, r := range s {
+		starts = append(starts, len(flat))
 		cellOfRune = append(cellOfRune, col)
 		for _, lr := range strings.ToLower(string(r)) {
 			flat = append(flat, lr)
@@ -114,22 +119,8 @@ func foldWithCells(s string) (flat []rune, cellAt []int, cellOfRune []int) {
 		}
 		col += RuneWidth(r)
 	}
-	return flat, cellAt, cellOfRune
-}
-
-// flatStart возвращает индекс в flat для исходной руны с номером n
-// (начало её вклада в flat).
-func flatStart(s string, n int) int {
-	pos := 0
-	i := 0
-	for _, r := range s {
-		if i == n {
-			return pos
-		}
-		pos += len([]rune(strings.ToLower(string(r))))
-		i++
-	}
-	return pos
+	starts = append(starts, len(flat))
+	return flat, cellAt, cellOfRune, starts
 }
 
 func indexRunes(hay, needle []rune) int {

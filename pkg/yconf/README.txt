@@ -176,6 +176,10 @@ func PreviewMigrateCommented(cfg any, fileName string,
 func Read(conf any, fileName string) error
     Read читает YAML/JSON файл конфигурации
 
+func ReadRegularLimited(fileName string, maxBytes int64) ([]byte, error)
+    ReadRegularLimited читает обычный файл с жёстким пределом размера (аудит
+    AUD-2-12). Используется genconf и внутренними путями.
+
 func Rewrite(cfg any, fileName string, backup bool) error
     Rewrite записывает конфигурацию cfg в существующий файл, сохраняя
     комментарии YAML, порядок ключей и неизвестные ключи.

@@ -58,12 +58,14 @@ func Test_Desktop_ExecLauncher(t *testing.T) {
 	require.Contains(t, debian, "X-Nemo-Application-Type=no-invoker")
 	require.Contains(t, debian, "Sandboxing=Disabled")
 
-	// build-rpm.sh обязан ставить оба ярлыка, spec - объявлять их в %files.
+	// Ярлык cterm-debian.desktop (Sandboxing=Disabled) не входит в основной
+	// RPM (аудит AUD-2-16): выносится в отдельный пакет разработчика.
 	build := readRepoFile(t, "aurora/rpm/build-rpm.sh")
 	spec := readRepoFile(t, "aurora/rpm/cterm.spec")
-	require.Contains(t, build, "cterm-debian.desktop",
-		"ярлык Debian входит в пакет")
-	require.Contains(t, spec, "%{_datadir}/applications/cterm-debian.desktop")
+	require.NotContains(t, build, "cterm-debian.desktop",
+		"ярлык Debian не должен попадать в основной RPM")
+	require.NotContains(t, spec, "%{_datadir}/applications/cterm-debian.desktop",
+		"spec не объявляет debian-ярлык в основном пакете")
 }
 
 // Test_Desktop_NoStatePinningFlags - ярлык меню не должен задавать
@@ -144,7 +146,8 @@ func Test_BuildScript_UsesPatchedFyne(t *testing.T) {
 		"скрипт сборки применяет патч Fyne")
 	require.Contains(t, build, "-modfile",
 		"патч подключается временным modfile (go.mod не меняется)")
-	require.Contains(t, build, "build-cterm.mod")
+	require.Contains(t, build, "build.mod")
+	require.Contains(t, build, "mktemp -d")
 	require.Contains(t, build, "fyne.io/fyne/v2=",
 		"replace указывает на патченную копию Fyne")
 
@@ -228,8 +231,8 @@ func Test_Desktop_LinuxEntry(t *testing.T) {
 		}
 	}
 	live := strings.Join(active, "\n")
-	require.Contains(t, live, "Exec=@BINDIR@/cterm",
-		"Exec подставляет каталог установки (make install)")
+	require.Contains(t, live, `Exec="@BINDIR@/cterm"`,
+		"Exec подставляет каталог установки (make install) и закавычен")
 	require.Contains(t, live, "TryExec=@BINDIR@/cterm",
 		"TryExec обязан указывать на тот же бинарник: иначе рабочий стол "+
 			"скрывает ярлык")
@@ -266,11 +269,10 @@ func Test_Desktop_LinuxEntry(t *testing.T) {
 	mk := readRepoFile(t, "Makefile")
 	require.Contains(t, mk, "DESKTOP_ENTRY ?= deploy/cterm-linux.desktop",
 		"install берёт десктопный шаблон, а не Aurora-пункт")
-	require.Contains(t, mk, "s|@BINDIR@|$(PREFIX)/bin|g",
-		"@BINDIR@ подставляется из PREFIX")
-	require.Contains(t, mk,
-		"s|@ICON@|$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png|g",
-		"@ICON@ подставляется абсолютным путём к PNG")
+	require.Contains(t, mk, `"s|@BINDIR@|$$bindir_esc|g"`,
+		"@BINDIR@ подставляется из PREFIX (с экранированием sed)")
+	require.Contains(t, mk, `"s|@ICON@|$$icon_esc|g"`,
+		"@ICON@ подставляется абсолютным путём к PNG (с экранированием sed)")
 	require.Contains(t, mk, "/^Path=@HOME@$$/d",
 		"в системном пункте меню Path удаляется: у каждого свой дом")
 	require.Contains(t, mk, "install -m 0644 deploy/cterm.png",
@@ -302,8 +304,8 @@ func Test_InstallDesktopIcon_Script(t *testing.T) {
 
 	data, err := os.ReadFile(target)
 	require.NoError(t, err, "ярлык не создан")
-	require.Contains(t, string(data), "Exec=/opt/bin/cterm",
-		"@BINDIR@ подставлен из аргумента")
+	require.Contains(t, string(data), `Exec="/opt/bin/cterm"`,
+		"@BINDIR@ подставлен из аргумента и Exec закавычен")
 	require.Contains(t, string(data), "Path="+home,
 		"@HOME@ подставлен: терминал стартует в домашнем каталоге")
 	require.Contains(t, string(data),

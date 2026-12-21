@@ -39,6 +39,7 @@ func startCPUProfile() {
 		return
 	}
 	if err := pprof.StartCPUProfile(f); err != nil {
+		_ = f.Close()
 		return
 	}
 	go func() {

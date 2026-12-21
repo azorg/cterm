@@ -109,7 +109,7 @@ func (a FileAction) Apply(cfg any, path string) (bool, error) {
 	slog.SetDefault(slog.New(slog.DiscardHandler))
 	defer slog.SetDefault(old)
 
-	before, _ := os.ReadFile(path) // файла может не быть
+	before, _ := yconf.ReadRegularLimited(path, 4<<20) // файла может не быть
 	docs := a.Docs
 	if a.NoComments {
 		// --no-comments: комментарии не добавляем (новый файл -
@@ -131,7 +131,7 @@ func (a FileAction) Apply(cfg any, path string) (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	after, rerr := os.ReadFile(path)
+	after, rerr := yconf.ReadRegularLimited(path, 4<<20)
 	if rerr != nil {
 		return true, nil
 	}

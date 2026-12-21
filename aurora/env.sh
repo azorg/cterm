@@ -67,7 +67,8 @@ export DBUS_SESSION_BUS_ADDRESS="${DBUS_SESSION_BUS_ADDRESS:-unix:path=$XDG_RUNT
 # --- Fyne --------------------------------------------------------------------
 export FYNE_SCALE="${FYNE_SCALE:-2.5}"
 
-# /home по умолчанию noexec — Go и бинарники не запустятся
+# /home по умолчанию noexec: постоянное снятие noexec запрещено
+# (аудит AUD-2-16); сборка/запуск — из каталогов с exec или bind-монтирования.
 aurora_exec_home() {
-    mount -o remount,exec /home 2>/dev/null || true
+    :
 }

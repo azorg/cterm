@@ -15,7 +15,13 @@ case " $* " in
       *) set -- "$@" --osk-fullscreen ;;
     esac ;;
 esac
-STATE_DIR=${XDG_STATE_HOME:-${HOME:-/tmp}/.local/state}
+if [ -n "${XDG_STATE_HOME:-}" ]; then
+  STATE_DIR=$XDG_STATE_HOME
+elif [ -n "${HOME:-}" ]; then
+  STATE_DIR=$HOME/.local/state
+else
+  STATE_DIR=/run/user/$(id -u)/state
+fi
 LOG=${CTERM_LOG:-$STATE_DIR/cterm/cterm.log}
 mkdir -p "${LOG%/*}" 2>/dev/null || true
 GPU=${CTERM_GPU:-auto}

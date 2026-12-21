@@ -1,10 +1,23 @@
 import os, time, glob, termios, select, pty, sys, datetime
 
-import os
-WORK = os.environ.get('CTERM_MTK_TMPDIR', '/tmp')
-if not os.path.isdir(WORK):
+import os, stat
+WORK = os.environ.get('CTERM_MTK_TMPDIR', '')
+if not WORK:
+    raise SystemExit('CTERM_MTK_TMPDIR is required (no /tmp fallback)')
+try:
+    st = os.lstat(WORK)
+except OSError:
     raise SystemExit('bad CTERM_MTK_TMPDIR')
-LOG = open(os.path.join(WORK, 'bridge.log'), 'ab', buffering=0)
+if not stat.S_ISDIR(st.st_mode) or stat.S_ISLNK(st.st_mode):
+    raise SystemExit('CTERM_MTK_TMPDIR must be a real directory')
+if st.st_uid != os.geteuid() or (st.st_mode & 0o077):
+    raise SystemExit('CTERM_MTK_TMPDIR must be private (0700, owner)')
+log_path = os.path.join(WORK, 'bridge.log')
+try:
+    fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+except OSError:
+    raise SystemExit('cannot open bridge.log safely')
+LOG = os.fdopen(fd, 'ab', buffering=0)
 def log(s):
     LOG.write((datetime.datetime.now().strftime('%H:%M:%S.%f')[:-3] + ' ' + s + '\n').encode())
 

@@ -39,7 +39,7 @@ ctermidx stats             состояние индекса
 - [type Package](#Package)
 
 <a name="Decl"></a>
-## type [Decl](<index.go#L22-L29>)
+## type [Decl](<index.go#L24-L31>)
 
 Decl - объявление в Go-коде.
 
@@ -55,7 +55,7 @@ type Decl struct {
 ```
 
 <a name="Doc"></a>
-## type [Doc](<index.go#L32-L36>)
+## type [Doc](<index.go#L34-L38>)
 
 Doc - документ (md/txt/man) с заголовком.
 
@@ -68,7 +68,7 @@ type Doc struct {
 ```
 
 <a name="Index"></a>
-## type [Index](<index.go#L49-L57>)
+## type [Index](<index.go#L51-L59>)
 
 Index - сохраняемый индекс.
 
@@ -85,7 +85,7 @@ type Index struct {
 ```
 
 <a name="Package"></a>
-## type [Package](<index.go#L39-L46>)
+## type [Package](<index.go#L41-L48>)
 
 Package - пакет модуля.
 

@@ -57,7 +57,7 @@ var Modes = []Mode{Auto, OSC, Program, Cwd, Number}
 ```
 
 <a name="BaseName"></a>
-## func [BaseName](<tabtitle.go#L172-L186>)
+## func [BaseName](<tabtitle.go#L193-L207>)
 
 BaseName возвращает последний элемент пути каталога ("" - пустой путь).
 
@@ -69,7 +69,7 @@ func BaseName(dir string) string
 ```
 
 <a name="ModeList"></a>
-## func [ModeList](<tabtitle.go#L81-L87>)
+## func [ModeList](<tabtitle.go#L82-L88>)
 
 ModeList перечисляет допустимые значения через запятую (для --help,
 окна настроек и текста ошибки).
@@ -79,7 +79,7 @@ func ModeList() string
 ```
 
 <a name="Resolve"></a>
-## func [Resolve](<tabtitle.go#L125-L134>)
+## func [Resolve](<tabtitle.go#L126-L155>)
 
 Resolve возвращает видимую подпись вкладки (плитки).
 
@@ -98,7 +98,7 @@ func Resolve(mode Mode, p Parts, numberPrefix bool) string
 ```
 
 <a name="Mode"></a>
-## type [Mode](<tabtitle.go#L36>)
+## type [Mode](<tabtitle.go#L37>)
 
 Mode - режим подписи вкладки (значение ключа tabs.title-mode).
 
@@ -133,7 +133,7 @@ const (
 ```
 
 <a name="Parse"></a>
-### func [Parse](<tabtitle.go#L67-L77>)
+### func [Parse](<tabtitle.go#L68-L78>)
 
 Parse разбирает значение tabs.title-mode.
 
@@ -146,7 +146,7 @@ func Parse(s string) (Mode, error)
 ```
 
 <a name="Parts"></a>
-## type [Parts](<tabtitle.go#L94-L112>)
+## type [Parts](<tabtitle.go#L95-L113>)
 
 Parts - известные источники заголовка одной вкладки (плитки).
 

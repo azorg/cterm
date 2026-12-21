@@ -97,7 +97,7 @@ var ErrActionConflicting = errors.New(
 ```
 
 <a name="Docs"></a>
-## func [Docs](<genconf.go#L200-L205>)
+## func [Docs](<genconf.go#L268-L273>)
 
 Docs возвращает комментарии ключей для шаблона (--genconf*) и
 файлов конфигурации (--mkconf/--updateconf): noComments=true -
@@ -109,7 +109,7 @@ func Docs(noComments bool) yconf.DocComments
 ```
 
 <a name="Emit"></a>
-## func [Emit](<genconf.go#L159-L161>)
+## func [Emit](<genconf.go#L227-L229>)
 
 Emit выводит конфигурацию conf в формате f в writer w. Без
 комментариев/шапки - чистые значения по умолчанию (round-trip-safe).
@@ -122,7 +122,7 @@ func Emit(w io.Writer, f Format, conf any) error
 ```
 
 <a name="EmitWith"></a>
-## func [EmitWith](<genconf.go#L168-L194>)
+## func [EmitWith](<genconf.go#L236-L262>)
 
 EmitWith - Emit с явными комментариями ключей YAML.
 
@@ -153,7 +153,7 @@ func FilePath(explicit, base string, dirs ...string) (string, error)
 ```
 
 <a name="Open"></a>
-## func [Open](<genconf.go#L132-L152>)
+## func [Open](<genconf.go#L133-L168>)
 
 Open возвращает writer для цели path. Пустая строка или "-" - stdout
 (Close безопасен). Иначе создаётся файл: если файл уже существует и
@@ -165,7 +165,7 @@ func Open(path string, force bool) (io.WriteCloser, error)
 ```
 
 <a name="Requested"></a>
-## func [Requested](<genconf.go#L91-L93>)
+## func [Requested](<genconf.go#L92-L94>)
 
 Requested возвращает true, если задан хотя бы один genconf-флаг.
 
@@ -267,7 +267,7 @@ func (a FileAction) Write(w io.Writer, cfg any, path string) error
 ```
 
 <a name="Format"></a>
-## type [Format](<genconf.go#L38>)
+## type [Format](<genconf.go#L39>)
 
 Формат вывода шаблона конфигурации.
 
@@ -289,7 +289,7 @@ const (
 ```
 
 <a name="ParseFormat"></a>
-### func [ParseFormat](<genconf.go#L72-L80>)
+### func [ParseFormat](<genconf.go#L73-L81>)
 
 ParseFormat разбирает строку формата ("yaml", "yml", "json").
 
@@ -298,7 +298,7 @@ func ParseFormat(s string) (Format, error)
 ```
 
 <a name="Select"></a>
-### func [Select](<genconf.go#L97-L119>)
+### func [Select](<genconf.go#L98-L120>)
 
 Select выбирает заданный genconf-флаг и возвращает формат и целевой
 путь. Допустимо задать ровно один из двух флагов; иначе - ошибка.
@@ -308,7 +308,7 @@ func Select(yamlT, jsonT Target) (Format, string, error)
 ```
 
 <a name="Format.String"></a>
-### func (Format) [String](<genconf.go#L62-L69>)
+### func (Format) [String](<genconf.go#L63-L70>)
 
 String возвращает каноническое имя формата ("yaml"/"json").
 
@@ -317,7 +317,7 @@ func (f Format) String() string
 ```
 
 <a name="Target"></a>
-## type [Target](<genconf.go#L88>)
+## type [Target](<genconf.go#L89>)
 
 Target - значение опции --genconf-yaml/--genconf-json: необязательный
 путь к файлу, по умолчанию вывод на stdout.

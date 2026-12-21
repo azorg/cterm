@@ -66,7 +66,7 @@ func loadOSKState(p *fyneosk.Panel) bool {
 	if path == "" {
 		return false
 	}
-	data, err := os.ReadFile(path)
+	data, err := cterm.ReadRegularLimited(path, 256<<10)
 	if err != nil {
 		return false
 	}
@@ -103,7 +103,7 @@ func readOSKFile() (oskStateFile, bool) {
 	if path == "" {
 		return oskStateFile{}, false
 	}
-	data, err := os.ReadFile(path)
+	data, err := cterm.ReadRegularLimited(path, 256<<10)
 	if err != nil {
 		return oskStateFile{}, false
 	}

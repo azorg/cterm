@@ -19,7 +19,7 @@ cleanup() {
 	[ -n "$xpid" ] && kill "$xpid" 2>/dev/null
 	rm -rf "$tmp"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 # start_xvfb - свой X-сервер на СВОБОДНОМ дисплее.
 #

@@ -47,11 +47,12 @@ say "GUI: $bin -g 120x40 -e $cmd (timeout ${timeout}s)"
 # window.yaml пользователя.
 tmp_home="$(mktemp -d)"
 out="$(mktemp)"
+trap 'rm -rf -- "$tmp_home" "$out"' EXIT INT TERM
 set +e
 # setsid внутри xvfb-run: приложение и его дочерние программы (find) - в
 # своей сессии, чтобы после прогона не осталось сирот.
 XDG_CONFIG_HOME="$tmp_home/cfg" XDG_STATE_HOME="$tmp_home/state" \
-	timeout "$timeout" xvfb-run -a setsid "$bin" -g 120x40 -e $cmd \
+	timeout "$timeout" xvfb-run -a setsid "$bin" -g 120x40 -e sh -c "$cmd" \
 	>"$out" 2>&1
 code=$?
 set -e
@@ -67,7 +68,8 @@ if grep -Eiq 'panic:|fatal error:|runtime: goroutine|SIGSEGV|SIGABRT' "$out"; th
 else
 	say "паник нет (код $code, вывод $(wc -c <"$out") байт)"
 fi
-rm -rf "$tmp_home" "$out"
+trap - EXIT INT TERM
+rm -rf -- "$tmp_home" "$out"
 
 exit "$rc"
 

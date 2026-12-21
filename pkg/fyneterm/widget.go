@@ -26,6 +26,9 @@ import (
 // BaseWidget - базовый виджет Fyne (псевдоним для краткости).
 type BaseWidget = widget.BaseWidget
 
+// maxSessionReplyBytes - предел очереди ответов терминала программе.
+const maxSessionReplyBytes = 64 << 10
+
 // Terminal - виджет терминала Fyne.
 //
 // Виджет связывает движок (vt.Terminal), сеанс (Session), шрифты и
@@ -142,6 +145,18 @@ type Terminal struct {
 	sessExited atomic.Bool     // процесс сеанса завершился (Wait вернул)
 	onExit     func(*Terminal) // обработчик завершения (nil - не подписан)
 	watchOnce  sync.Once       // сторож сеанса запускается один раз
+	// titleHook - подменяемый слот уведомления о заголовке (вкладки/
+	// плитки): контейнеры не оборачивают cb.Title цепочкой (аудит AUD-2-51).
+	titleHook func(string)
+
+	// replyQueue - ограниченная очередь ответов терминала программе
+	// (DSR/DA/OSC): запись ответа не должна блокировать горутину чтения
+	// PTY (аудит AUD-2-04).
+	replyMu      sync.Mutex
+	replyQueue   [][]byte
+	replyBytes   int
+	replyRunning bool
+
 	// paneID - идентификатор листа в контейнере плиток (SPEC U4/L1).
 	// Живёт на ЛИСТЕ, а не вычисляется из позиции: перенос между
 	// вкладками и плитками не меняет идентификатор, поэтому запомненный
@@ -327,8 +342,11 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 		if fn := t.onBell.Load(); fn != nil {
 			(*fn)()
 		}
-		if t.cfg.Bell != nil {
-			t.cfg.Bell()
+		t.mu.Lock()
+		bell := t.cfg.Bell
+		t.mu.Unlock()
+		if bell != nil {
+			bell()
 			return
 		}
 		t.bell()
@@ -343,9 +361,14 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 		title := trimTitle(s)
 		t.mu.Lock()
 		t.oscTitle = title
+		changed := t.cfg.TitleChanged
+		hook := t.titleHook
 		t.mu.Unlock()
-		if t.cfg.TitleChanged != nil {
-			t.cfg.TitleChanged(title)
+		if changed != nil {
+			changed(title)
+		}
+		if hook != nil {
+			hook(title)
 		}
 	}
 	cb.Clipboard = func(payload string) {
@@ -394,14 +417,7 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 	// Ответы терминала программе (DSR, OSC 10/11/12 - цвет фона/текста):
 	// без них nvim завершается с E1568 (спрашивает фон через OSC 11),
 	// а vim/readline не получают позицию курсора (баг 2026.11.21).
-	cb.Reply = func(b []byte) {
-		t.mu.Lock()
-		sess := t.sess
-		t.mu.Unlock()
-		if sess != nil {
-			_, _ = sess.Write(b)
-		}
-	}
+	cb.Reply = func(b []byte) { t.enqueueReply(b) }
 	t.term.SetCallbacks(cb)
 
 	if cfg.Wallpaper != nil {
@@ -1305,6 +1321,61 @@ func (t *Terminal) warnRect(err error) {
 		"err", err)
 }
 
+// SetTitleHook задаёт единственный подменяемый обработчик заголовка
+// (nil - снять). Контейнеры вкладок/плиток используют его вместо
+// оборачивания cb.Title, чтобы переключения режимов не копили замыкания
+// (аудит AUD-2-51).
+func (t *Terminal) SetTitleHook(fn func(string)) {
+	t.mu.Lock()
+	t.titleHook = fn
+	t.mu.Unlock()
+}
+
+// enqueueReply ставит ответ терминала в ограниченную неблокирующую
+// очередь: горутина чтения PTY не должна блокироваться на записи в pty,
+// иначе буфер ядра заполняется и эмулятор встаёт (аудит AUD-2-04).
+func (t *Terminal) enqueueReply(b []byte) {
+	if len(b) == 0 {
+		return
+	}
+	t.replyMu.Lock()
+	if t.replyBytes+len(b) > maxSessionReplyBytes {
+		t.replyMu.Unlock()
+		return
+	}
+	cp := append([]byte(nil), b...)
+	t.replyQueue = append(t.replyQueue, cp)
+	t.replyBytes += len(cp)
+	start := !t.replyRunning
+	t.replyRunning = true
+	t.replyMu.Unlock()
+	if start {
+		go t.replyLoop()
+	}
+}
+
+// replyLoop отправляет накопленные ответы в сеанс последовательно.
+func (t *Terminal) replyLoop() {
+	for {
+		t.replyMu.Lock()
+		if len(t.replyQueue) == 0 {
+			t.replyRunning = false
+			t.replyMu.Unlock()
+			return
+		}
+		b := t.replyQueue[0]
+		t.replyQueue = t.replyQueue[1:]
+		t.replyBytes -= len(b)
+		t.replyMu.Unlock()
+		t.mu.Lock()
+		sess := t.sess
+		t.mu.Unlock()
+		if sess != nil {
+			_, _ = sess.Write(b)
+		}
+	}
+}
+
 // Write отправляет данные в программу (как если бы их ввёл пользователь).
 func (t *Terminal) Write(p []byte) (int, error) {
 	if t.sess == nil {
@@ -1331,9 +1402,41 @@ func (t *Terminal) CopySelection() bool {
 // Paste вставляет содержимое CLIPBOARD в программу. Если программа
 // включила bracketed paste (режим 2004), текст оборачивается в
 // ESC[200~ .. ESC[201~, чтобы редакторы не воспринимали его как команды.
-func (t *Terminal) Paste() bool {
+func (t *Terminal) Paste() bool { return t.PasteOutcome() == PasteInserted }
+
+// PasteOutcome - исход попытки вставки из CLIPBOARD (аудит AUD-2-07):
+// пустой буфер, вставлено или отложено/заблокировано (диалог).
+type PasteOutcome int
+
+const (
+	// PasteEmpty - буфер пуст (Ctrl+V можно отправить программе).
+	PasteEmpty PasteOutcome = iota
+	// PasteInserted - текст вставлен (или уже обработан pasteRaw).
+	PasteInserted
+	// PastePending - открыт диалог/вставка заблокирована/сеанса нет.
+	PastePending
+)
+
+// PasteOutcome вставляет CLIPBOARD и различает пустой буфер и
+// отложенную/заблокированную вставку (аудит AUD-2-07).
+func (t *Terminal) PasteOutcome() PasteOutcome {
 	text := getClipboard()
-	return t.pasteText(text)
+	if text == "" {
+		return PasteEmpty
+	}
+	if t.sess == nil {
+		return PastePending
+	}
+	if t.cfg.PasteConfirm != nil {
+		if risks := PasteRisks(text); len(risks) > 0 &&
+			!t.cfg.PasteConfirm(text, risks) {
+			return PastePending
+		}
+	}
+	if t.pasteRaw(text) {
+		return PasteInserted
+	}
+	return PastePending
 }
 
 // SetBellMode задаёт поведение при BEL (SPEC T13); применяется на ходу
@@ -1451,16 +1554,35 @@ func (t *Terminal) pasteRaw(text string) bool {
 		return false
 	}
 	t.releaseToBottom()
-	if t.term.Modes().BracketedPaste && !t.cfg.BracketedPasteOff {
-		// Текст не должен досрочно закрывать bracketed paste: удаляем
-		// встроенные терминаторы вставки (и C1-вариант).
-		safe := strings.ReplaceAll(text, "\x1b[201~", "")
-		safe = strings.ReplaceAll(safe, "\x9b201~", "")
+	t.mu.Lock()
+	pasteOff := t.cfg.BracketedPasteOff
+	t.mu.Unlock()
+	if t.term.Modes().BracketedPaste && !pasteOff {
+		// Текст не должен досрочно закрывать bracketed paste (аудит
+		// AUD-2-05/-08): убираем ESC, C1 CSI (0x9b) и UTF-8 U+009B
+		// целиком - тогда вложенные маркеры не собираются заново.
+		safe := stripBracketedControls(text)
 		_, _ = t.sess.Write([]byte("\x1b[200~" + safe + "\x1b[201~"))
 		return true
 	}
 	_, _ = t.sess.Write([]byte(text))
 	return true
+}
+
+// stripBracketedControls удаляет завершители bracketed paste (ESC[201~,
+// 8-битный CSI 9b201~ и UTF-8 U+009B + 201~) в цикле до неподвижной
+// точки: вложенные последовательности не собирают маркер заново
+// (аудит AUD-2-05/-08).
+func stripBracketedControls(text string) string {
+	for {
+		prev := text
+		text = strings.ReplaceAll(text, "\x1b[201~", "")
+		text = strings.ReplaceAll(text, "\x9b201~", "")
+		text = strings.ReplaceAll(text, "\xc2\x9b201~", "")
+		if text == prev {
+			return text
+		}
+	}
 }
 
 // SelectionText возвращает выделенный текст ("" если выделения нет).
@@ -1667,7 +1789,7 @@ func (t *Terminal) pump() {
 		}
 		if err != nil {
 			if err != io.EOF {
-				_ = err // safe-go-scan:ignore D-022: ошибка io.EOF/завершение чтения
+				_ = err // safe-go-scan:ignore D-022: ошибка io.EOF/завершение чтения until=2027-12-31
 			}
 			return
 		}
@@ -1838,10 +1960,12 @@ func (t *Terminal) blinkLoop() {
 // bell выполняет звонок согласно режиму (SPEC T13) с ограничением
 // частоты: не чаще одного сигнала за bellInterval.
 func (t *Terminal) bell() {
-	if t.cfg.BellMode == BellOff {
+	t.mu.Lock()
+	mode := t.cfg.BellMode
+	if mode == BellOff {
+		t.mu.Unlock()
 		return
 	}
-	t.mu.Lock()
 	now := time.Now()
 	if !t.bellAt.IsZero() && now.Sub(t.bellAt) < bellInterval {
 		t.mu.Unlock()
@@ -1850,7 +1974,7 @@ func (t *Terminal) bell() {
 	t.bellAt = now
 	t.mu.Unlock()
 
-	switch t.cfg.BellMode {
+	switch mode {
 	case BellAudible, BellBoth:
 		if !t.audibleBell() {
 			// Платформенного слоя нет - не молчим совсем.
@@ -1861,7 +1985,7 @@ func (t *Terminal) bell() {
 			return
 		}
 	}
-	if t.cfg.BellMode == BellVisual || t.cfg.BellMode == BellBoth {
+	if mode == BellVisual || mode == BellBoth {
 		t.flashBell()
 	}
 }

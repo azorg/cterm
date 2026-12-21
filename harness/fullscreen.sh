@@ -51,7 +51,7 @@ cleanup() {
 	[ -n "${xvfb_pid:-}" ] && kill "$xvfb_pid" 2>/dev/null
 	rm -rf "$tmp"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 for d in $(seq 90 110); do
 	if DISPLAY=":$d" xdpyinfo >/dev/null 2>&1; then

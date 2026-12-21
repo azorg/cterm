@@ -77,26 +77,44 @@ func parseXWD(data []byte) (image.Image, error) {
 	bytesPerLine := int(word(12))
 	ncolors := int(word(19))
 
-	if width <= 0 || height <= 0 || width > 32768 || height > 32768 {
+	if width <= 0 || height <= 0 || width > maxImageDim || height > maxImageDim ||
+		int64(width)*int64(height) > maxImagePixels {
 		return nil, fmt.Errorf("%w: xwd bad size %dx%d", ErrUnsupportedPlatform, width, height)
 	}
 	if bitsPerPixel != 24 && bitsPerPixel != 32 {
 		return nil, fmt.Errorf("%w: xwd unsupported depth %d",
 			ErrUnsupportedPlatform, bitsPerPixel)
 	}
-	pixOffset := headerSize + ncolors*12
-	if pixOffset < 0 || pixOffset+bytesPerLine*height > len(data) {
+	bpp := bitsPerPixel / 8
+	if headerSize < headerWords*4 || ncolors < 0 || ncolors > 1<<20 {
+		return nil, fmt.Errorf("%w: xwd bad header", ErrUnsupportedPlatform)
+	}
+	if bytesPerLine < width*bpp || bytesPerLine > len(data) {
+		return nil, fmt.Errorf("%w: xwd bad bytes-per-line", ErrUnsupportedPlatform)
+	}
+	pixOffset64 := int64(headerSize) + int64(ncolors)*12
+	pixEnd64 := pixOffset64 + int64(bytesPerLine)*int64(height)
+	if pixOffset64 < int64(headerWords*4) || pixEnd64 > int64(len(data)) {
 		return nil, fmt.Errorf("%w: xwd truncated pixels", ErrUnsupportedPlatform)
 	}
+	pixOffset := int(pixOffset64)
 
 	img := image.NewRGBA(image.Rect(0, 0, width, height))
-	bpp := bitsPerPixel / 8
 	for y := 0; y < height; y++ {
 		row := data[pixOffset+y*bytesPerLine:]
+		if len(row) < width*bpp {
+			return nil, fmt.Errorf("%w: xwd truncated row", ErrUnsupportedPlatform)
+		}
 		for x := 0; x < width; x++ {
-			p := row[x*bpp:]
+			p := row[x*bpp : x*bpp+bpp]
 			var r, g, b uint8
-			if byteOrder == 0 { // LSBFirst: B G R X
+			if bpp == 3 {
+				if byteOrder == 0 { // LSBFirst: B G R
+					b, g, r = p[0], p[1], p[2]
+				} else { // MSBFirst: R G B
+					r, g, b = p[0], p[1], p[2]
+				}
+			} else if byteOrder == 0 { // LSBFirst: B G R X
 				b, g, r = p[0], p[1], p[2]
 			} else { // MSBFirst: X R G B
 				r, g, b = p[1], p[2], p[3]

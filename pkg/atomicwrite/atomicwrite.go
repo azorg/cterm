@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // AtomicWrite производит атомарное сохранение файла
@@ -17,6 +18,9 @@ import (
 //	data - данные
 //	perm - заданные права доступа
 func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
+	if err := validateTarget(filename); err != nil {
+		return err
+	}
 
 	// Получаем директорию целевого файла
 	dir := filepath.Dir(filename)
@@ -62,6 +66,11 @@ func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
 		return fmt.Errorf("failed to close temp file: %w", err)
 	}
 
+	// Повторная проверка цели перед rename (TOCTOU, аудит AUD-2-33).
+	if err = validateTarget(filename); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
 	// Атомарно заменяем целевой файл временным
 	if err = os.Rename(tmpName, filename); err != nil {
 		return fmt.Errorf("failed to rename temp file to destination: %w", err)
@@ -73,3 +82,45 @@ func AtomicWrite(filename string, data []byte, perm os.FileMode) error {
 }
 
 // EOF: "atomicwrite.go"
+
+// validateTarget отвергает симлинк и не-обычный файл, а под root —
+// симлинки в родительской цепочке (аудит AUD-2-33).
+func validateTarget(filename string) error {
+	if filename == "" {
+		return fmt.Errorf("atomicwrite: empty target path")
+	}
+	if os.Geteuid() == 0 {
+		parts := strings.Split(filepath.Clean(filename), string(filepath.Separator))
+		prefix := ""
+		if filepath.IsAbs(filename) {
+			prefix = string(filepath.Separator)
+		}
+		for i := 0; i < len(parts)-1; i++ {
+			if parts[i] == "" || parts[i] == "." {
+				continue
+			}
+			cur := filepath.Join(prefix, filepath.Join(parts[:i+1]...))
+			fi, err := os.Lstat(cur)
+			if err != nil {
+				if os.IsNotExist(err) {
+					break
+				}
+				return fmt.Errorf("atomicwrite: lstat %q: %w", cur, err)
+			}
+			if fi.Mode()&os.ModeSymlink != 0 {
+				return fmt.Errorf("atomicwrite: parent %q is a symlink", cur)
+			}
+		}
+	}
+	fi, err := os.Lstat(filename)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil
+		}
+		return fmt.Errorf("atomicwrite: lstat %q: %w", filename, err)
+	}
+	if fi.Mode()&os.ModeSymlink != 0 || !fi.Mode().IsRegular() {
+		return fmt.Errorf("atomicwrite: %q is not a regular file", filename)
+	}
+	return nil
+}

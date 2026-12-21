@@ -227,7 +227,7 @@
      }
  
      wl_surface_commit(window->wl.surface);
-@@ -735,13 +827,25 @@
+@@ -735,13 +827,26 @@
  
  static void destroyShellObjects(_GLFWwindow* window)
  {
@@ -285,7 +285,7 @@
                                            _glfw.wl.seat, serial,
                                            window->wl.cursorPosX,
                                            window->wl.cursorPosY);
-@@ -1613,6 +1715,95 @@
+@@ -1613,6 +1715,97 @@
  #endif
  };
  
@@ -301,7 +301,7 @@
 +                            wl_fixed_t y)
 +{
 +    _GLFWwindow* window = surface ? wl_surface_get_user_data(surface) : NULL;
-+    if (!window)
++    if (!window || _glfw.wl.touchFocus)
 +        return;
 +
 +    window->wl.cursorPosX = wl_fixed_to_double(x);
@@ -323,8 +323,9 @@
 +    if (!window || id != _glfw.wl.touchId)
 +        return;
 +
-+    _glfwInputMouseClick(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
 +    _glfw.wl.touchFocus = NULL;
++    _glfw.wl.touchId = -1;
++    _glfwInputMouseClick(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
 +}
 +
 +static void touchHandleMotion(void* userData,
@@ -353,8 +354,9 @@
 +    if (!window)
 +        return;
 +
-+    _glfwInputMouseClick(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
 +    _glfw.wl.touchFocus = NULL;
++    _glfw.wl.touchId = -1;
++    _glfwInputMouseClick(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
 +}
 +
 +static void touchHandleShape(void* userData, struct wl_touch* touch,
@@ -381,14 +383,15 @@
  static void seatHandleCapabilities(void* userData,
                                     struct wl_seat* seat,
                                     enum wl_seat_capability caps)
-@@ -1628,6 +1819,21 @@
+@@ -1628,6 +1819,20 @@
          _glfw.wl.pointer = NULL;
      }
  
 +    if ((caps & WL_SEAT_CAPABILITY_TOUCH) && !_glfw.wl.touch)
 +    {
 +        _glfw.wl.touch = wl_seat_get_touch(seat);
-+        wl_touch_add_listener(_glfw.wl.touch, &touchListener, NULL);
++        if (_glfw.wl.touch)
++            wl_touch_add_listener(_glfw.wl.touch, &touchListener, NULL);
 +    }
 +    else if (!(caps & WL_SEAT_CAPABILITY_TOUCH) && _glfw.wl.touch)
 +    {
@@ -401,16 +404,14 @@
      if ((caps & WL_SEAT_CAPABILITY_KEYBOARD) && !_glfw.wl.keyboard)
      {
          _glfw.wl.keyboard = wl_seat_get_keyboard(seat);
-@@ -1944,7 +2146,11 @@
+@@ -1944,7 +2146,9 @@
          free(window->wl.title);
      window->wl.title = _glfw_strdup(title);
      if (window->wl.xdg.toplevel)
 -        xdg_toplevel_set_title(window->wl.xdg.toplevel, title);
-+        if (window->wl.xdg.toplevel)
-+            if (window->wl.xdg.toplevel)
-+                xdg_toplevel_set_title(window->wl.xdg.toplevel, title);
-+        else if (window->wl.shellSurface)
-+            wl_shell_surface_set_title(window->wl.shellSurface, title);
++        xdg_toplevel_set_title(window->wl.xdg.toplevel, title);
++    else if (window->wl.shellSurface)
++        wl_shell_surface_set_title(window->wl.shellSurface, title);
  }
  
  void _glfwPlatformSetWindowIcon(_GLFWwindow* window,

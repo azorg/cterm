@@ -7,7 +7,6 @@ package main
 import (
 	"fmt"
 	"io"
-	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -68,7 +67,15 @@ func cmdRefs(w io.Writer, root string, idx *Index, name string) int {
 	n := 0
 	for _, rel := range files {
 		path := filepath.Join(root, filepath.FromSlash(rel))
-		data, err := os.ReadFile(path)
+		// Индекс/кэш недоверенный: путь не должен выходить за root
+		// (аудит AUD-2-43).
+		inside, err := filepath.Rel(root, path)
+		if err != nil || inside == ".." ||
+			strings.HasPrefix(inside, ".."+string(filepath.Separator)) ||
+			filepath.IsAbs(inside) {
+			continue
+		}
+		data, err := readRegularLimited(path, 4<<20)
 		if err != nil {
 			continue
 		}

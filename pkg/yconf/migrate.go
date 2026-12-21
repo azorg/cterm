@@ -106,16 +106,10 @@ func updateExisting(cfg any, fileName string, backup bool,
 			ErrEmptyFileName)
 		return ErrEmptyFileName
 	}
-	info, err := statRegularConfig(fileName)
+	data, info, err := readRegularConfig(fileName)
 	if errors.Is(err, os.ErrNotExist) {
 		return WriteCommented(cfg, fileName, docs)
 	}
-	if err != nil {
-		slog.Error("update config file fail", "err", err,
-			"fileName", fileName)
-		return err
-	}
-	data, err := os.ReadFile(fileName)
 	if err != nil {
 		slog.Error("read config file fail", "err", err,
 			"fileName", fileName)

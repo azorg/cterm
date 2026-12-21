@@ -47,7 +47,7 @@ cleanup() {
 	sleep 0.3
 	rm -rf "$tmp" 2>/dev/null
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 # Свой X-сервер: чужие дисплеи и процессы не трогаем (AGENTS.md).
 for d in $(seq 90 110); do

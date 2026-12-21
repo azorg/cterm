@@ -64,6 +64,7 @@ func (t *Tabs) DetachAll() []PaneItem {
 		if item.widget != nil {
 			item.widget.SetOnOutput(nil)
 			item.widget.SetOnBell(nil)
+			item.widget.SetTitleHook(nil)
 			// Перенос: не меняем сетку/pty на промежуточных размерах.
 			item.widget.SetResizeSuspended(true)
 		}
@@ -179,9 +180,10 @@ func (t *Tabs) attachItem(it PaneItem) error {
 	}
 	if oscTitle != "" {
 		// Программа сама задала заголовок (OSC 0/2) - он приоритетнее.
-		item.oscTitle = oscTitle
+		item.oscTitle = trimTitle(oscTitle)
 	}
 	if it.Title != "" && it.Title != item.defaultTitle {
+		it.Title = trimTitle(it.Title)
 		// Видимый заголовок плитки (уже свёрнутый режимом
 		// tabs.title-mode) - если это НЕ OSC, считаем его именем
 		// программы, чтобы следующий OSC/переименование его обновили
@@ -193,16 +195,9 @@ func (t *Tabs) attachItem(it PaneItem) error {
 		}
 	}
 	t.watchSignals(item)
-	// Заголовок вкладки - из OSC 0/2 (SPEC U3 п.7).
-	cb := term.Callbacks()
-	prev := cb.Title
-	cb.Title = func(title string) {
-		if prev != nil {
-			prev(title)
-		}
-		t.setTitle(item, title)
-	}
-	term.SetCallbacks(cb)
+	// Заголовок вкладки - из OSC 0/2 (SPEC U3 п.7): единый слот без
+	// накопления замыканий при переходах (аудит AUD-2-51).
+	it.Widget.SetTitleHook(func(title string) { t.setTitle(item, title) })
 
 	t.mu.Lock()
 	t.tabs = append(t.tabs, item)
@@ -236,6 +231,7 @@ func (t *Tiles) DetachAll() []PaneItem {
 			return true
 		}
 		w.SetOnFocus(nil)
+		w.SetTitleHook(nil)
 		// Перенос между контейнерами: промежуточные размеры не применяем.
 		w.SetResizeSuspended(true)
 		// Заголовок берём напрямую из карты (t.mu уже удерживается:
@@ -281,6 +277,9 @@ func (t *Tiles) AttachAll(items []PaneItem, preset string) error {
 	}
 	if len(valid) == 0 {
 		return nil
+	}
+	for i := range valid {
+		valid[i].Title = trimTitle(valid[i].Title)
 	}
 	root := TreeFromItems(valid, preset)
 	first := firstPaneID(root)

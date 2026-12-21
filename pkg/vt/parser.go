@@ -297,7 +297,7 @@ func (t *Terminal) parse(in []byte) {
 			case 0x07: // BEL завершает OSC
 				wasOSC := p.state == stOSC
 				p.state = stGround
-				if wasOSC {
+				if wasOSC && !p.truncStr {
 					t.executeOSC(p.strBuf)
 				}
 			case 0x1b:
@@ -323,7 +323,7 @@ func (t *Terminal) parse(in []byte) {
 			wasOSC := p.state == stOSCEsc
 			p.state = stGround
 			if b == '\\' {
-				if wasOSC {
+				if wasOSC && !p.truncStr {
 					t.executeOSC(p.strBuf)
 				}
 				continue
@@ -336,7 +336,7 @@ func (t *Terminal) parse(in []byte) {
 				p.hasCur = false
 				continue
 			}
-			if wasOSC {
+			if wasOSC && !p.truncStr {
 				t.executeOSC(p.strBuf)
 			}
 			t.executeEscape(b)
@@ -388,7 +388,9 @@ func (t *Terminal) executeC0(b byte) {
 	s := t.cur
 	switch b {
 	case 0x07: // BEL
-		t.emit(t.cb.Bell)
+		if t.cb.Bell != nil {
+			t.emitKey("bell", t.cb.Bell)
+		}
 	case 0x08: // BS
 		if s.cx > 0 {
 			s.cx--
@@ -432,9 +434,7 @@ func (t *Terminal) executeEscape(b byte) {
 	case 'M': // RI
 		s.reverseIndex(t.bg())
 	case 'Z': // DECID
-		if cb := t.cb.Reply; cb != nil {
-			t.emit(func() { cb([]byte("\x1b[?1;2c")) })
-		}
+		t.queueReply([]byte("\x1b[?1;2c"))
 	case 'c': // RIS
 		t.resetLocked()
 	case '=': // DECKPAM
@@ -664,9 +664,7 @@ func (t *Terminal) executeCSI(final byte) {
 		s.cx, s.cy = s.sx, s.sy
 		t.pen = t.savedPen
 	case 'c': // DA
-		if cb := t.cb.Reply; cb != nil {
-			t.emit(func() { cb([]byte("\x1b[?62;22c")) })
-		}
+		t.queueReply([]byte("\x1b[?62;22c"))
 	case 'q': // DECSCUSR (форма курсора) - промежуточный байт ' '
 	}
 	t.touch()
@@ -688,8 +686,8 @@ func (t *Terminal) executeCSIInterm(final byte) {
 // executePrimaryExtras обрабатывает CSI с префиксом, отличным от "?"
 // (например, CSI > c - вторичный DA).
 func (t *Terminal) executePrimaryExtras(final byte) {
-	if cb := t.cb.Reply; final == 'c' && cb != nil {
-		t.emit(func() { cb([]byte("\x1b[>0;276;0c")) })
+	if final == 'c' {
+		t.queueReply([]byte("\x1b[>0;276;0c"))
 	}
 	t.touch()
 }
@@ -699,16 +697,12 @@ func (t *Terminal) executeDSR() {
 	p := &t.p
 	switch p.paramRaw(0) {
 	case 5: // статус: всё хорошо
-		if cb := t.cb.Reply; cb != nil {
-			t.emit(func() { cb([]byte("\x1b[0n")) })
-		}
+		t.queueReply([]byte("\x1b[0n"))
 	case 6: // позиция курсора
-		if cb := t.cb.Reply; cb != nil {
-			s := t.cur
-			pos := []byte("\x1b[" + strconv.Itoa(s.cy+1) + ";" +
-				strconv.Itoa(s.cx+1) + "R")
-			t.emit(func() { cb(pos) })
-		}
+		s := t.cur
+		pos := []byte("\x1b[" + strconv.Itoa(s.cy+1) + ";" +
+			strconv.Itoa(s.cx+1) + "R")
+		t.queueReply(pos)
 	}
 }
 
@@ -855,14 +849,16 @@ func (t *Terminal) executeOSC(buf []byte) {
 		if t.title != data {
 			t.title = data
 			if cb := t.cb.Title; cb != nil {
-				t.emit(func() { cb(data) })
+				val := data
+				t.emitKey("title", func() { cb(val) })
 			}
 		}
 	case 1:
 		if t.iconName != data {
 			t.iconName = data
 			if cb := t.cb.IconName; cb != nil {
-				t.emit(func() { cb(data) })
+				val := data
+				t.emitKey("icon", func() { cb(val) })
 			}
 		}
 	case 7:
@@ -877,7 +873,8 @@ func (t *Terminal) executeOSC(buf []byte) {
 		if t.cwd != p {
 			t.cwd = p
 			if cb := t.cb.WorkingDirectory; cb != nil {
-				t.emit(func() { cb(p) })
+				val := p
+				t.emitKey("cwd", func() { cb(val) })
 			}
 		}
 	case 8:
@@ -892,13 +889,15 @@ func (t *Terminal) executeOSC(buf []byte) {
 		t.link = url
 		t.cur.link = url
 		if cb := t.cb.Hyperlink; cb != nil {
-			t.emit(func() { cb(url) })
+			val := url
+			t.emitKey("link", func() { cb(val) })
 		}
 	case 52:
 		// OSC 52 ; clipboard ; base64
 		if _, payload, ok := strings.Cut(data, ";"); ok && payload != "" {
 			if cb := t.cb.Clipboard; cb != nil {
-				t.emit(func() { cb(payload) })
+				val := payload
+				t.emitKey("clipboard", func() { cb(val) })
 			}
 		}
 	case 10, 11, 12:
@@ -907,21 +906,19 @@ func (t *Terminal) executeOSC(buf []byte) {
 		// ответа nvim падает с E1568 «Terminal did not respond to DSR
 		// request for 'background' color» (баг 2026.11.21).
 		if strings.TrimSpace(data) == "?" {
-			if cb := t.cb.Reply; cb != nil {
-				var c color.RGBA
-				switch num {
-				case 10:
-					c = t.theme.Foreground
-				case 11:
-					c = t.theme.Background
-				case 12:
-					c = t.theme.Cursor
-				}
-				reply := []byte("\x1b]" + strconv.Itoa(num) + ";rgb:" +
-					hex4(c.R) + "/" + hex4(c.G) + "/" + hex4(c.B) +
-					"\x1b\\")
-				t.emit(func() { cb(reply) })
+			var c color.RGBA
+			switch num {
+			case 10:
+				c = t.theme.Foreground
+			case 11:
+				c = t.theme.Background
+			case 12:
+				c = t.theme.Cursor
 			}
+			reply := []byte("\x1b]" + strconv.Itoa(num) + ";rgb:" +
+				hex4(c.R) + "/" + hex4(c.G) + "/" + hex4(c.B) +
+				"\x1b\\")
+			t.queueReply(reply)
 			break
 		}
 		// Установка цветов текста/фона/курсора: принимаем "rgb:R/G/B".
@@ -971,8 +968,12 @@ func parseOSCColor(s string) (col rgbColorT, ok bool) {
 			out[i] = uint8(v * 0x11)
 		case 2:
 			out[i] = uint8(v)
-		default:
+		case 3:
+			out[i] = uint8(v >> 4)
+		case 4:
 			out[i] = uint8(v >> 8)
+		default:
+			return col, false
 		}
 	}
 	return rgbColorT{R: out[0], G: out[1], B: out[2], A: 0xff}, true

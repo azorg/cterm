@@ -3,6 +3,28 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-21 [Пн] (модель AI-ассистент, pi) <AI/pi>
+
+- Внешний аудит Audit-2 (`Audit-2.pdf`, 58 находок: 0 Critical, 3 High,
+  22 Medium, 33 Low): оформлены `doc/ai/audit/2026-12-external-audit-2.md`,
+  `2026-12-external-audit-report-2.md` + PDF, 58 баг-отчётов
+  `doc/ai/bugs/0062..0119`, план `0023` и меры качества.
+- Исправлены все 58 находок: vt (pending/Reply, extra/links, zeroWidth,
+  OSC trunc, Find O(L^2)); fyneterm (pasteRaw/PasteRisks, PasteOutcome,
+  XInitThreads/Display*, titleHook, XWD/LoadWallpaper, fonts); yconf/
+  genconf/atomicwrite (raw-walk путей без Abs, O_NOFOLLOW/O_NONBLOCK,
+  IsRegular+LimitReader, LockFileEx); fynelog/tabtitle/cmd/cterm
+  (CSV-формулы/Cf/теги, ссылки/Opaque, темы, stderr, профиль);
+  ctermidx (path traversal, atomicwrite, лимиты); скрипты/Aurora/CI
+  (SSH/RPM/su-инъекции, SHA-256, CI-пины, fail-closed SAST, safe-go-scan
+  без слепых зон, harness/mktemp/trap); `golang.org/x/net` -> v0.65.0.
+- Меры: обновлены `doc/SPEC/SPEC-F-security.md`, чек-лист, INV-R-07..09,
+  PIT-003; поведенческие тесты `audit_ext2_*`, переписан
+  `root_audit_ext1_test.go`; уроки переданы в ai-rnd
+  (`pilot/2026-12-21-audit7-lessons.md`).
+- Проверки: `go test ./...`, `go test -tags gui ./cmd/cterm ./pkg/fyneterm`,
+  `go vet ./...`, `make audit-check`, `make process-check`, `make check` — PASS.
+
 ## 2026-12-21 [Вс] (модель AI-ассистент, pi) <AI/pi>
 
 - CT-0064 (SPEC 16.21, план 0022): выбор вкладки/плитки по номеру —

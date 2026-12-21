@@ -47,7 +47,7 @@ cleanup() {
 	[ -n "${xvfb_pid:-}" ] && kill "$xvfb_pid" 2>/dev/null
 	rm -rf "$tmp"
 }
-trap cleanup EXIT
+trap cleanup EXIT INT TERM
 
 # settings_window_id - окно настроек (не главное окно приложения).
 #

@@ -113,7 +113,7 @@ all: build
 # меняется. Аргументы скрипта - через PREPARE_ARGS (например --dry-run).
 PREPARE_ARGS ?=
 prepare:
-	@sh scripts/cterm-prepare.sh $(PREPARE_ARGS)
+	@sh scripts/cterm-prepare.sh $(foreach a,$(PREPARE_ARGS),"$(a)")
 
 # arch - страж зависимостей: модуль самодостаточен, слои соблюдены
 # (скрипт scripts/cterm-arch.sh; правила - SPEC 3.2).
@@ -384,10 +384,12 @@ install:
 	install -d $(DESTDIR)$(PREFIX)/bin
 	install -m 0755 $(BIN) $(DESTDIR)$(PREFIX)/bin/cterm
 	install -d $(DESTDIR)$(PREFIX)/share/applications
-	sed -e 's|@BINDIR@|$(PREFIX)/bin|g' \
-		-e 's|@ICON@|$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png|g' \
+	@bindir_esc=$$(printf '%s' '$(PREFIX)/bin' | sed 's/[\\&|]/\\&/g; s/%/%%/g'); \
+	icon_esc=$$(printf '%s' '$(PREFIX)/share/icons/hicolor/256x256/apps/cterm.png' | sed 's/[\\&|]/\\&/g; s/%/%%/g'); \
+	sed -e "s|@BINDIR@|$$bindir_esc|g" \
+		-e "s|@ICON@|$$icon_esc|g" \
 		-e '/^Path=@HOME@$$/d' \
-		$(DESKTOP_ENTRY) > $(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
+		"$(DESKTOP_ENTRY)" > "$(DESTDIR)$(PREFIX)/share/applications/cterm.desktop"
 	chmod 0644 $(DESTDIR)$(PREFIX)/share/applications/cterm.desktop
 	install -d $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps
 	install -m 0644 deploy/cterm.svg $(DESTDIR)$(PREFIX)/share/icons/hicolor/scalable/apps/cterm.svg
@@ -431,12 +433,12 @@ aurora:
 # сборка и rpmbuild — на устройстве (стенд /home/opt), готовый RPM — в dist/.
 # Переменные: AURORA_HOST, AURORA_PASS, AURORA_DIR, AURORA_VER, AURORA_SYNC.
 aurora-rpm:
-	aurora/rpm/aurora-rpm.sh build $(AURORA_VER)
+	aurora/rpm/aurora-rpm.sh build "$(AURORA_VER)"
 
 # aurora-rpm-install - установить RPM на планшет: аргумент AURORA_RPM (путь),
 # иначе — самый свежий dist/cterm-*.rpm. AURORA_RESTART=1 — перезапустить.
 aurora-rpm-install aurora-install-rpm:
-	aurora/rpm/aurora-rpm.sh install $(AURORA_RPM)
+	aurora/rpm/aurora-rpm.sh install "$(AURORA_RPM)"
 
 # test-aurora - контрактные тесты сборочно-установочных скриптов Aurora
 # (планшет не нужен: ssh/scp/rsync подменяются заглушками).

@@ -22,6 +22,7 @@
 #
 # Устанавливается пакетом как /usr/bin/cterm-launcher; .desktop вызывает его.
 
+umask 077
 BIN=${CTERM_BIN:-/usr/bin/cterm}
 WAIT=${CTERM_LAUNCHER_WAIT:-3}
 # Без аргументов — МОБИЛЬНОЕ представление на весь экран: это планшетный
@@ -45,11 +46,26 @@ if [ -z "$LOG" ]; then
 		LOG="$STATE/cterm/launcher.log"
 	fi
 fi
-mkdir -p "${LOG%/*}" 2>/dev/null
-: >>"$LOG" 2>/dev/null || { LOG=$(dirname "$LOG")/launcher.log; : >>"$LOG" 2>/dev/null || LOG=/dev/null; }
+LOG_DIR=${LOG%/*}
+[ ! -L "$LOG_DIR" ] || LOG=/dev/null
+if [ "$LOG" != /dev/null ]; then
+    mkdir -p "$LOG_DIR" 2>/dev/null || true
+fi
+[ ! -L "$LOG" ] || LOG=/dev/null
+if [ "$LOG" != /dev/null ]; then
+    : >>"$LOG" 2>/dev/null || LOG=/dev/null
+fi
 
 log() {
-	printf '%s cterm-launcher: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" \
+    [ "$LOG" = /dev/null ] && return 0
+    if [ -f "$LOG" ]; then
+        sz=$(wc -c <"$LOG" 2>/dev/null || echo 0)
+        if [ "${sz:-0}" -gt 1048576 ]; then
+            : >"$LOG" 2>/dev/null || true
+        fi
+    fi
+    msg=$(printf '%s' "$*" | tr -d '\000-\010\013\014\016-\037\177')
+	printf '%s cterm-launcher: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$msg" \
 		>>"$LOG" 2>/dev/null
 }
 
@@ -89,7 +105,7 @@ export FYNE_SCALE="${FYNE_SCALE:-1.0}"
 export FYNEOSK_ROW="${FYNEOSK_ROW:-110}"
 export FYNEOSK_TOP="${FYNEOSK_TOP:-110}"
 
-log "start: bin=$BIN args=$*"
+log "start: bin=$BIN argc=$#"
 log "env: WAYLAND_DISPLAY=$WAYLAND_DISPLAY XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR EGL_PLATFORM=$EGL_PLATFORM LANG=$LANG FYNE_SCALE=$FYNE_SCALE XCOMPOSEFILE=${XCOMPOSEFILE:-}"
 
 # --- запуск -----------------------------------------------------------------
@@ -148,10 +164,14 @@ export MESA_LOADER_DRIVER_OVERRIDE=swrast
 export GALLIUM_DRIVER=llvmpipe
 SYS_HOME=${AURORA_SYS_HOME:-/home}
 for d in "$SYS_HOME/opt/mesa/usr/lib" /opt/aurora-fyne/mesa/usr/lib; do
-	if [ -d "$d/dri" ]; then
-		export LD_LIBRARY_PATH="$d"
-		export LIBGL_DRIVERS_PATH="$d/dri"
-		break
+	if [ -d "$d/dri" ] && [ ! -L "$d" ] && [ ! -L "$d/dri" ]; then
+		perm=$(stat -c %a "$d" 2>/dev/null || echo 777)
+		owner=$(stat -c %u "$d" 2>/dev/null || echo -1)
+		if [ "$owner" = "0" ] && [ $((0$perm & 0022)) -eq 0 ]; then
+			export LD_LIBRARY_PATH="$d"
+			export LIBGL_DRIVERS_PATH="$d/dri"
+			break
+		fi
 	fi
 done
 "$BIN" "$@" >>"$LOG" 2>&1

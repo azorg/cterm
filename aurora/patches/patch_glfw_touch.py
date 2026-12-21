@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Патч GLFW: поддержка wl_touch (тач → события мыши).
 Применяется к каталогу модуля go-gl/glfw (по умолчанию <home>/opt/aurora-fyne/go-glfw).
@@ -149,3 +150,33 @@ if 'touchHandleDown' not in c:
     print('patched wl_window.c')
 else:
     print('wl_window.c уже пропатчен')
+
+# --- независимая доводка touch-фиксов (аудит AUD-2-40) ---
+p = os.path.join(S, 'wl_window.c')
+if os.path.exists(p):
+    c = open(p).read()
+    orig = c
+    c = c.replace('''    if (!window)
+        return;
+
+    window->wl.cursorPosX = wl_fixed_to_double(x);''','''    if (!window || _glfw.wl.touchFocus)
+        return;
+
+    window->wl.cursorPosX = wl_fixed_to_double(x);''')
+    c = c.replace('''    _glfwInputMouseClick(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
+    _glfw.wl.touchFocus = NULL;
+}''','''    _glfw.wl.touchFocus = NULL;
+    _glfw.wl.touchId = -1;
+    _glfwInputMouseClick(window, GLFW_MOUSE_BUTTON_LEFT, GLFW_RELEASE, 0);
+}''')
+    c = c.replace('''        _glfw.wl.touch = wl_seat_get_touch(seat);
+        wl_touch_add_listener(_glfw.wl.touch, &touchListener, NULL);''','''        _glfw.wl.touch = wl_seat_get_touch(seat);
+        if (_glfw.wl.touch)
+            wl_touch_add_listener(_glfw.wl.touch, &touchListener, NULL);''')
+    if 'touchFocus == window' not in c:
+        anchor = 'static void destroyShellObjects(_GLFWwindow* window)\n{'
+        if anchor in c:
+            c = c.replace(anchor, anchor + '\n    if (_glfw.wl.touchFocus == window)\n    {\n        _glfw.wl.touchFocus = NULL;\n        _glfw.wl.touchId = -1;\n    }\n', 1)
+    if c != orig:
+        open(p, 'w').write(c)
+        print('wl_window.c: touch fixes applied')

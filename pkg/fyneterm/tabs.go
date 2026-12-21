@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"github.com/azorg/cterm/pkg/tabtitle"
 	"github.com/azorg/cterm/pkg/vt"
@@ -453,16 +454,9 @@ func (t *Tabs) NewTab() (*Terminal, error) {
 	item.title = item.defaultTitle
 	t.watchSignals(item)
 
-	// Заголовок вкладки - из OSC 0/2 (SPEC U3 п.7).
-	cb := term.Callbacks()
-	prev := cb.Title
-	cb.Title = func(title string) {
-		if prev != nil {
-			prev(title)
-		}
-		t.setTitle(item, title)
-	}
-	term.SetCallbacks(cb)
+	// Заголовок вкладки - из OSC 0/2 (SPEC U3 п.7): единый слот без
+	// оборачивания cb.Title (аудит AUD-2-51).
+	widget.SetTitleHook(func(title string) { t.setTitle(item, title) })
 
 	widget.SetSession(sess)
 
@@ -498,15 +492,7 @@ func (t *Tabs) AttachTab(term *vt.Terminal, widget *Terminal,
 		defaultTitle: fmt.Sprintf("Tab %d", t.Count()+1), attachAt: time.Now()}
 	item.title = item.defaultTitle
 	t.watchSignals(item)
-	cb := term.Callbacks()
-	prev := cb.Title
-	cb.Title = func(title string) {
-		if prev != nil {
-			prev(title)
-		}
-		t.setTitle(item, title)
-	}
-	term.SetCallbacks(cb)
+	widget.SetTitleHook(func(title string) { t.setTitle(item, title) })
 
 	t.mu.Lock()
 	t.tabs = append(t.tabs, item)
@@ -1200,6 +1186,10 @@ func (t *Tabs) setTitle(item *tab, title string) {
 		return
 	}
 	t.mu.Lock()
+	if t.indexOfLocked(item) < 0 {
+		t.mu.Unlock()
+		return
+	}
 	item.oscTitle = title
 	changed := item.recalcTitleLocked()
 	t.mu.Unlock()
@@ -1351,9 +1341,11 @@ func (t *Tabs) RefreshTitles() bool {
 			// Сеанс завершился или платформа без слоя: прежний заголовок.
 			continue
 		}
+		name := trimTitle(info.Name)
+		dir := trimTitle(info.Dir)
 		t.mu.Lock()
-		if item.procName != info.Name || item.procDir != info.Dir {
-			item.procName, item.procDir = info.Name, info.Dir
+		if item.procName != name || item.procDir != dir {
+			item.procName, item.procDir = name, dir
 			if item.recalcTitleLocked() {
 				changed = true
 			}
@@ -1369,15 +1361,14 @@ func (t *Tabs) RefreshTitles() bool {
 // trimTitle ограничивает заголовок вкладки разумной длиной.
 func trimTitle(title string) string {
 	const max = 64
-	// Управляющие символы и ESC из заголовка OSC 0/2 не пропускаем
-	// (аудит AUD-CT-01): недоверенный вывод не должен ломать/подменять
-	// подпись вкладки.
+	// Управляющие символы, Cf/Bidi, теги и ESC из заголовка не пропускаем
+	// (аудит AUD-CT-01, AUD-2-53): недоверенный вывод не должен ломать
+	// или подменять подпись вкладки/окна.
 	var b strings.Builder
 	for _, r := range title {
-		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
-			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) ||
-			(r >= 0x200e && r <= 0x200f) || r == 0x061c ||
-			r == 0x2028 || r == 0x2029 {
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) ||
+			r == 0x2028 || r == 0x2029 ||
+			(r >= 0xe0000 && r <= 0xe007f) {
 			continue
 		}
 		b.WriteRune(r)

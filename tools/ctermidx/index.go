@@ -16,6 +16,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/azorg/cterm/pkg/atomicwrite"
 )
 
 // Decl - объявление в Go-коде.
@@ -231,7 +233,7 @@ func isDocFile(name string) bool {
 
 // docEntry читает заголовок документа и число строк.
 func docEntry(path, rel string) (Doc, bool) {
-	data, err := os.ReadFile(path)
+	data, err := readRegularLimited(path, 4<<20)
 	if err != nil {
 		return Doc{}, false
 	}
@@ -292,7 +294,7 @@ func saveIndex(idx *Index) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if err := os.WriteFile(path, data, 0o600); err != nil {
+	if err := atomicwrite.AtomicWrite(path, data, 0o600); err != nil {
 		return "", err
 	}
 	return path, nil
@@ -304,7 +306,7 @@ func loadIndex() (*Index, error) {
 	if err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(path)
+	data, err := readRegularLimited(path, 64<<20)
 	if err != nil {
 		return nil, fmt.Errorf("%w (run: ctermidx index)", err)
 	}

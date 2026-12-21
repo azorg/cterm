@@ -398,17 +398,7 @@ func (t *Tiles) attachAt(w *Terminal, id PaneID, o Orient,
 	w.SetOnFocus(func() { _ = t.Select(id) })
 	// Заголовок из OSC 0/2 программы: в плитках панели нет, но заголовок
 	// нужен при переходе в вкладки (баг 2026.11.20).
-	if term := w.Terminal(); term != nil {
-		cb := term.Callbacks()
-		prev := cb.Title
-		cb.Title = func(title string) {
-			if prev != nil {
-				prev(title)
-			}
-			t.setPaneTitle(id, title)
-		}
-		term.SetCallbacks(cb)
-	}
+	w.SetTitleHook(func(title string) { t.setPaneTitle(id, title) })
 	// Идентификатор принадлежит ЛИСТУ: пересчёт по позиции при переносе
 	// между контейнерами не должен менять «адрес» плитки (баг 0023).
 	w.SetPaneID(id)
@@ -550,11 +540,11 @@ func (tl *paneTitle) display(mode tabtitle.Mode) string {
 	if tl == nil {
 		return ""
 	}
-	return tabtitle.Resolve(mode, tabtitle.Parts{
+	return trimTitle(tabtitle.Resolve(mode, tabtitle.Parts{
 		OSC:     tl.osc,
 		Program: tl.procName,
 		Dir:     tl.procDir,
-	}, false)
+	}, false))
 }
 
 // RefreshTitles обновляет заголовки плиток по foreground-процессам
@@ -583,16 +573,18 @@ func (t *Tiles) RefreshTitles() bool {
 			tl = &paneTitle{}
 			t.titles[id] = tl
 		}
+		name := trimTitle(info.Name)
+		dir := trimTitle(info.Dir)
 		if tl.osc == "" {
 			// Заголовок мог прийти до подписки: виджет помнит последний
 			// OSC 0/2 сам (баг 2026.11.20).
-			if osc := w.LastOSCTitle(); osc != "" {
+			if osc := trimTitle(w.LastOSCTitle()); osc != "" {
 				tl.osc = osc
 				changed = true
 			}
 		}
-		if tl.procName != info.Name || tl.procDir != info.Dir {
-			tl.procName, tl.procDir = info.Name, info.Dir
+		if tl.procName != name || tl.procDir != dir {
+			tl.procName, tl.procDir = name, dir
 			changed = true
 		}
 		if p, ok := FindPane(t.layout.Root, id); ok {

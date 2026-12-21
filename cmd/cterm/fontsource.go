@@ -17,7 +17,6 @@ FontFileFor, fontconfig) и кэш прочитанных файлов: диал
 package main
 
 import (
-	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -73,7 +72,7 @@ func loadFontSource(path string) fyne.Resource {
 	if path == "" {
 		return nil
 	}
-	data, err := os.ReadFile(path)
+	data, err := cterm.ReadRegularLimited(path, 64<<20)
 	if err != nil || len(data) == 0 {
 		return nil
 	}

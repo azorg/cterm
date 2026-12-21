@@ -48,7 +48,8 @@ cleanup() {
 	cterm_pid=""
 	xvfb_pid=""
 }
-trap 'cleanup; exit 1' INT TERM
+trap 'cleanup; rm -rf -- "$tmp"; [ -z "${CORRIDOR_DIR:-}" ] && rm -rf -- "$shots"; exit 1' INT TERM
+trap 'cleanup; rm -rf -- "$tmp"; [ -z "${CORRIDOR_DIR:-}" ] && rm -rf -- "$shots"' EXIT
 
 # start_xvfb поднимает X-сервер на свободном дисплее.
 start_xvfb() {

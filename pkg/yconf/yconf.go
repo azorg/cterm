@@ -3,6 +3,7 @@
 package yconf
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"log/slog"
@@ -123,46 +124,19 @@ func Read(conf any, fileName string) error {
 	}
 	log := slog.With("fileName", fileName)
 
-	if _, err := statRegularConfig(fileName); err != nil {
-		log.Debug("open config file fail", "err", err)
+	data, _, err := readRegularConfig(fileName)
+	if err != nil {
+		log.Debug("read config file fail", "err", err)
 		return err
 	}
 	if IsJSON(fileName) {
-
-		// Открыть файл
-		file, err := os.Open(fileName)
-		if err != nil {
-			log.Debug("open JSON config file fail", "err", err)
-			return err
-		}
-
-		// Функция закрытия файла перед выходом из процедуры
-		// См. Write: своя переменная, иначе ошибка декодирования
-		// затиралась и наружу уходил nil (баг 0129).
-		closeFile := func() error {
-			if cerr := file.Close(); cerr != nil {
-				log.Error("close JSON config file fail", "err", cerr)
-			}
-			return nil
-		}
-
-		// Прочитать как JSON
-		dec := json.NewDecoder(file)
+		dec := json.NewDecoder(bytes.NewReader(data))
 		if err = dec.Decode(conf); err != nil {
 			log.Error("decode JSON config file fail", "err", err)
-			_ = closeFile() // ошибка закрытия не перекрывает основную
 			return err
 		}
-		return closeFile()
+		return nil
 	}
-
-	// Прочитать как YAML
-	data, _, err := readRegularConfig(fileName)
-	if err != nil {
-		log.Debug("read YAML config file fail", "err", err)
-		return err
-	}
-
 	if err = decodeYAML(data, conf); err != nil {
 		log.Error("unmarshal YAML config file fail", "err", err)
 		return err

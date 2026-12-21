@@ -15,7 +15,9 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../.." && pwd)
 BIN=${1:-}
 VER=${2:-$(cat "$ROOT/VERSION.txt" 2>/dev/null || echo 0.0.0)}
-VER=$(echo "$VER" | tr -d '[:space:]')
+VER=$(printf '%s' "$VER" | tr -d '[:space:]')
+printf '%s' "$VER" | grep -Eq '^[0-9]+(\.[0-9]+)*(-[A-Za-z0-9._-]+)?$' || {
+    echo "error: bad version: $VER" >&2; exit 2; }
 
 [ -n "$BIN" ] && [ -f "$BIN" ] || { echo "usage: $0 <arm-binary> [version]" >&2; exit 2; }
 case "$(file -b "$BIN")" in
@@ -23,8 +25,8 @@ case "$(file -b "$BIN")" in
 *) echo "предупреждение: бинарник не ARM ($(file -b "$BIN"))" >&2 ;;
 esac
 
-TOP=$(mktemp -d /tmp/cterm-rpm.XXXXXX)
-trap 'rm -rf "$TOP"' EXIT
+TOP=$(mktemp -d "${TMPDIR:-/tmp}/cterm-rpm.XXXXXX")
+trap 'rm -rf -- "$TOP"' EXIT INT TERM
 SRC="$TOP/SOURCES/root"
 
 mkdir -p "$TOP/SPECS" "$TOP/SOURCES" "$TOP/BUILD" "$TOP/RPMS" "$TOP/BUILDROOT"
@@ -36,10 +38,8 @@ mkdir -p "$SRC/usr/bin" "$SRC/usr/share/applications" \
 install -m 755 "$BIN" "$SRC/usr/bin/cterm"
 install -m 644 "$ROOT/deploy/cterm.desktop" \
 	"$SRC/usr/share/applications/cterm.desktop"
-# Ярлык «cterm (debian)»: тот же терминал, но с сеансом Debian в chroot
-# (запрос пользователя 2026.11.22).
-install -m 644 "$ROOT/deploy/cterm-debian.desktop" \
-	"$SRC/usr/share/applications/cterm-debian.desktop"
+# Ярлык cterm (debian) в основной RPM не включается (аудит AUD-2-16):
+# он отключает песочницу sailjail; выносится в отдельный пакет разработчика.
 install -m 755 "$HERE/cterm-launcher.sh" "$SRC/usr/bin/cterm-launcher"
 install -m 644 "$ROOT/deploy/cterm.svg" \
 	"$SRC/usr/share/icons/hicolor/scalable/apps/cterm.svg"

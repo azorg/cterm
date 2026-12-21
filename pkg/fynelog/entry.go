@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"strings"
 	"time"
+	"unicode"
 )
 
 // Field - дополнительное поле записи (ключ/значение).
@@ -90,9 +91,9 @@ func (e Entry) String() string {
 func escapeLogString(s string) string {
 	var b strings.Builder
 	for _, r := range s {
-		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) ||
+		if unicode.IsControl(r) || unicode.Is(unicode.Cf, r) ||
 			r == 0x2028 || r == 0x2029 ||
-			(r >= 0x202a && r <= 0x202e) || (r >= 0x2066 && r <= 0x2069) {
+			(r >= 0xe0000 && r <= 0xe007f) {
 			b.WriteString(fmt.Sprintf("\\u%04x", r))
 			continue
 		}

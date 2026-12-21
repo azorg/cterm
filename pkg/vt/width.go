@@ -114,7 +114,9 @@ var zeroWidth = [][2]rune{
 	{0x1DC0, 0x1DFF},   // combining diacritical marks supplement
 	{0x200B, 0x200F},   // ZWSP, ZWNJ, ZWJ, LRM, RLM
 	{0x2028, 0x202E},   // line/paragraph separators, bidi marks
+	{0x061C, 0x061C},   // ARABIC LETTER MARK (Bidi)
 	{0x2060, 0x2064},   // word joiner
+	{0x2066, 0x2069},   // Bidi isolates
 	{0x20D0, 0x20F0},   // combining for symbols
 	{0xFE00, 0xFE0F},   // variation selectors
 	{0xFE20, 0xFE2F},   // combining half marks
@@ -147,6 +149,21 @@ func RuneWidth(r rune) int {
 		return widthTwo
 	}
 	return widthOne
+}
+
+// invisibleExtra сообщает, что руну нельзя хранить в комбинируемых
+// символах клетки: C1, Bidi-управление и теги (аудит AUD-2-27/28).
+func invisibleExtra(r rune) bool {
+	switch {
+	case r >= 0x80 && r <= 0x9f:
+		return true
+	case r == 0x061c, r >= 0x200e && r <= 0x200f,
+		r >= 0x202a && r <= 0x202e, r >= 0x2066 && r <= 0x2069:
+		return true
+	case r >= 0xe0000 && r <= 0xe007f:
+		return true
+	}
+	return false
 }
 
 // init сортирует таблицы: бинарный поиск в inRanges требует порядка.

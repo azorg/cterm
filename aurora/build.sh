@@ -5,7 +5,6 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/env.sh"
-aurora_exec_home
 
 OUT="./app"
 if [ "$1" = "-o" ]; then OUT="$2"; shift 2; fi

@@ -3,6 +3,7 @@
 package cterm
 
 import (
+	"context"
 	"os/exec"
 	"sort"
 	"strings"
@@ -111,22 +112,15 @@ func matchFontFileFS(family string) string {
 	if err != nil {
 		return ""
 	}
-	cmd := exec.Command(path, "-f", "%{file}", family)
+	// fontconfig принимает "--" как конец опций: имя с ведущим дефисом
+	// не станет флагом (аудит AUD-2-36). CommandContext снимает гонку
+	// Process.Kill при раннем таймауте.
+	ctx, cancel := context.WithTimeout(context.Background(), fontListTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, "--", "-f", "%{file}", family)
 	cmd.WaitDelay = time.Second
-	done := make(chan struct{})
-	var out []byte
-	var runErr error
-	go func() {
-		out, runErr = cmd.Output()
-		close(done)
-	}()
-	select {
-	case <-done:
-	case <-time.After(fontListTimeout):
-		_ = cmd.Process.Kill()
-		return ""
-	}
-	if runErr != nil {
+	out, err := cmd.Output()
+	if err != nil {
 		return ""
 	}
 	return strings.TrimSpace(string(out))
@@ -184,22 +178,12 @@ func listFontsFS() []string {
 	if err != nil {
 		return nil
 	}
-	cmd := exec.Command(path, ":spacing=mono", "family")
+	ctx, cancel := context.WithTimeout(context.Background(), fontListTimeout)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, path, ":spacing=mono", "family")
 	cmd.WaitDelay = time.Second
-	done := make(chan struct{})
-	var out []byte
-	var runErr error
-	go func() {
-		out, runErr = cmd.Output()
-		close(done)
-	}()
-	select {
-	case <-done:
-	case <-time.After(fontListTimeout):
-		_ = cmd.Process.Kill()
-		return nil
-	}
-	if runErr != nil {
+	out, err := cmd.Output()
+	if err != nil {
 		return nil
 	}
 	return parseFontFamilies(string(out))

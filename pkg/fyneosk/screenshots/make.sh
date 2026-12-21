@@ -10,13 +10,13 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/../../.." && pwd)
 OUT=${1:-$HERE}
-BIN=$(mktemp /tmp/osk-shot.XXXXXX)
-LOG=$(mktemp /tmp/osk-shot.log.XXXXXX)
+BIN=$(mktemp "${TMPDIR:-/tmp}/osk-shot.XXXXXX")
+LOG=$(mktemp "${TMPDIR:-/tmp}/osk-shot.log.XXXXXX")
 XVFB_PID=""
 
 cleanup() {
 	[ -n "${XVFB_PID:-}" ] && kill "$XVFB_PID" 2>/dev/null || true
-	rm -f "$BIN"
+	rm -f -- "$BIN" "$LOG"
 }
 trap cleanup EXIT INT TERM
 

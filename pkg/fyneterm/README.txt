@@ -509,8 +509,20 @@ func ClampRatio(ratio, min float64) float64
     NaN/Inf считаются серединой (0.5): они не должны «отравлять» дерево (их
     может дать деление на нулевой размер окна при перетаскивании).
 
+func ClosePane(root Node, id PaneID) (Node, error)
+    ClosePane закрывает плитку: место переходит соседу (родительский сплит
+    схлопывается). Последнюю плитку закрыть нельзя - ErrLastPane (окно закрывает
+    приложение, как с последней вкладкой).
+
 func Count(root Node) int
     Count возвращает число плиток в дереве.
+
+func Deserialize(data []byte) (Node, error)
+    Deserialize разбирает дерево из JSON.
+
+    Fail-open (SPEC U4/L9): при любой ошибке возвращается одна плитка 1x1
+    (FallbackPaneID) ВМЕСТЕ с ошибкой - вызывающий пишет предупреждение в журнал
+    и продолжает работу. Паники и «полудерева» нет.
 
 func DesktopWallpaper() (string, error)
     DesktopWallpaper возвращает путь к файлу обоев рабочего стола.
@@ -525,6 +537,15 @@ func DesktopWallpaper() (string, error)
     остальные. Если ничего не найдено - ErrNoDesktopWallpaper: вызывающий
     решает, что делать (предупредить и остаться без псевдопрозрачности либо
     взять снимок экрана).
+
+func DesktopWallpaperStyle() (DesktopStyle, error)
+    DesktopWallpaperStyle возвращает стиль раскладки обоев рабочего стола:
+    подложка должна повторять именно то, как окружение рисует обои, иначе
+    видимая под окном часть фона не совпадёт с настоящей.
+
+    Источники стиля те же, что у файла обоев (desktop_sources_linux.go).
+    Если стиль узнать не удалось - DesktopZoomed: заполнить экран безопаснее,
+    чем оставить поля.
 
 func EncodeKey(ev KeyEvent) []byte
     EncodeKey превращает событие в байты для программы.
@@ -544,6 +565,16 @@ func Equalize(root Node)
     Equalize выравнивает все сплиты дерева (равные доли): двойной клик по
     разделителю и кнопка «Выровнять» (SPEC U4/L4).
 
+func InitX11Threads() error
+    InitX11Threads вызывает XInitThreads один раз ДО создания подключений Xlib
+    (Fyne/GLFW или нашего слоя) и проверяет ненулевой возврат (аудит AUD-2-06).
+    Без libX11 возвращает ErrUnsupportedPlatform.
+
+func LayoutTreeFor(ids []PaneID, variant string) (Node, error)
+    LayoutTreeFor строит дерево раскладки variant для плиток ids (порядок
+    DFS сохраняется: ids[i] - i-я плитка в обходе). Пустой variant - первая
+    раскладка для числа.
+
 func LayoutVariantIndex(n int, variant string) int
     LayoutVariantIndex возвращает индекс варианта в списке для числа.
 
@@ -554,18 +585,83 @@ func LayoutVariants(n int) []string
 func LoadWallpaper(path string) (image.Image, error)
     LoadWallpaper читает подложку из файла (PNG/JPEG/GIF).
 
+func MovePane(root Node, from, to PaneID, zone DropZone) (Node, error)
+    MovePane переносит плитку from к цели to (SPEC U4/L4).
+
+    DropCenter - обмен местами (SwapPanes), остальные зоны - сплит цели в
+    указанную сторону. Дерево не мутируется на месте: возвращается новый корень;
+    при ошибке - исходный.
+
+func NewBinding(key fyne.KeyName, mods Modifiers) (Binding, error)
+    NewBinding собирает сочетание из клавиши и модификаторов.
+
+    Нужно записи сочетания НАЖАТИЕМ (окно настроек, SPEC U2 п.7): виджет ловит
+    клавишу и модификаторы, а в конфигурации сочетание должно выглядеть так же,
+    как набранное руками. Поэтому результат проверяется обратным разбором:
+    если строка не разбирается (клавиши нет в таблице имён), это не привязка,
+    а ошибка.
+
+    Отвергаются: пустая клавиша, сами модификаторы (Ctrl/Alt/Shift) и служебные
+    клавиши без имени в конфигурации.
+
+func NewTabs(cfg TabsConfig) (*Tabs, error)
+    NewTabs создаёт пустой контейнер вкладок.
+
+func NewTerminal(cfg Config) (*Terminal, error)
+    NewTerminal создаёт виджет терминала.
+
+    Если cfg.Session задан, виджет сразу начинает читать вывод программы.
+    Ошибку шрифтов возвращает только при полной невозможности подобрать шрифт
+    (обычно используется встроенный Go Mono).
+
+func NewTiles(cfg TilesConfig) (*Tiles, error)
+    NewTiles создаёт пустой контейнер плиток.
+
 func PaneNumberColor(th vt.Theme) color.RGBA
     PaneNumberColor возвращает цвет знака номера для темы: акцент (курсор),
     доведённый до контраста PaneNumberMinContrast к фону (метрика WCAG).
+
+func ParseBellMode(s string) (BellMode, error)
+    ParseBellMode разбирает значение конфигурации (off|visual|audible|both).
+
+func ParseBinding(s string) (Binding, error)
+    ParseBinding разбирает строку сочетания: "Ctrl+Shift+C", "Shift+PageUp",
+    "Ctrl+plus", "Ctrl+=", "F11".
+
+    Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl,
+    Meta/Alt, Option/Alt, Super/Win/Cmd/Command.
+
+func ParseBindings(list []string) ([]Binding, error)
+    ParseBindings разбирает список строк сочетаний (для конфигурации). Пустые
+    строки пропускаются; ошибка содержит исходную строку.
+
+func ParseCursorStyle(v string) (CursorStyle, error)
+    ParseCursorStyle разбирает форму курсора ("" - negative, "program"/ "auto",
+    "block", "negative", "underline", "bar"; регистр не важен). Пустая строка -
+    block (умолчание терминала - прямоугольник, как в SPEC W4).
+
+func ParseFontStyle(v string) (FontStyle, error)
+    ParseFontStyle разбирает начертание шрифта ("regular"/"", "bold", "italic",
+    "bold-italic"; псевдонимы normal/oblique/bolditalic/bi). Неизвестное
+    значение - ошибка (fail-closed).
 
 func ParsePreset(name string) (cols, rows int, err error)
     ParsePreset разбирает имя сетки "КолxСтр" (регистр не важен), например 2x2,
     3x2, 1x2. Границы: 1..8 в каждом измерении и не более 16 плиток.
 
+func ParseScrollbarMode(s string) (ScrollbarMode, error)
+    ParseScrollbarMode разбирает режим полосы прокрутки ("off", "auto",
+    "always"; пустая строка - off).
+
 func ParseSyntheticBold(v string) (string, error)
     ParseSyntheticBold проверяет режим синтетического жирного начертания ("" и
     "auto" - auto, "on"/"true"/"yes"/"1" - on, "off"/"false"/"no"/"0" - off).
     Неизвестное значение - ошибка (fail-closed).
+
+func Preset(name string) (Node, error)
+    Preset разворачивает сетку "КолxСтр" в дерево сплитов с равными долями (SPEC
+    U4/L7). Плитки нумеруются pane-1..pane-N в порядке depth-first: 2x2 = H(0.5,
+    V(0.5,p1,p2), V(0.5,p3,p4)) - как в плане.
 
 func Serialize(root Node) ([]byte, error)
     Serialize кодирует дерево в JSON формата плана (§4.7):
@@ -596,6 +692,19 @@ func SetWindowIconByTitle(title string, data []byte) error
     Иначе на панели задач у этих окон нет своей иконки, и WM показывает заглушку
     или масштабирует иконку приложения так, что знак «$_» пропадает (баг
     2026.11.20: «иконка cterm без $_»).
+
+func SplitPane(root Node, target PaneID, o Orient, newID PaneID) (Node, error)
+    SplitPane делит плитку target на сплит o с новой плиткой newID.
+
+    Новая плитка - ВТОРОЙ ребёнок (справа/снизу), как «разбить вправо/вниз».
+    Возвращается новый корень (дерево не мутируется на месте) и ошибка, если
+    плитки нет или newID уже занят.
+
+func StartPTY(opts PTYOptions) (Session, error)
+    StartPTY запускает программу в псевдотерминале.
+
+    Возвращает ErrUnsupportedPlatform на платформах без pty (Windows - см.
+    session_windows.go).
 
 func SwapPanes(root Node, a, b PaneID) error
     SwapPanes меняет плитки местами (drag&drop swap, SPEC U4/L5): узлы дерева
@@ -650,6 +759,15 @@ func WindowScreenRect() (image.Rectangle, image.Rectangle, error)
     так подложка псевдопрозрачности выравнивается с настоящим фоном рабочего
     стола - видна та его часть, которая скрыта под окном, а не весь wallpaper,
     ужатый в окно.
+
+func WindowStateOf() (WindowState, error)
+    WindowState описывает состояние окна, которое сообщает оконный менеджер
+    (_NET_WM_STATE). WindowStateOf возвращает состояние окна терминала
+    (Linux/X11).
+
+    Нужно, чтобы приложение не «подгоняло» размер развёрнутого окна под целые
+    клетки: такой запрос WM отвергает, а Fyne считает его выполненным - канва и
+    настоящее окно расходятся, и незакрытая область остаётся белой (баг 0018).
 
 
 TYPES
@@ -753,9 +871,6 @@ const (
 )
     Режимы звонка (SPEC T13).
 
-func ParseBellMode(s string) (BellMode, error)
-    ParseBellMode разбирает значение конфигурации (off|visual|audible|both).
-
 func (m BellMode) String() string
     String возвращает имя режима ("visual", "off", "audible", "both").
 
@@ -770,29 +885,6 @@ type Binding struct {
 
     Сочетания задаются строками в конфигурации ("Ctrl+Shift+C", "Shift+PageUp",
     "Ctrl+plus", "F11") и разбираются ParseBinding.
-
-func NewBinding(key fyne.KeyName, mods Modifiers) (Binding, error)
-    NewBinding собирает сочетание из клавиши и модификаторов.
-
-    Нужно записи сочетания НАЖАТИЕМ (окно настроек, SPEC U2 п.7): виджет ловит
-    клавишу и модификаторы, а в конфигурации сочетание должно выглядеть так же,
-    как набранное руками. Поэтому результат проверяется обратным разбором:
-    если строка не разбирается (клавиши нет в таблице имён), это не привязка,
-    а ошибка.
-
-    Отвергаются: пустая клавиша, сами модификаторы (Ctrl/Alt/Shift) и служебные
-    клавиши без имени в конфигурации.
-
-func ParseBinding(s string) (Binding, error)
-    ParseBinding разбирает строку сочетания: "Ctrl+Shift+C", "Shift+PageUp",
-    "Ctrl+plus", "Ctrl+=", "F11".
-
-    Регистр имён модификаторов не важен; допускаются синонимы Control/Ctrl,
-    Meta/Alt, Option/Alt, Super/Win/Cmd/Command.
-
-func ParseBindings(list []string) ([]Binding, error)
-    ParseBindings разбирает список строк сочетаний (для конфигурации). Пустые
-    строки пропускаются; ошибка содержит исходную строку.
 
 func (b Binding) Matches(key fyne.KeyName, mods Modifiers) bool
     Matches сообщает, что событие клавиши соответствует сочетанию.
@@ -1029,10 +1121,14 @@ type Config struct {
 	// и её эхо отстают на этот интервал.
 	FrameInterval time.Duration
 
-	// Bell - вызывается при получении BEL (сигнал терминала).
+	// Bell - вызывается при получении BEL (сигнал терминала). Может
+	// вызываться из фоновой горутины чтения PTY: UI-действия оборачивайте
+	// в fyne.Do (аудит AUD-2-32).
 	Bell func()
 
 	// TitleChanged - вызывается при смене заголовка программой (OSC 0/2).
+	// Может вызываться из фоновой горутины чтения PTY: UI-действия
+	// оборачивайте в fyne.Do (аудит AUD-2-32).
 	TitleChanged func(string)
 
 	// LinkClick - вызывается при Ctrl+клике по клетке (x, y в координатах
@@ -1084,11 +1180,6 @@ const (
 )
     Формы курсора.
 
-func ParseCursorStyle(v string) (CursorStyle, error)
-    ParseCursorStyle разбирает форму курсора ("" - negative, "program"/ "auto",
-    "block", "negative", "underline", "bar"; регистр не важен). Пустая строка -
-    block (умолчание терминала - прямоугольник, как в SPEC W4).
-
 func (s CursorStyle) String() string
     String возвращает имя формы курсора для конфигурации.
 
@@ -1114,15 +1205,6 @@ func DesktopStyleFromXFCE(style int) DesktopStyle
     DesktopStyleFromXFCE переводит значение image-style из xfconf (0..5) в стиль
     раскладки. Неизвестное значение - DesktopZoomed: заполнить экран безопаснее,
     чем оставить пустые поля.
-
-func DesktopWallpaperStyle() (DesktopStyle, error)
-    DesktopWallpaperStyle возвращает стиль раскладки обоев рабочего стола:
-    подложка должна повторять именно то, как окружение рисует обои, иначе
-    видимая под окном часть фона не совпадёт с настоящей.
-
-    Источники стиля те же, что у файла обоев (desktop_sources_linux.go).
-    Если стиль узнать не удалось - DesktopZoomed: заполнить экран безопаснее,
-    чем оставить поля.
 
 func (s DesktopStyle) String() string
     String возвращает имя стиля раскладки обоев.
@@ -1205,11 +1287,6 @@ const (
 	FontBoldItalic
 )
     Начертания базового шрифта.
-
-func ParseFontStyle(v string) (FontStyle, error)
-    ParseFontStyle разбирает начертание шрифта ("regular"/"", "bold", "italic",
-    "bold-italic"; псевдонимы normal/oblique/bolditalic/bi). Неизвестное
-    значение - ошибка (fail-closed).
 
 func (s FontStyle) Bold() bool
     Bold сообщает, что начертание жирное (или жирный курсив).
@@ -1423,42 +1500,6 @@ type Node interface {
 }
     Node - узел дерева раскладки: *Pane или *Split.
 
-func ClosePane(root Node, id PaneID) (Node, error)
-    ClosePane закрывает плитку: место переходит соседу (родительский сплит
-    схлопывается). Последнюю плитку закрыть нельзя - ErrLastPane (окно закрывает
-    приложение, как с последней вкладкой).
-
-func Deserialize(data []byte) (Node, error)
-    Deserialize разбирает дерево из JSON.
-
-    Fail-open (SPEC U4/L9): при любой ошибке возвращается одна плитка 1x1
-    (FallbackPaneID) ВМЕСТЕ с ошибкой - вызывающий пишет предупреждение в журнал
-    и продолжает работу. Паники и «полудерева» нет.
-
-func LayoutTreeFor(ids []PaneID, variant string) (Node, error)
-    LayoutTreeFor строит дерево раскладки variant для плиток ids (порядок
-    DFS сохраняется: ids[i] - i-я плитка в обходе). Пустой variant - первая
-    раскладка для числа.
-
-func MovePane(root Node, from, to PaneID, zone DropZone) (Node, error)
-    MovePane переносит плитку from к цели to (SPEC U4/L4).
-
-    DropCenter - обмен местами (SwapPanes), остальные зоны - сплит цели в
-    указанную сторону. Дерево не мутируется на месте: возвращается новый корень;
-    при ошибке - исходный.
-
-func Preset(name string) (Node, error)
-    Preset разворачивает сетку "КолxСтр" в дерево сплитов с равными долями (SPEC
-    U4/L7). Плитки нумеруются pane-1..pane-N в порядке depth-first: 2x2 = H(0.5,
-    V(0.5,p1,p2), V(0.5,p3,p4)) - как в плане.
-
-func SplitPane(root Node, target PaneID, o Orient, newID PaneID) (Node, error)
-    SplitPane делит плитку target на сплит o с новой плиткой newID.
-
-    Новая плитка - ВТОРОЙ ребёнок (справа/снизу), как «разбить вправо/вниз».
-    Возвращается новый корень (дерево не мутируется на месте) и ошибка, если
-    плитки нет или newID уже занят.
-
 func TreeFromItems(items []PaneItem, preset string) Node
     TreeFromItems строит дерево раскладки для листов (SPEC U4/L2/L7).
 
@@ -1548,6 +1589,18 @@ type PaneItem struct {
 
     Terminal/Widget/Session обязательны (nil-виджет пропускается).
 
+type PasteOutcome int
+    PasteOutcome - исход попытки вставки из CLIPBOARD (аудит AUD-2-07): пустой
+    буфер, вставлено или отложено/заблокировано (диалог).
+
+const (
+	// PasteEmpty - буфер пуст (Ctrl+V можно отправить программе).
+	PasteEmpty PasteOutcome = iota
+	// PasteInserted - текст вставлен (или уже обработан pasteRaw).
+	PasteInserted
+	// PastePending - открыт диалог/вставка заблокирована/сеанса нет.
+	PastePending
+)
 type PasteRiskReason string
     PasteRiskReason - причина, по которой вставка текста считается небезопасной
     (SPEC U8): такой текст похож на команды, которые могут выполниться сразу
@@ -1714,10 +1767,6 @@ const (
 )
     Режимы полосы прокрутки.
 
-func ParseScrollbarMode(s string) (ScrollbarMode, error)
-    ParseScrollbarMode разбирает режим полосы прокрутки ("off", "auto",
-    "always"; пустая строка - off).
-
 func (m ScrollbarMode) String() string
     String возвращает имя режима (для конфигурации и журнала).
 
@@ -1744,12 +1793,6 @@ type Session interface {
     читает из него вывод, пишет ввод и сообщает новый размер экрана. Реализации:
     PTY (Linux/macOS/BSD, см. StartPTY), Windows (см. session_windows.go) и
     PipeSession (для тестов и встраивания без процесса).
-
-func StartPTY(opts PTYOptions) (Session, error)
-    StartPTY запускает программу в псевдотерминале.
-
-    Возвращает ErrUnsupportedPlatform на платформах без pty (Windows - см.
-    session_windows.go).
 
 type Split struct {
 	// Orient - H (слева/справа) или V (сверху/снизу).
@@ -1788,9 +1831,6 @@ type Tabs struct {
     Каждая вкладка - независимый сеанс (движок vt.Terminal, pty, виджет,
     история, режимы). Панель вкладок скрывается, пока вкладок меньше MinTabs:
     при одном сеансе она не занимает место в окне.
-
-func NewTabs(cfg TabsConfig) (*Tabs, error)
-    NewTabs создаёт пустой контейнер вкладок.
 
 func (t *Tabs) Active() *Terminal
     Active возвращает активный виджет терминала (nil - вкладок нет).
@@ -2060,13 +2100,6 @@ type Terminal struct {
     Виджет связывает движок (vt.Terminal), сеанс (Session), шрифты и отрисовку.
     Создаётся функцией NewTerminal; нулевое значение неработоспособно.
 
-func NewTerminal(cfg Config) (*Terminal, error)
-    NewTerminal создаёт виджет терминала.
-
-    Если cfg.Session задан, виджет сразу начинает читать вывод программы.
-    Ошибку шрифтов возвращает только при полной невозможности подобрать шрифт
-    (обычно используется встроенный Go Mono).
-
 func (t *Terminal) AcceptsTab() bool
     AcceptsTab реализует fyne.Tabbable.
 
@@ -2217,6 +2250,10 @@ func (t *Terminal) Paste() bool
 func (t *Terminal) PasteConfirmed(text string) bool
     PasteConfirmed вставляет текст после подтверждения пользователем (SPEC U8):
     проверка безопасности уже пройдена, диалог не повторяется.
+
+func (t *Terminal) PasteOutcome() PasteOutcome
+    PasteOutcome вставляет CLIPBOARD и различает пустой буфер и
+    отложенную/заблокированную вставку (аудит AUD-2-07).
 
 func (t *Terminal) PrewarmWallpaper()
     PrewarmWallpaper заранее готовит подложку (масштаб/размытие/раскладку) в
@@ -2437,6 +2474,11 @@ func (t *Terminal) SetSession(sess Session)
 func (t *Terminal) SetTheme(th vt.Theme)
     SetTheme применяет новую цветовую тему.
 
+func (t *Terminal) SetTitleHook(fn func(string))
+    SetTitleHook задаёт единственный подменяемый обработчик заголовка (nil
+    - снять). Контейнеры вкладок/плиток используют его вместо оборачивания
+    cb.Title, чтобы переключения режимов не копили замыкания (аудит AUD-2-51).
+
 func (t *Terminal) SetWallpaper(img image.Image, blur int)
     SetWallpaper задаёт подложку псевдопрозрачности (nil - отключить).
 
@@ -2543,9 +2585,6 @@ type Tiles struct {
 
     Все методы, меняющие виджеты, вызываются из главной горутины Fyne (как у
     Tabs); модель защищена мьютексом для чтения из тестов/фоновых проверок.
-
-func NewTiles(cfg TilesConfig) (*Tiles, error)
-    NewTiles создаёт пустой контейнер плиток.
 
 func (t *Tiles) Active() *Terminal
     Active возвращает активную плитку (nil - плиток нет).
@@ -2845,13 +2884,4 @@ type WindowState struct {
     Тип объявлен здесь, а не в платформенном файле: он нужен и заглушке
     (x11_other.go), иначе сборка под Windows/macOS падала с «undefined:
     WindowState» (SPEC X4). Сама функция WindowStateOf - платформенная.
-
-func WindowStateOf() (WindowState, error)
-    WindowState описывает состояние окна, которое сообщает оконный менеджер
-    (_NET_WM_STATE). WindowStateOf возвращает состояние окна терминала
-    (Linux/X11).
-
-    Нужно, чтобы приложение не «подгоняло» размер развёрнутого окна под целые
-    клетки: такой запрос WM отвергает, а Fyne считает его выполненным - канва и
-    настоящее окно расходятся, и незакрытая область остаётся белой (баг 0018).
 

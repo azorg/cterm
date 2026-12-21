@@ -4,10 +4,13 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/azorg/cterm/pkg/atomicwrite"
 )
 
 // findRoot ищет корень модуля (каталог с go.mod) от текущего каталога вверх.
@@ -66,9 +69,44 @@ func gitCommit(root string) string {
 	return strings.TrimSpace(string(out))
 }
 
+// readRegularLimited читает обычный файл с пределом размера без
+// следования симлинку и блокировки на FIFO (аудит AUD-2-43).
+func readRegularLimited(path string, maxBytes int64) ([]byte, error) {
+	if fi, err := os.Lstat(path); err == nil {
+		if fi.Mode()&os.ModeSymlink != 0 {
+			return nil, fmt.Errorf("ctermidx: %q is a symlink", path)
+		}
+	} else {
+		return nil, err
+	}
+	f, err := openReadNoFollow(path)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("ctermidx: %q is not a regular file", path)
+	}
+	if fi.Size() > maxBytes {
+		return nil, fmt.Errorf("ctermidx: %q too large", path)
+	}
+	data, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if int64(len(data)) > maxBytes {
+		return nil, fmt.Errorf("ctermidx: %q too large", path)
+	}
+	return data, nil
+}
+
 // countLines считает строки файла (для карты пакетов).
 func countLines(path string) int {
-	data, err := os.ReadFile(path)
+	data, err := readRegularLimited(path, 16<<20)
 	if err != nil {
 		return 0
 	}
@@ -127,14 +165,14 @@ DOCS.txt     - индекс документов (путь, строки, заг
   ctermidx map [пакет]      карта пакетов
   ctermidx docs [фильтр]    документы
 `
-	if err := os.WriteFile(filepath.Join(dir, "PACKAGES.txt"),
+	if err := atomicwrite.AtomicWrite(filepath.Join(dir, "PACKAGES.txt"),
 		[]byte(pkgs.String()), 0o644); err != nil {
 		return err
 	}
-	if err := os.WriteFile(filepath.Join(dir, "DOCS.txt"),
+	if err := atomicwrite.AtomicWrite(filepath.Join(dir, "DOCS.txt"),
 		[]byte(docs.String()), 0o644); err != nil {
 		return err
 	}
-	return os.WriteFile(filepath.Join(dir, "README.txt"),
+	return atomicwrite.AtomicWrite(filepath.Join(dir, "README.txt"),
 		[]byte(readme), 0o644)
 }

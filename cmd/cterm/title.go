@@ -36,8 +36,8 @@ import (
 // любом режиме; в режиме program без program - тоже базовый (окно не должно
 // остаться безымянным).
 func composeTitle(base, program, mode string) string {
-	base = strings.TrimSpace(base)
-	program = strings.TrimSpace(program)
+	base = strings.TrimSpace(cterm.CleanText(base))
+	program = strings.TrimSpace(cterm.CleanText(program))
 	if base == "" {
 		base = "cterm"
 	}
@@ -94,12 +94,12 @@ func procTitleFallback(w *fyneterm.Terminal) string {
 	if err != nil {
 		return ""
 	}
-	name := currentUser() + "@" + currentHost()
-	if dir := shortenHome(strings.TrimSpace(info.Dir)); dir != "" {
+	name := cterm.CleanText(currentUser() + "@" + currentHost())
+	if dir := shortenHome(strings.TrimSpace(cterm.CleanText(info.Dir))); dir != "" {
 		return name + ": " + dir
 	}
-	if info.Name != "" {
-		return info.Name
+	if n := strings.TrimSpace(cterm.CleanText(info.Name)); n != "" {
+		return n
 	}
 	return name
 }

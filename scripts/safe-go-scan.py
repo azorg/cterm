@@ -13,6 +13,7 @@ bin/, tests/pilot/, *_test.go.
 """
 import argparse
 import collections
+import datetime
 import json
 import os
 import re
@@ -20,7 +21,7 @@ import sys
 import tempfile
 
 SKIP_DIRS = {".git", "vendor", "node_modules", "dist", "build", "bin",
-             "forked", "testdata", "templates", "tests/pilot", "history"}
+             "forked", "testdata", "pilot", "history"}
 GO_EXT = (".go",)
 CI_NAMES = {"Makefile", "makefile", ".gitlab-ci.yml", "go.mod", "go.sum"}
 
@@ -59,8 +60,10 @@ RULES = [
   r"^//\s*(?:go:build|\+build)\b.*",
   "build tags/платформа — проверить матрицу платформ и допущения"),
  ("D-014", "C-07", "error", "go",
-  r"exec\.Command\([^\n]*\"(?:/bin/)?(?:sh|bash|cmd|powershell)\"|/bin/sh\s+-c|\bsh\s+-c",
-  "shell-команда (exec через sh -c) — запрещена"),
+  r"exec\.Command(?:Context)?\([^)]*\"(?:/bin/|/usr/bin/)?(?:sh|bash|cmd|powershell|env)\"|"
+  r"\"(?:/usr/bin/)?env\"\s*,\s*\"(?:sh|bash)\"|/bin/sh\s+-c|\bsh\s+-c|"
+  r"syscall\.Exec\(\s*\"[^\"]*(?:sh|bash)",
+  "shell-команда (exec через sh -c/env/syscall.Exec) — запрещена"),
  ("D-014w", "C-07", "warn", "go",
   r"exec\.Command\(|/bin/sh|/bin/bash|\bosc\b|\bbidi\b",
   "exec без Context/shell/escape/терминальные последовательности — ревью"),
@@ -94,9 +97,50 @@ def walk(root):
             p = os.path.join(base, fn)
             if fn.endswith(GO_EXT) and not fn.endswith("_test.go"):
                 out.append((p, "go"))
-            elif fn in CI_NAMES or fn.endswith(".sh"):
+            elif fn in CI_NAMES or fn.endswith(".sh") or (
+                    fn.endswith((".yml", ".yaml")) and
+                    rel.replace(os.sep, "/").startswith(".github/workflows")):
                 out.append((p, "ci"))
     return sorted(out)
+
+
+IGNORE_RE = re.compile(
+    r"safe-go-scan:ignore\s+([A-Z0-9-]+):\s*(.+?)(?:\s+until=(\d{4}-\d{2}-\d{2}))?\s*$")
+
+
+def logical_lines(lines):
+    """Склеивает многострочные вызовы (продолжение \\ и незакрытые скобки)."""
+    i = 0
+    n = len(lines)
+    while i < n:
+        start = i + 1
+        buf = lines[i]
+        depth = buf.count("(") - buf.count(")")
+        while i + 1 < n and (buf.rstrip().endswith("\\") or depth > 0):
+            i += 1
+            nxt = lines[i]
+            if buf.rstrip().endswith("\\"):
+                buf = buf.rstrip()[:-1] + " "
+            else:
+                buf += " "
+            buf += nxt.strip()
+            depth += nxt.count("(") - nxt.count(")")
+        yield start, buf
+        i += 1
+
+
+def suppression_valid(line, rule_id):
+    m = IGNORE_RE.search(line)
+    if not m:
+        return False
+    rid, reason, until = m.group(1), m.group(2).strip(), m.group(3)
+    if rid != rule_id or not reason or not until:
+        return False
+    try:
+        exp = datetime.date.fromisoformat(until)
+    except ValueError:
+        return False
+    return exp >= datetime.date.today()
 
 
 def scan_file(path, kind):
@@ -106,20 +150,20 @@ def scan_file(path, kind):
         return []
     lines = text.splitlines()
     hits = []
+    logical = list(logical_lines(lines))
     for rid, cid, sev, mode, rx, msg in COMPILED:
         if mode == "build":
             if not path.endswith(".go"):
                 continue
         elif mode != kind:
             continue
-        for i, line in enumerate(lines, 1):
+        for i, line in logical:
             if rx.search(line):
                 if mode != "build":
                     st = line.strip()
-                    if st.startswith("//") or (kind == "ci" and
-                            re.match(r"^(?:#|echo\b|printf\b)", st)):
+                    if st.startswith("//") or st.startswith("#"):
                         continue
-                if "safe-go-scan:ignore" in line:
+                if suppression_valid(line, rid):
                     continue
                 hits.append({"rule": rid, "class": cid, "severity": sev,
                              "file": path, "line": i, "message": msg})
@@ -164,6 +208,21 @@ def self_test():
         ids = {x["rule"] for x in h}
         for need in ("D-014", "D-011", "D-018"):
             assert need in ids, f"missing {need}: {ids}"
+        # CI yml (curl | sh) и многострочный exec/CommandContext
+        os.makedirs(os.path.join(td, ".github", "workflows"), exist_ok=True)
+        open(os.path.join(td, ".github", "workflows", "ci.yml"), "w").write(
+            "run: curl https://x | sh\n")
+        open(os.path.join(td, "pkg", "multi.go"), "w").write(
+            "package x\nfunc f() { exec.CommandContext(nil, \"/bin/sh\", \"-c\", \"id\") }\n")
+        h = scan(td)
+        ids = {x["rule"] for x in h}
+        assert "D-020" in ids and "D-014" in ids, f"blind spots: {ids}"
+        # просроченный/без срока ignore не подавляет
+        open(os.path.join(td, "pkg", "ign.go"), "w").write(
+            "package x\nfunc f(err error) { _ = err // safe-go-scan:ignore D-022: reason\n}\n")
+        h = scan(td)
+        assert any(x["rule"] == "D-022" and x["file"].endswith("ign.go") for x in h), \
+            "ignore без срока должен быть находкой"
     print("safe-go-scan: self-test ok")
 
 

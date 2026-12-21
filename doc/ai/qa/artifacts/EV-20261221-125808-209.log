@@ -1,0 +1,7 @@
+$ bash -c make audit-check && make secdev-check && make plan-check
+exit=0 duration=0.868s
+--- stdout ---
+audit-check: PASS (внешний аудит ведётся; шаблоны проверены)
+secdev-check: ok
+plan-check: checked=9, findings=0
+--- stderr ---

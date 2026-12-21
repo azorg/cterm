@@ -43,13 +43,14 @@ PY
 }
 
 if [ "${1:-}" = "--write" ]; then
+    trap 'rm -f "$OUT.tmp"' EXIT INT TERM
     gen > "$OUT.tmp" && mv "$OUT.tmp" "$OUT"
     echo "trace: written $OUT"; exit 0
 fi
 [ -f "$OUT" ] || { echo "trace: missing $OUT (run --write)" >&2; exit 2; }
 gen > "$OUT.tmp"
 diff_file=$(mktemp "${TMPDIR:-/tmp}/trace.XXXXXX.diff") || exit 2
-trap 'rm -f "$diff_file"' EXIT
+trap 'rm -f "$OUT.tmp" "$diff_file"' EXIT INT TERM
 if ! diff -u "$OUT" "$OUT.tmp" >"$diff_file"; then
     echo "trace: matrix is stale; run scripts/trace.sh --write" >&2
     sed -n '1,80p' "$diff_file" >&2

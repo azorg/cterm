@@ -125,6 +125,7 @@ check() {
 self_test() {
     local tmp fails=0
     tmp=$(mktemp -d) || return 2
+    trap 'rm -rf -- "$tmp"' EXIT INT TERM
     mkdir -p "$tmp/skip" "$tmp/noreg" "$tmp/partial/pkg" "$tmp/ok/pkg"
     printf 'module example.com/x\n\ngo 1.21\n\nrequire github.com/a/b v1.0.0\n' \
         >"$tmp/noreg/go.mod"

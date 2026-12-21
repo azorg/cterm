@@ -183,33 +183,53 @@ install_go() {
 		echo "  would run: tar -C /usr/local -xzf <go tarball>"
 		return 0
 	fi
-	idx=$(mktemp) || exit 1
-	curl -fsSL "$GO_INDEX" -o "$idx" || { rm -f "$idx"; exit 1; }
-	version=$(sed -n 's/.*"version": "\(go[0-9][0-9.]*\)".*/\1/p' "$idx" | head -n 1)
-	if [ -z "$version" ]; then
-		echo "error: cannot detect the latest Go version ($GO_INDEX)" >&2
-		echo "       install Go >= $GO_MAJOR.$GO_MINOR manually" >&2
-		rm -f "$idx"; exit 1
-	fi
-	tarball=$version.linux-$arch.tar.gz
-	sha=$(tr '}' '\n' < "$idx" |
-		sed -n "s/.*\"filename\": \"$tarball\".*\"sha256\": \"\([0-9a-f][0-9a-f]*\)\".*/\1/p" |
-		head -n 1)
-	rm -f "$idx"
-	if [ -z "$sha" ]; then
+	tmpdir=$(mktemp -d) || exit 1
+	chmod 700 "$tmpdir"
+	# Одинарные кавычки: раскрытие переменной при выполнении trap, а не
+	# при установке (инъекция через TMPDIR/tmpdir исключена).
+	trap 'rm -rf -- "$tmpdir"' EXIT INT TERM
+	idx="$tmpdir/go-index.json"
+	curl -fsSL --proto '=https' --tlsv1.2 "$GO_INDEX" -o "$idx" || exit 1
+	# Разбор JSON штатным парсером: версия, имя файла и sha256 (>= GO_MAJOR.GO_MINOR).
+	python3 - "$idx" "$GO_MAJOR" "$GO_MINOR" "$arch" >"$tmpdir/go-info" <<'PYEOF' || {
+import json, re, sys
+path, major, minor, arch = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+data = json.load(open(path, encoding="utf-8"))
+for rel in data:
+    ver = rel.get("version", "")
+    m = re.fullmatch(r"go(\d+)\.(\d+)(?:\.(\d+))?", ver)
+    if not m:
+        continue
+    if (int(m.group(1)), int(m.group(2))) < (major, minor):
+        continue
+    for f in rel.get("files", []):
+        if f.get("os") == "linux" and f.get("arch") == arch and f.get("kind") == "archive":
+            sha = f.get("sha256", "")
+            fn = f.get("filename", "")
+            if re.fullmatch(r"[0-9a-f]{64}", sha) and fn.endswith(".tar.gz"):
+                print(ver, fn, sha)
+                raise SystemExit(0)
+raise SystemExit(1)
+PYEOF
+		echo "error: cannot detect Go >= $GO_MAJOR.$GO_MINOR ($GO_INDEX)" >&2
+		exit 1
+	}
+	read -r version tarball sha <"$tmpdir/go-info" || true
+	if [ -z "${version:-}" ] || [ -z "${tarball:-}" ] || [ -z "${sha:-}" ]; then
 		echo "error: no sha256 for $tarball in $GO_INDEX" >&2
 		exit 1
 	fi
-	tmpdir=$(mktemp -d) || exit 1
-	chmod 700 "$tmpdir"
-	# shellcheck disable=SC2064
-	trap "rm -rf '$tmpdir'" EXIT INT TERM
-	run curl -fSL -o "$tmpdir/$tarball" "$GO_DL/$tarball"
+	# Скачиваем и проверяем во временный каталог; /usr/local/go заменяем
+	# только после успешной распаковки (аудит AUD-2-23).
+	run curl -fSL --proto '=https' --tlsv1.2 -o "$tmpdir/$tarball" "$GO_DL/$tarball"
 	printf '%s  %s\n' "$sha" "$tmpdir/$tarball" | sha256sum -c - >/dev/null || {
 		echo "error: sha256 mismatch for $tarball" >&2; exit 1; }
+	mkdir -p "$tmpdir/unpack"
+	run tar -C "$tmpdir/unpack" -xzf "$tmpdir/$tarball"
+	[ -x "$tmpdir/unpack/go/bin/go" ] || { echo "error: bad Go archive" >&2; exit 1; }
 	run rm -rf /usr/local/go
-	run tar -C /usr/local -xzf "$tmpdir/$tarball"
-	rm -rf "$tmpdir"
+	run mv "$tmpdir/unpack/go" /usr/local/go
+
 }
 
 echo ">>> prepare: cterm build dependencies"

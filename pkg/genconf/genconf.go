@@ -27,6 +27,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/azorg/cterm/pkg/confdoc"
@@ -134,6 +135,12 @@ func Open(path string, force bool) (io.WriteCloser, error) {
 		return nopCloser{os.Stdout}, nil
 	}
 	if !force {
+		if fi, err := os.Lstat(path); err == nil &&
+			(fi.Mode()&os.ModeSymlink != 0 || !fi.Mode().IsRegular()) {
+			return nil, fmt.Errorf("refusing to overwrite non-regular/symlink file: %s", path)
+		} else if err != nil && !os.IsNotExist(err) {
+			return nil, err
+		}
 		f, err := os.OpenFile(path,
 			os.O_CREATE|os.O_WRONLY|os.O_EXCL, yconf.FILE_MODE)
 		if errors.Is(err, os.ErrExist) {
@@ -141,14 +148,75 @@ func Open(path string, force bool) (io.WriteCloser, error) {
 		}
 		return f, err
 	}
-	if fi, err := os.Lstat(path); err == nil && !fi.Mode().IsRegular() {
-		return nil, fmt.Errorf("refusing to overwrite non-regular file: %s", path)
-	} else if err != nil && !os.IsNotExist(err) {
+	// force=true: заменяем атомарно через временный файл в том же
+	// каталоге, без раннего O_TRUNC и следования симлинку (аудит AUD-2-10).
+	if fi, err := os.Lstat(path); err == nil {
+		if fi.Mode()&os.ModeSymlink != 0 || !fi.Mode().IsRegular() {
+			return nil, fmt.Errorf("refusing to overwrite non-regular/symlink file: %s", path)
+		}
+	} else if !os.IsNotExist(err) {
 		return nil, err
 	}
-	return os.OpenFile(
-		path,
-		os.O_CREATE|os.O_WRONLY|os.O_TRUNC, yconf.FILE_MODE)
+	dir := filepath.Dir(path)
+	tmp, err := os.CreateTemp(dir, ".genconf-write-*")
+	if err != nil {
+		return nil, err
+	}
+	tmpName := tmp.Name()
+	w := &atomicFileWriter{f: tmp, tmp: tmpName, dst: path}
+	return w, nil
+}
+
+// atomicFileWriter пишет во временный файл и заменяет цель при Close
+// (атомарно, без следования симлинку). При ошибке временный файл
+// удаляется.
+type atomicFileWriter struct {
+	f      *os.File
+	tmp    string
+	dst    string
+	closed bool
+}
+
+// Write пишет данные во временный файл.
+func (w *atomicFileWriter) Write(p []byte) (int, error) {
+	if w.closed || w.f == nil {
+		return 0, os.ErrClosed
+	}
+	return w.f.Write(p)
+}
+
+// Close фиксирует временный файл и переименовывает его в цель.
+func (w *atomicFileWriter) Close() error {
+	if w.closed {
+		return nil
+	}
+	w.closed = true
+	err := w.f.Chmod(yconf.FILE_MODE)
+	if err == nil {
+		err = w.f.Sync()
+	}
+	cerr := w.f.Close()
+	if err == nil {
+		err = cerr
+	}
+	if err != nil {
+		_ = os.Remove(w.tmp)
+		return err
+	}
+	if fi, lerr := os.Lstat(w.dst); lerr == nil {
+		if fi.Mode()&os.ModeSymlink != 0 || !fi.Mode().IsRegular() {
+			_ = os.Remove(w.tmp)
+			return fmt.Errorf("refusing to overwrite non-regular/symlink file: %s", w.dst)
+		}
+	} else if !os.IsNotExist(lerr) {
+		_ = os.Remove(w.tmp)
+		return lerr
+	}
+	if err := os.Rename(w.tmp, w.dst); err != nil {
+		_ = os.Remove(w.tmp)
+		return err
+	}
+	return nil
 }
 
 // Emit выводит конфигурацию conf в формате f в writer w. Без

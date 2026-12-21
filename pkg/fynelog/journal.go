@@ -230,9 +230,9 @@ func (j *Journal) updateItem(i widget.ListItemID, o fyne.CanvasObject) {
 	if e.Source == "" {
 		source.SetText("")
 	} else {
-		source.SetText(e.Source + ":")
+		source.SetText(escapeLogString(e.Source) + ":")
 	}
-	message.SetText(e.Message + fieldsText(e.Fields))
+	message.SetText(escapeLogString(e.Message) + fieldsText(e.Fields))
 
 	// Пересчитать раскладку переиспользованного шаблона: widget.List
 	// задаёт строке размер до заполнения текстом, а Container.Resize при
@@ -344,7 +344,7 @@ func fieldsText(fields []Field) string {
 	}
 	out := ""
 	for _, f := range fields {
-		out += " " + f.Key + "=" + f.Value
+		out += " " + escapeLogString(f.Key) + "=" + escapeLogString(f.Value)
 	}
 	return out
 }

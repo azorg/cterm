@@ -13,7 +13,7 @@ atomicwrite - это микропакет для атомарного сохра
 - [func AtomicWrite](#AtomicWrite)
 
 <a name="AtomicWrite"></a>
-## func [AtomicWrite](<atomicwrite.go#L19-L73>)
+## func [AtomicWrite](<atomicwrite.go#L20-L82>)
 
 AtomicWrite производит атомарное сохранение файла
 

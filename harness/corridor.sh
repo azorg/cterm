@@ -259,11 +259,18 @@ cleanup_case() {
 	fi
 	cterm_pid=""
 	xvfb_pid=""
-	[ -n "${tmp:-}" ] && [ "$rc" = "0" ] && rm -rf "$tmp"
+	if [ -n "${tmp:-}" ]; then
+		if [ "$rc" = "0" ]; then
+			rm -rf -- "$tmp"
+		else
+			echo "corridor: артефакты: $tmp" >&2
+		fi
+	fi
 }
 
 # При аварийном выходе (Ctrl+C, ошибка) тоже убираем за собой.
 trap 'cleanup_case; exit 1' INT TERM
+trap 'cleanup_case' EXIT
 
 # run_named запускает программу по имени (команда и нажатия - в таблице).
 run_named() {

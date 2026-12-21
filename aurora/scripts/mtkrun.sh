@@ -2,11 +2,17 @@
 # usage: mtkrun.sh <mtk-client-args...>
 # Starts the pty bridge (which performs the MTK handshake and holds the preloader session),
 # waits for a successful handshake, then runs mtkclient through /tmp/ttyMTK.
-set -u
+set -eu
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cterm-mtk.XXXXXX")
+[ -n "$WORK" ] && [ -d "$WORK" ] || { echo "mktemp -d failed" >&2; exit 1; }
 chmod 700 "$WORK"
-cleanup() { [ -n "${BR:-}" ] && [ -f "$BR" ] && kill "$(cat "$BR")" 2>/dev/null || true; rm -rf "$WORK"; }
+cleanup() {
+    if [ -n "${BR:-}" ] && [ -f "$BR" ]; then
+        kill "$(cat "$BR")" 2>/dev/null || true
+    fi
+    [ -n "${WORK:-}" ] && rm -rf -- "$WORK"
+}
 trap cleanup EXIT INT TERM
 BR=$WORK/bridge.pid
 LOG=$WORK/bridge.log

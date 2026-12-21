@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"image/draw"
 	"math"
+	"strings"
 	"testing"
 
 	"github.com/azorg/cterm/pkg/testify/require"
@@ -86,6 +87,27 @@ func newTestFontSet(t *testing.T, data []byte, size, dpi float64) (*fontSet, *lo
 		fs.main[i] = lf
 	}
 	return fs, lf
+}
+
+// newFractionalBoxFontSet собирает fontSet так же, как loadFontSet при
+// дробном масштабе: метрики базового кегля (с хинтингом) умножаются на
+// ratio, а начертание псевдографики подгоняется по em к высоте клетки.
+func newFractionalBoxFontSet(t *testing.T, base, ratio, dpi float64) (*fontSet, *loadedFace, float64, float64, float64) {
+	t.Helper()
+	size := base * ratio
+	lf, err := loadFaceData(gomono.TTF, size, base, dpi)
+	require.NoError(t, err)
+	fs := &fontSet{cache: make(map[rune]int)}
+	for i := 0; i < numFaces; i++ {
+		fs.main[i] = lf
+	}
+	fs.cellW, fs.cellH, fs.ascent = fs.metrics()
+	em := unhintedEm(lf.sfnt, size, dpi)
+	require.True(t, em > 0, "em-бокс шрифта должен быть положительным")
+	bf, err := newFace(lf.sfnt, size*fs.cellH/em, dpi, font.HintingNone)
+	require.NoError(t, err)
+	lf.box = bf
+	return fs, lf, fs.cellW, fs.cellH, fs.ascent
 }
 
 // Test_Fonts_CellHeightNoLineGap - регресс бага 0006: высота клетки должна
@@ -306,6 +328,96 @@ func Test_Terminal_LogicalCellScaleInvariant(t *testing.T) {
 		require.True(t, math.Abs(w.pxCellW-baseW*scale) < 0.01,
 			"масштаб %v: пиксельная клетка %v, ожидалось %v",
 			scale, w.pxCellW, baseW*scale)
+	}
+}
+
+// renderBoxRows собирает кадр из клеток с псевдографикой на дробной
+// высоте клетки (масштаб 1.15 → cellH≈25.3) при блочном фоне темы:
+// helper возвращает кадр, геометрию и цвета темы для проверки швов.
+func renderBoxRows(t *testing.T, cols, rows int, line string) (*image.RGBA, frameGeom, color.RGBA, color.RGBA) {
+	t.Helper()
+	fs, _, cellW, cellH, ascent := newFractionalBoxFontSet(t, 14, 1.15, 96)
+	require.True(t, math.Abs(cellH-math.Round(cellH)) > 0.01,
+		"фикстура должна давать дробную высоту клетки: %v", cellH)
+
+	term, err := vt.New(cols, rows)
+	require.NoError(t, err)
+	var sb strings.Builder
+	for y := 0; y < rows; y++ {
+		if y > 0 {
+			sb.WriteString("\r\n")
+		}
+		sb.WriteString(line)
+	}
+	_, err = term.Write([]byte(sb.String()))
+	require.NoError(t, err)
+	cells, extras, gc, gr := term.VisibleCells(0, nil, nil)
+	require.Equal(t, cols, gc)
+	require.Equal(t, rows, gr)
+
+	fg := color.RGBA{R: 0xff, G: 0xff, B: 0xff, A: 0xff}
+	bg := color.RGBA{A: 0xff}
+	th := vt.DefaultTheme()
+	th.Foreground = fg
+	th.Background = bg
+	th.BgDefault = color.RGBA{}
+	require.NoError(t, th.Build())
+
+	w := &Terminal{fonts: fs, ascent: ascent, term: term,
+		cellW: cellW, cellH: cellH, pxCellW: cellW, pxCellH: cellH,
+		scale: 1, cfg: Config{Theme: th, Opacity: 1},
+		noScheduledRefresh: true}
+	w.frameCells, w.frameExtras = cells, extras
+
+	fw := int(math.Round(float64(cols) * cellW))
+	fh := int(math.Round(float64(rows) * cellH))
+	g := w.frameGeom(fw, fh, cols, rows)
+	img := image.NewRGBA(image.Rect(0, 0, fw, fh))
+	draw.Draw(img, img.Bounds(), &image.Uniform{C: bg}, image.Point{}, draw.Src)
+	cur := cursorPaint{}
+	for y := 0; y < rows; y++ {
+		w.paintRow(img, g, y, &w.cfg.Theme, false, -1, -1, cur)
+	}
+	return img, g, fg, bg
+}
+
+// Test_Render_BoxGlyphNoSeamOnFractionalCell - регресс бага 0120: на
+// дробной высоте клетки (масштаб 1.15 → cellH≈25.3) высоты пиксельных
+// бантов строк чередуются 25/26 px. Глиф псевдографики из кэш-маски в
+// банте ceil(cellH) не покрывает последний пиксель (остаётся
+// антиалиасный край ~44%) - на стыке строк виден 1-px шов. Отрисовка
+// кадра обязана заливать блок по фактическому пиксельному прямоугольнику
+// клетки: пиксель внутри █ всегда полный.
+// spec: W2
+// origin: bugs/0120
+func Test_Render_BoxGlyphNoSeamOnFractionalCell(t *testing.T) {
+	const cols, rows = 3, 4
+	img, _, fg, _ := renderBoxRows(t, cols, rows, "███")
+	b := img.Bounds()
+	for y := b.Min.Y; y < b.Max.Y; y++ {
+		for x := b.Min.X; x < b.Max.X; x++ {
+			if got := img.RGBAAt(x, y); got != fg {
+				t.Fatalf("шов в блоке █: пиксель (%d,%d) = %v, ожидался %v",
+					x, y, got, fg)
+			}
+		}
+	}
+}
+
+// Test_Render_BoxLineNoSeamOnFractionalCell - тот же дефект 0120 на
+// рамке: вертикальный штрих │ в соседних строках обязан быть сплошным
+// (без антиалиасного 1-px шва на границе бантов floor/ceil).
+// spec: W2
+// origin: bugs/0120
+func Test_Render_BoxLineNoSeamOnFractionalCell(t *testing.T) {
+	const cols, rows = 3, 5
+	img, g, fg, _ := renderBoxRows(t, cols, rows, "│││")
+	cx := (g.pxX(0) + g.pxX(1)) / 2
+	for y := g.pxY(0); y < g.pxY(rows); y++ {
+		if got := img.RGBAAt(cx, y); got != fg {
+			t.Fatalf("шов в штрихе │: пиксель (%d,%d) = %v, ожидался %v",
+				cx, y, got, fg)
+		}
 	}
 }
 

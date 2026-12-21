@@ -41,8 +41,8 @@ import (
 // Поле entry и ползунки r/g/b - два представления одного значения:
 // изменение любого обновляет другое (флаг syncing защищает от рекурсии).
 type colorPicker struct {
-	entry   *widget.Entry
-	r, g, b *widget.Slider
+	entry   *keyedEntry
+	r, g, b *keyedSlider
 	preview *canvas.Rectangle
 
 	current color.RGBA
@@ -57,11 +57,11 @@ func newColorPicker(initial color.RGBA) *colorPicker {
 		p.alpha = 0xff
 		p.current.A = p.alpha
 	}
-	p.entry = widget.NewEntry()
+	p.entry = newKeyedEntry(nil, false)
 	p.entry.SetText(cterm.FormatColor(p.current))
-	p.r = widget.NewSlider(0, 255)
-	p.g = widget.NewSlider(0, 255)
-	p.b = widget.NewSlider(0, 255)
+	p.r = newKeyedSlider(nil, 0, 255)
+	p.g = newKeyedSlider(nil, 0, 255)
+	p.b = newKeyedSlider(nil, 0, 255)
 	p.r.SetValue(float64(p.current.R))
 	p.g.SetValue(float64(p.current.G))
 	p.b.SetValue(float64(p.current.B))
@@ -76,6 +76,21 @@ func newColorPicker(initial color.RGBA) *colorPicker {
 	p.g.OnChanged = fromSliders
 	p.b.OnChanged = fromSliders
 	return p
+}
+
+// setKeyHook ставит обработчик Esc/Enter диалога на все поля цвета.
+func (p *colorPicker) setKeyHook(hook keyHook) {
+	if p == nil {
+		return
+	}
+	if p.entry != nil {
+		p.entry.hook = hook
+	}
+	for _, sl := range []*keyedSlider{p.r, p.g, p.b} {
+		if sl != nil {
+			sl.hook = hook
+		}
+	}
 }
 
 // Color возвращает выбранный цвет.
@@ -156,7 +171,7 @@ func showColorPicker(win fyne.Window, title string, initial color.RGBA,
 	}
 	p := newColorPicker(initial)
 
-	channel := func(label string, sl *widget.Slider,
+	channel := func(label string, sl *keyedSlider,
 		val func() int) fyne.CanvasObject {
 		num := widget.NewLabel(strconv.Itoa(val()))
 		num.Alignment = fyne.TextAlignTrailing
@@ -169,13 +184,22 @@ func showColorPicker(win fyne.Window, title string, initial color.RGBA,
 	}
 
 	var pop *widget.PopUp
-	okBtn := widget.NewButton(lang.L("OK"), func() {
-		pop.Hide()
+	hide := func() {
+		if pop != nil {
+			pop.Hide()
+		}
+	}
+	okAction := func() {
+		hide()
 		if apply != nil {
 			apply(p.Color())
 		}
-	})
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() { pop.Hide() })
+	}
+	// Esc = «Отмена», Enter = OK (применить цвет) — SPEC U13.
+	keys := newDialogKeys(hide, okAction)
+	p.setKeyHook(keys.handle)
+	okBtn := newKeyedButton(lang.L("OK"), keys.handle, okAction)
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, hide)
 	cancelBtn.Importance = widget.LowImportance
 
 	body := container.NewBorder(nil, nil, p.preview, nil,
@@ -195,6 +219,7 @@ func showColorPicker(win fyne.Window, title string, initial color.RGBA,
 		Buttons: []fyne.CanvasObject{cancelBtn, okBtn},
 		Width:   420,
 		MinBody: 160,
+		Keys:    keys,
 	}, body)
 	if dlg == nil {
 		return nil
@@ -244,24 +269,33 @@ func showThemePath(win fyne.Window, title, initialPath string,
 	if win == nil {
 		return nil
 	}
-	entry := widget.NewEntry()
+	entry := newKeyedEntry(nil, false)
 	entry.SetText(initialPath)
 	entry.SetPlaceHolder("~/.config/cterm/themes/my-theme.yaml")
 
 	var pop *widget.PopUp
-	okBtn := widget.NewButton(lang.L("OK"), func() {
+	hide := func() {
+		if pop != nil {
+			pop.Hide()
+		}
+	}
+	okAction := func() {
 		path := strings.TrimSpace(entry.Text)
 		if path == "" {
 			return
 		}
-		pop.Hide()
+		hide()
 		if apply != nil {
 			apply(path)
 		}
-	})
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() { pop.Hide() })
+	}
+	// Esc = «Отмена», Enter = OK (применить путь) — SPEC U13.
+	keys := newDialogKeys(hide, okAction)
+	entry.hook = keys.handle
+	okBtn := newKeyedButton(lang.L("OK"), keys.handle, okAction)
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, hide)
 	cancelBtn.Importance = widget.LowImportance
-	entry.OnSubmitted = func(string) { okBtn.OnTapped() }
+	entry.OnSubmitted = func(string) { okAction() }
 
 	body := container.NewVBox(entry)
 	// Общий конструктор диалогов (dialog.go, баг 0139).
@@ -269,6 +303,7 @@ func showThemePath(win fyne.Window, title, initialPath string,
 		Title:   title,
 		Buttons: []fyne.CanvasObject{cancelBtn, okBtn},
 		Width:   520,
+		Keys:    keys,
 	}, body)
 	if dlg == nil {
 		return nil

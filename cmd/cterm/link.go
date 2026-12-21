@@ -138,18 +138,20 @@ func showLinkConfirm(win fyne.Window, link string, log *xlog.Logger) {
 	}
 
 	var d *appDialog
-	openBtn := widget.NewButton(lang.L("Open"), func() {
+	hide := func() {
 		if d != nil {
 			d.Hide()
 		}
+	}
+	openAction := func() {
+		hide()
 		openLink(link, log)
-	})
+	}
+	// Esc = «Отмена», Enter = OK (открыть ссылку) — SPEC U13.
+	keys := newDialogKeys(hide, openAction)
+	openBtn := newKeyedButton(lang.L("Open"), keys.handle, openAction)
 	openBtn.Importance = widget.HighImportance
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() {
-		if d != nil {
-			d.Hide()
-		}
-	})
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, hide)
 	cancelBtn.Importance = widget.LowImportance
 
 	// Показываем полный очищенный и усечённый URL (аудит AUD-2-34):
@@ -161,6 +163,7 @@ func showLinkConfirm(win fyne.Window, link string, log *xlog.Logger) {
 		Title:   lang.L("Open link?"),
 		Buttons: []fyne.CanvasObject{cancelBtn, openBtn},
 		Width:   520,
+		Keys:    keys,
 	}, body)
 	if d != nil && win.Canvas() != nil {
 		win.Canvas().Focus(cancelBtn)

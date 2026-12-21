@@ -103,15 +103,24 @@ func tabLabelSize(pt float64) float32 {
 //
 // Используется свой modal-popup, а не пакет fyne.io/fyne/v2/dialog: тот
 // тянет зависимость github.com/FyshOS/fancyfs (диалоги файлов), которая
-// терминалу не нужна. Фокус по умолчанию - на «Cancel»: случайный Enter
-// не должен закрывать работающую программу.
+// терминалу не нужна. Клавиатура (SPEC U13): Esc - «Отмена», Enter - OK
+// («Закрыть вкладку»); начальный фокус остаётся на «Cancel».
 func showCloseTabConfirm(win fyne.Window, onClose func()) *widget.PopUp {
 	var pop *widget.PopUp
-	closeBtn := widget.NewButton(lang.L("Close Tab"), func() {
-		pop.Hide()
-		onClose()
-	})
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() { pop.Hide() })
+	hide := func() {
+		if pop != nil {
+			pop.Hide()
+		}
+	}
+	closeAction := func() {
+		hide()
+		if onClose != nil {
+			onClose()
+		}
+	}
+	keys := newDialogKeys(hide, closeAction)
+	closeBtn := newKeyedButton(lang.L("Close Tab"), keys.handle, closeAction)
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, hide)
 	cancelBtn.Importance = widget.LowImportance
 
 	body := container.NewVBox(
@@ -122,6 +131,7 @@ func showCloseTabConfirm(win fyne.Window, onClose func()) *widget.PopUp {
 	if d := showAppDialog(win, dialogOpts{
 		Buttons: []fyne.CanvasObject{cancelBtn, closeBtn},
 		Width:   460,
+		Keys:    keys,
 	}, body); d != nil {
 		pop = d.pop
 	}

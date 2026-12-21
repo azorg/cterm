@@ -82,6 +82,10 @@ type bindingCapture struct {
 	label    *widget.Label
 	mods     fyneterm.Modifiers
 	onChange func(fyneterm.Binding)
+	// hook - Esc/Enter диалога (SPEC U13): проверяется до записи
+	// сочетания, поэтому эти клавиши управляют диалогом, а не становятся
+	// привязкой.
+	hook keyHook
 }
 
 // newBindingCapture создаёт поле записи.
@@ -137,6 +141,9 @@ func (c *bindingCapture) KeyUp(ev *fyne.KeyEvent) {
 // считать готовым сочетанием, иначе нажатие Ctrl+Shift+: сначала даёт
 // «Cannot use LeftShift», а запись теряет уже нажатые модификаторы.
 func (c *bindingCapture) TypedKey(ev *fyne.KeyEvent) {
+	if c.hook != nil && c.hook(ev) {
+		return
+	}
 	switch ev.Name {
 	case desktop.KeyControlLeft, desktop.KeyControlRight,
 		desktop.KeyAltLeft, desktop.KeyAltRight,
@@ -195,16 +202,25 @@ func showBindingCapture(win fyne.Window, action string,
 	})
 
 	var pop *widget.PopUp
-	okBtn := widget.NewButton(lang.L("OK"), func() {
+	hide := func() {
+		if pop != nil {
+			pop.Hide()
+		}
+	}
+	okAction := func() {
 		if !have {
 			return
 		}
-		pop.Hide()
+		hide()
 		if apply != nil {
 			apply(recorded)
 		}
-	})
-	cancelBtn := widget.NewButton(lang.L("Cancel"), func() { pop.Hide() })
+	}
+	// Esc = «Отмена», Enter = OK (применить записанное) — SPEC U13.
+	keys := newDialogKeys(hide, okAction)
+	capture.hook = keys.handle
+	okBtn := newKeyedButton(lang.L("OK"), keys.handle, okAction)
+	cancelBtn := newKeyedButton(lang.L("Cancel"), keys.handle, hide)
 	cancelBtn.Importance = widget.LowImportance
 
 	body := container.NewVBox(
@@ -216,6 +232,7 @@ func showBindingCapture(win fyne.Window, action string,
 	if d := showAppDialog(win, dialogOpts{
 		Buttons: []fyne.CanvasObject{cancelBtn, okBtn},
 		Width:   520,
+		Keys:    keys,
 	}, body); d != nil {
 		pop = d.pop
 	}

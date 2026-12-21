@@ -45,10 +45,13 @@ func showOSC52Confirm(win fyne.Window, text string, log *xlog.Logger) {
 		return
 	}
 	var d *appDialog
-	copyBtn := widget.NewButton(lang.L("Copy"), func() {
+	hide := func() {
 		if d != nil {
 			d.Hide()
 		}
+	}
+	copyAction := func() {
+		hide()
 		if app := fyne.CurrentApp(); app != nil && app.Clipboard() != nil {
 			app.Clipboard().SetContent(text)
 		}
@@ -56,16 +59,18 @@ func showOSC52Confirm(win fyne.Window, text string, log *xlog.Logger) {
 			log.Notice("OSC 52 clipboard write allowed",
 				"size", len(text))
 		}
-	})
-	copyBtn.Importance = widget.HighImportance
-	denyBtn := widget.NewButton(lang.L("Cancel"), func() {
-		if d != nil {
-			d.Hide()
-		}
+	}
+	denyAction := func() {
+		hide()
 		if log != nil {
 			log.Notice("OSC 52 clipboard write denied", "size", len(text))
 		}
-	})
+	}
+	// Esc = «Отмена» (запрет записи), Enter = OK (копировать) — SPEC U13.
+	keys := newDialogKeys(denyAction, copyAction)
+	copyBtn := newKeyedButton(lang.L("Copy"), keys.handle, copyAction)
+	copyBtn.Importance = widget.HighImportance
+	denyBtn := newKeyedButton(lang.L("Cancel"), keys.handle, denyAction)
 	denyBtn.Importance = widget.LowImportance
 
 	body := widget.NewLabel(osc52Preview(strings.TrimSpace(text)))
@@ -75,6 +80,7 @@ func showOSC52Confirm(win fyne.Window, text string, log *xlog.Logger) {
 		Compact: true,
 		Buttons: []fyne.CanvasObject{denyBtn, copyBtn},
 		Width:   520,
+		Keys:    keys,
 	}, body)
 	if d != nil && win.Canvas() != nil {
 		win.Canvas().Focus(denyBtn)

@@ -128,7 +128,8 @@ on-screen keyboard or when returning from fullscreen: only the terminal area
 - **Safe paste.** Text that looks like commands (multiple lines, control
   characters, `sudo`/`su`) is not pasted silently: `terminal.unsafe-paste` =
   `warn` (default: a dialog listing the reasons), `allow` or `block`. The
-  dialog can permit pasting for 5/15 minutes or until restart.
+  dialog can permit pasting for 5/15 minutes or until restart. Dialogs use
+  the keyboard: `Esc` cancels, `Enter` is OK (the paste dialog inserts).
 
 - **Clipboard requests (OSC 52).** Policy `terminal.osc52`: `deny` (default:
   ignore), `ask` (show the text the program wants to copy; the application

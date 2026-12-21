@@ -952,6 +952,43 @@ func Test_Tabs_TitleModes(t *testing.T) {
 	require.Equal(t, []string{"build"}, tabs.Titles())
 }
 
+// Test_Tabs_TitleNumberOrder - префикс номера подписи следует за порядком
+// вкладок (SPEC U3 п.7): номер не хранится в заголовке, поэтому при закрытии,
+// перестановке и перетаскивании он пересчитывается у ВСЕХ вкладок.
+// Регресс 2026.12.21: после закрытия/перестановки на панели оставались старые
+// номера (например «4 · π - we» и «4 · mc …» одновременно) - баг 0061.
+// spec: U3
+func Test_Tabs_TitleNumberOrder(t *testing.T) {
+	tabs := newTestTabs(t)
+	for i := 0; i < 3; i++ {
+		_, err := tabs.NewTab()
+		require.NoError(t, err)
+	}
+	w := tabs.Widgets()
+	for i, name := range []string{"a", "b", "c"} {
+		require.NoError(t, tabs.Rename(w[i], name))
+	}
+	tabs.SetTitleNumber(true)
+	require.Equal(t, []string{"1 · a", "2 · b", "3 · c"}, tabs.Titles())
+
+	// Закрытие первой вкладки: номера оставшихся сдвигаются.
+	require.NoError(t, tabs.CloseTab(0))
+	require.Equal(t, []string{"1 · b", "2 · c"}, tabs.Titles(),
+		"после закрытия номера 1..N")
+
+	// Перестановка: номера снова 1..N по порядку.
+	require.NoError(t, tabs.MoveTab(1, 0))
+	require.Equal(t, []string{"1 · c", "2 · b"}, tabs.Titles(),
+		"после MoveTab номера 1..N")
+
+	// Перетаскивание (тот же путь moveLocked, что и у MoveTab).
+	item := tabs.tabs[0]
+	require.NotNil(t, item.button)
+	tabs.dragBy(item, item.button.MinSize().Width+1)
+	require.Equal(t, []string{"1 · b", "2 · c"}, tabs.Titles(),
+		"после перетаскивания номера 1..N")
+}
+
 // procSession - сеанс-заглушка с «foreground-процессом» (SPEC U3 п.7).
 type procSession struct {
 	*testTabSession

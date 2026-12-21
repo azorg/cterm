@@ -141,6 +141,7 @@ T1 | pkg/vt/conformance_test.go:Test_Conformance_SGRBold | -
 T1 | pkg/vt/conformance_test.go:Test_Conformance_SGRForeground | -
 T1 | pkg/vt/conformance_test.go:Test_Conformance_ScrollRegion | -
 T1 | pkg/vt/conformance_test.go:Test_Conformance_ScrollbackLimit | -
+U3 | pkg/fyneterm/mode_test.go:Test_Mode_TitleNumberRoundTrip | -
 U3 | pkg/fyneterm/render_guard_test.go:Test_Render_IndexGuard | bugs/0030
 U3 | pkg/fyneterm/render_guard_test.go:Test_RowsDiffer_ShortSnapshot | bugs/0030
 U3 | pkg/fyneterm/tabs_test.go:Test_BarMenuSideScales | -
@@ -184,6 +185,7 @@ U3 | pkg/fyneterm/tabs_test.go:Test_Tabs_Title | -
 U3 | pkg/fyneterm/tabs_test.go:Test_Tabs_TitleFromPumpGoroutine | -
 U3 | pkg/fyneterm/tabs_test.go:Test_Tabs_TitleKeepsObjects | -
 U3 | pkg/fyneterm/tabs_test.go:Test_Tabs_TitleModes | -
+U3 | pkg/fyneterm/tabs_test.go:Test_Tabs_TitleNumberOrder | -
 U3 | pkg/fyneterm/tabs_test.go:Test_Tabs_TouchTargets | -
 U3 | pkg/fyneterm/tabs_test.go:Test_Terminal_ProcInfo | -
 U3 | pkg/tabtitle/tabtitle_test.go:Test_TabTitle_BaseName | -

@@ -3,6 +3,17 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-21 [Вс] (модель AI-ассистент, pi) <AI/pi>
+
+- Баг 0061 (скриншот Автора): неверная нумерация вкладок (`4 · …`,
+  `2 · …`, `4 · …`) — префикс номера в подписи не пересчитывался при
+  закрытии/перестановке вкладок. Фикс в `pkg/fyneterm` (`CloseTab`,
+  `moveLocked`, `NewTab`/`AttachTab`, `attachItem`, `DetachAll`),
+  регресс-тесты `Test_Tabs_TitleNumberOrder`,
+  `Test_Mode_TitleNumberRoundTrip`; баг-отчёт
+  `doc/ai/bugs/0061.tab-number-stale.md`, инвариант INV-R-06;
+  `go test ./pkg/fyneterm/ ./pkg/tabtitle/`, `go vet`, `-race` — PASS.
+
 ## 2026-12-19 [Сб] (модель AI-ассистент, pi) <AI/pi>
 
 - Закрыт остаток внешнего аудита Audit-1 — TD-016 (стендовая проверка

@@ -469,6 +469,7 @@ func (t *Tabs) NewTab() (*Terminal, error) {
 	t.mu.Lock()
 	t.tabs = append(t.tabs, item)
 	index := len(t.tabs) - 1
+	t.recalcAllLocked()
 	t.mu.Unlock()
 
 	t.Select(index)
@@ -510,6 +511,7 @@ func (t *Tabs) AttachTab(term *vt.Terminal, widget *Terminal,
 	t.mu.Lock()
 	t.tabs = append(t.tabs, item)
 	index := len(t.tabs) - 1
+	t.recalcAllLocked()
 	t.mu.Unlock()
 
 	t.Select(index)
@@ -952,6 +954,9 @@ func (t *Tabs) CloseTab(index int) error {
 	}
 	next := t.active
 	empty := len(t.tabs) == 0
+	// Номера в подписях (tabs.title-number) следуют за порядком: после
+	// закрытия вкладки у оставшихся номер меняется (баг 0061).
+	t.recalcAllLocked()
 	t.mu.Unlock()
 
 	// Сеанс может быть nil: AttachTab принимает вкладку без процесса
@@ -1102,6 +1107,9 @@ func (t *Tabs) moveLocked(from, to int) {
 	case from > t.active && to <= t.active:
 		t.active++
 	}
+	// Перестановка меняет номера в подписях (tabs.title-number): номер не
+	// хранится в вкладке, поэтому пересчитываем заголовки всех (баг 0061).
+	t.recalcAllLocked()
 }
 
 // dragBy обрабатывает перетаскивание кнопки вкладки: как только
@@ -1208,19 +1216,27 @@ func (t *Tabs) setTitle(item *tab, title string) {
 // tabs.title-mode (SPEC U3 п.7, pkg/tabtitle) и сообщает, изменился ли он
 // (t.mu удерживается).
 func (it *tab) recalcTitleLocked() bool {
-	title := tabtitle.Resolve(it.modeLocked(), tabtitle.Parts{
+	title := it.displayTitleLocked(it.numberPrefixLocked())
+	if title == it.title {
+		return false
+	}
+	it.title = title
+	return true
+}
+
+// displayTitleLocked возвращает подпись вкладки по её источникам
+// (t.mu удерживается); prefix включает префикс номера (tabs.title-number).
+// Без префикса подпись передаётся при переносе в плитки: номер вкладки
+// принадлежит контейнеру, а не листу (баг 0061).
+func (it *tab) displayTitleLocked(prefix bool) string {
+	return tabtitle.Resolve(it.modeLocked(), tabtitle.Parts{
 		Manual:  it.manualTitle,
 		OSC:     it.oscTitle,
 		Program: it.procName,
 		Dir:     it.procDir,
 		Default: it.defaultTitle,
 		Number:  it.numberLocked(),
-	}, it.numberPrefixLocked())
-	if title == it.title {
-		return false
-	}
-	it.title = title
-	return true
+	}, prefix)
 }
 
 // modeLocked возвращает действующий режим подписи (t.mu удерживается).

@@ -67,8 +67,10 @@ func (t *Tabs) DetachAll() []PaneItem {
 			// Перенос: не меняем сетку/pty на промежуточных размерах.
 			item.widget.SetResizeSuspended(true)
 		}
-		items = append(items, paneItem(id, item.title, item.oscTitle,
-			item.term, item.widget, item.sess))
+		// Подпись без префикса номера: номер вкладки принадлежит контейнеру
+		// и при обратной сборке подставляется заново (баг 0061).
+		items = append(items, paneItem(id, item.displayTitleLocked(false),
+			item.oscTitle, item.term, item.widget, item.sess))
 	}
 	t.tabs = nil
 	t.active = -1
@@ -190,7 +192,6 @@ func (t *Tabs) attachItem(it PaneItem) error {
 			item.procName = it.Title
 		}
 	}
-	item.recalcTitleLocked()
 	t.watchSignals(item)
 	// Заголовок вкладки - из OSC 0/2 (SPEC U3 п.7).
 	cb := term.Callbacks()
@@ -206,6 +207,9 @@ func (t *Tabs) attachItem(it PaneItem) error {
 	t.mu.Lock()
 	t.tabs = append(t.tabs, item)
 	index := len(t.tabs) - 1
+	// Заголовок считается после добавления: номер вкладки
+	// (tabs.title-number) берётся из порядка, до append его нет (баг 0061).
+	t.recalcAllLocked()
 	t.mu.Unlock()
 
 	t.Select(index)

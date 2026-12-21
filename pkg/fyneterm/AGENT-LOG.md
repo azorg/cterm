@@ -2,6 +2,20 @@
 
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
+2026.12.21 [Вс] (модель AI-ассистент, pi) <AI/pi>
+ * ИСПРАВЛЕНО (баг 0061, SPEC U3 п.7): нумерация вкладок в подписи
+   (tabs.title-number). Номер кэшировался в tab.title и не пересчитывался
+   при смене порядка/состава: CloseTab и moveLocked (MoveTab/dragBy)
+   теперь вызывают recalcAllLocked() под мьютексом; NewTab/AttachTab —
+   после append; attachItem (mode.go) считает заголовок после добавления
+   (раньше numberLocked() до append давал 0 и номер терялся); DetachAll
+   передаёт в плитки подпись без префикса (tab.displayTitleLocked(false)),
+   иначе при обратной сборке номер задваивался.
+ * ТЕСТЫ: tabs_test.go:Test_Tabs_TitleNumberOrder (падал ДО: после
+   закрытия/MoveTab/dragBy номера не 1..N), mode_test.go:
+   Test_Mode_TitleNumberRoundTrip (tabs->tiles->tabs без потери/дубля).
+   Баг-отчёт doc/ai/bugs/0061.tab-number-stale.md, INV-R-06.
+
 2026.12.18 [Пт] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (Audit-1 AUD-1-03/04/05/09/10/13/20/21, баги
    0035/0036/0037/0041/0042/0045/0052/0053): XInitThreads, Xlib-типы

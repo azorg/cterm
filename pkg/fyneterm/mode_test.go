@@ -112,6 +112,47 @@ func Test_Mode_TabsTilesRoundTrip(t *testing.T) {
 	})
 }
 
+// Test_Mode_TitleNumberRoundTrip - перенос tabs->tiles->tabs не задваивает
+// и не теряет префикс номера (tabs.title-number): номер принадлежит
+// контейнеру вкладок, в плитках его нет (баг 0061).
+// spec: U3
+func Test_Mode_TitleNumberRoundTrip(t *testing.T) {
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+	tabs, err := NewTabs(TabsConfig{
+		WidgetConfig: func(term *vt.Terminal) Config {
+			return Config{Terminal: term}
+		},
+		StartSession: func(cols, rows int) (Session, error) {
+			return newTestTabSession(cols, rows), nil
+		},
+		TitleNumber: true,
+	})
+	require.NoError(t, err)
+	tabs.noAsyncUI = true
+	t.Cleanup(func() {
+		for tabs.Count() > 0 {
+			_ = tabs.CloseTab(0)
+		}
+	})
+	for i := 0; i < 2; i++ {
+		_, err := tabs.NewTab()
+		require.NoError(t, err)
+	}
+	for i, name := range []string{"a", "b"} {
+		require.NoError(t, tabs.Rename(tabs.Widgets()[i], name))
+	}
+	require.Equal(t, []string{"1 · a", "2 · b"}, tabs.Titles())
+
+	items := tabs.DetachAll()
+	require.Equal(t, 2, len(items))
+	require.Equal(t, "a", items[0].Title,
+		"в плитки идёт подпись без номера вкладки")
+	require.NoError(t, tabs.AttachAll(items))
+	require.Equal(t, []string{"1 · a", "2 · b"}, tabs.Titles(),
+		"после обратной сборки префикс номера один")
+}
+
 // Test_Mode_AttachAllNotEmpty - AttachAll не перезаписывает непустой
 // контейнер (fail-closed).
 func Test_Mode_AttachAllNotEmpty(t *testing.T) {

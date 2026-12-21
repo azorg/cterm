@@ -2426,7 +2426,7 @@ type MouseEvent struct {
 ```
 
 <a name="NewPaneFactory"></a>
-## type [NewPaneFactory](<mode.go#L380>)
+## type [NewPaneFactory](<mode.go#L384>)
 
 NewPaneFactory создаёт терминал с НОВЫМ сеансом для восстановленной
 плитки (сеансы в состоянии не сохраняются, SPEC U4 §4.7).
@@ -2519,7 +2519,7 @@ func SplitPane(root Node, target PaneID, o Orient, newID PaneID) (Node, error)
 ```
 
 <a name="TreeFromItems"></a>
-### func [TreeFromItems](<mode.go#L324-L376>)
+### func [TreeFromItems](<mode.go#L328-L380>)
 
 TreeFromItems строит дерево раскладки для листов (SPEC U4/L2/L7).
 
@@ -3288,7 +3288,7 @@ func (t *Tabs) ActiveTerminal() *vt.Terminal
 ```
 
 <a name="Tabs.AttachAll"></a>
-### func (*Tabs) [AttachAll](<mode.go#L137-L156>)
+### func (*Tabs) [AttachAll](<mode.go#L139-L158>)
 
 AttachAll принимает листы (обратный переход tiles->tabs): вкладки идут
 в порядке DFS, сеансы не пересоздаются.
@@ -3298,7 +3298,7 @@ func (t *Tabs) AttachAll(items []PaneItem) error
 ```
 
 <a name="Tabs.AttachTab"></a>
-### func (*Tabs) [AttachTab](<tabs.go#L490-L518>)
+### func (*Tabs) [AttachTab](<tabs.go#L491-L520>)
 
 AttachTab добавляет УЖЕ созданную вкладку (движок, виджет, сеанс).
 
@@ -3325,7 +3325,7 @@ func (t *Tabs) BarSize() fyne.Size
 ```
 
 <a name="Tabs.CloseActive"></a>
-### func (*Tabs) [CloseActive](<tabs.go#L775-L780>)
+### func (*Tabs) [CloseActive](<tabs.go#L777-L782>)
 
 CloseActive закрывает активную вкладку без подтверждения.
 
@@ -3336,7 +3336,7 @@ func (t *Tabs) CloseActive() error
 ```
 
 <a name="Tabs.CloseOthers"></a>
-### func (*Tabs) [CloseOthers](<tabs.go#L892-L918>)
+### func (*Tabs) [CloseOthers](<tabs.go#L894-L920>)
 
 CloseOthers закрывает все вкладки, кроме указанной (SPEC U1 п.5).
 
@@ -3348,7 +3348,7 @@ func (t *Tabs) CloseOthers(w *Terminal) error
 ```
 
 <a name="Tabs.CloseTab"></a>
-### func (*Tabs) [CloseTab](<tabs.go#L929-L976>)
+### func (*Tabs) [CloseTab](<tabs.go#L931-L981>)
 
 CloseTab закрывает вкладку index (сеанс закрывается, вкладка удаляется).
 
@@ -3357,7 +3357,7 @@ func (t *Tabs) CloseTab(index int) error
 ```
 
 <a name="Tabs.CloseWidget"></a>
-### func (*Tabs) [CloseWidget](<tabs.go#L818-L835>)
+### func (*Tabs) [CloseWidget](<tabs.go#L820-L837>)
 
 CloseWidget закрывает вкладку по её виджету.
 
@@ -3369,7 +3369,7 @@ func (t *Tabs) CloseWidget(w *Terminal) error
 ```
 
 <a name="Tabs.Compact"></a>
-### func (*Tabs) [Compact](<tabs.go#L1023-L1027>)
+### func (*Tabs) [Compact](<tabs.go#L1028-L1032>)
 
 Compact сообщает, включён ли компактный режим панели.
 
@@ -3396,7 +3396,7 @@ func (t *Tabs) Count() int
 ```
 
 <a name="Tabs.DetachAll"></a>
-### func (*Tabs) [DetachAll](<mode.go#L56-L89>)
+### func (*Tabs) [DetachAll](<mode.go#L56-L91>)
 
 DetachAll изымает ВСЕ вкладки из панели, не закрывая сеансы
 (переход tabs->tiles, SPEC U4/L1). Контейнер остаётся пустым, OnEmpty
@@ -3407,7 +3407,7 @@ func (t *Tabs) DetachAll() []PaneItem
 ```
 
 <a name="Tabs.IndexOf"></a>
-### func (*Tabs) [IndexOf](<tabs.go#L848-L857>)
+### func (*Tabs) [IndexOf](<tabs.go#L850-L859>)
 
 IndexOf возвращает индекс вкладки по виджету (-1 - нет такой).
 
@@ -3416,7 +3416,7 @@ func (t *Tabs) IndexOf(w *Terminal) int
 ```
 
 <a name="Tabs.LabelSize"></a>
-### func (*Tabs) [LabelSize](<tabs.go#L1048-L1055>)
+### func (*Tabs) [LabelSize](<tabs.go#L1053-L1060>)
 
 LabelSize возвращает действующий кегль подписи вкладок (0 - из темы).
 
@@ -3425,7 +3425,7 @@ func (t *Tabs) LabelSize() float32
 ```
 
 <a name="Tabs.MoveTab"></a>
-### func (*Tabs) [MoveTab](<tabs.go#L1068-L1083>)
+### func (*Tabs) [MoveTab](<tabs.go#L1073-L1088>)
 
 MoveTab перемещает вкладку from на место to (SPEC U3 п.6).
 
@@ -3437,7 +3437,7 @@ func (t *Tabs) MoveTab(from, to int) error
 ```
 
 <a name="Tabs.NewTab"></a>
-### func (*Tabs) [NewTab](<tabs.go#L426-L483>)
+### func (*Tabs) [NewTab](<tabs.go#L426-L484>)
 
 NewTab создаёт вкладку и делает её активной (SPEC U3 п.3).
 
@@ -3446,7 +3446,7 @@ func (t *Tabs) NewTab() (*Terminal, error)
 ```
 
 <a name="Tabs.Next"></a>
-### func (*Tabs) [Next](<tabs.go#L750>)
+### func (*Tabs) [Next](<tabs.go#L752>)
 
 Next переключает на следующую вкладку по кругу (SPEC U3 п.5).
 
@@ -3455,7 +3455,7 @@ func (t *Tabs) Next()
 ```
 
 <a name="Tabs.Position"></a>
-### func (*Tabs) [Position](<tabs.go#L1058-L1062>)
+### func (*Tabs) [Position](<tabs.go#L1063-L1067>)
 
 Position возвращает положение панели вкладок.
 
@@ -3464,7 +3464,7 @@ func (t *Tabs) Position() TabBarPosition
 ```
 
 <a name="Tabs.Prev"></a>
-### func (*Tabs) [Prev](<tabs.go#L754>)
+### func (*Tabs) [Prev](<tabs.go#L756>)
 
 Prev переключает на предыдущую вкладку. На первой вкладке остаётся на
 месте: переключение НЕ по кругу.
@@ -3474,7 +3474,7 @@ func (t *Tabs) Prev()
 ```
 
 <a name="Tabs.RefreshBar"></a>
-### func (*Tabs) [RefreshBar](<tabs.go#L1605-L1610>)
+### func (*Tabs) [RefreshBar](<tabs.go#L1621-L1626>)
 
 RefreshBar пересобирает панель вкладок (например, после смены темы):
 цвета плашек берутся из темы терминала.
@@ -3484,7 +3484,7 @@ func (t *Tabs) RefreshBar()
 ```
 
 <a name="Tabs.RefreshTitles"></a>
-### func (*Tabs) [RefreshTitles](<tabs.go#L1322-L1351>)
+### func (*Tabs) [RefreshTitles](<tabs.go#L1338-L1367>)
 
 RefreshTitles обновляет заголовки вкладок по foreground-процессам
 (SPEC U3 п.7) и сообщает, изменился ли хоть один.
@@ -3499,7 +3499,7 @@ func (t *Tabs) RefreshTitles() bool
 ```
 
 <a name="Tabs.Rename"></a>
-### func (*Tabs) [Rename](<tabs.go#L864-L886>)
+### func (*Tabs) [Rename](<tabs.go#L866-L888>)
 
 Rename задаёт заголовок вкладки вручную (SPEC U1 п.5).
 
@@ -3512,7 +3512,7 @@ func (t *Tabs) Rename(w *Terminal, title string) error
 ```
 
 <a name="Tabs.RequestCloseActive"></a>
-### func (*Tabs) [RequestCloseActive](<tabs.go#L784-L789>)
+### func (*Tabs) [RequestCloseActive](<tabs.go#L786-L791>)
 
 RequestCloseActive закрывает активную вкладку, спрашивая приложение о
 подтверждении (SPEC U3 п.4).
@@ -3522,7 +3522,7 @@ func (t *Tabs) RequestCloseActive() error
 ```
 
 <a name="Tabs.RequestCloseTab"></a>
-### func (*Tabs) [RequestCloseTab](<tabs.go#L797-L812>)
+### func (*Tabs) [RequestCloseTab](<tabs.go#L799-L814>)
 
 RequestCloseTab закрывает вкладку index, но только если приложение не
 возражает (TabsConfig.ConfirmClose).
@@ -3536,7 +3536,7 @@ func (t *Tabs) RequestCloseTab(index int) error
 ```
 
 <a name="Tabs.Running"></a>
-### func (*Tabs) [Running](<tabs.go#L615-L628>)
+### func (*Tabs) [Running](<tabs.go#L617-L630>)
 
 Running сообщает, сколько вкладок ещё выполняет процесс (SPEC U3 п.8,
 баг 0021).
@@ -3550,7 +3550,7 @@ func (t *Tabs) Running() int
 ```
 
 <a name="Tabs.Select"></a>
-### func (*Tabs) [Select](<tabs.go#L702>)
+### func (*Tabs) [Select](<tabs.go#L704>)
 
 Select делает вкладку активной (0 <= i < Count).
 
@@ -3559,7 +3559,7 @@ func (t *Tabs) Select(index int)
 ```
 
 <a name="Tabs.SetCompact"></a>
-### func (*Tabs) [SetCompact](<tabs.go#L1011-L1020>)
+### func (*Tabs) [SetCompact](<tabs.go#L1016-L1025>)
 
 SetCompact включает или выключает компактный режим панели (SPEC U3 п.2).
 
@@ -3568,7 +3568,7 @@ func (t *Tabs) SetCompact(on bool)
 ```
 
 <a name="Tabs.SetConfirmClose"></a>
-### func (*Tabs) [SetConfirmClose](<tabs.go#L922-L926>)
+### func (*Tabs) [SetConfirmClose](<tabs.go#L924-L928>)
 
 SetConfirmClose задаёт обработчик подтверждения закрытия вкладки
 (nil - закрывать без вопросов); применяется на ходу из окна настроек.
@@ -3578,7 +3578,7 @@ func (t *Tabs) SetConfirmClose(fn func(*Terminal) bool)
 ```
 
 <a name="Tabs.SetLabelSize"></a>
-### func (*Tabs) [SetLabelSize](<tabs.go#L1034-L1045>)
+### func (*Tabs) [SetLabelSize](<tabs.go#L1039-L1050>)
 
 SetLabelSize задаёт кегль подписи на кнопке вкладки в единицах Fyne (px).
 
@@ -3591,7 +3591,7 @@ func (t *Tabs) SetLabelSize(size float32)
 ```
 
 <a name="Tabs.SetMinTabs"></a>
-### func (*Tabs) [SetMinTabs](<tabs.go#L979-L990>)
+### func (*Tabs) [SetMinTabs](<tabs.go#L984-L995>)
 
 SetMinTabs задаёт порог показа панели вкладок.
 
@@ -3600,7 +3600,7 @@ func (t *Tabs) SetMinTabs(n int)
 ```
 
 <a name="Tabs.SetPosition"></a>
-### func (*Tabs) [SetPosition](<tabs.go#L993-L1008>)
+### func (*Tabs) [SetPosition](<tabs.go#L998-L1013>)
 
 SetPosition меняет положение панели вкладок (сверху/снизу, SPEC U3 п.2).
 
@@ -3609,7 +3609,7 @@ func (t *Tabs) SetPosition(pos TabBarPosition)
 ```
 
 <a name="Tabs.SetTheme"></a>
-### func (*Tabs) [SetTheme](<tabs.go#L1591-L1601>)
+### func (*Tabs) [SetTheme](<tabs.go#L1607-L1617>)
 
 SetTheme задаёт тему оформления панели вкладок и ПЕРЕСОБИРАЕТ её.
 
@@ -3621,7 +3621,7 @@ func (t *Tabs) SetTheme(th vt.Theme)
 ```
 
 <a name="Tabs.SetTitleMode"></a>
-### func (*Tabs) [SetTitleMode](<tabs.go#L1261-L1274>)
+### func (*Tabs) [SetTitleMode](<tabs.go#L1277-L1290>)
 
 SetTitleMode задаёт режим подписи вкладок (SPEC U3 п.7, ключ
 tabs.title-mode) и пересчитывает все заголовки.
@@ -3635,7 +3635,7 @@ func (t *Tabs) SetTitleMode(m tabtitle.Mode)
 ```
 
 <a name="Tabs.SetTitleNumber"></a>
-### func (*Tabs) [SetTitleNumber](<tabs.go#L1279-L1291>)
+### func (*Tabs) [SetTitleNumber](<tabs.go#L1295-L1307>)
 
 SetTitleNumber включает/выключает префикс номера вкладки в подписи
 («2 · htop», ключ tabs.title-number). Действует и на переименованную
@@ -3646,7 +3646,7 @@ func (t *Tabs) SetTitleNumber(on bool)
 ```
 
 <a name="Tabs.Shutdown"></a>
-### func (*Tabs) [Shutdown](<tabs.go#L588-L607>)
+### func (*Tabs) [Shutdown](<tabs.go#L590-L609>)
 
 Shutdown закрывает контейнер вместе с окном: watcher-ы сеансов
 больше не должны планировать CloseTab/updateBar в Fyne (после
@@ -5222,7 +5222,7 @@ func (t *Tiles) Attach(w *Terminal, id PaneID) error
 ```
 
 <a name="Tiles.AttachAll"></a>
-### func (*Tiles) [AttachAll](<mode.go#L268-L317>)
+### func (*Tiles) [AttachAll](<mode.go#L272-L321>)
 
 AttachAll принимает листы (переход tabs->tiles): дерево строится по
 пресету сетки, если число листов совпадает, иначе - равными колонками.
@@ -5295,7 +5295,7 @@ func (t *Tiles) CycleLayout(delta int) (string, error)
 ```
 
 <a name="Tiles.DetachAll"></a>
-### func (*Tiles) [DetachAll](<mode.go#L218-L263>)
+### func (*Tiles) [DetachAll](<mode.go#L222-L267>)
 
 DetachAll изымает ВСЕ плитки из дерева, не закрывая сеансы
 (переход tiles->tabs, SPEC U4/L1). Порядок - depth-first.
@@ -5490,7 +5490,7 @@ func (t *Tiles) ResizeActive(dx, dy int) bool
 ```
 
 <a name="Tiles.Restore"></a>
-### func (*Tiles) [Restore](<mode.go#L387-L481>)
+### func (*Tiles) [Restore](<mode.go#L391-L485>)
 
 Restore применяет сохранённое дерево раскладки (SPEC U4/L7/L9).
 

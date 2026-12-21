@@ -71,3 +71,21 @@
 - **Регресс-тест:** `pkg/yconf/audit_ext1_test.go`,
   `state_fifo_load_linux_test.go`, `root_audit_ext1_test.go`,
   `aurora/rpm/aurora-rpm_test.sh`.
+
+### INV-R-06: номер в подписи вкладки = её текущий порядок
+
+- **Правило:** префикс номера в подписи вкладки (`tabs.title-number`)
+  равен текущему индексу вкладки + 1 и пересчитывается у ВСЕХ вкладок
+  при любой смене порядка/состава (`CloseTab`, `MoveTab`/`dragBy`,
+  добавление/перенос листа); подпись, передаваемая листу при переносе
+  в плитки, номера не содержит (им владеет контейнер вкладок).
+- **Почему нельзя иначе:** номер кэшируется в `tab.title` и иначе
+  застывает после закрытия/перестановки, давая дубликаты (`4 · …`,
+  `4 · …`) — баг 0061.
+- **Куплено:** дефект 0061 (скриншот Автора, 2026-12-21).
+- **Граница:** `pkg/fyneterm` (`Tabs`, перенос tabs<->tiles);
+  `pkg/tabtitle.Resolve` номер не хранит.
+- **Механизм:** `recalcAllLocked()` в `CloseTab`/`moveLocked`/после
+  `append`; `tab.displayTitleLocked(prefix)`; `DetachAll` — без префикса.
+- **Регресс-тест:** `pkg/fyneterm/tabs_test.go:Test_Tabs_TitleNumberOrder`,
+  `pkg/fyneterm/mode_test.go:Test_Mode_TitleNumberRoundTrip`.

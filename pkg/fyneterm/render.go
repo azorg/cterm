@@ -571,6 +571,17 @@ func (t *Terminal) paintRow(img *image.RGBA, g frameGeom, y int,
 		if attrs&vt.AttrFaint != 0 && !negCell {
 			fgCol = blend(fgCol, th.BackgroundColor(), 0.5)
 		}
+		// Псевдографика рисуется вектором в ФАКТИЧЕСКИЙ пиксельный
+		// прямоугольник клетки (px), а не глифом из кэш-маски: при
+		// дробной высоте клетки банты строк чередуются floor/ceil, и
+		// маска шрифта в банте ceil оставляет 1-px антиалиасный шов на
+		// стыке строк (баг 0120). Векторная заливка/линии доходят ровно
+		// до границ px, поэтому щелей нет по построению.
+		if isBoxRune(cell.R) && t.frameExtras[i] == "" &&
+			drawBoxVector(row, px, cell.R, premul(fgCol)) {
+			t.drawDecorations(row, px, cell, fgCol, g.cellH)
+			continue
+		}
 		t.drawText(row, text, g.pxX(x), g.pxY(y), g.cellW, g.cellH,
 			attrs&vt.AttrBold != 0, attrs&vt.AttrItalic != 0, fgCol)
 		t.drawDecorations(row, px, cell, fgCol, g.cellH)

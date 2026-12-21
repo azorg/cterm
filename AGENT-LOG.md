@@ -5,6 +5,20 @@
 
 ## 2026-12-21 [Пн] (модель AI-ассистент, pi) <AI/pi>
 
+- Баг 0120 (скриншот Автора `~/cterm-bug/Снимок экрана_2026-12-21_14-32-28.png`):
+  1-px антиалиасный шов псевдографики (`█`, `│`) на границах строк при
+  дробной `cellH` — маска глифа не покрывает бант `ceil(cellH)` из-за
+  обрезки `rowBand`. Фикс в `pkg/fyneterm` (`paintRow` рисует
+  поддерживаемую псевдографику вектором в фактический `px`-бант клетки;
+  уточнён контракт в `box.go`), регресс-тесты
+  `Test_Render_BoxGlyphNoSeamOnFractionalCell`,
+  `Test_Render_BoxLineNoSeamOnFractionalCell` (падали ДО, проходят
+  ПОСЛЕ); баг-отчёт `doc/ai/bugs/0120.block-glyph-row-seam.md`,
+  инвариант INV-R-10; `go test ./...`, `go test -tags gui
+  ./pkg/fyneterm/`, `go vet ./...`, `gofmt`, `make check` — PASS.
+
+## 2026-12-21 [Пн] (модель AI-ассистент, pi) <AI/pi>
+
 - Внешний аудит Audit-2 (`Audit-2.pdf`, 58 находок: 0 Critical, 3 High,
   22 Medium, 33 Low): оформлены `doc/ai/audit/2026-12-external-audit-2.md`,
   `2026-12-external-audit-report-2.md` + PDF, 58 баг-отчётов

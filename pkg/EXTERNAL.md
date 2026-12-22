@@ -27,6 +27,11 @@
 * `golang.org/x/image` — шрифты и рендер в терминале.
 * `golang.org/x/sys` — системные вызовы (Linux/BSD/Windows-пути).
 
+* `github.com/clipperhouse/displaywidth` v0.11.0 — ширина и обход графем
+  в Markdown и окне помощи (MIT; косвенная `uax29/v2` v2.7.0, MIT).
+* `github.com/clipperhouse/uax14` v0.1.0 — допустимые границы переноса
+  Unicode в `pkg/fynemd` (MIT, без CGO, CR-0002).
+
 ## 2. Локальные пакеты (не внешние)
 
 `pkg/*` — собственная библиотека терминала (эмуляция, ввод, виджет,

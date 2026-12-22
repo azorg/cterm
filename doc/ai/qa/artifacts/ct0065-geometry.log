@@ -1,0 +1,6 @@
+$ bash -c go test -count=1 ./pkg/fynemd && xvfb-run -a go test -count=1 -tags gui ./cmd/cterm -run Test_Help
+exit=0 duration=1.999s
+--- stdout ---
+ok  	github.com/azorg/cterm/pkg/fynemd	0.005s
+ok  	github.com/azorg/cterm/cmd/cterm	0.413s
+--- stderr ---

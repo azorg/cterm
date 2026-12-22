@@ -121,6 +121,13 @@ REQ-DEBT-006 | debt_process_test.go:Test_Process_DebtRegistry | -
 REQ-DEBT-007 | debt_process_test.go:Test_Process_DebtRules | -
 REQ-DEBT-008 | debt_process_test.go:Test_Process_DebtRules | -
 REQ-DEF-001 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
+REQ-MD-001 | cmd/cterm/help_geometry_test.go:Test_HelpBody_TableReflow | -
+REQ-MD-001 | cmd/cterm/help_geometry_test.go:Test_HelpBody_UnicodeSelection | 0121
+REQ-MD-001 | pkg/fynemd/geometry_test.go:Test_Render_ColumnGroups | -
+REQ-MD-001 | pkg/fynemd/geometry_test.go:Test_Render_GraphemeWrap | -
+REQ-MD-001 | pkg/fynemd/geometry_test.go:Test_Render_LiteralSeparator | -
+REQ-MD-001 | pkg/fynemd/geometry_test.go:Test_Render_UnicodeCells | 0121
+REQ-MD-001 | pkg/fynemd/geometry_test.go:Test_Render_WordBudget | -
 REQ-SEC-001 | secdev_process_test.go:Test_Process_SecdevAuditAndGate | -
 REQ-SEC-002 | secdev_process_test.go:Test_Process_SecdevAuditAndGate | -
 REQ-SEC-003 | secdev_process_test.go:Test_Process_SecdevAuditAndGate | -
@@ -222,6 +229,13 @@ U5 | fonts_test.go:Test_FontFileExtensions | -
 U5 | fonts_test.go:Test_FontFileFor | -
 U5 | fonts_test.go:Test_FontFileForStyle | -
 U5 | fonts_test.go:Test_ParseFontFamilies | -
+U6 | cmd/cterm/help_geometry_test.go:Test_HelpBody_TableReflow | -
+U6 | cmd/cterm/help_geometry_test.go:Test_HelpBody_UnicodeSelection | 0121
+U6 | pkg/fynemd/geometry_test.go:Test_Render_ColumnGroups | -
+U6 | pkg/fynemd/geometry_test.go:Test_Render_GraphemeWrap | -
+U6 | pkg/fynemd/geometry_test.go:Test_Render_LiteralSeparator | -
+U6 | pkg/fynemd/geometry_test.go:Test_Render_UnicodeCells | 0121
+U6 | pkg/fynemd/geometry_test.go:Test_Render_WordBudget | -
 W2 | pkg/fyneterm/fonts_test.go:Test_Render_BoxGlyphNoSeamOnFractionalCell | bugs/0120
 W2 | pkg/fyneterm/fonts_test.go:Test_Render_BoxLineNoSeamOnFractionalCell | bugs/0120
 X2 | windows_build_test.go:Test_BuildWindowsGUI | -

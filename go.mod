@@ -5,6 +5,8 @@ go 1.27
 require (
 	fyne.io/fyne/v2 v2.8.3
 	github.com/azorg/xlog v1.5.0
+	github.com/clipperhouse/displaywidth v0.11.0
+	github.com/clipperhouse/uax14 v0.1.0
 	github.com/creack/pty v1.1.24
 	github.com/ebitengine/purego v0.11.3
 	github.com/go-gl/glfw/v3.4/glfw v0.1.0-pre.2
@@ -19,7 +21,7 @@ require (
 	fyne.io/systray v1.12.3-0.20260810170012-af4e8e793ec4 // indirect
 	github.com/BurntSushi/toml v1.6.0 // indirect
 	github.com/anthonynsimon/bild v0.14.0 // indirect
-	github.com/clipperhouse/uax29/v2 v2.2.0 // indirect
+	github.com/clipperhouse/uax29/v2 v2.7.0 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
 	github.com/fyne-io/gl-js v0.2.1-0.20260315212741-029c47fd27e8 // indirect

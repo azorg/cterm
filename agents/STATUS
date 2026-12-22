@@ -1,1 +1,1 @@
-DONE pi 2026-12-22T12:30:00Z выпуск 0.0.7: VERSION.txt, AGENT-LOG, STATE, тег v0.0.7; make check/test-gui PASS
+DONE mdwidth 2026-12-22T22:06:03Z CT-0065, баг 0121: Unicode и таблицы справки; make check, go test ./..., cmd/cterm GUI и целевые -race прошли

@@ -4,27 +4,15 @@ package fynemd
 
 import (
 	"strings"
-)
 
-// Параметры раскладки (SPEC.txt §4).
-const (
-	// TableMinCol - минимальная ширина столбца таблицы (знаки).
-	TableMinCol = 3
-	// TablePad - поле вокруг ячейки (знаки с каждой стороны).
-	TablePad = 1
-	// ListIndent - отступ продолжения пункта списка на уровень вложенности.
-	ListIndent = 2
-	// RuleMinWidth - минимальная длина горизонтальной линейки.
-	RuleMinWidth = 8
+	"github.com/clipperhouse/displaywidth"
 )
 
 // Render раскладывает документ в строки шириной не более cols знакомест.
 //
-// Знакоместо - один моноширинный знак (руна). Перенос по словам, отступы
-// списков и ширины столбцов таблицы считаются в знаках, поэтому результат
-// не зависит от шрифта и DPI: приложение само выбирает кегль по Line.Kind
-// и уровню заголовка. cols < 16 поднимается до 16 (иначе таблицы и списки
-// нечитаемы; SPEC.txt §4.1).
+// Ширина измеряется в клетках Unicode, минимум — 16. Длинный текст
+// переносится по словам и границам графем. Узкие таблицы разбиваются на
+// группы соседних столбцов с сохранением исходного выравнивания.
 //
 // Функция чистая: один Document можно раскладывать многократно под разные
 // ширины; исходный документ не меняется.
@@ -32,9 +20,7 @@ func Render(doc *Document, cols int) []Line {
 	if doc == nil {
 		return nil
 	}
-	if cols < 16 {
-		cols = 16
-	}
+	cols = max(cols, minColumns)
 	var out []Line
 	for i, b := range doc.Blocks {
 		if i > 0 {
@@ -77,16 +63,13 @@ func renderHeading(b Block, cols int) []Line {
 
 // renderQuote добавляет префикс "│ " к строкам цитаты.
 func renderQuote(b Block, cols int) []Line {
-	inner := cols - 2
-	if inner < 8 {
-		inner = 8
-	}
+	inner := cols - displaywidth.String(quotePrefix)
 	lines := textLines(runText(b.Runs), inner, LineText, 0)
 	if b.Kind == Quote && len(b.Items) > 0 {
 		lines = renderList(b, inner)
 	}
 	for i := range lines {
-		lines[i].Text = "│ " + lines[i].Text
+		lines[i].Text = quotePrefix + lines[i].Text
 	}
 	return lines
 }
@@ -99,18 +82,20 @@ func renderList(b Block, cols int) []Line {
 		switch {
 		case it.Task == 1:
 			marker = "☐ "
-		case it.Task == 2:
+		case it.Task == checkedTask:
 			marker = "☑ "
 		case it.Ordered:
 			marker = itoa(it.Number) + ". "
 		}
-		indent := it.Depth * ListIndent
-		pad := strings.Repeat(" ", indent)
-		markerWidth := len([]rune(marker))
-		width := cols - indent - markerWidth
-		if width < 8 {
-			width = 8
+		markerWidth := displaywidth.String(marker)
+		if markerWidth >= cols {
+			marker = "• "
+			markerWidth = displaywidth.String(marker)
 		}
+		maxIndent := max(0, cols-markerWidth-minListText)
+		indent := min(max(it.Depth, 0), maxIndent/ListIndent) * ListIndent
+		pad := strings.Repeat(" ", indent)
+		width := cols - indent - markerWidth
 		lines := textLines(runText(it.Runs), width, LineText, 0)
 		for i, l := range lines {
 			if i == 0 {
@@ -125,78 +110,28 @@ func renderList(b Block, cols int) []Line {
 }
 
 // renderCode раскладывает блок кода: строки сохраняются как есть; слишком
-// длинная строка переносится с отступом 2 знака (SPEC.txt §4.4).
+// длинная строка переносится с отступом 2 знака (SPEC.md §4.4).
 func renderCode(b Block, cols int) []Line {
 	var out []Line
 	for _, s := range strings.Split(b.Text, "\n") {
-		runes := []rune(s)
-		if len(runes) <= cols {
-			out = append(out, Line{Text: s, Kind: LineCode})
-			continue
-		}
-		first := true
-		for len(runes) > 0 {
-			w := cols
-			if !first {
-				w = cols - 2
-			}
-			if w > len(runes) {
-				w = len(runes)
-			}
-			part := string(runes[:w])
-			runes = runes[w:]
-			if !first {
-				part = "  " + part
+		s = strings.ReplaceAll(s, "\t", codeTab)
+		for i, part := range wrapLine(s, cols, len(codeIndent), true) {
+			if i > 0 {
+				part = codeIndent + part
 			}
 			out = append(out, Line{Text: part, Kind: LineCode})
-			first = false
 		}
 	}
 	return out
 }
 
-// textLines переносит текст по словам в строки не длиннее width.
+// textLines сохраняет явные переводы строк, в том числе пустые строки.
 func textLines(text string, width int, kind LineKind, level int) []Line {
-	if width < 1 {
-		width = 1
-	}
 	var out []Line
-	for _, para := range strings.Split(text, "\n") {
-		words := strings.Fields(para)
-		if len(words) == 0 {
-			out = append(out, Line{Kind: kind, Level: level})
-			continue
+	for para := range strings.SplitSeq(text, "\n") {
+		for _, part := range wrapCell(para, width) {
+			out = append(out, Line{Text: part, Kind: kind, Level: level})
 		}
-		cur := ""
-		flush := func() {
-			if cur != "" {
-				out = append(out, Line{Text: cur, Kind: kind, Level: level})
-				cur = ""
-			}
-		}
-		for _, w := range words {
-			for len([]rune(w)) > width {
-				// Слово длиннее строки: режем по знакам.
-				if cur != "" {
-					flush()
-				}
-				r := []rune(w)
-				out = append(out, Line{Text: string(r[:width]), Kind: kind,
-					Level: level})
-				w = string(r[width:])
-			}
-			if cur == "" {
-				cur = w
-				continue
-			}
-			if len([]rune(cur))+1+len([]rune(w)) <= width {
-				cur += " " + w
-				continue
-			}
-			flush()
-			cur = w
-		}
-		flush()
 	}
 	return out
 }
@@ -204,7 +139,7 @@ func textLines(text string, width int, kind LineKind, level int) []Line {
 // runText склеивает инлайны в строку (начертание на уровне блоков;
 // инлайн-стили сохраняются в модели и могут быть добавлены в Line позже).
 // Ссылки печатаются как текст, если адрес совпадает с текстом — иначе
-// "текст (url)" (SPEC.txt §4.5).
+// "текст (url)" (SPEC.md §4.5).
 func runText(runs []Run) string {
 	var b strings.Builder
 	for _, r := range runs {
@@ -218,7 +153,7 @@ func runText(runs []Run) string {
 }
 
 // renderTable раскладывает GFM-таблицу в выровненные по колонкам строки
-// (SPEC.txt §4.2-4.6).
+// (SPEC.md §4.2-4.6).
 //
 // Геометрия (обычный режим): строка = " " + ячейка1 + " │ " + ячейка2 …
 // + " ", ячейка дополняется до ширины столбца; разделитель шапки —
@@ -229,10 +164,7 @@ func renderTable(t *TableData, cols int) []Line {
 	if t == nil || (len(t.Header) == 0 && len(t.Rows) == 0) {
 		return nil
 	}
-	n := len(t.Aligns)
-	if n == 0 {
-		n = len(t.Header)
-	}
+	n := max(len(t.Aligns), len(t.Header))
 	for _, row := range t.Rows {
 		if len(row) > n {
 			n = len(row)
@@ -241,81 +173,79 @@ func renderTable(t *TableData, cols int) []Line {
 	if n == 0 {
 		return nil
 	}
-	// Тексты ячеек.
-	head := make([]string, n)
-	for i := 0; i < n && i < len(t.Header); i++ {
-		head[i] = runText(t.Header[i].Runs)
-	}
-	rows := make([][]string, 0, len(t.Rows))
-	for _, row := range t.Rows {
+	columns := make([]column, n)
+	convert := func(row []Cell) []string {
 		cells := make([]string, n)
-		for i := 0; i < n && i < len(row); i++ {
-			cells[i] = runText(row[i].Runs)
-		}
-		rows = append(rows, cells)
-	}
-	// Естественные ширины столбцов.
-	widths := make([]int, n)
-	for i := 0; i < n; i++ {
-		widths[i] = runeLen(head[i])
-		for _, row := range rows {
-			if w := runeLen(row[i]); w > widths[i] {
-				widths[i] = w
+		for i := range cells {
+			if i < len(row) {
+				cells[i] = prose(runText(row[i].Runs))
 			}
+			columns[i].measure(cells[i])
 		}
-		if widths[i] < TableMinCol {
-			widths[i] = TableMinCol
-		}
+		return cells
 	}
-	// Ужимаем широкие столбцы, чтобы таблица влезла в cols (обычный вид).
-	for tableWidth(widths) > cols {
-		idx := widestColumn(widths)
-		if idx < 0 || widths[idx] <= TableMinCol {
-			break
-		}
-		widths[idx]--
+	head := convert(t.Header)
+	rows := make([][]string, len(t.Rows))
+	for i, row := range t.Rows {
+		rows[i] = convert(row)
 	}
-	// Не влезает даже минимум — узкий вид без поля (SPEC.txt §4.6).
-	narrow := tableWidth(widths) > cols
+	narrow := n*TableMinCol+n-1+sides*TablePad*n > cols
+	groupSize := n
+	if n*TableMinCol+n-1 > cols {
+		groupSize = (cols + 1) / (TableMinCol + 1)
+	}
+	var out []Line
+	for start := 0; start < n; start += groupSize {
+		end := min(start+groupSize, n)
+		budget := cols - (end - start - 1)
+		if !narrow {
+			budget -= sides * TablePad * (end - start)
+		}
+		widths := fitColumns(columns[start:end], budget)
+		out = append(out, tableGroup(t, head, rows, start, widths, narrow)...)
+	}
+	return out
+}
+
+// tableGroup формирует самостоятельную группу со своей частью шапки.
+func tableGroup(t *TableData, head []string, rows [][]string, start int, widths []int, narrow bool) []Line {
+	n := len(widths)
 	var out []Line
 	emitRow := func(cells []string, kind LineKind) {
 		wrapped := make([][]string, n)
 		height := 1
 		for i := 0; i < n; i++ {
-			wrapped[i] = wrapCell(cells[i], widths[i])
+			wrapped[i] = wrapLine(cells[start+i], widths[i], 0, false)
 			if len(wrapped[i]) > height {
 				height = len(wrapped[i])
 			}
 		}
 		for li := 0; li < height; li++ {
+			// Убираем пустые конечные ячейки до сборки: последняя «│»
+			// может принадлежать данным, а не разделителю.
+			last := n - 1
+			for last > 0 && (li >= len(wrapped[last]) || wrapped[last][li] == "") {
+				last--
+			}
 			var b strings.Builder
 			if !narrow {
 				b.WriteByte(' ')
 			}
-			for i := 0; i < n; i++ {
-				part := ""
-				if li < len(wrapped[i]) {
-					part = wrapped[i][li]
-				}
-				b.WriteString(padCell(part, widths[i], alignAt(t.Aligns, i)))
-				if i < n-1 {
+			for i := 0; i <= last; i++ {
+				if i > 0 {
 					if narrow {
 						b.WriteString("│")
 					} else {
 						b.WriteString(" │ ")
 					}
 				}
+				part := ""
+				if li < len(wrapped[i]) {
+					part = wrapped[i][li]
+				}
+				b.WriteString(padCell(part, widths[i], alignAt(t.Aligns, start+i)))
 			}
-			if !narrow {
-				b.WriteByte(' ')
-			}
-			// Пустые ячейки справа не оставляют висящий «│»: строка-
-			// продолжение заканчивается текстом последней непустой
-			// ячейки (иначе в справке видны «хвосты» разделителей).
 			text := strings.TrimRight(b.String(), " ")
-			if strings.HasSuffix(text, "│") {
-				text = strings.TrimRight(strings.TrimSuffix(text, "│"), " ")
-			}
 			out = append(out, Line{Text: text, Kind: kind})
 		}
 	}
@@ -330,72 +260,9 @@ func renderTable(t *TableData, cols int) []Line {
 	return out
 }
 
-// tableWidth возвращает ширину таблицы в ОБЫЧНОМ виде: поле по краям (2) и
-// разделители " │ " (3 знака) между колонками.
-func tableWidth(widths []int) int {
-	total := 2
-	for _, w := range widths {
-		total += w
-	}
-	total += 3 * (len(widths) - 1)
-	return total
-}
-
-// widestColumn возвращает индекс самого широкого (сверх минимума) столбца.
-func widestColumn(widths []int) int {
-	idx := -1
-	for i, w := range widths {
-		if w <= TableMinCol {
-			continue
-		}
-		if idx < 0 || w > widths[idx] {
-			idx = i
-		}
-	}
-	return idx
-}
-
-// wrapCell переносит содержимое ячейки по словам в ширину width.
-func wrapCell(text string, width int) []string {
-	if width < 1 {
-		width = 1
-	}
-	words := strings.Fields(text)
-	if len(words) == 0 {
-		return []string{""}
-	}
-	var out []string
-	cur := ""
-	for _, w := range words {
-		for runeLen(w) > width {
-			if cur != "" {
-				out = append(out, cur)
-				cur = ""
-			}
-			r := []rune(w)
-			out = append(out, string(r[:width]))
-			w = string(r[width:])
-		}
-		if cur == "" {
-			cur = w
-			continue
-		}
-		if runeLen(cur)+1+runeLen(w) <= width {
-			cur += " " + w
-			continue
-		}
-		out = append(out, cur)
-		cur = w
-	}
-	if cur != "" {
-		out = append(out, cur)
-	}
-	return out
-}
-
 // padCell дополняет текст до ширины width с учётом выравнивания.
 func padCell(text string, width int, align Align) string {
-	n := width - runeLen(text)
+	n := width - displaywidth.String(text)
 	if n < 0 {
 		n = 0
 	}
@@ -404,7 +271,7 @@ func padCell(text string, width int, align Align) string {
 	case AlignRight:
 		left, right = n, 0
 	case AlignCenter:
-		left, right = n/2, n-n/2
+		left, right = n/sides, n-n/sides
 	}
 	return strings.Repeat(" ", left) + text + strings.Repeat(" ", right)
 }
@@ -416,7 +283,7 @@ func padCell(text string, width int, align Align) string {
 func tableRule(widths []int, narrow bool) string {
 	var b strings.Builder
 	for i, w := range widths {
-		seg := w + 2
+		seg := w + sides*TablePad
 		if narrow {
 			seg = w
 		}

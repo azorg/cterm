@@ -1,11 +1,35 @@
-# cterm
+# cterm — эмулятор терминала на Go и Fyne
 
-**Эмулятор терминала на Go и [fyne.io](https://fyne.io)** — самостоятельное
-приложение и набор библиотек для встраивания терминалов и форм журналов в
-чужие UI.
+**cterm (Go terminal emulator / Fyne terminal widget)** — эмулятор терминала
+для Linux на [Go](https://go.dev) и [fyne.io](https://fyne.io): графическое
+приложение (вкладки, плитки, темы, история, мобильный режим) и набор
+Go-библиотек для встраивания терминала и форм журналов в чужие UI.
+Поддерживаются VT100/xterm-последовательности (ECMA-48), встроенная экранная
+клавиатура, сборка под Aurora OS и Windows (GUI).
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/azorg/cterm/actions/workflows/ci.yml/badge.svg)](https://github.com/azorg/cterm/actions/workflows/ci.yml)
+[![Go 1.27+](https://img.shields.io/badge/Go-1.27%2B-00ADD8?logo=go&logoColor=white)](go.mod)
+[![Fyne](https://img.shields.io/badge/UI-Fyne%20v2-00A9E0)](https://fyne.io)
+[![Platform: Linux](https://img.shields.io/badge/platform-Linux%20%7C%20Aurora%20OS%20%7C%20Windows-informational)](#сборка)
+
+> **In English:** cterm is a terminal emulator written in Go with the Fyne
+> toolkit, plus reusable libraries: `pkg/vt` (ECMA-48/xterm terminal emulation
+> engine, no cgo, no UI), `pkg/fyneterm` (Fyne terminal widget), `pkg/fyneosk`
+> (on-screen keyboard) and `pkg/fynelog` (journal/log form widget). Config in
+> YAML/JSON, themes, tabs and tiles, scrollback up to 100k lines, truecolor,
+> OSC 52 clipboard, bracketed paste, safe paste, HiDPI, mobile/touch mode.
+> MIT licensed.
+
+## Содержание
+
+- [Зачем](#зачем)
+- [Возможности (кратко)](#возможности-кратко)
+- [Состав репозитория](#состав-репозитория)
+- [Сборка](#сборка)
+- [Документация](#документация)
+- [Статус](#статус)
+- [Лицензия](#лицензия)
 
 ## Зачем
 
@@ -57,6 +81,8 @@
 Подробный список — [`FEATURES.md`](FEATURES.md) (и [PDF](FEATURES.pdf));
 требования — [`SPEC.md`](doc/SPEC/SPEC.md).
 
+Ключевые слова: терминал, эмулятор терминала, terminal emulator, Go terminal,
+Fyne terminal, terminal widget, VT100, xterm, ANSI, ECMA-48, truecolor,
 ## Состав репозитория
 
 ```

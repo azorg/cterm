@@ -30,11 +30,14 @@ package main
 
 import (
 	"math"
+	"sort"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/azorg/cterm/pkg/fynemd"
 	"github.com/azorg/cterm/pkg/fyneterm"
+	"github.com/clipperhouse/displaywidth"
 
 	"fyne.io/fyne/v2"
 	"fyne.io/fyne/v2/canvas"
@@ -60,20 +63,37 @@ const (
 	helpBlockGap = 10.0
 )
 
+// helpBoundary связывает индекс графемы со смещениями в строке и сетке.
+type helpBoundary struct{ offset, cell int }
+
+// helpGrid содержит и правую границу последней графемы.
+func helpGrid(text string) []helpBoundary {
+	grid := make([]helpBoundary, 1, utf8.RuneCountInString(text)+1)
+	var end helpBoundary
+	g := displaywidth.StringGraphemes(text)
+	for g.Next() {
+		end.offset += len(g.Value())
+		end.cell += g.Width()
+		grid = append(grid, end)
+	}
+	return grid
+}
+
 // helpLine — строка руководства после переноса (моноширинная сетка).
 type helpLine struct {
 	text   string
 	style  fyne.TextStyle
-	size   float32 // кегль
-	cellW  float32 // ширина знака (моноширинного)
-	lineH  float32 // высота строки (включая межстрочный интервал)
-	y      float32 // верх строки в координатах виджета
-	cols   int     // знаков в строке
-	start  int     // линейный индекс первого знака (для выделения)
-	height float32 // высота строки без интервала (для прямоугольника)
+	size   float32        // кегль
+	cellW  float32        // ширина знака (моноширинного)
+	lineH  float32        // высота строки (включая межстрочный интервал)
+	y      float32        // верх строки в координатах виджета
+	cols   int            // графем в строке
+	grid   []helpBoundary // границы графем в байтах и клетках
+	start  int            // линейный индекс первой графемы (для выделения)
+	height float32        // высота строки без интервала (для прямоугольника)
 }
 
-// helpSel — выделение в линейных индексах знаков (по всем строкам).
+// helpSel — выделение в линейных индексах графем (по всем строкам).
 type helpSel struct {
 	active     bool
 	start, end int
@@ -185,16 +205,7 @@ func (h *helpBody) SelectedText() string {
 			continue
 		}
 		a, z := from-line.start, to-line.start+1
-		if a < 0 {
-			a = 0
-		}
-		if z > len([]rune(line.text)) {
-			z = len([]rune(line.text))
-		}
-		runes := []rune(line.text)
-		if a <= z && z <= len(runes) {
-			b.WriteString(string(runes[a:z]))
-		}
+		b.WriteString(line.text[line.grid[a].offset:line.grid[z].offset])
 		if i < len(h.lines)-1 {
 			b.WriteByte('\n')
 		}
@@ -277,12 +288,8 @@ func (h *helpBody) layout(width float32) {
 	h.lines = h.buildLines(width)
 }
 
-// buildLines раскладывает руководство в строки через pkg/fynemd
-// (pkg/fynemd SPEC.txt): таблицы выравниваются по колонкам, списки идут с
-// висячим отступом, код и цитаты сохраняют структуру. Кегль один
-// (базовый), заголовки и шапка таблицы — полужирные: ширина считается в
-// ЗНАКАХ одного размера, поэтому строки не вылезают за область и ручки
-// выделения попадают точно на текст.
+// buildLines переводит доступную ширину в клетки и раскладывает документ
+// через pkg/fynemd. Для заголовка отдельно подбирается кегль.
 func (h *helpBody) buildLines(width float32) []helpLine {
 	base := theme.Size(theme.SizeNameText)
 	style := fyne.TextStyle{Monospace: true}
@@ -309,6 +316,7 @@ func (h *helpBody) buildLines(width float32) []helpLine {
 		// Крупный моноширинный кегль не меняет число знаков на строку,
 		// поэтому колонки и ручки остаются точными; размер ограничиваем
 		// так, чтобы строка гарантированно влезла в ширину.
+		grid := helpGrid(l.Text)
 		size := base
 		switch l.Kind {
 		case fynemd.LineHeading:
@@ -320,7 +328,7 @@ func (h *helpBody) buildLines(width float32) []helpLine {
 				scale = 1.25
 			}
 			size = base * scale
-			if n := len([]rune(l.Text)); n > 0 {
+			if n := grid[len(grid)-1].cell; n > 0 {
 				if maxSize := base * avail / (float32(n) * cellW); maxSize < size {
 					size = maxSize
 				}
@@ -338,9 +346,9 @@ func (h *helpBody) buildLines(width float32) []helpLine {
 		if lineH <= 0 {
 			lineH = size * helpLineRatio
 		}
-		n := len([]rune(l.Text))
+		n := len(grid) - 1
 		out = append(out, helpLine{text: l.Text, style: style, size: size,
-			cellW: w, lineH: lineH, cols: n, y: y, start: idx,
+			cellW: w, lineH: lineH, cols: n, grid: grid, y: y, start: idx,
 			height: lineH})
 		idx += n + 1 // +1: перевод строки в линейном индексе
 		y += lineH
@@ -383,17 +391,9 @@ func (h *helpBody) indexAt(p fyne.Position) int {
 	}
 	line := h.lineAt(p.Y)
 	l := h.lines[line]
-	col := int((float64(p.X) - helpPad) / float64(l.cellW))
-	if col < 0 {
-		col = 0
-	}
-	if col > l.cols-1 {
-		col = l.cols - 1
-	}
-	if col < 0 {
-		col = 0
-	}
-	return l.start + col
+	cell := int((p.X - helpPad) / l.cellW)
+	col := sort.Search(l.cols, func(i int) bool { return l.grid[i+1].cell > cell })
+	return l.start + min(col, max(0, l.cols-1))
 }
 
 // lineAt возвращает индекс строки по координате Y.
@@ -442,24 +442,24 @@ func (h *helpBody) lineOfIndex(idx int) (line, col int) {
 func (h *helpBody) wordBounds(idx int) (start, end int) {
 	line, col := h.lineOfIndex(idx)
 	l := h.lines[line]
-	runes := []rune(l.text)
-	if len(runes) == 0 {
+	if l.cols == 0 {
 		return l.start, l.start
 	}
-	if col >= len(runes) {
-		col = len(runes) - 1
+	if col >= l.cols {
+		col = l.cols - 1
 	}
-	sep := func(r rune) bool {
+	sep := func(i int) bool {
+		r, _ := utf8.DecodeRuneInString(l.text[l.grid[i].offset:])
 		return r == ' ' || r == '\t' || strings.ContainsRune(".,;:!?()[]{}\"'`<>|/*-+=", r)
 	}
 	a, z := col, col
-	if sep(runes[col]) {
+	if sep(col) {
 		return l.start + col, l.start + col
 	}
-	for a > 0 && !sep(runes[a-1]) {
+	for a > 0 && !sep(a-1) {
 		a--
 	}
-	for z < len(runes)-1 && !sep(runes[z+1]) {
+	for z < l.cols-1 && !sep(z+1) {
 		z++
 	}
 	return l.start + a, l.start + z
@@ -549,10 +549,10 @@ func (h *helpBody) handleCenter(kind helpHandleKind) (x, y float32, ok bool) {
 	}
 	line, col := h.lineOfIndex(idx)
 	l := h.lines[line]
-	x = helpPad + float32(col)*l.cellW
-	if atEnd {
-		x += l.cellW
+	if atEnd && col < l.cols {
+		col++
 	}
+	x = helpPad + float32(l.grid[col].cell)*l.cellW
 	// У нижней строки ручка рисуется НАД строкой (как в терминале).
 	if line >= len(h.lines)-1 {
 		y = l.y - l.lineH*0.25
@@ -821,7 +821,7 @@ type helpBodyRenderer struct {
 // Layout реализует fyne.WidgetRenderer.
 func (r *helpBodyRenderer) Layout(size fyne.Size) {
 	r.body.layout(size.Width)
-	r.rebuild(size.Width)
+	r.rebuild()
 }
 
 // MinSize реализует fyne.WidgetRenderer.
@@ -835,7 +835,7 @@ func (r *helpBodyRenderer) Refresh() {
 }
 
 // rebuild пересобирает объекты строк (при смене ширины).
-func (r *helpBodyRenderer) rebuild(width float32) {
+func (r *helpBodyRenderer) rebuild() {
 	b := r.body
 	if b == nil {
 		return
@@ -845,24 +845,43 @@ func (r *helpBodyRenderer) rebuild(width float32) {
 	fg := theme.Color(theme.ColorNameForeground)
 	for i := range b.lines {
 		l := b.lines[i]
-		if i < len(r.texts) {
-			next = append(next, r.texts[i])
-		} else {
-			t := canvas.NewText("", fg)
+		// Запасной шрифт Fyne может отвести широкому знаку одну клетку.
+		// Обычный текст рисуем сериями, а после сложной графемы начинаем
+		// новый объект с вычисленной позиции, не накапливая смещение.
+		draw := func(first, last int) {
+			if first == last {
+				return
+			}
+			var t *canvas.Text
+			if len(next) < len(r.texts) {
+				t = r.texts[len(next)]
+			} else {
+				t = canvas.NewText("", fg)
+			}
+			left, right := l.grid[first], l.grid[last]
+			t.Text = l.text[left.offset:right.offset]
+			t.TextSize = l.size
+			t.TextStyle = l.style
+			t.Color = fg
+			t.Resize(fyne.NewSize(float32(right.cell-left.cell)*l.cellW, l.lineH))
+			t.Move(fyne.NewPos(helpPad+float32(left.cell)*l.cellW, l.y))
 			next = append(next, t)
 		}
+		first := 0
+		for j := 0; j < l.cols; j++ {
+			left, right := l.grid[j], l.grid[j+1]
+			if right.cell-left.cell != 1 || utf8.RuneCountInString(l.text[left.offset:right.offset]) != 1 {
+				draw(first, j)
+				draw(j, j+1)
+				first = j + 1
+			}
+		}
+		draw(first, l.cols)
 		if i < len(r.bgs) {
 			bgs = append(bgs, r.bgs[i])
 		} else {
 			bgs = append(bgs, canvas.NewRectangle(nil))
 		}
-		t := next[i]
-		t.Text = l.text
-		t.TextSize = l.size
-		t.TextStyle = l.style
-		t.Color = fg
-		t.Resize(fyne.NewSize(width, l.lineH))
-		t.Move(fyne.NewPos(0, l.y))
 		bg := bgs[i]
 		bg.Resize(fyne.NewSize(0, 0))
 		if b.mode && b.sel.active {
@@ -900,10 +919,7 @@ func (r *helpBodyRenderer) lineSpan(i int) (x, w float32) {
 	b := r.body
 	l := b.lines[i]
 	from, to := l.start, l.start+l.cols // [from, to)
-	s, e := b.sel.start, b.sel.end+1
-	if s > e {
-		s, e = e, s
-	}
+	s, e := min(b.sel.start, b.sel.end), max(b.sel.start, b.sel.end)+1
 	if to <= s || from >= e {
 		return 0, 0
 	}
@@ -913,8 +929,9 @@ func (r *helpBodyRenderer) lineSpan(i int) (x, w float32) {
 	if to > e {
 		to = e
 	}
-	x = helpPad + float32(from-l.start)*l.cellW
-	w = float32(to-from) * l.cellW
+	left, right := l.grid[from-l.start].cell, l.grid[to-l.start].cell
+	x = helpPad + float32(left)*l.cellW
+	w = float32(right-left) * l.cellW
 	return x, w
 }
 

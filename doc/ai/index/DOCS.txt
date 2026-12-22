@@ -1,13 +1,13 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 9b931bd, built: 2026.12.22 15:31
+# commit: ced231a, built: 2026.12.23 01:05
 
 PATH                                                          LINES  TITLE
 .agents/skills/safe-go/SKILL.md                                  87  ---
 .agents/skills/security-audit/SKILL.md                           78  ---
-AGENT-LOG.md                                                   3238  AGENT-LOG — журнал ИИ-агента (cterm)
+AGENT-LOG.md                                                   3245  AGENT-LOG — журнал ИИ-агента (cterm)
 AGENTS.md                                                       483  AGENTS.md
 CHANGELOG.md                                                     44  CHANGELOG — журнал выпусков (cterm)
-FEATURES.md                                                     258  cterm — эмулятор терминала на Go и Fyne
+FEATURES.md                                                     263  cterm — эмулятор терминала на Go и Fyne
 IDEA.md                                                         255  cterm — ИДЕЯ (информативный живой артефакт)
 PLAN.md                                                          20  PLAN — направления и этапы (не список задач)
 README.md                                                       207  cterm — эмулятор терминала на Go и Fyne
@@ -41,7 +41,7 @@ aurora/doc/ai/plans/roadmap.md                                   66  План р
 checklists/secure-development.md                                109  Чек-лист безопасной разработки (внутренний аудит классов ошибок)
 cmd/cterm-demo/AGENT-LOG.md                                      11  AGENT-LOG — журнал ИИ-агента (cmd/cterm-demo)
 cmd/cterm-demo/README.md                                         18  cterm-demo — демонстрационное приложение-хозяин
-cmd/cterm/AGENT-LOG.md                                          332  AGENT-LOG — журнал ИИ-агента (cmd/cterm)
+cmd/cterm/AGENT-LOG.md                                          337  AGENT-LOG — журнал ИИ-агента (cmd/cterm)
 cmd/cterm/README.md                                             455  cterm
 cmd/cterm/README.txt                                              1  
 deploy/README.md                                                118  cterm/deploy - файлы интеграции cterm в рабочий стол
@@ -62,11 +62,11 @@ doc/SPEC/SPEC-S-certification.md                                 31  cterm — �
 doc/SPEC/SPEC-T-debt.md                                         196  Приложение T — управление техническим долгом
 doc/SPEC/SPEC-TOUCH.md                                           98  Проект cterm — СПЕЦИФИКАЦИЯ
 doc/SPEC/SPEC-U-normative-refs.md                                40  cterm — СПЕЦИФИКАЦИЯ: НОРМАТИВНЫЕ ССЫЛКИ
-doc/SPEC/SPEC.md                                                914  cterm — СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+doc/SPEC/SPEC.md                                                921  cterm — СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
 doc/ai/GLOSSARY.md                                               31  ГЛОССАРИЙ — cterm
 doc/ai/PROCESS-0.0.2.md                                         142  Процессы ai-rnd 0.0.2
 doc/ai/README.md                                                 44  cterm — АНАЛИТИЧЕСКАЯ СЕРИЯ
-doc/ai/STATE.md                                                 250  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/STATE.md                                                 255  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
 doc/ai/audit/0001.threat-model.md                                68  cterm — МОДЕЛЬ УГРОЗ
 doc/ai/audit/0002.attack-surface.md                              23  cterm — ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.md                           17  cterm — РЕЕСТР НАХОДОК
@@ -200,15 +200,19 @@ doc/ai/bugs/0117.aud2-56.md                                      97  ДЕФЕК�
 doc/ai/bugs/0118.aud2-57.md                                      97  ДЕФЕКТ 0118
 doc/ai/bugs/0119.aud2-58.md                                      97  ДЕФЕКТ 0119
 doc/ai/bugs/0120.block-glyph-row-seam.md                        242  ДЕФЕКТ 0120
+doc/ai/bugs/0121.markdown-geometry.md                            61  ДЕФЕКТ 0121 — геометрия текста и таблиц в руководстве
 doc/ai/bugs/README.md                                            44  cterm — БАГ-ОТЧЁТЫ
 doc/ai/changes/README.md                                         26  Пакеты изменения SPEC
+doc/ai/changes/archive/2026-12-23-0001-markdown/proposal.md      19  CHG-0001 — ячейки Unicode в окне руководства
+doc/ai/changes/archive/2026-12-23-0001-markdown/spec-delta.md     16  Уточнение U6
+doc/ai/changes/archive/2026-12-23-0001-markdown/tasks.md         15  TC-MD-001
 doc/ai/changes/archive/README.md                                  4  Архив пакетов изменения SPEC
 doc/ai/debt/README.md                                            26  cterm — ТЕХНИЧЕСКИЙ ДОЛГ
 doc/ai/debt/TECH-DEBT.md                                        187  cterm — РЕЕСТР ТЕХНИЧЕСКОГО ДОЛГА
-doc/ai/index/DOCS.txt                                           281  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           353  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
-doc/ai/index/TRACE.txt                                          228  cterm — матрица трассировки (сгенерировано scripts/trace.sh; DO NOT EDIT)
+doc/ai/index/TRACE.txt                                          242  cterm — матрица трассировки (сгенерировано scripts/trace.sh; DO NOT EDIT)
 doc/ai/load/BENCH-LOG.md                                         27  ЖУРНАЛ ЗНАЧИМЫХ ЗАМЕРОВ — cterm
 doc/ai/plans/0001.plan-bootstrap.md                              41  План 0001. Старт проекта: спецификация, стандарт, документация
 doc/ai/plans/0002.plan-port.md                                   57  План 0002. Перенос документации, пакетов и приложения
@@ -244,18 +248,21 @@ doc/ai/plans/0023.findings.md                                    42  Наход�
 doc/ai/plans/0023.plan-external-audit-2-quality.md               92  План 0023: закрытие внешнего аудита Audit-2 и меры повышения качества
 doc/ai/plans/0024.findings.md                                    33  Находки плана 0024: клавиатура диалогов — ESC/ENTER
 doc/ai/plans/0024.plan-dialog-esc-enter.md                       68  План 0024: клавиатура диалогов — ESC/ENTER
-doc/ai/plans/PLANS-STATUS.md                                     43  cterm — СТАТУС ПЛАНОВ
+doc/ai/plans/0025.findings.md                                    28  Находки плана 0025
+doc/ai/plans/0025.plan-markdown-geometry.md                      29  План 0025 — геометрия Markdown в окне руководства
+doc/ai/plans/PLANS-STATUS.md                                     44  cterm — СТАТУС ПЛАНОВ
 doc/ai/plans/README.md                                           24  cterm — ПЛАНЫ РАБОТ
 doc/ai/qa/BUGS-journal-2026-11-27.md                             98  Короткий список найденных ошибок, требующий разбора
 doc/ai/qa/CONFIRM-2026-12-03.md                                  70  cterm — СПИСОК ПОДТВЕРЖДЕНИЯ
 doc/ai/qa/README.md                                              32  QA: протоколы проверок cterm
 doc/ai/quality/BENCH-BASELINE.txt                                40  cterm                                        БАЗОВЫЕ ЗАМЕРЫ
-doc/ai/quality/CHANGE-CONTROL.md                                 29  cterm — УПРАВЛЕНИЕ ИЗМЕНЕНИЯМИ
+doc/ai/quality/CHANGE-CONTROL.md                                 30  cterm — УПРАВЛЕНИЕ ИЗМЕНЕНИЯМИ
 doc/ai/quality/CODE-INVARIANTS.md                               165  ИНВАРИАНТЫ РЕАЛИЗАЦИИ — cterm
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
 doc/ai/quality/DECISIONS.md                                     132  D-04
 doc/ai/quality/PITFALLS.md                                       54  ЛОВУШКИ ЗАМЕРА И ДИАГНОСТИКИ — cterm
 doc/ai/quality/cr/CR-0001.md                                     41  cterm — ЗАПРОС НА ИЗМЕНЕНИЕ CR-0001
+doc/ai/quality/cr/CR-0002.md                                     14  CR-0002 — перенос и геометрия Markdown
 doc/ai/research/06-cterm-cli.md                                 235  CLI CTERM: ТРАДИЦИОННЫЕ ОПЦИИ (СВОДКА И РЕШЕНИЕ)
 doc/history/metrics-history-2026-12-01.md                        11  cterm                                        ИСТОРИЯ МЕТРИК
 doc/history/tiles-layouts/README.md                              35  Архив: идеи раскладки плиток (tiles)
@@ -269,7 +276,7 @@ manual/README.md                                                 73  manual
 manual/README.txt                                                32  package manual // import "github.com/azorg/cterm/manual"
 manual/cterm-manual-en.md                                       460  cterm User Manual
 manual/cterm-manual-ru.md                                       485  Руководство пользователя cterm
-pkg/EXTERNAL.md                                                  45  Реестр внешних модулей cterm
+pkg/EXTERNAL.md                                                  50  Реестр внешних модулей cterm
 pkg/atomicwrite/AGENT-LOG.md                                     17  AGENT-LOG — журнал ИИ-агента (pkg/atomicwrite)
 pkg/atomicwrite/README.md                                        30  atomicwrite
 pkg/atomicwrite/README.txt                                       14  package atomicwrite // import "github.com/azorg/cterm/pkg/atomicwrite"
@@ -289,9 +296,9 @@ pkg/fynelayout/README.txt                                       175  package fyn
 pkg/fynelog/AGENT-LOG.md                                         63  AGENT-LOG — журнал ИИ-агента (pkg/fynelog)
 pkg/fynelog/README.md                                           475  fynelog
 pkg/fynelog/README.txt                                          213  package fynelog // import "github.com/azorg/cterm/pkg/fynelog"
-pkg/fynemd/AGENT-LOG.md                                          29  AGENT-LOG — журнал ИИ-агента (pkg/fynemd)
-pkg/fynemd/README.md                                            466  fynemd
-pkg/fynemd/README.txt                                           305  package fynemd // import "github.com/azorg/cterm/pkg/fynemd"
+pkg/fynemd/AGENT-LOG.md                                          36  AGENT-LOG — журнал ИИ-агента (pkg/fynemd)
+pkg/fynemd/README.md                                            472  fynemd
+pkg/fynemd/README.txt                                           304  package fynemd // import "github.com/azorg/cterm/pkg/fynemd"
 pkg/fynemd/SPEC.md                                              164  Проект legacyproject / cterm — СПЕЦИФИКАЦИЯ
 pkg/fyneosk/AGENT-LOG.md                                        635  AGENT-LOG — журнал ИИ-агента (pkg/fyneosk)
 pkg/fyneosk/OSK-SPEC.md                                        1317  OSK-SPEC — экранная клавиатура cterm (Aurora / киоски)

@@ -1,1 +1,1 @@
-DONE mdwidth 2026-12-22T22:06:03Z CT-0065, баг 0121: Unicode и таблицы справки; make check, go test ./..., cmd/cterm GUI и целевые -race прошли
+DONE pi 2026-12-22T22:10:36Z merge fix/0121-markdown-geometry в main (f4cbbf6): баг 0121/CT-0065; make check, go test ./..., GUI-тест help_geometry — PASS; ветка удалена, push не делался

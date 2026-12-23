@@ -135,6 +135,41 @@ else
 	rc=1
 fi
 
+# Логический путь (баг 0242): cd через симлинк, новая вкладка обязана
+# сохранить логический PWD (симлинк), а не физический путь /proc/cwd.
+echo "== e2e: симлинк ~/work -> $dirB, Ctrl+Shift+T"
+link="$tmp/link"
+ln -s "$dirB" "$link"
+type_line "cd '$link'"
+sleep 0.3
+third_before="$(shell_pids)"
+key "ctrl+shift+t"
+third=""
+for _ in $(seq 1 60); do
+	third="$(comm -13 <(echo "$third_before" | tr ' ' '\n' | sed '/^$/d') \
+		<(shell_pids | tr ' ' '\n' | sed '/^$/d') | head -1)"
+	[ -n "$third" ] && break
+	sleep 0.2
+done
+if [ -z "$third" ]; then
+	echo "FAIL: третья вкладка не открылась (см. $tmp/log)"
+	rc=1
+else
+	sleep 0.6
+	type_line "pwd > '$tmp/pwd3'"
+	for _ in $(seq 1 30); do
+		[ -s "$tmp/pwd3" ] && break
+		sleep 0.1
+	done
+	got="$(cat "$tmp/pwd3" 2>/dev/null)"
+	if [ "$got" = "$link" ]; then
+		echo "PASS: новая вкладка сохранила логический путь ($got)"
+	else
+		echo "FAIL: логический путь потерян: '$got', ожидался '$link'"
+		rc=1
+	fi
+fi
+
 # Явный --workdir главнее каталога активной вкладки.
 echo "== e2e: --workdir $dirA при активной вкладке в $dirB"
 [ -n "${pid:-}" ] && kill -- -"$pid" 2>/dev/null

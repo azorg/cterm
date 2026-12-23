@@ -7,8 +7,10 @@ package main
 import (
 	"errors"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 	"time"
 
@@ -23,11 +25,15 @@ import (
 // fakeProc - источник сведений о процессе-заглушке (без pty).
 type fakeProc struct {
 	info proc.Info
+	wd   string
 	err  error
 }
 
 // ProcInfo отдаёт заготовленные сведения.
 func (f fakeProc) ProcInfo() (proc.Info, error) { return f.info, f.err }
+
+// WorkingDirectory отдаёт заготовленный логический каталог (OSC 7).
+func (f fakeProc) WorkingDirectory() string { return f.wd }
 
 // Test_InheritWorkDir - регресс бага 0220: новый лист наследует рабочий
 // каталог foreground-процесса активного листа (как xfce4-terminal), а
@@ -76,6 +82,172 @@ func Test_ExtraSheetOptions(t *testing.T) {
 	// Активного листа ещё нет (первый лист) - параметры как раньше.
 	cfg.Terminal.WorkDir = ""
 	require.Equal(t, "", extraSheetOptions(cfg, nil).Dir)
+}
+
+// Test_InheritWorkDir_Logical - регресс бага 0242: новый лист наследует
+// ЛОГИЧЕСКИЙ каталог активного (симлинк ~/work), а не физический путь из
+// /proc/<pid>/cwd (/mnt/.../work). OSC 7 применяется только если
+// указывает на тот же каталог, что и физический cwd процесса.
+func Test_InheritWorkDir_Logical(t *testing.T) {
+	real := t.TempDir()
+	link := filepath.Join(t.TempDir(), "work")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skipf("symlink: %v", err)
+	}
+	other := t.TempDir()
+
+	// Логический путь (симлинк) сверяется с физическим cwd - наследуется.
+	require.Equal(t, link, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: real}, wd: link}))
+	// OSC 7 в формате URI с host и percent-кодированием.
+	spaceDir := filepath.Join(t.TempDir(), "a b")
+	require.NoError(t, os.Mkdir(spaceDir, 0o700))
+	encoded := "file://host" + strings.ReplaceAll(spaceDir, " ", "%20")
+	require.Equal(t, spaceDir, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: spaceDir}, wd: encoded}),
+		"percent-кодированный OSC 7 раскодируется")
+	// Каталог с буквальным «%20» в имени: сырой путь существует - он и
+	// берётся (а не раскодированный).
+	literal := filepath.Join(t.TempDir(), "a%20b")
+	require.NoError(t, os.Mkdir(literal, 0o700))
+	require.Equal(t, literal, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: literal}, wd: literal}))
+
+	// OSC 7 расходится с физическим cwd (устарел/подложен) - запасной
+	// путь /proc, а не чужой каталог.
+	require.Equal(t, real, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: real}, wd: other}))
+	// Нет сведений /proc (не Linux): проверенный OSC 7 - единственный
+	// источник логического каталога.
+	require.Equal(t, link, inheritWorkDir(fakeProc{
+		err: os.ErrNotExist, wd: link}))
+
+	// Непригодный OSC 7 игнорируется.
+	require.Equal(t, real, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: real}, wd: "relative/dir"}))
+	require.Equal(t, real, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: real}, wd: filepath.Join(real, "nope")}))
+	require.Equal(t, real, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: real}, wd: link + "\n"}))
+	require.Equal(t, real, inheritWorkDir(fakeProc{
+		info: proc.Info{Dir: real}, wd: filepath.Join(real, "file")}))
+}
+
+// Test_WithPWD - регресс бага 0242: окружение нового листа получает
+// PWD=логический каталог (иначе bash берёт getcwd() - физический путь);
+// относительный/пустой путь и управляющие символы не ставятся.
+func Test_WithPWD(t *testing.T) {
+	dir := t.TempDir()
+	env := []string{"HOME=/home/u", "PWD=/old", "PWD=/dup", "TERM=xterm"}
+
+	got := withPWD(env, dir)
+	require.Equal(t, dir, envValue(got, "PWD"))
+	require.Equal(t, 1, countEnv(got, "PWD"), "дубликат PWD сворачивается")
+	require.Equal(t, "/home/u", envValue(got, "HOME"))
+	require.Equal(t, "xterm", envValue(got, "TERM"))
+	require.Equal(t, "/old", envValue(env, "PWD"), "входной срез не меняется")
+
+	// PWD добавляется, если его не было.
+	got = withPWD([]string{"HOME=/home/u"}, dir)
+	require.Equal(t, dir, envValue(got, "PWD"))
+	// Непригодный dir: окружение не меняется.
+	require.Equal(t, []string{"PWD=/old"}, withPWD([]string{"PWD=/old"}, ""))
+	require.Equal(t, []string{"PWD=/old"}, withPWD([]string{"PWD=/old"}, "rel/dir"))
+	require.Equal(t, []string{"PWD=/old"},
+		withPWD([]string{"PWD=/old"}, dir+"\n"))
+}
+
+// envValue возвращает значение переменной окружения ("" - нет).
+func envValue(env []string, key string) string {
+	for _, kv := range env {
+		if name, val, ok := strings.Cut(kv, "="); ok && name == key {
+			return val
+		}
+	}
+	return ""
+}
+
+// countEnv считает вхождения переменной окружения.
+func countEnv(env []string, key string) int {
+	n := 0
+	for _, kv := range env {
+		if name, _, ok := strings.Cut(kv, "="); ok && name == key {
+			n++
+		}
+	}
+	return n
+}
+
+// Test_ExtraSheetOptions_PWD - регресс бага 0242: параметры нового листа
+// несут и логический Dir, и PWD в окружении.
+func Test_ExtraSheetOptions_PWD(t *testing.T) {
+	real := t.TempDir()
+	link := filepath.Join(t.TempDir(), "work")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skipf("symlink: %v", err)
+	}
+	cfg := &cterm.Config{}
+	active := fakeProc{info: proc.Info{Dir: real}, wd: link}
+
+	opts := extraSheetOptions(cfg, active)
+	require.Equal(t, link, opts.Dir)
+	require.Equal(t, link, envValue(opts.Env, "PWD"))
+
+	explicit := t.TempDir()
+	cfg.Terminal.WorkDir = explicit
+	opts = extraSheetOptions(cfg, active)
+	require.Equal(t, explicit, opts.Dir, "явный workdir главнее")
+	require.Equal(t, explicit, envValue(opts.Env, "PWD"))
+}
+
+// Test_BashOSC7Hook_LogicalWorkDir - регресс бага 0242 на реальном pty и
+// bash: хук PROMPT_COMMAND сообщает логический каталог по OSC 7, и новый
+// лист наследует именно его (симлинк), а не физический путь из /proc.
+func Test_BashOSC7Hook_LogicalWorkDir(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("pty и /proc только на Unix")
+	}
+	if _, err := exec.LookPath("bash"); err != nil {
+		t.Skip("bash не найден")
+	}
+	real := t.TempDir()
+	link := filepath.Join(t.TempDir(), "work")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skipf("symlink: %v", err)
+	}
+
+	app := test.NewApp()
+	t.Cleanup(app.Quit)
+	eng, err := vt.New(60, 10)
+	require.NoError(t, err)
+	def := cterm.DefaultConfig()
+	term, err := fyneterm.NewTerminal(fyneterm.Config{
+		Terminal: eng, Scrollback: 100, Actions: def.Actions()})
+	require.NoError(t, err)
+	sess, err := fyneterm.StartPTY(fyneterm.PTYOptions{
+		Command: "bash",
+		Args:    []string{"--norc", "-i"},
+		Dir:     real,
+		Env:     withPWD(os.Environ(), link),
+		Cols:    60, Rows: 10,
+	})
+	if err != nil {
+		t.Skipf("pty недоступен: %v", err)
+	}
+	t.Cleanup(func() { _ = sess.Close() })
+	term.SetSession(sess)
+
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) && term.WorkingDirectory() != link {
+		time.Sleep(10 * time.Millisecond)
+	}
+	require.Equal(t, link, term.WorkingDirectory(),
+		"bash должен сообщить логический каталог по OSC 7")
+	require.Equal(t, link, inheritWorkDir(term),
+		"новый лист наследует логический каталог ~/work")
+	next := extraSheetOptions(&cterm.Config{}, term)
+	require.Equal(t, link, next.Dir)
+	require.Equal(t, link, envValue(next.Env, "PWD"))
 }
 
 // Test_InheritWorkDir_PTY - регресс бага 0220 на реальном pty: после cd в

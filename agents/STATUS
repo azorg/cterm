@@ -1,1 +1,1 @@
-DONE pi 2026-12-22T22:10:36Z merge fix/0121-markdown-geometry в main (f4cbbf6): баг 0121/CT-0065; make check, go test ./..., GUI-тест help_geometry — PASS; ветка удалена, push не делался
+DONE opencode 2026-12-23T19:21:17Z баг 0242 исправлен: новый лист наследует логический cwd (~/work); OSC 7 bash-хук, PWD, заголовок окна; тесты/harness/make check PASS; ветка fix/0242-new-sheet-logical-cwd

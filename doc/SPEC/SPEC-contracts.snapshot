@@ -1,6 +1,6 @@
 cterm                                   СНИМОК КОНТРАКТОВ (СГЕНЕРИРОВАНО)
-doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-22
-Ревизия: ced231a  Инструмент: go doc -all
+doc/SPEC/SPEC-contracts.snapshot                 Дата: 2026-12-23
+Ревизия: 9a5f9c1  Инструмент: go doc -all
 DO NOT EDIT: обновлять scripts/api-snapshot.sh --write.
 Примечание: включает doc-текст; AST-снимок полей - отдельная задача.
 
@@ -7429,6 +7429,14 @@ func (t *Terminal) WatchSession()
     (SetOnSessionExit) из своей горутины: обработчик обязан быть дешёвым и
     потокобезопасным, а изменения Fyne делать через fyne.Do. Повторный вызов
     безопасен - сторож один на лист.
+
+func (t *Terminal) WorkingDirectory() string
+    WorkingDirectory возвращает рабочий каталог, сообщённый программой через OSC
+    7 (file://host/path); "" - программа его не сообщала.
+
+    Строка СЫРАЯ (как в движке vt): потребитель обязан проверить путь.
+    Нужен для наследования логического каталога (симлинки, ~) новым листом -
+    /proc/<pid>/cwd отдаёт физический путь.
 
 func (t *Terminal) Write(p []byte) (int, error)
     Write отправляет данные в программу (как если бы их ввёл пользователь).

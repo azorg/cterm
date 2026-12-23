@@ -22,10 +22,11 @@ window state; the **set of tabs/panes and sessions is not restored** - every
 start begins with one session.
 
 **Working directory.** The first sheet starts where `cterm` was launched (or in
-the `--working-directory` path), and a new tab or pane opens in the working
-directory of the active sheet: after `cd ~/work/projA` and `Ctrl+Shift+T`
-the new tab starts there as well, just like in xfce4-terminal.
-`terminal.workdir` (`--workdir`) sets the directory for all sheets at once.
+the `--working-directory` path), and a new tab or pane opens in the logical
+working directory of the active sheet (symlinks and `~/...` are preserved):
+after `cd ~/work/projA` and `Ctrl+Shift+T` the new tab starts there as well,
+just like in xfce4-terminal. `terminal.workdir` (`--workdir`) sets the
+directory for all sheets at once.
 
 ## 2. Tabs and tiled panes
 

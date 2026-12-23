@@ -29,17 +29,14 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/doc/ai/debt"
 
-reg() { # $1 = entries
-	cat >"$TMP/doc/ai/debt/TECH-DEBT.md" <<EOF2
-# Долг
-
-<!-- DEBT-SUMMARY:BEGIN -->
-<!-- DEBT-SUMMARY:END -->
-
-## Реестр
-
-$1
-EOF2
+reg() {
+	local heading body tid
+	heading=$(printf '%s\n' "$1" | head -1)
+	tid=${heading:4}
+	body=$(printf '%s\n' "$1" | tail -n +2)
+	rm -f "$TMP/doc/ai/debt/"????.fixture.md
+	printf '# ТЕХНИЧЕСКИЙ ДОЛГ %s\n%s\n' "$tid" "$body" >"$TMP/doc/ai/debt/0${tid:3}.fixture.md"
+	printf '# Реестр\n' >"$TMP/doc/ai/debt/TECH-DEBT.md"
 }
 
 closed() {

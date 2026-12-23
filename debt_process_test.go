@@ -21,9 +21,15 @@ func readDebtFile(t *testing.T, name string) string {
 // spec: REQ-DEBT-001, REQ-DEBT-003, REQ-DEBT-005, REQ-DEBT-006, AC-DEBT-01, AC-DEBT-02
 func Test_Process_DebtRegistry(t *testing.T) {
 	reg := readDebtFile(t, "doc/ai/debt/TECH-DEBT.md")
-	for _, tok := range []string{"DEBT-SUMMARY:BEGIN", "### TD-001", "- Статус:", "- Приоритет:"} {
+	for _, tok := range []string{"DEBT-SUMMARY:BEGIN", "DEBT-INDEX:BEGIN", "[0001](0001.debt.md)"} {
 		if !strings.Contains(reg, tok) {
 			t.Errorf("registry missing %q", tok)
+		}
+	}
+	entry := readDebtFile(t, "doc/ai/debt/0001.debt.md")
+	for _, tok := range []string{"TD-001", "- Статус:", "- Приоритет:"} {
+		if !strings.Contains(entry, tok) {
+			t.Errorf("debt entry missing %q", tok)
 		}
 	}
 	for _, name := range []string{"doc/SPEC/SPEC-T-debt.md", "templates/debt.md", "tests/debt-gate.sh"} {

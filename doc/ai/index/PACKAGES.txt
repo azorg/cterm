@@ -1,8 +1,8 @@
 # Карта пакетов cterm (сгенерировано ctermidx, не править руками)
-# commit: ced231a, built: 2026.12.23 01:05
+# commit: 9a5f9c1, built: 2026.12.23 22:20
 
 PACKAGE                                         FILES  TESTS  LINES
-.                                                  16     30  13522
+.                                                  16     30  13528
 manual                                              1      1    203
 pkg/atomicwrite                                     2      3    336
 pkg/confdoc                                         2      0   1221
@@ -13,7 +13,7 @@ pkg/fynelayout                                      1      4   1362
 pkg/fynelog                                         6      8   1436
 pkg/fynemd                                          6      3   1582
 pkg/fyneosk                                         4      4   6736
-pkg/fyneterm                                       62     58  38765
+pkg/fyneterm                                       62     59  38849
 pkg/fynetouch                                       4      3   1226
 pkg/genconf                                         2      3   1002
 pkg/proc                                            3      1    349

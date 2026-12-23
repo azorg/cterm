@@ -3,6 +3,18 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
 
+2026.12.23 [Ср] (модель AI-ассистент, opencode) <AI/opencode>
+ * ИСПРАВЛЕНО (баг 0242, SPEC U3/16.23): новый лист наследует логический
+   рабочий каталог (симлинк `~/work`): `workdir.go` - `activeWorkDir`
+   (OSC 7 с проверкой `os.SameFile` против `/proc/<pid>/cwd`, fallback
+   физический путь), `logicalWorkDir` (URI, percent-decoding),
+   `withPWD` (PWD в окружении); `main.go` `ptyOptions` ставит PWD для
+   явного `--workdir`; `title.go` `procTitleFallback` показывает
+   логический путь (`~/work`). Тесты: `workdir_test.go`
+   (Test_InheritWorkDir_Logical, Test_WithPWD,
+   Test_ExtraSheetOptions_PWD, Test_BashOSC7Hook_LogicalWorkDir),
+   `title_test.go` (Test_ProcTitleFallback_LogicalDir).
+
 2026.12.22 [Вт] (модель AI-ассистент) <AI/assistant>
 
 - ИСПРАВЛЕНО (U6, баг 0121): отрисовка строк, подсветка, ручки и

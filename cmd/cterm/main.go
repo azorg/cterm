@@ -3759,6 +3759,11 @@ func ptyOptions(cfg *cterm.Config) fyneterm.PTYOptions {
 		opts.Command = cfg.Terminal.Command[0]
 		opts.Args = cfg.Terminal.Command[1:]
 	}
+	// Явный рабочий каталог: PWD в окружении, чтобы оболочка сохранила
+	// логический путь (например, ~/work вместо /mnt/.../work, баг 0122).
+	if opts.Dir != "" {
+		opts.Env = withPWD(nil, opts.Dir)
+	}
 	return opts
 }
 

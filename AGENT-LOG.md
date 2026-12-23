@@ -3,6 +3,23 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-23 [Ср] (модель AI-ассистент) <AI/opencode>
+
+- ИСПРАВЛЕНО (баг 0242, SPEC U3/16.23, жалоба Автора): новая
+  вкладка/плитка наследовала физический путь из `/proc/<pid>/cwd` -
+  симлинк `~/work` раскрывался в `/mnt/.../work`. Теперь наследуется
+  логический каталог: OSC 7 (bash-хук `PROMPT_COMMAND` + сверка
+  `os.SameFile` с `/proc`), `PWD` в окружении нового листа (и при явном
+  `--workdir`), логический путь в заголовке окна; `widget.go` сохраняет
+  прежний `cb.Title`, поэтому OSC 0/2 снова меняет заголовок окна.
+  Пакеты: `cmd/cterm` (`workdir.go`, `main.go`, `title.go`, тесты),
+  `pkg/fyneterm` (`session_pty.go`, `widget.go`, `title_chain_test.go`),
+  `harness/new-tab-workdir.sh`, SPEC/FEATURES/manual, отчёт
+  `doc/ai/bugs/0242.new-sheet-logical-cwd.md`.
+- ПРОВЕРКИ: `go test -tags gui -count=1 ./cmd/cterm/`,
+  `go test -count=1 ./pkg/fyneterm/`, `harness/new-tab-workdir.sh`
+  (сценарий с симлинком - PASS), `make check`.
+
 ## 2026-12-22 [Вт] (модель AI-ассистент) <AI/assistant>
 
 - ВЛИТО (CT-0065, баг 0121): ветка `fix/0121-markdown-geometry` (71cb611)

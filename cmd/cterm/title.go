@@ -86,19 +86,23 @@ func programTitle(w *fyneterm.Terminal) string {
 }
 
 // procTitleFallback собирает «user@host: dir» по foreground-процессу листа.
+//
+// Каталог - логический (OSC 7, с симлинками и ~), если он сверен с
+// физическим cwd процесса; иначе физический путь из /proc (баг 0242:
+// заголовок показывал /mnt/.../work вместо ~/work).
 func procTitleFallback(w *fyneterm.Terminal) string {
 	if w == nil {
 		return ""
 	}
-	info, err := w.ProcInfo()
-	if err != nil {
+	dir, procName, ok := activeWorkDir(w)
+	if !ok {
 		return ""
 	}
 	name := cterm.CleanText(currentUser() + "@" + currentHost())
-	if dir := shortenHome(strings.TrimSpace(cterm.CleanText(info.Dir))); dir != "" {
-		return name + ": " + dir
+	if d := shortenHome(dir); d != "" {
+		return name + ": " + d
 	}
-	if n := strings.TrimSpace(cterm.CleanText(info.Name)); n != "" {
+	if n := strings.TrimSpace(cterm.CleanText(procName)); n != "" {
 		return n
 	}
 	return name

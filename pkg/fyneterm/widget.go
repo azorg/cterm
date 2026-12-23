@@ -337,6 +337,10 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 
 	// Обработчики движка: заголовок, звонок, повреждение экрана.
 	cb := t.term.Callbacks()
+	// Прежний Title (если задан приложением до создания виджета -
+	// withTitle для заголовка окна) обязан остаться в цепочке: иначе
+	// OSC 0/2 программы не доходил до заголовка окна (баг 0242).
+	prevTitle := cb.Title
 	cb.Damage = func() { t.scheduleRefresh() }
 	cb.Bell = func() {
 		if fn := t.onBell.Load(); fn != nil {
@@ -364,6 +368,9 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 		changed := t.cfg.TitleChanged
 		hook := t.titleHook
 		t.mu.Unlock()
+		if prevTitle != nil {
+			prevTitle(s)
+		}
 		if changed != nil {
 			changed(title)
 		}
@@ -636,6 +643,19 @@ func (t *Terminal) SetOnFocus(fn func()) {
 		return
 	}
 	t.onFocus.Store(&fn)
+}
+
+// WorkingDirectory возвращает рабочий каталог, сообщённый программой
+// через OSC 7 (file://host/path); "" - программа его не сообщала.
+//
+// Строка СЫРАЯ (как в движке vt): потребитель обязан проверить путь.
+// Нужен для наследования логического каталога (симлинки, ~) новым
+// листом - /proc/<pid>/cwd отдаёт физический путь.
+func (t *Terminal) WorkingDirectory() string {
+	if t == nil || t.term == nil {
+		return ""
+	}
+	return t.term.WorkingDirectory()
 }
 
 // ProcInfo возвращает сведения о foreground-процессе сеанса (SPEC U3

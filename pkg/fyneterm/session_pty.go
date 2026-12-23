@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"strings"
 	"sync"
 	"syscall"
 	"time"
@@ -46,6 +47,39 @@ type PTYOptions struct {
 // обрывали программы, которым нужно время на сохранение состояния
 // (pi/TUI, редакторы); 2 с покрывают штатное завершение.
 const ptyKillGrace = 2 * time.Second
+
+// bashOSC7Hook - PROMPT_COMMAND для оболочки bash: перед каждым
+// приглашением сообщает терминалу ЛОГИЧЕСКИЙ рабочий каталог ($PWD, с
+// учётом симлинков и ~) по OSC 7 (file://host/path).
+//
+// Зачем: /proc/<pid>/cwd отдаёт физический путь (симлинки раскрыты),
+// поэтому новая вкладка/плитка после cd в ~/work открывалась в
+// /mnt/.../work и теряла ~/work. Свой путь (не ASCII-печатаемый) и
+// управляющие символы кодируются %XX: имя каталога не может вставить
+// ESC/BEL в поток терминала. Код возврата предыдущей команды сохраняется
+// для $? в приглашении. Если у пользователя уже есть PROMPT_COMMAND (в
+// окружении), хук не ставится: его значение не перезаписываем.
+const bashOSC7Hook = `__cterm_rc=$?; __cterm_osc7(){ local LC_ALL=C s=$PWD o= c i; for ((i=0;i<${#s};i++)); do c=${s:i:1}; case "$c" in [\ -~]) o+=$c;; *) printf -v c '%%%02X' "'$c"; o+=$c;; esac; done; printf '\033]7;file://%s%s\033\' "${HOSTNAME:-localhost}" "$o"; }; __cterm_osc7; (exit $__cterm_rc)`
+
+// withBashOSC7 добавляет bash-оболочке хук OSC 7 (bashOSC7Hook).
+//
+// Только bash и только если PROMPT_COMMAND ещё не задан: чужие оболочки
+// переменную не читают, а существующий PROMPT_COMMAND пользователя не
+// перезаписывается (fail-open: без хука каталог берётся из /proc, как
+// раньше). Возвращается новый срез; входной env не меняется.
+func withBashOSC7(command string, env []string) []string {
+	if baseName(command) != "bash" {
+		return env
+	}
+	for _, kv := range env {
+		if strings.HasPrefix(kv, "PROMPT_COMMAND=") {
+			return env
+		}
+	}
+	out := make([]string, 0, len(env)+1)
+	out = append(out, env...)
+	return append(out, "PROMPT_COMMAND="+bashOSC7Hook)
+}
 
 // ptySession - сеанс процесса в псевдотерминале (Linux/macOS/BSD).
 type ptySession struct {
@@ -104,6 +138,7 @@ func StartPTY(opts PTYOptions) (Session, error) {
 		"TERM="+term,
 		"COLORTERM=truecolor",
 	)
+	cmd.Env = withBashOSC7(command, cmd.Env)
 
 	f, err := pty.StartWithSize(cmd, &pty.Winsize{
 		Cols: uint16(opts.Cols),

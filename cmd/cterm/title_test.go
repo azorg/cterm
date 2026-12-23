@@ -12,6 +12,7 @@ import (
 
 	"github.com/azorg/cterm"
 	"github.com/azorg/cterm/pkg/fyneterm"
+	"github.com/azorg/cterm/pkg/proc"
 	"github.com/azorg/cterm/pkg/testify/require"
 	"github.com/azorg/cterm/pkg/vt"
 )
@@ -76,6 +77,49 @@ func Test_ProgramTitleFallback(t *testing.T) {
 	got := programTitle(w)
 	require.False(t, strings.Contains(got, "%!"), "нет мусора: %q", got)
 	require.Equal(t, "", programTitle(nil))
+}
+
+// titleProcSession - заглушка ProcessSession для заголовка (без pty).
+type titleProcSession struct {
+	fyneterm.Session
+	info proc.Info
+}
+
+// ProcInfo отдаёт заготовленные сведения о foreground-процессе.
+func (s titleProcSession) ProcInfo() (proc.Info, error) { return s.info, nil }
+
+// Test_ProcTitleFallback_LogicalDir - регресс бага 0242: запасной
+// заголовок «user@host: dir» показывает логический каталог из OSC 7
+// (симлинк), сверенный с физическим cwd процесса, а не /proc-путь.
+func Test_ProcTitleFallback_LogicalDir(t *testing.T) {
+	real := t.TempDir()
+	link := filepath.Join(t.TempDir(), "work")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skipf("symlink: %v", err)
+	}
+	term, err := vt.New(40, 5)
+	require.NoError(t, err)
+	w, err := fyneterm.NewTerminal(fyneterm.Config{Terminal: term})
+	require.NoError(t, err)
+	sess := titleProcSession{
+		Session: fyneterm.NewPipeSession(40, 5),
+		info:    proc.Info{Name: "bash", Dir: real},
+	}
+	t.Cleanup(func() { _ = sess.Close() })
+	w.SetSession(sess)
+	_, err = w.Terminal().Write([]byte("\x1b]7;file://host" + link + "\x1b\\"))
+	require.NoError(t, err)
+	got := procTitleFallback(w)
+	require.True(t, strings.HasSuffix(got, ": "+link),
+		"в заголовке логический каталог: %q", got)
+
+	// OSC 7 расходится с физическим cwd - берётся физический (fail-safe).
+	other := t.TempDir()
+	_, err = w.Terminal().Write([]byte("\x1b]7;file://host" + other + "\x1b\\"))
+	require.NoError(t, err)
+	got = procTitleFallback(w)
+	require.True(t, strings.HasSuffix(got, ": "+real),
+		"чужой OSC 7 не попадает в заголовок: %q", got)
 }
 
 // EOF: "title_test.go"

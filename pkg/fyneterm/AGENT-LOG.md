@@ -3,6 +3,15 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
 
+2026.12.23 [Ср] (модель AI-ассистент, opencode) <AI/opencode>
+ * ИСПРАВЛЕНО (баг 0242, SPEC U3/16.23): `session_pty.go` -
+   `withBashOSC7`/`bashOSC7Hook`: bash получает PROMPT_COMMAND, сообщающий
+   OSC 7 с логическим `$PWD` (управляющие байты - `%XX`, `$?` сохраняется;
+   существующий PROMPT_COMMAND не перезаписывается). `widget.go` -
+   `Terminal.WorkingDirectory()` (OSC 7) и сохранение прежнего `cb.Title`
+   при создании виджета (OSC 0/2 снова доходит до заголовка окна).
+   Тесты: `title_chain_test.go` (Test_NewTerminal_PreservesTitleCallback).
+
 2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (баг 0120, SPEC W2/W3): 1-px антиалиасный шов
    псевдографики на границах строк при дробной `cellH`. `paintRow`

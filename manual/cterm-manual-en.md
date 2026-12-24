@@ -137,6 +137,16 @@ on-screen keyboard or when returning from fullscreen: only the terminal area
   copies on confirmation) or `allow`. The legacy `allow-osc52` key means
   `allow`. Available in Preferences -> Compatibility.
 
+- **Terminal images (sixel, kitty graphics, iTerm2).** Programs (`chafa`,
+  `timg`, `img2sixel`, `kitty icat`, `yazi`, `image.nvim`, `imgcat`) can
+  display pictures. Policy `terminal.graphics`: `all` (default: all three
+  protocols), `off` or a comma list of `sixel`, `iterm2`, `kitty`. Changed
+  live in Preferences -> Compatibility. Images are anchored to screen cells,
+  scale with the font and are not kept in scrollback; kitty file/shared
+  memory transfer, animation and Unicode placeholders are not supported.
+  Data is bounded (8 MiB per image, 4096 px per side, 64 MiB cache), so an
+  untrusted stream cannot exhaust memory.
+
 - **Hyperlinks (OSC 8).** `Ctrl+click` shows the URL and opens it after
   confirmation. Only `http`, `https` and `file` schemes are allowed;
   `mailto:`, `data:`, `javascript:` and others are rejected and logged.

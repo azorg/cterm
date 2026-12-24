@@ -1,0 +1,5 @@
+$ go test -count=1 -run Test_Graphics|Test_Validate_Graphics|Test_Settings_Compatibility .
+exit=0 duration=2.093s
+--- stdout ---
+ok  	github.com/azorg/cterm	0.020s
+--- stderr ---

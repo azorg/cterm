@@ -12,6 +12,7 @@ import (
 
 	"github.com/azorg/cterm/pkg/fyneterm"
 	"github.com/azorg/cterm/pkg/tabtitle"
+	"github.com/azorg/cterm/pkg/vt"
 
 	"fyne.io/fyne/v2/lang"
 )
@@ -1487,10 +1488,29 @@ func compatibilitySettings() []Setting {
 				return nil
 			},
 		},
+		{
+			// SPEC IMG: политика терминальной графики - all|off|список.
+			Key: "terminal.graphics", Group: GroupCompatibility,
+			Label: lang.L("Terminal graphics"), Kind: SettingEnum,
+			Options: []string{"all", "off", "sixel", "iterm2", "kitty"},
+			Help: lang.L("Image protocols: all, off or comma list " +
+				"(sixel, iterm2, kitty)"),
+			Get: func(cfg *Config) string {
+				return cfg.Terminal.GraphicsPolicy()
+			},
+			Set: func(cfg *Config, v string) error {
+				m, ok := vt.ParseGraphicsMask(v)
+				if !ok {
+					return fmt.Errorf("%w: terminal.graphics: %q",
+						ErrBadConfig, v)
+				}
+				cfg.Terminal.Graphics = vt.MaskString(m)
+				return nil
+			},
+		},
 	}
 }
 
-// stateSettings - вкладка «Состояние»: то, что живёт в файле состояния
 // окна (window.yaml), а не в cterm.yaml (SPEC C8/W7).
 func stateSettings() []Setting {
 	saveBool := func(key, label, help string,

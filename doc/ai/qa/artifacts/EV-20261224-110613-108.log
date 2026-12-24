@@ -1,0 +1,7 @@
+$ make audit-check secdev-check plan-check
+exit=0 duration=0.278s
+--- stdout ---
+audit-check: PASS (внешний аудит ведётся; шаблоны проверены)
+secdev-check: ok
+plan-check: checked=12, findings=0
+--- stderr ---

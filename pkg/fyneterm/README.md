@@ -353,6 +353,7 @@ Shift+клик и Ctrl/Alt+протяжка работают как обычно
   - [func (*Terminal) FindNext](#Terminal.FindNext)
   - [func (*Terminal) FocusGained](#Terminal.FocusGained)
   - [func (*Terminal) FocusLost](#Terminal.FocusLost)
+  - [func (*Terminal) GraphicsPolicy](#Terminal.GraphicsPolicy)
   - [func (*Terminal) GridSize](#Terminal.GridSize)
   - [func (*Terminal) HasWallpaper](#Terminal.HasWallpaper)
   - [func (*Terminal) InTouchSelection](#Terminal.InTouchSelection)
@@ -400,6 +401,7 @@ Shift+клик и Ctrl/Alt+протяжка работают как обычно
   - [func (*Terminal) SetFocusOnPointer](#Terminal.SetFocusOnPointer)
   - [func (*Terminal) SetFont](#Terminal.SetFont)
   - [func (*Terminal) SetFontSize](#Terminal.SetFontSize)
+  - [func (*Terminal) SetGraphicsPolicy](#Terminal.SetGraphicsPolicy)
   - [func (*Terminal) SetMinGrid](#Terminal.SetMinGrid)
   - [func (*Terminal) SetMouseReporting](#Terminal.SetMouseReporting)
   - [func (*Terminal) SetOSC52Policy](#Terminal.SetOSC52Policy)
@@ -1191,7 +1193,7 @@ func ParsePreset(name string) (cols, rows int, err error)
 ```
 
 <a name="ParseSyntheticBold"></a>
-## func [ParseSyntheticBold](<config.go#L688-L699>)
+## func [ParseSyntheticBold](<config.go#L699-L710>)
 
 ParseSyntheticBold проверяет режим синтетического жирного начертания
 ("" и "auto" - auto, "on"/"true"/"yes"/"1" - on, "off"/"false"/"no"/"0" -
@@ -1473,7 +1475,7 @@ const (
 ```
 
 <a name="BaseWidget"></a>
-## type [BaseWidget](<widget.go#L27>)
+## type [BaseWidget](<widget.go#L28>)
 
 BaseWidget - базовый виджет Fyne (псевдоним для краткости).
 
@@ -1482,7 +1484,7 @@ type BaseWidget = widget.BaseWidget
 ```
 
 <a name="BellMode"></a>
-## type [BellMode](<config.go#L467>)
+## type [BellMode](<config.go#L472>)
 
 BellMode - поведение терминала при получении символа BEL (0x07).
 
@@ -1512,7 +1514,7 @@ const (
 ```
 
 <a name="ParseBellMode"></a>
-### func [ParseBellMode](<config.go#L497-L510>)
+### func [ParseBellMode](<config.go#L502-L515>)
 
 ParseBellMode разбирает значение конфигурации (off|visual|audible|both).
 
@@ -1521,7 +1523,7 @@ func ParseBellMode(s string) (BellMode, error)
 ```
 
 <a name="BellMode.String"></a>
-### func (BellMode) [String](<config.go#L484-L494>)
+### func (BellMode) [String](<config.go#L489-L499>)
 
 String возвращает имя режима ("visual", "off", "audible", "both").
 
@@ -1622,7 +1624,7 @@ type BindingConflict struct {
 ```
 
 <a name="Config"></a>
-## type [Config](<config.go#L209-L464>)
+## type [Config](<config.go#L209-L469>)
 
 ```go
 type Config struct {
@@ -1687,6 +1689,11 @@ type Config struct {
 	// "deny" (по умолчанию), "ask" (спросить хозяина через OSC52Ask) или
 	// "allow". Пустая строка - совместимость: AllowOSC52=true -> allow.
 	OSC52Policy string
+
+	// Graphics - политика терминальной графики (SPEC IMG):
+	// "all" (по умолчанию), "off", "sixel", "kitty", "iterm2" или список
+	// через запятую. Пустая строка - "all".
+	Graphics string
 
 	// OSC52Ask вызывается при политике "ask": хозяин показывает
 	// подтверждение и сам решает, писать ли в буфер обмена
@@ -1884,14 +1891,14 @@ type Config struct {
 ```
 
 <a name="DefaultConfig"></a>
-### func [DefaultConfig](<config.go#L520-L531>)
+### func [DefaultConfig](<config.go#L525-L536>)
 
 ```go
 func DefaultConfig() Config
 ```
 
 <a name="CursorStyle"></a>
-## type [CursorStyle](<config.go#L594>)
+## type [CursorStyle](<config.go#L605>)
 
 CursorStyle - форма курсора терминала (SPEC W4).
 
@@ -1925,7 +1932,7 @@ const (
 ```
 
 <a name="ParseCursorStyle"></a>
-### func [ParseCursorStyle](<config.go#L705-L723>)
+### func [ParseCursorStyle](<config.go#L716-L734>)
 
 ParseCursorStyle разбирает форму курсора ("" - negative, "program"/
 "auto", "block",
@@ -1937,7 +1944,7 @@ func ParseCursorStyle(v string) (CursorStyle, error)
 ```
 
 <a name="CursorStyle.String"></a>
-### func (CursorStyle) [String](<config.go#L614-L626>)
+### func (CursorStyle) [String](<config.go#L625-L637>)
 
 String возвращает имя формы курсора для конфигурации.
 
@@ -2119,7 +2126,7 @@ func DefaultFontConfig() FontConfig
 ```
 
 <a name="FontStyle"></a>
-## type [FontStyle](<config.go#L629>)
+## type [FontStyle](<config.go#L640>)
 
 FontStyle - базовое начертание терминала (SPEC W2a).
 
@@ -2143,7 +2150,7 @@ const (
 ```
 
 <a name="ParseFontStyle"></a>
-### func [ParseFontStyle](<config.go#L661-L673>)
+### func [ParseFontStyle](<config.go#L672-L684>)
 
 ParseFontStyle разбирает начертание шрифта ("regular"/"", "bold",
 "italic", "bold-italic"; псевдонимы normal/oblique/bolditalic/bi).
@@ -2154,7 +2161,7 @@ func ParseFontStyle(v string) (FontStyle, error)
 ```
 
 <a name="FontStyle.Bold"></a>
-### func (FontStyle) [Bold](<config.go#L653>)
+### func (FontStyle) [Bold](<config.go#L664>)
 
 Bold сообщает, что начертание жирное (или жирный курсив).
 
@@ -2163,7 +2170,7 @@ func (s FontStyle) Bold() bool
 ```
 
 <a name="FontStyle.Italic"></a>
-### func (FontStyle) [Italic](<config.go#L656>)
+### func (FontStyle) [Italic](<config.go#L667>)
 
 Italic сообщает, что начертание курсивное (или жирный курсив).
 
@@ -2172,7 +2179,7 @@ func (s FontStyle) Italic() bool
 ```
 
 <a name="FontStyle.String"></a>
-### func (FontStyle) [String](<config.go#L640-L650>)
+### func (FontStyle) [String](<config.go#L651-L661>)
 
 String возвращает строку начертания.
 
@@ -2693,7 +2700,7 @@ type PaneItem struct {
 ```
 
 <a name="PasteOutcome"></a>
-## type [PasteOutcome](<widget.go#L1429>)
+## type [PasteOutcome](<widget.go#L1442>)
 
 PasteOutcome - исход попытки вставки из CLIPBOARD (аудит AUD-2-07):
 пустой буфер, вставлено или отложено/заблокировано (диалог).
@@ -3803,7 +3810,7 @@ type TabsConfig struct {
 ```
 
 <a name="Terminal"></a>
-## type [Terminal](<widget.go#L37-L287>)
+## type [Terminal](<widget.go#L38-L291>)
 
 Terminal - виджет терминала Fyne.
 
@@ -3951,25 +3958,28 @@ type Terminal struct {
 	// frameMismatch - отчёт о нарушении инварианта кадра уже напечатан
 	// (баг 0030): не флудим в журнал на каждый кадр.
 	frameMismatch   atomic.Bool
-	frameCells      []vt.Cell         // сетка текущего кадра
-	frameExtras     []string          // комбинирующие символы текущего кадра
-	frameCellsPrev  []vt.Cell         // сетка прошлого кадра
-	frameExtrasPrev []string          // комбинирующие символы прошлого кадра
-	frameDirty      []int             // строки к перерисовке (переиспользуется)
-	frameMark       []bool            // маска строк (переиспользуется)
-	frameKey        frameKey          // что нарисовано сейчас
-	frameValid      bool              // прошлый кадр полный и пригоден для diff
-	frameCursorOn   bool              // курсор рисовался в прошлом кадре
-	frameCursorRow  int               // строка курсора в прошлом кадре
-	frameRects      []image.Rectangle // изменённые прямоугольники кадра
-	frameFull       bool              // последний кадр перерисован целиком
-	fontGen         uint64            // поколение набора шрифтов (ключ кадра)
-	composed        uint64            // цикл отрисовки, собранный в буфере
-	saveBar         overlaySave       // пиксели под полосой прокрутки
-	savePane        overlaySave       // пиксели под номером плитки
-	saveHint        overlaySave       // пиксели под плашкой размера
-	saveHandleS     overlaySave       // пиксели под ручкой НАЧАЛА выделения
-	saveHandleE     overlaySave       // пиксели под ручкой КОНЦА выделения
+	frameCells      []vt.Cell             // сетка текущего кадра
+	frameExtras     []string              // комбинирующие символы текущего кадра
+	frameCellsPrev  []vt.Cell             // сетка прошлого кадра
+	frameExtrasPrev []string              // комбинирующие символы прошлого кадра
+	frameImages     []vt.GraphicPlacement // изображения текущего кадра (SPEC IMG)
+	frameImagesPrev []vt.GraphicPlacement // изображения прошлого кадра
+	frameBands      []image.Rectangle     // полосы перерисовки изображений
+	frameDirty      []int                 // строки к перерисовке (переиспользуется)
+	frameMark       []bool                // маска строк (переиспользуется)
+	frameKey        frameKey              // что нарисовано сейчас
+	frameValid      bool                  // прошлый кадр полный и пригоден для diff
+	frameCursorOn   bool                  // курсор рисовался в прошлом кадре
+	frameCursorRow  int                   // строка курсора в прошлом кадре
+	frameRects      []image.Rectangle     // изменённые прямоугольники кадра
+	frameFull       bool                  // последний кадр перерисован целиком
+	fontGen         uint64                // поколение набора шрифтов (ключ кадра)
+	composed        uint64                // цикл отрисовки, собранный в буфере
+	saveBar         overlaySave           // пиксели под полосой прокрутки
+	savePane        overlaySave           // пиксели под номером плитки
+	saveHint        overlaySave           // пиксели под плашкой размера
+	saveHandleS     overlaySave           // пиксели под ручкой НАЧАЛА выделения
+	saveHandleE     overlaySave           // пиксели под ручкой КОНЦА выделения
 
 	mu        sync.Mutex
 	refreshMu sync.Mutex
@@ -4066,7 +4076,7 @@ type Terminal struct {
 ```
 
 <a name="NewTerminal"></a>
-### func [NewTerminal](<widget.go#L294-L441>)
+### func [NewTerminal](<widget.go#L298-L451>)
 
 NewTerminal создаёт виджет терминала.
 
@@ -4103,7 +4113,7 @@ func (t *Terminal) Actions() *Registry
 ```
 
 <a name="Terminal.CellSize"></a>
-### func (*Terminal) [CellSize](<widget.go#L699>)
+### func (*Terminal) [CellSize](<widget.go#L709>)
 
 CellSize возвращает размер клетки в пикселях.
 
@@ -4112,7 +4122,7 @@ func (t *Terminal) CellSize() (w, h float64)
 ```
 
 <a name="Terminal.Clear"></a>
-### func (*Terminal) [Clear](<widget.go#L1678-L1683>)
+### func (*Terminal) [Clear](<widget.go#L1722-L1727>)
 
 Clear очищает экран и историю (как Ctrl+Shift+K в терминалах).
 
@@ -4130,7 +4140,7 @@ func (t *Terminal) ClearFind()
 ```
 
 <a name="Terminal.ClearSelection"></a>
-### func (*Terminal) [ClearSelection](<widget.go#L1670-L1675>)
+### func (*Terminal) [ClearSelection](<widget.go#L1714-L1719>)
 
 ClearSelection снимает выделение.
 
@@ -4139,7 +4149,7 @@ func (t *Terminal) ClearSelection()
 ```
 
 <a name="Terminal.Config"></a>
-### func (*Terminal) [Config](<widget.go#L681>)
+### func (*Terminal) [Config](<widget.go#L691>)
 
 Config возвращает действующую конфигурацию виджета.
 
@@ -4148,7 +4158,7 @@ func (t *Terminal) Config() Config
 ```
 
 <a name="Terminal.CopySelection"></a>
-### func (*Terminal) [CopySelection](<widget.go#L1412-L1420>)
+### func (*Terminal) [CopySelection](<widget.go#L1425-L1433>)
 
 CopySelection копирует выделение в CLIPBOARD и (на Linux) в PRIMARY.
 
@@ -4166,7 +4176,7 @@ func (t *Terminal) CreateRenderer() fyne.WidgetRenderer
 ```
 
 <a name="Terminal.CursorBlinkEnabled"></a>
-### func (*Terminal) [CursorBlinkEnabled](<widget.go#L1943-L1947>)
+### func (*Terminal) [CursorBlinkEnabled](<widget.go#L1987-L1991>)
 
 CursorBlinkEnabled сообщает, включено ли мигание курсора.
 
@@ -4175,7 +4185,7 @@ func (t *Terminal) CursorBlinkEnabled() bool
 ```
 
 <a name="Terminal.CursorStyleSetting"></a>
-### func (*Terminal) [CursorStyleSetting](<widget.go#L1936-L1940>)
+### func (*Terminal) [CursorStyleSetting](<widget.go#L1980-L1984>)
 
 CursorStyleSetting возвращает действующую форму курсора.
 
@@ -4204,7 +4214,7 @@ func (t *Terminal) Dragged(ev *fyne.DragEvent)
 ```
 
 <a name="Terminal.ExactSize"></a>
-### func (*Terminal) [ExactSize](<widget.go#L685-L696>)
+### func (*Terminal) [ExactSize](<widget.go#L695-L706>)
 
 ExactSize возвращает точный размер окна (в единицах Fyne) для сетки
 cols x rows - без полос фона справа и снизу (SPEC W11).
@@ -4224,7 +4234,7 @@ func (t *Terminal) ExitTouchSelection()
 ```
 
 <a name="Terminal.Exited"></a>
-### func (*Terminal) [Exited](<widget.go#L568>)
+### func (*Terminal) [Exited](<widget.go#L578>)
 
 Exited сообщает, что процесс сеанса листа завершился.
 
@@ -4265,8 +4275,18 @@ FocusLost реализует fyne.Focusable.
 func (t *Terminal) FocusLost()
 ```
 
+<a name="Terminal.GraphicsPolicy"></a>
+### func (*Terminal) [GraphicsPolicy](<widget.go#L1526-L1534>)
+
+GraphicsPolicy возвращает текущую политику терминальной графики
+(SPEC IMG).
+
+```go
+func (t *Terminal) GraphicsPolicy() string
+```
+
 <a name="Terminal.GridSize"></a>
-### func (*Terminal) [GridSize](<widget.go#L702>)
+### func (*Terminal) [GridSize](<widget.go#L712>)
 
 GridSize возвращает текущий размер сетки в знаках.
 
@@ -4275,7 +4295,7 @@ func (t *Terminal) GridSize() (cols, rows int)
 ```
 
 <a name="Terminal.HasWallpaper"></a>
-### func (*Terminal) [HasWallpaper](<widget.go#L1113>)
+### func (*Terminal) [HasWallpaper](<widget.go#L1126>)
 
 HasWallpaper сообщает, задана ли подложка псевдопрозрачности.
 
@@ -4326,7 +4346,7 @@ func (t *Terminal) LastOSCTitle() string
 ```
 
 <a name="Terminal.LinkAt"></a>
-### func (*Terminal) [LinkAt](<widget.go#L2169-L2181>)
+### func (*Terminal) [LinkAt](<widget.go#L2213-L2225>)
 
 LinkAt возвращает гиперссылку (OSC 8) клетки (x, y) экрана с учётом
 прокрутки: (0,0) - левый верхний видимый символ. Пусто - ссылки нет.
@@ -4339,7 +4359,7 @@ func (t *Terminal) LinkAt(x, y int) string
 ```
 
 <a name="Terminal.MinSize"></a>
-### func (*Terminal) [MinSize](<widget.go#L2064-L2068>)
+### func (*Terminal) [MinSize](<widget.go#L2108-L2112>)
 
 MinSize реализует fyne.Widget: минимальный размер - исходная сетка.
 Сериализуется с перерисовкой, т.к. Fyne кэширует рендерер.
@@ -4433,7 +4453,7 @@ func (t *Terminal) OpacityReset() bool
 ```
 
 <a name="Terminal.PaneID"></a>
-### func (*Terminal) [PaneID](<widget.go#L582-L586>)
+### func (*Terminal) [PaneID](<widget.go#L592-L596>)
 
 PaneID возвращает идентификатор листа в контейнере плиток (SPEC U4/L1).
 Пустая строка - лист ещё не был плиткой.
@@ -4452,7 +4472,7 @@ func (t *Terminal) PaneNumber() int
 ```
 
 <a name="Terminal.Paste"></a>
-### func (*Terminal) [Paste](<widget.go#L1425>)
+### func (*Terminal) [Paste](<widget.go#L1438>)
 
 Paste вставляет содержимое CLIPBOARD в программу. Если программа
 включила bracketed paste (режим 2004), текст оборачивается в
@@ -4463,7 +4483,7 @@ func (t *Terminal) Paste() bool
 ```
 
 <a name="Terminal.PasteConfirmed"></a>
-### func (*Terminal) [PasteConfirmed](<widget.go#L1567-L1569>)
+### func (*Terminal) [PasteConfirmed](<widget.go#L1611-L1613>)
 
 PasteConfirmed вставляет текст после подтверждения пользователем
 (SPEC U8): проверка безопасности уже пройдена, диалог не повторяется.
@@ -4473,7 +4493,7 @@ func (t *Terminal) PasteConfirmed(text string) bool
 ```
 
 <a name="Terminal.PasteOutcome"></a>
-### func (*Terminal) [PasteOutcome](<widget.go#L1442-L1460>)
+### func (*Terminal) [PasteOutcome](<widget.go#L1455-L1473>)
 
 PasteOutcome вставляет CLIPBOARD и различает пустой буфер и
 отложенную/заблокированную вставку (аудит AUD-2-07).
@@ -4483,7 +4503,7 @@ func (t *Terminal) PasteOutcome() PasteOutcome
 ```
 
 <a name="Terminal.PrewarmWallpaper"></a>
-### func (*Terminal) [PrewarmWallpaper](<widget.go#L1011-L1039>)
+### func (*Terminal) [PrewarmWallpaper](<widget.go#L1024-L1052>)
 
 PrewarmWallpaper заранее готовит подложку (масштаб/размытие/раскладку)
 в фоновой горутине.
@@ -4505,7 +4525,7 @@ func (t *Terminal) PrewarmWallpaper()
 ```
 
 <a name="Terminal.ProcInfo"></a>
-### func (*Terminal) [ProcInfo](<widget.go#L666-L678>)
+### func (*Terminal) [ProcInfo](<widget.go#L676-L688>)
 
 ProcInfo возвращает сведения о foreground-процессе сеанса (SPEC U3
 п.7): имя программы и рабочий каталог для заголовка вкладки.
@@ -4518,7 +4538,7 @@ func (t *Terminal) ProcInfo() (proc.Info, error)
 ```
 
 <a name="Terminal.Resize"></a>
-### func (*Terminal) [Resize](<widget.go#L2050-L2060>)
+### func (*Terminal) [Resize](<widget.go#L2094-L2104>)
 
 Resize реализует fyne.CanvasObject: сериализуется с перерисовкой,
 потому что Fyne кэширует рендерер при изменении размера.
@@ -4528,7 +4548,7 @@ func (t *Terminal) Resize(size fyne.Size)
 ```
 
 <a name="Terminal.ScrollBy"></a>
-### func (*Terminal) [ScrollBy](<widget.go#L1686-L1692>)
+### func (*Terminal) [ScrollBy](<widget.go#L1730-L1736>)
 
 ScrollBy прокручивает историю на lines строк (положительное - вверх).
 
@@ -4537,7 +4557,7 @@ func (t *Terminal) ScrollBy(lines int)
 ```
 
 <a name="Terminal.ScrollOffset"></a>
-### func (*Terminal) [ScrollOffset](<widget.go#L1703>)
+### func (*Terminal) [ScrollOffset](<widget.go#L1747>)
 
 ScrollOffset возвращает текущее смещение прокрутки в строках.
 
@@ -4546,7 +4566,7 @@ func (t *Terminal) ScrollOffset() int
 ```
 
 <a name="Terminal.ScrollTo"></a>
-### func (*Terminal) [ScrollTo](<widget.go#L1695-L1700>)
+### func (*Terminal) [ScrollTo](<widget.go#L1739-L1744>)
 
 ScrollTo прокручивает историю к позиции off (0 - «живой» экран).
 
@@ -4583,7 +4603,7 @@ func (t *Terminal) Scrolled(ev *fyne.ScrollEvent)
 ```
 
 <a name="Terminal.SelectAll"></a>
-### func (*Terminal) [SelectAll](<widget.go#L1661-L1667>)
+### func (*Terminal) [SelectAll](<widget.go#L1705-L1711>)
 
 SelectAll выделяет весь экран и историю.
 
@@ -4592,7 +4612,7 @@ func (t *Terminal) SelectAll()
 ```
 
 <a name="Terminal.SelectionText"></a>
-### func (*Terminal) [SelectionText](<widget.go#L1610-L1648>)
+### func (*Terminal) [SelectionText](<widget.go#L1654-L1692>)
 
 SelectionText возвращает выделенный текст ("" если выделения нет).
 Хвостовые пробелы строк отбрасываются, строки разделяются "\n".
@@ -4618,7 +4638,7 @@ func (t *Terminal) SendKey(name fyne.KeyName, mods Modifiers) bool
 ```
 
 <a name="Terminal.Session"></a>
-### func (*Terminal) [Session](<widget.go#L516-L520>)
+### func (*Terminal) [Session](<widget.go#L526-L530>)
 
 Session возвращает текущий сеанс (может быть nil).
 
@@ -4627,7 +4647,7 @@ func (t *Terminal) Session() Session
 ```
 
 <a name="Terminal.SetAllowOSC52"></a>
-### func (*Terminal) [SetAllowOSC52](<widget.go#L1496-L1505>)
+### func (*Terminal) [SetAllowOSC52](<widget.go#L1540-L1549>)
 
 SetAllowOSC52 разрешает или запрещает запись в буфер обмена через OSC 52
 (SPEC S3); применяется на ходу.
@@ -4639,7 +4659,7 @@ func (t *Terminal) SetAllowOSC52(on bool)
 ```
 
 <a name="Terminal.SetAlternateScroll"></a>
-### func (*Terminal) [SetAlternateScroll](<widget.go#L964-L968>)
+### func (*Terminal) [SetAlternateScroll](<widget.go#L977-L981>)
 
 SetAlternateScroll включает/выключает alternate scroll: колесо в
 alternate screen без отчёта мыши отправляет стрелки ↑/↓ (SPEC I7).
@@ -4649,7 +4669,7 @@ func (t *Terminal) SetAlternateScroll(on bool)
 ```
 
 <a name="Terminal.SetBackspace"></a>
-### func (*Terminal) [SetBackspace](<widget.go#L1472-L1476>)
+### func (*Terminal) [SetBackspace](<widget.go#L1485-L1489>)
 
 SetBackspace задаёт код клавиши Backspace (0x7f - xterm, 0x08 - VT100);
 применяется на ходу (SPEC U2 «Совместимость»).
@@ -4659,7 +4679,7 @@ func (t *Terminal) SetBackspace(code byte)
 ```
 
 <a name="Terminal.SetBellMode"></a>
-### func (*Terminal) [SetBellMode](<widget.go#L1464-L1468>)
+### func (*Terminal) [SetBellMode](<widget.go#L1477-L1481>)
 
 SetBellMode задаёт поведение при BEL (SPEC T13); применяется на ходу
 из окна настроек.
@@ -4669,7 +4689,7 @@ func (t *Terminal) SetBellMode(mode BellMode)
 ```
 
 <a name="Terminal.SetBracketedPaste"></a>
-### func (*Terminal) [SetBracketedPaste](<widget.go#L1518-L1522>)
+### func (*Terminal) [SetBracketedPaste](<widget.go#L1562-L1566>)
 
 SetBracketedPaste включает или выключает оборачивание вставки в
 ESC[200~..201~ (SPEC U2, «Совместимость»): некоторые программы плохо
@@ -4680,7 +4700,7 @@ func (t *Terminal) SetBracketedPaste(on bool)
 ```
 
 <a name="Terminal.SetCopyOnSelect"></a>
-### func (*Terminal) [SetCopyOnSelect](<widget.go#L923-L927>)
+### func (*Terminal) [SetCopyOnSelect](<widget.go#L936-L940>)
 
 SetCopyOnSelect включает/выключает копирование выделения в X11 PRIMARY
 при отпускании мыши (SPEC I5).
@@ -4690,7 +4710,7 @@ func (t *Terminal) SetCopyOnSelect(on bool)
 ```
 
 <a name="Terminal.SetCopyOnSelectTarget"></a>
-### func (*Terminal) [SetCopyOnSelectTarget](<widget.go#L931-L935>)
+### func (*Terminal) [SetCopyOnSelectTarget](<widget.go#L944-L948>)
 
 SetCopyOnSelectTarget задаёт режим copy-on-select: off|primary|clipboard|
 both ("" - legacy CopyOnSelect). Применяется на ходу из настроек.
@@ -4700,7 +4720,7 @@ func (t *Terminal) SetCopyOnSelectTarget(target string)
 ```
 
 <a name="Terminal.SetCursorBlink"></a>
-### func (*Terminal) [SetCursorBlink](<widget.go#L1915-L1924>)
+### func (*Terminal) [SetCursorBlink](<widget.go#L1959-L1968>)
 
 SetCursorBlink включает или выключает мигание курсора (SPEC W4).
 При выключении курсор рисуется постоянно; перерисовка не нужна -
@@ -4711,7 +4731,7 @@ func (t *Terminal) SetCursorBlink(on bool)
 ```
 
 <a name="Terminal.SetCursorStyle"></a>
-### func (*Terminal) [SetCursorStyle](<widget.go#L1928-L1933>)
+### func (*Terminal) [SetCursorStyle](<widget.go#L1972-L1977>)
 
 SetCursorStyle задаёт форму курсора (auto/block/negative/underline/bar,
 SPEC W4) и перерисовывает виджет.
@@ -4721,7 +4741,7 @@ func (t *Terminal) SetCursorStyle(style CursorStyle)
 ```
 
 <a name="Terminal.SetDragToWheel"></a>
-### func (*Terminal) [SetDragToWheel](<widget.go#L956-L960>)
+### func (*Terminal) [SetDragToWheel](<widget.go#L969-L973>)
 
 SetDragToWheel включает/выключает преобразование вертикальной протяжки
 в колесо 64/65 при захваченной программой мыши (SPEC I14).
@@ -4731,7 +4751,7 @@ func (t *Terminal) SetDragToWheel(on bool)
 ```
 
 <a name="Terminal.SetFocusOnPointer"></a>
-### func (*Terminal) [SetFocusOnPointer](<widget.go#L948-L952>)
+### func (*Terminal) [SetFocusOnPointer](<widget.go#L961-L965>)
 
 SetFocusOnPointer задаёт фокус плитки от действия указателя: нажатие ЛКМ
 и колесо делают её активной (SPEC U4). false - фокус ставит только клик
@@ -4742,7 +4762,7 @@ func (t *Terminal) SetFocusOnPointer(on bool)
 ```
 
 <a name="Terminal.SetFont"></a>
-### func (*Terminal) [SetFont](<widget.go#L742-L746>)
+### func (*Terminal) [SetFont](<widget.go#L752-L756>)
 
 SetFont меняет шрифт терминала (размер, семейство, файл).
 
@@ -4754,7 +4774,7 @@ func (t *Terminal) SetFont(cfg FontConfig) error
 ```
 
 <a name="Terminal.SetFontSize"></a>
-### func (*Terminal) [SetFontSize](<widget.go#L719-L736>)
+### func (*Terminal) [SetFontSize](<widget.go#L729-L746>)
 
 SetFontSize устанавливает РАЗМЕР шрифта size пунктов, сохраняя
 семейство, файл и межстрочный интервал (SPEC I10); масштаб (Zoom)
@@ -4768,8 +4788,19 @@ hint=false - не показывать плашку: глобальный мас
 func (t *Terminal) SetFontSize(size float64, hint bool) error
 ```
 
+<a name="Terminal.SetGraphicsPolicy"></a>
+### func (*Terminal) [SetGraphicsPolicy](<widget.go#L1508-L1522>)
+
+SetGraphicsPolicy задаёт политику терминальной графики (SPEC IMG):
+all|off|sixel|iterm2|kitty или список через запятую; применяется на
+ходу. Неизвестное значение - ошибка, политика не меняется.
+
+```go
+func (t *Terminal) SetGraphicsPolicy(policy string) error
+```
+
 <a name="Terminal.SetMinGrid"></a>
-### func (*Terminal) [SetMinGrid](<widget.go#L896-L907>)
+### func (*Terminal) [SetMinGrid](<widget.go#L909-L920>)
 
 SetMinGrid задаёт минимальный размер виджета в знаках.
 
@@ -4783,7 +4814,7 @@ func (t *Terminal) SetMinGrid(cols, rows int)
 ```
 
 <a name="Terminal.SetMouseReporting"></a>
-### func (*Terminal) [SetMouseReporting](<widget.go#L939-L943>)
+### func (*Terminal) [SetMouseReporting](<widget.go#L952-L956>)
 
 SetMouseReporting разрешает/запрещает программам включать отчёт мыши
 (SPEC I7).
@@ -4793,7 +4824,7 @@ func (t *Terminal) SetMouseReporting(on bool)
 ```
 
 <a name="Terminal.SetOSC52Policy"></a>
-### func (*Terminal) [SetOSC52Policy](<widget.go#L1480-L1490>)
+### func (*Terminal) [SetOSC52Policy](<widget.go#L1493-L1503>)
 
 SetOSC52Policy задаёт политику OSC 52 (deny|ask|allow, SPEC S3);
 применяется на ходу. Пустое/неизвестное значение - deny.
@@ -4803,7 +4834,7 @@ func (t *Terminal) SetOSC52Policy(policy string)
 ```
 
 <a name="Terminal.SetOnBell"></a>
-### func (*Terminal) [SetOnBell](<widget.go#L628-L634>)
+### func (*Terminal) [SetOnBell](<widget.go#L638-L644>)
 
 SetOnBell задаёт уведомление «программа подала BEL» (SPEC U3 п.7).
 
@@ -4815,7 +4846,7 @@ func (t *Terminal) SetOnBell(fn func())
 ```
 
 <a name="Terminal.SetOnFocus"></a>
-### func (*Terminal) [SetOnFocus](<widget.go#L640-L646>)
+### func (*Terminal) [SetOnFocus](<widget.go#L650-L656>)
 
 SetOnFocus задаёт уведомление «плитка получила фокус» (SPEC U4/L3).
 
@@ -4827,7 +4858,7 @@ func (t *Terminal) SetOnFocus(fn func())
 ```
 
 <a name="Terminal.SetOnOutput"></a>
-### func (*Terminal) [SetOnOutput](<widget.go#L616-L622>)
+### func (*Terminal) [SetOnOutput](<widget.go#L626-L632>)
 
 SetOnOutput задаёт уведомление «пришёл вывод программы» (SPEC U3 п.7).
 
@@ -4840,7 +4871,7 @@ func (t *Terminal) SetOnOutput(fn func())
 ```
 
 <a name="Terminal.SetOnSessionExit"></a>
-### func (*Terminal) [SetOnSessionExit](<widget.go#L558-L565>)
+### func (*Terminal) [SetOnSessionExit](<widget.go#L568-L575>)
 
 SetOnSessionExit задаёт обработчик завершения сеанса листа.
 
@@ -4853,7 +4884,7 @@ func (t *Terminal) SetOnSessionExit(fn func(*Terminal))
 ```
 
 <a name="Terminal.SetOpacity"></a>
-### func (*Terminal) [SetOpacity](<widget.go#L981-L987>)
+### func (*Terminal) [SetOpacity](<widget.go#L994-L1000>)
 
 SetOpacity задаёт псевдопрозрачность фона (1.0 - непрозрачный, 0 -
 полностью прозрачный).
@@ -4863,7 +4894,7 @@ func (t *Terminal) SetOpacity(v float64)
 ```
 
 <a name="Terminal.SetPaneID"></a>
-### func (*Terminal) [SetPaneID](<widget.go#L590-L594>)
+### func (*Terminal) [SetPaneID](<widget.go#L600-L604>)
 
 SetPaneID запоминает идентификатор листа в контейнере плиток.
 Пустая строка - лист больше не плитка (перенос в вкладки).
@@ -4882,7 +4913,7 @@ func (t *Terminal) SetPaneNumber(n int)
 ```
 
 <a name="Terminal.SetPixelScale"></a>
-### func (*Terminal) [SetPixelScale](<widget.go#L888>)
+### func (*Terminal) [SetPixelScale](<widget.go#L901>)
 
 SetPixelScale задаёт масштаб экрана вручную (device pixel ratio).
 
@@ -4906,7 +4937,7 @@ func (t *Terminal) SetResizeHintSuppressed(on bool)
 ```
 
 <a name="Terminal.SetResizeIndicator"></a>
-### func (*Terminal) [SetResizeIndicator](<widget.go#L972-L977>)
+### func (*Terminal) [SetResizeIndicator](<widget.go#L985-L990>)
 
 SetResizeIndicator включает/выключает плашку с размером окна и шрифта
 (SPEC W9/W10).
@@ -4939,14 +4970,14 @@ func (t *Terminal) SetScrollbar(mode ScrollbarMode)
 ```
 
 <a name="Terminal.SetSession"></a>
-### func (*Terminal) [SetSession](<widget.go#L596-L609>)
+### func (*Terminal) [SetSession](<widget.go#L606-L619>)
 
 ```go
 func (t *Terminal) SetSession(sess Session)
 ```
 
 <a name="Terminal.SetTheme"></a>
-### func (*Terminal) [SetTheme](<widget.go#L705-L710>)
+### func (*Terminal) [SetTheme](<widget.go#L715-L720>)
 
 SetTheme применяет новую цветовую тему.
 
@@ -4955,7 +4986,7 @@ func (t *Terminal) SetTheme(th vt.Theme)
 ```
 
 <a name="Terminal.SetTitleHook"></a>
-### func (*Terminal) [SetTitleHook](<widget.go#L1348-L1352>)
+### func (*Terminal) [SetTitleHook](<widget.go#L1361-L1365>)
 
 SetTitleHook задаёт единственный подменяемый обработчик заголовка
 (nil - снять). Контейнеры вкладок/плиток используют его вместо
@@ -4967,7 +4998,7 @@ func (t *Terminal) SetTitleHook(fn func(string))
 ```
 
 <a name="Terminal.SetWallpaper"></a>
-### func (*Terminal) [SetWallpaper](<widget.go#L993-L995>)
+### func (*Terminal) [SetWallpaper](<widget.go#L1006-L1008>)
 
 SetWallpaper задаёт подложку псевдопрозрачности (nil - отключить).
 
@@ -4979,7 +5010,7 @@ func (t *Terminal) SetWallpaper(img image.Image, blur int)
 ```
 
 <a name="Terminal.SetWallpaperDarken"></a>
-### func (*Terminal) [SetWallpaperDarken](<widget.go#L1045-L1061>)
+### func (*Terminal) [SetWallpaperDarken](<widget.go#L1058-L1074>)
 
 SetWallpaperDarken задаёт затемнение подложки (0..1) на ходу.
 
@@ -4991,7 +5022,7 @@ func (t *Terminal) SetWallpaperDarken(v float64)
 ```
 
 <a name="Terminal.SetWallpaperMode"></a>
-### func (*Terminal) [SetWallpaperMode](<widget.go#L1081-L1110>)
+### func (*Terminal) [SetWallpaperMode](<widget.go#L1094-L1123>)
 
 SetWallpaperMode задаёт подложку, способ её раскладки и стиль обоев.
 
@@ -5043,7 +5074,7 @@ func (t *Terminal) Tapped(ev *fyne.PointEvent)
 ```
 
 <a name="Terminal.Terminal"></a>
-### func (*Terminal) [Terminal](<widget.go#L513>)
+### func (*Terminal) [Terminal](<widget.go#L523>)
 
 Terminal возвращает движок терминала (для прямого доступа к экрану
 и истории, например для поиска).
@@ -5084,7 +5115,7 @@ func (t *Terminal) TypedShortcut(s fyne.Shortcut)
 ```
 
 <a name="Terminal.WatchSession"></a>
-### func (*Terminal) [WatchSession](<widget.go#L539-L551>)
+### func (*Terminal) [WatchSession](<widget.go#L549-L561>)
 
 SetSession подключает сеанс к уже созданному виджету.
 
@@ -5109,7 +5140,7 @@ func (t *Terminal) WatchSession()
 ```
 
 <a name="Terminal.WorkingDirectory"></a>
-### func (*Terminal) [WorkingDirectory](<widget.go#L654-L659>)
+### func (*Terminal) [WorkingDirectory](<widget.go#L664-L669>)
 
 WorkingDirectory возвращает рабочий каталог, сообщённый программой
 через OSC 7 ([file://host/path](<file://host/path>)); "" - программа его не сообщала.
@@ -5123,7 +5154,7 @@ func (t *Terminal) WorkingDirectory() string
 ```
 
 <a name="Terminal.Write"></a>
-### func (*Terminal) [Write](<widget.go#L1400-L1406>)
+### func (*Terminal) [Write](<widget.go#L1413-L1419>)
 
 Write отправляет данные в программу (как если бы их ввёл пользователь).
 
@@ -5132,7 +5163,7 @@ func (t *Terminal) Write(p []byte) (int, error)
 ```
 
 <a name="Terminal.WriteString"></a>
-### func (*Terminal) [WriteString](<widget.go#L1409>)
+### func (*Terminal) [WriteString](<widget.go#L1422>)
 
 WriteString - удобная обёртка над Write.
 

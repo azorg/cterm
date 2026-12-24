@@ -190,6 +190,18 @@ type Terminal struct {
 	dirty    []uint64 // биты «грязных» строк
 	dirtyAll bool
 
+	// Терминальная графика (SPEC IMG): политика, кэш изображений и
+	// размеры клетки для авторазмеров. Всё под t.mu.
+	graphicsMask GraphicsMask
+	images       map[uint32]*graphicImage
+	imageOrder   []uint32
+	imageBytes   int
+	imageSeq     uint32
+	placeSeq     uint32
+	rev          uint64
+	cellW, cellH int
+	kitty        kittyPending
+
 	// pending - очередь отложенных обработчиков: они вызываются ПОСЛЕ
 	// снятия блокировки, чтобы UI мог безопасно обращаться к Terminal
 	// из колбэка (иначе был бы самоблокирующийся вызов).
@@ -240,6 +252,11 @@ func New(cols, rows int) (*Terminal, error) {
 		hist:        newHistory(0),
 		pen:         penState{ul: UnderlineNone},
 		cursorShape: 1,
+		// Терминальная графика включена по умолчанию (SPEC IMG);
+		// лимиты памяти и размеров действуют всегда.
+		graphicsMask: GraphicsAll,
+		cellW:        defaultCellW,
+		cellH:        defaultCellH,
 		modes: Modes{
 			CursorVisible: true,
 			CursorBlink:   true,
@@ -402,6 +419,7 @@ func (t *Terminal) resetLocked() {
 	t.link = ""
 	t.modes = Modes{CursorVisible: true, CursorBlink: true}
 	t.title, t.iconName, t.cwd = "", "", ""
+	t.clearGraphicsLocked()
 	t.dirtyAll = true
 	t.notify()
 }
@@ -898,6 +916,7 @@ func (s *screen) eraseAll(bg PackedColor) {
 		s.eraseLine(y, bg)
 	}
 	s.cx, s.cy = 0, 0
+	s.clearImages()
 }
 
 // EOF: "terminal.go"

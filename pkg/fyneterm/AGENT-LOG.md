@@ -3,6 +3,21 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
 
+2026.12.24 [Чт] (модель AI-ассистент, opencode) <AI/opencode>
+ * ДОБАВЛЕНО (SPEC IMG, CT-0066, план 0026, D-19): отрисовка терминальной
+   графики в полосы кадра. `graphics.go` — `imageRect`, сравнение снимков
+   размещений (`sameImagePlacement`), `imagesDirtyRows` (пометка строк при
+   появлении/изменении/удалении/прокрутке), `paintImages`/`blitPlacement`
+   (масштаб ближайшим соседом, альфа-смешивание premultiplied, обрезка по
+   полосам dirty и границам кадра, z-порядок); `render.go` — снимок
+   `VisibleImages`, пометка строк, блит после текста, `paintReferenceFrame`;
+   `widget.go` — снимки `frameImages/Prev`, `frameBands`,
+   `SetCellSize` при смене шрифта, `SetGraphicsPolicy`/`GraphicsPolicy`;
+   `config.go` — `Config.Graphics` (all|off|список), проверка в `validate`.
+   `graphics_test.go` — пиксельные тесты iTerm2/sixel/kitty, инкрементальный
+   паритет с полным кадром, полупрозрачность, alt screen, политика.
+ * ПРОВЕРЕНО: `go test ./pkg/fyneterm/`.
+
 2026.12.23 [Ср] (модель AI-ассистент, opencode) <AI/opencode>
  * ИСПРАВЛЕНО (баг 0242, SPEC U3/16.23): `session_pty.go` -
    `withBashOSC7`/`bashOSC7Hook`: bash получает PROMPT_COMMAND, сообщающий

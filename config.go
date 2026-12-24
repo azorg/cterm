@@ -159,6 +159,17 @@ func (t TerminalConfig) OSC52Policy() string {
 	return "deny"
 }
 
+// GraphicsPolicy возвращает нормализованную политику терминальной графики
+// (SPEC IMG): all|off|sixel|iterm2|kitty или список через запятую.
+// Пустое значение - all; неизвестное - off (fail-closed).
+func (t TerminalConfig) GraphicsPolicy() string {
+	m, ok := vt.ParseGraphicsMask(t.Graphics)
+	if !ok {
+		return "off"
+	}
+	return vt.MaskString(m)
+}
+
 // UnsafePasteMode возвращает режим небезопасной вставки (SPEC U8):
 // "" и неизвестные значения трактуются как warn; допустимые значения
 // проверяет Validate.
@@ -1073,6 +1084,12 @@ type TerminalConfig struct {
 	//
 	// Deprecated: используйте OSC52.
 	AllowOSC52 *bool `yaml:"allow-osc52,omitempty" json:"allow-osc52,omitempty"`
+
+	// Graphics - политика терминальной графики (SPEC IMG): "all"
+	// (по умолчанию: sixel, kitty graphics и iTerm2 inline images),
+	// "off" или список протоколов через запятую: sixel, kitty, iterm2.
+	// Отключённые протоколы не разбираются и на запросы не отвечают.
+	Graphics string `yaml:"graphics,omitempty" json:"graphics,omitempty"`
 }
 
 // DefaultConfig возвращает конфигурацию по умолчанию.
@@ -1159,6 +1176,7 @@ func DefaultConfig() Config {
 			// OSC 52 запрещён по умолчанию (SPEC S3) и записан явно,
 			// чтобы ключ был виден в --mkconf.
 			AllowOSC52:         boolPtr(false),
+			Graphics:           "all",
 			CopyOnSelect:       true,
 			CopyOnSelectTarget: "auto",
 			MouseReporting:     true,
@@ -1323,6 +1341,11 @@ func (c *Config) Validate() error {
 	default:
 		return fmt.Errorf("%w: terminal.osc52: %q "+
 			"(use deny|ask|allow)", ErrBadConfig, c.Terminal.OSC52)
+	}
+	if _, ok := vt.ParseGraphicsMask(c.Terminal.Graphics); !ok {
+		return fmt.Errorf("%w: terminal.graphics: %q "+
+			"(use all|off|sixel|iterm2|kitty or comma list)",
+			ErrBadConfig, c.Terminal.Graphics)
 	}
 	switch strings.ToLower(strings.TrimSpace(c.Terminal.UnsafePaste)) {
 	case "", "warn", "allow", "block":
@@ -2071,6 +2094,7 @@ func (c *Config) WidgetConfig(term *vt.Terminal) fyneterm.Config {
 		Scrollback:        c.Terminal.ScrollbackLimit(),
 		OSC52Policy:       c.Terminal.OSC52Policy(),
 		AllowOSC52:        boolValue(c.Terminal.AllowOSC52, false),
+		Graphics:          c.Terminal.GraphicsPolicy(),
 		BracketedPasteOff: !boolValue(c.Terminal.BracketedPaste, true),
 		Scrollbar:         scrollbarMode(c.Terminal.Scrollbar),
 		Backspace:         backspaceCode(c.Terminal.Backspace),

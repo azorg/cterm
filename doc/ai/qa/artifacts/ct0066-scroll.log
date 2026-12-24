@@ -1,0 +1,12 @@
+$ go test -count=1 -run Test_Graphics_ScrollAndClear|Test_Graphics_AltScreenAndClip -v ./pkg/vt/ ./pkg/fyneterm/
+exit=0 duration=0.989s
+--- stdout ---
+=== RUN   Test_Graphics_ScrollAndClear
+--- PASS: Test_Graphics_ScrollAndClear (0.00s)
+PASS
+ok  	github.com/azorg/cterm/pkg/vt	0.005s
+=== RUN   Test_Graphics_AltScreenAndClip
+--- PASS: Test_Graphics_AltScreenAndClip (0.03s)
+PASS
+ok  	github.com/azorg/cterm/pkg/fyneterm	0.042s
+--- stderr ---

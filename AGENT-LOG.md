@@ -3,6 +3,25 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-24 [Чт] (модель AI-ассистент) <AI/opencode>
+
+- ДОБАВЛЕНО (SPEC IMG §4a, CT-0066, план 0026, D-19, CR-0003, CHG-0002):
+  терминальная графика — sixel, kitty graphics и iTerm2 inline images в
+  потоке pty. Пакеты: `pkg/vt` (`const.go`, `graphics.go`, `parser.go`,
+  `screen.go`, `terminal.go`, `graphics_test.go`), `pkg/fyneterm`
+  (`graphics.go`, `render.go`, `widget.go`, `config.go`,
+  `graphics_test.go`), корень (`config.go`, `settings.go`,
+  `config_graphics_test.go`, `settings_test.go`, `doc/configs/cterm.yaml`),
+  `cmd/cterm` (`main.go`, `settings.go`). Политика `terminal.graphics` =
+  all|off|список; лимиты 8 МиБ/4096 px/4 Мип/64 МиБ/64 изображения;
+  `t=f/s/t`, `o=`, `a=f` отвергаются; история прокрутки с изображениями,
+  Unicode placeholders и анимация — вне v1.
+- ДОКУМЕНТИРОВАНО: IDEA (I-10), SPEC §1.4/§4a/§13 S11/§15/§16.24,
+  SPEC-F THR-06, D-19, CR-0003, CHG-0002, исследование 07, план 0026,
+  FEATURES/README, руководство RU/EN, man, STATE, протокол 0026.
+- ПРОВЕРКИ: `go test ./pkg/vt/ ./pkg/fyneterm/`, `make check`,
+  GUI-тесты под Xvfb, `-race`; артефакты `ct0066-*.log`, evidence.
+
 ## 2026-12-23 [Ср] (модель AI-ассистент) <AI/opencode>
 
 - ИСПРАВЛЕНО (баг 0242, SPEC U3/16.23, жалоба Автора): новая

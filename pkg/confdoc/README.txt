@@ -937,6 +937,12 @@ var Docs = yconf.DocComments{
 				"",
 				"Deprecated: используйте OSC52.",
 			},
+			"Graphics": {
+				"Политика терминальной графики (SPEC IMG): \"all\"",
+				"(по умолчанию: sixel, kitty graphics и iTerm2 inline images),",
+				"\"off\" или список протоколов через запятую: sixel, kitty, iterm2.",
+				"Отключённые протоколы не разбираются и на запросы не отвечают.",
+			},
 		},
 	},
 	"github.com/azorg/cterm.ThemeConfig": {

@@ -1,0 +1,14 @@
+$ go test -count=1 -run Test_Graphics_Kitty_RawAndDelete|Test_Graphics_SplitAndLimits|Test_Graphics_CacheLimit|Test_Graphics_Sixel -v ./pkg/vt/
+exit=0 duration=0.289s
+--- stdout ---
+=== RUN   Test_Graphics_Kitty_RawAndDelete
+--- PASS: Test_Graphics_Kitty_RawAndDelete (0.00s)
+=== RUN   Test_Graphics_Sixel
+--- PASS: Test_Graphics_Sixel (0.00s)
+=== RUN   Test_Graphics_SplitAndLimits
+--- PASS: Test_Graphics_SplitAndLimits (0.00s)
+=== RUN   Test_Graphics_CacheLimit
+--- PASS: Test_Graphics_CacheLimit (0.00s)
+PASS
+ok  	github.com/azorg/cterm/pkg/vt	0.009s
+--- stderr ---

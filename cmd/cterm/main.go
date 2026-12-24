@@ -842,6 +842,8 @@ func runGUI(state *cterm.App) error {
 		wc.OSC52Ask = func(text string) {
 			showOSC52Confirm(winRef, text, state.Log)
 		}
+		// Терминальная графика (SPEC IMG): политика all|off|список.
+		wc.Graphics = cfg.Terminal.GraphicsPolicy()
 		// Гиперссылки OSC 8 (SPEC T15, S4): Ctrl+клик по клетке со
 		// ссылкой - проверка схемы (http/https/file) и подтверждение с
 		// адресом; прочие схемы отвергаются (NOTICE).

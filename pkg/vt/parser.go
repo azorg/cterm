@@ -24,7 +24,9 @@ const (
 	stOSCEsc                  // OSC + ESC (ожидание "\")
 	stDCS                     // DCS: строка до ST
 	stDCSEsc                  // DCS + ESC
-	stIgnore                  // прочие строки (APC/PM/SOS) до ST
+	stAPC                     // APC: строка до ST (kitty graphics)
+	stAPCEsc                  // APC + ESC
+	stIgnore                  // прочие строки (PM/SOS и прочее) до ST
 )
 
 // Максимальное число параметров CSI, которые мы разбираем. Всё, что
@@ -186,13 +188,21 @@ func (t *Terminal) parse(in []byte) {
 				p.state = stOSC
 				p.strBuf = p.strBuf[:0]
 				p.truncStr = false
-			case 'P', '^', '_', 'X':
-				// DCS, PM, APC, SOS: содержимое не поддерживается,
-				// но должно быть съедено до ST, чтобы не попасть на экран.
-				t.logUnsupported("dcs/apc/pm/sos", b)
+			case 'P':
+				// DCS: sixel (q) или неподдерживаемая строка.
 				p.state = stDCS
 				p.strBuf = p.strBuf[:0]
 				p.truncStr = false
+			case '_':
+				// APC: kitty graphics (G) или неподдерживаемая строка.
+				p.state = stAPC
+				p.strBuf = p.strBuf[:0]
+				p.truncStr = false
+			case '^', 'X':
+				// PM, SOS: содержимое не поддерживается, но должно быть
+				// съедено до ST, чтобы не попасть на экран.
+				t.logUnsupported("dcs/apc/pm/sos", b)
+				p.state = stIgnore
 			case '(':
 				p.state = stEscInterm
 				p.intermed = '('
@@ -292,54 +302,70 @@ func (t *Terminal) parse(in []byte) {
 				p.state = stEscape
 			}
 
-		case stOSC, stDCS:
+		case stOSC, stDCS, stAPC:
 			switch b {
-			case 0x07: // BEL завершает OSC
+			case 0x07: // BEL завершает OSC; DCS/APC отбрасываются
 				wasOSC := p.state == stOSC
 				p.state = stGround
-				if wasOSC && !p.truncStr {
-					t.executeOSC(p.strBuf)
+				if wasOSC {
+					t.finishString(stOSC, p.strBuf, p.truncStr)
 				}
 			case 0x1b:
-				if p.state == stOSC {
+				switch p.state {
+				case stOSC:
 					p.state = stOSCEsc
-				} else {
+				case stDCS:
 					p.state = stDCSEsc
+				default:
+					p.state = stAPCEsc
 				}
 			case 0x18, 0x1a: // CAN, SUB: отмена строки
+				if p.state == stAPC {
+					t.kitty = kittyPending{}
+				}
 				p.state = stGround
 			default:
 				if !p.truncStr {
-					if len(p.strBuf) < maxStringLen {
+					limit := p.strLimit()
+					if len(p.strBuf) < limit {
 						p.strBuf = append(p.strBuf, b)
 					} else {
 						p.truncStr = true
-						t.logWarn("osc/dcs string truncated", "limit", maxStringLen)
+						t.logWarn("osc/dcs string truncated", "limit", limit)
 					}
 				}
 			}
 
-		case stOSCEsc, stDCSEsc:
-			wasOSC := p.state == stOSCEsc
+		case stOSCEsc, stDCSEsc, stAPCEsc:
+			prev := p.state
 			p.state = stGround
 			if b == '\\' {
-				if wasOSC && !p.truncStr {
-					t.executeOSC(p.strBuf)
-				}
+				t.finishString(prev, p.strBuf, p.truncStr)
 				continue
 			}
 			// ESC не завершился ST: обрабатываем как новую команду.
-			if b == '[' {
+			t.finishString(prev, p.strBuf, p.truncStr)
+			switch b {
+			case '[':
 				p.state = stCSIEntry
 				p.nparams = 0
 				p.cur = 0
 				p.hasCur = false
-				continue
+			case ']':
+				p.state = stOSC
+				p.strBuf = p.strBuf[:0]
+				p.truncStr = false
+			case 'P':
+				p.state = stDCS
+				p.strBuf = p.strBuf[:0]
+				p.truncStr = false
+			case '_':
+				p.state = stAPC
+				p.strBuf = p.strBuf[:0]
+				p.truncStr = false
+			default:
+				t.executeEscape(b)
 			}
-			if wasOSC && !p.truncStr {
-				t.executeOSC(p.strBuf)
-			}
-			t.executeEscape(b)
 
 		case stIgnore:
 			if b == 0x1b {
@@ -348,6 +374,40 @@ func (t *Terminal) parse(in []byte) {
 				p.state = stGround
 			}
 		}
+	}
+}
+
+// strLimit возвращает допустимую длину накопителя строки для текущего
+// состояния: графические строки (iTerm2 OSC 1337, sixel DCS, kitty APC)
+// крупнее обычных OSC, поэтому для них действует maxGraphicsString.
+func (p *parser) strLimit() int {
+	switch p.state {
+	case stDCS, stDCSEsc, stAPC, stAPCEsc:
+		return maxGraphicsString
+	case stOSC, stOSCEsc:
+		if len(p.strBuf) >= len(oscItermPrefix) &&
+			p.strBuf[0] == '1' && p.strBuf[1] == '3' &&
+			p.strBuf[2] == '3' && p.strBuf[3] == '7' &&
+			p.strBuf[4] == ';' {
+			return maxGraphicsString
+		}
+	}
+	return maxStringLen
+}
+
+// finishString отдаёт накопленную строку нужному обработчику (если не
+// обрезана).
+func (t *Terminal) finishString(state pstate, buf []byte, trunc bool) {
+	if trunc {
+		return
+	}
+	switch state {
+	case stOSC, stOSCEsc:
+		t.executeOSC(buf)
+	case stDCS, stDCSEsc:
+		t.executeDCS(buf)
+	case stAPC, stAPCEsc:
+		t.executeAPC(buf)
 	}
 }
 
@@ -900,6 +960,9 @@ func (t *Terminal) executeOSC(buf []byte) {
 				t.emitKey("clipboard", func() { cb(val) })
 			}
 		}
+	case 1337:
+		// iTerm2 inline images (SPEC IMG).
+		t.executeOSC1337(data)
 	case 10, 11, 12:
 		// Запрос цвета (OSC 10;? / 11;? / 12;?): программы (nvim, vim)
 		// спрашивают фон/текст, чтобы выбрать светлую/тёмную схему. Без

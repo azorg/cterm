@@ -3,6 +3,13 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
 
+2026.12.24 [Чт] (модель AI-ассистент, opencode) <AI/opencode>
+ * ДОБАВЛЕНО (SPEC IMG, CT-0066, план 0026, D-19): передача политики
+   терминальной графики в виджет (`main.go`: `wc.Graphics =
+   cfg.Terminal.GraphicsPolicy()`) и применение на ходу в настройках
+   (`settings.go`: `SetGraphicsPolicy`). Тесты настроек/матрицы обновлены
+   (вкладка «Совместимость»: ключ `terminal.graphics`).
+
 2026.12.23 [Ср] (модель AI-ассистент, opencode) <AI/opencode>
  * ИСПРАВЛЕНО (баг 0242, SPEC U3/16.23): новый лист наследует логический
    рабочий каталог (симлинк `~/work`): `workdir.go` - `activeWorkDir`

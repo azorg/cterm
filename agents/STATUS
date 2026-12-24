@@ -1,1 +1,1 @@
-DONE opencode 2026-12-23T19:21:17Z баг 0242 исправлен: новый лист наследует логический cwd (~/work); OSC 7 bash-хук, PWD, заголовок окна; тесты/harness/make check PASS; ветка fix/0242-new-sheet-logical-cwd
+DONE opencode 2026-12-24T08:07:28Z CT-0066: терминальная графика sixel/kitty/iTerm2 — код, тесты, приёмка; make check PASS; ветка feat/0066-terminal-graphics

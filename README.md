@@ -49,7 +49,8 @@ Go-библиотек для встраивания терминала и фор
 
 - Полная эмуляция ECMA-48/xterm: CSI, SGR (16/256/truecolor), alternate
   screen, UTF-8 с широкими символами, OSC (заголовок, ссылки, буфер
-  обмена), mouse reporting, bracketed paste.
+  обмена), mouse reporting, bracketed paste, терминальная графика
+  (sixel, kitty graphics, iTerm2 inline images).
 
 - История до 100 000 строк с поиском; инкрементальная перерисовка не чаще
   кадра; флуд вывода не блокирует ввод.

@@ -208,6 +208,9 @@ func MarshalTheme(t Theme) ([]byte, error)
     MarshalTheme сериализует тему в YAML (используется для --genconf темы и для
     сохранения пользовательских тем).
 
+func MaskString(m GraphicsMask) string
+    MaskString возвращает нормализованную запись маски (all/off/список).
+
 func PaletteIndex(c PackedColor) (int, bool)
     PaletteIndex возвращает индекс палитры и true, если цвет - индекс.
 
@@ -307,6 +310,70 @@ type FindResult struct {
 }
     FindResult - найденное вхождение текста в историю/экран (TERM-02: поиск по
     прокрутке).
+
+type GraphicPlacement struct {
+	// ID - идентификатор изображения (kitty i=; для остальных - внутренний).
+	ID uint32
+	// Protocol - протокол, которым изображение получено.
+	Protocol GraphicsProtocol
+	// Revision растёт при каждом новом изображении (смена данных).
+	Revision uint64
+	// ImageWidth, ImageHeight - размеры изображения в пикселях.
+	ImageWidth, ImageHeight int
+	// Pix - пиксели RGBA (premultiplied), только чтение.
+	Pix []byte
+	// Col, Row - левый верхний угол размещения в клетках экрана.
+	Col, Row int
+	// Cols, Rows - размер размещения в клетках (дробный для px/%).
+	Cols, Rows float64
+	// OffsetX, OffsetY - смещение внутри клетки в долях клетки (kitty X/Y).
+	OffsetX, OffsetY float64
+	// SrcX, SrcY, SrcW, SrcH - исходный прямоугольник изображения.
+	SrcX, SrcY, SrcW, SrcH int
+	// Z - порядок наложения (меньше - раньше, ниже).
+	Z int
+}
+    GraphicPlacement - видимое размещение изображения (снимок для отрисовки).
+
+type GraphicsMask uint8
+    GraphicsMask - включённые протоколы (политика terminal.graphics).
+
+const (
+	// GraphicsOff - графика выключена.
+	GraphicsOff GraphicsMask = 0
+	// GraphicsSixelMask - разрешён sixel.
+	GraphicsSixelMask GraphicsMask = 1 << iota
+	// GraphicsKittyMask - разрешён kitty graphics.
+	GraphicsKittyMask
+	// GraphicsITerm2Mask - разрешены iTerm2 inline images.
+	GraphicsITerm2Mask
+	// GraphicsAll - разрешены все поддерживаемые протоколы.
+	GraphicsAll = GraphicsSixelMask | GraphicsKittyMask | GraphicsITerm2Mask
+)
+    Маска протоколов.
+
+func ParseGraphicsMask(s string) (GraphicsMask, bool)
+    ParseGraphicsMask разбирает значение terminal.graphics: "off" | "all" |
+    "sixel" | "kitty" | "iterm2" | список через запятую. Пустая строка - "all"
+    (умолчание). Неизвестное значение - false.
+
+type GraphicsProtocol uint8
+    GraphicsProtocol - протокол терминальной графики.
+
+const (
+	// GraphicsNone - нет протокола (нулевое значение).
+	GraphicsNone GraphicsProtocol = iota
+	// GraphicsSixel - sixel (DEC DCS ... q).
+	GraphicsSixel
+	// GraphicsKitty - kitty graphics (APC G).
+	GraphicsKitty
+	// GraphicsITerm2 - iTerm2 inline images (OSC 1337;File=...).
+	GraphicsITerm2
+)
+    Протоколы изображений.
+
+func (p GraphicsProtocol) String() string
+    String возвращает имя протокола (для журнала и тестов).
 
 type Modes struct {
 	// CursorVisible - показывать курсор (DECSET 25).
@@ -433,6 +500,9 @@ func (t *Terminal) Flush()
     Flush завершает разбор (сбрасывает неполную UTF-8 последовательность).
     Вызывается при закрытии потока, чтобы последний символ не потерялся.
 
+func (t *Terminal) Graphics() GraphicsMask
+    Graphics возвращает текущую политику терминальной графики.
+
 func (t *Terminal) HistoryCell(x, line int) (Cell, bool)
     HistoryCell возвращает клетку истории: 0 - самая старая строка. Для
     координат вне истории возвращается пустая клетка и false.
@@ -487,6 +557,14 @@ func (t *Terminal) ScrollbackMax() int
 func (t *Terminal) SetCallbacks(cb Callbacks)
     SetCallbacks устанавливает обработчики событий.
 
+func (t *Terminal) SetCellSize(w, h int)
+    SetCellSize сообщает метрики клетки в пикселях (для авторазмеров
+    kitty/iTerm2). Вызывается виджетом при смене шрифта/масштаба; значения <= 0
+    возвращают умолчание.
+
+func (t *Terminal) SetGraphics(mask GraphicsMask)
+    SetGraphics задаёт политику терминальной графики (SPEC IMG).
+
 func (t *Terminal) SetLogger(log *xlog.Logger)
     SetLogger задаёт журнал (nil - молчать). Используется логгер проекта
     github.com/azorg/xlog: в нём есть уровни trace/flood, которых нет в
@@ -531,6 +609,11 @@ func (t *Terminal) VisibleCells(off int, cells []Cell, extras []string) (
     клетка. Срезы переиспользуются (рендер зовёт метод на каждый кадр):
     при нехватке длины они пересоздаются, поэтому результат надо брать из
     возвращённых значений.
+
+func (t *Terminal) VisibleImages(off int, dst []GraphicPlacement) []GraphicPlacement
+    VisibleImages отдаёт видимые размещения изображений для отрисовки.
+    off - прокрутка в историю (как у VisibleCells). Пиксели Pix не копируются и
+    доступны только для чтения; dst переиспользуется.
 
 func (t *Terminal) WorkingDirectory() string
     WorkingDirectory возвращает рабочий каталог из OSC 7 (если программа его

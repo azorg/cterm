@@ -964,6 +964,11 @@ type Config struct {
 	// "allow". Пустая строка - совместимость: AllowOSC52=true -> allow.
 	OSC52Policy string
 
+	// Graphics - политика терминальной графики (SPEC IMG):
+	// "all" (по умолчанию), "off", "sixel", "kitty", "iterm2" или список
+	// через запятую. Пустая строка - "all".
+	Graphics string
+
 	// OSC52Ask вызывается при политике "ask": хозяин показывает
 	// подтверждение и сам решает, писать ли в буфер обмена
 	// (fyne.App.Clipboard). Виджет в этом случае буфер НЕ трогает.
@@ -2171,6 +2176,9 @@ func (t *Terminal) FocusGained()
 func (t *Terminal) FocusLost()
     FocusLost реализует fyne.Focusable.
 
+func (t *Terminal) GraphicsPolicy() string
+    GraphicsPolicy возвращает текущую политику терминальной графики (SPEC IMG).
+
 func (t *Terminal) GridSize() (cols, rows int)
     GridSize возвращает текущий размер сетки в знаках.
 
@@ -2388,6 +2396,11 @@ func (t *Terminal) SetFontSize(size float64, hint bool) error
     hint=false - не показывать плашку: глобальный масштаб приложения меняет
     шрифт ВО ВСЕХ вкладках и плитках, поэтому плашку показывает только активный
     лист, а остальные получают размер молча.
+
+func (t *Terminal) SetGraphicsPolicy(policy string) error
+    SetGraphicsPolicy задаёт политику терминальной графики (SPEC IMG):
+    all|off|sixel|iterm2|kitty или список через запятую; применяется на ходу.
+    Неизвестное значение - ошибка, политика не меняется.
 
 func (t *Terminal) SetMinGrid(cols, rows int)
     SetMinGrid задаёт минимальный размер виджета в знаках.

@@ -269,6 +269,11 @@ type Config struct {
 	// "allow". Пустая строка - совместимость: AllowOSC52=true -> allow.
 	OSC52Policy string
 
+	// Graphics - политика терминальной графики (SPEC IMG):
+	// "all" (по умолчанию), "off", "sixel", "kitty", "iterm2" или список
+	// через запятую. Пустая строка - "all".
+	Graphics string
+
 	// OSC52Ask вызывается при политике "ask": хозяин показывает
 	// подтверждение и сам решает, писать ли в буфер обмена
 	// (fyne.App.Clipboard). Виджет в этом случае буфер НЕ трогает.
@@ -558,6 +563,9 @@ func (c *Config) normalize() {
 	if c.WordSeparators == "" {
 		c.WordSeparators = defaultWordSeparators
 	}
+	if c.Graphics == "" {
+		c.Graphics = vt.MaskString(vt.GraphicsAll)
+	}
 	if c.FrameInterval < 0 {
 		c.FrameInterval = 0
 	}
@@ -586,6 +594,9 @@ func (c *Config) normalize() {
 func (c *Config) validate() error {
 	if c.Terminal == nil {
 		return ErrNoTerminal
+	}
+	if _, ok := vt.ParseGraphicsMask(c.Graphics); !ok {
+		return fmt.Errorf("%w: terminal.graphics: %q", ErrBadConfig, c.Graphics)
 	}
 	return nil
 }

@@ -4,6 +4,7 @@ package fyneterm
 
 import (
 	"encoding/base64"
+	"fmt"
 	"image"
 	"image/color"
 	"image/draw"
@@ -173,25 +174,28 @@ type Terminal struct {
 	// frameMismatch - отчёт о нарушении инварианта кадра уже напечатан
 	// (баг 0030): не флудим в журнал на каждый кадр.
 	frameMismatch   atomic.Bool
-	frameCells      []vt.Cell         // сетка текущего кадра
-	frameExtras     []string          // комбинирующие символы текущего кадра
-	frameCellsPrev  []vt.Cell         // сетка прошлого кадра
-	frameExtrasPrev []string          // комбинирующие символы прошлого кадра
-	frameDirty      []int             // строки к перерисовке (переиспользуется)
-	frameMark       []bool            // маска строк (переиспользуется)
-	frameKey        frameKey          // что нарисовано сейчас
-	frameValid      bool              // прошлый кадр полный и пригоден для diff
-	frameCursorOn   bool              // курсор рисовался в прошлом кадре
-	frameCursorRow  int               // строка курсора в прошлом кадре
-	frameRects      []image.Rectangle // изменённые прямоугольники кадра
-	frameFull       bool              // последний кадр перерисован целиком
-	fontGen         uint64            // поколение набора шрифтов (ключ кадра)
-	composed        uint64            // цикл отрисовки, собранный в буфере
-	saveBar         overlaySave       // пиксели под полосой прокрутки
-	savePane        overlaySave       // пиксели под номером плитки
-	saveHint        overlaySave       // пиксели под плашкой размера
-	saveHandleS     overlaySave       // пиксели под ручкой НАЧАЛА выделения
-	saveHandleE     overlaySave       // пиксели под ручкой КОНЦА выделения
+	frameCells      []vt.Cell             // сетка текущего кадра
+	frameExtras     []string              // комбинирующие символы текущего кадра
+	frameCellsPrev  []vt.Cell             // сетка прошлого кадра
+	frameExtrasPrev []string              // комбинирующие символы прошлого кадра
+	frameImages     []vt.GraphicPlacement // изображения текущего кадра (SPEC IMG)
+	frameImagesPrev []vt.GraphicPlacement // изображения прошлого кадра
+	frameBands      []image.Rectangle     // полосы перерисовки изображений
+	frameDirty      []int                 // строки к перерисовке (переиспользуется)
+	frameMark       []bool                // маска строк (переиспользуется)
+	frameKey        frameKey              // что нарисовано сейчас
+	frameValid      bool                  // прошлый кадр полный и пригоден для diff
+	frameCursorOn   bool                  // курсор рисовался в прошлом кадре
+	frameCursorRow  int                   // строка курсора в прошлом кадре
+	frameRects      []image.Rectangle     // изменённые прямоугольники кадра
+	frameFull       bool                  // последний кадр перерисован целиком
+	fontGen         uint64                // поколение набора шрифтов (ключ кадра)
+	composed        uint64                // цикл отрисовки, собранный в буфере
+	saveBar         overlaySave           // пиксели под полосой прокрутки
+	savePane        overlaySave           // пиксели под номером плитки
+	saveHint        overlaySave           // пиксели под плашкой размера
+	saveHandleS     overlaySave           // пиксели под ручкой НАЧАЛА выделения
+	saveHandleE     overlaySave           // пиксели под ручкой КОНЦА выделения
 
 	mu        sync.Mutex
 	refreshMu sync.Mutex
@@ -329,6 +333,12 @@ func NewTerminal(cfg Config) (*Terminal, error) {
 		t.term.SetScrollback(cfg.Scrollback)
 	}
 	t.term.SetTheme(cfg.Theme)
+	// Терминальная графика (SPEC IMG): политика и метрики клетки для
+	// авторазмеров изображений.
+	if mask, ok := vt.ParseGraphicsMask(cfg.Graphics); ok {
+		t.term.SetGraphics(mask)
+	}
+	t.term.SetCellSize(int(math.Round(t.pxCellW)), int(math.Round(t.pxCellH)))
 	t.cols, t.rows = t.term.Size()
 	// Минимальный размер окна - исходная сетка: иначе Fyne сначала
 	// выставит окну 80x24, а потом настоящий размер, и программа получит
@@ -784,6 +794,9 @@ func (t *Terminal) applyFontMetrics(fonts *fontSet) {
 	t.pxCellW, t.pxCellH, t.ascent = fonts.cellW, fonts.cellH, fonts.ascent
 	t.cellW = fonts.cellW / scale
 	t.cellH = fonts.cellH / scale
+	if t.term != nil {
+		t.term.SetCellSize(int(math.Round(t.pxCellW)), int(math.Round(t.pxCellH)))
+	}
 }
 
 // syncScale подстраивает шрифты под масштаб экрана (device pixel ratio).
@@ -1487,6 +1500,37 @@ func (t *Terminal) SetOSC52Policy(policy string) {
 	t.cfg.OSC52Policy = policy
 	t.cfg.AllowOSC52 = policy == "allow" // совместимость
 	t.mu.Unlock()
+}
+
+// SetGraphicsPolicy задаёт политику терминальной графики (SPEC IMG):
+// all|off|sixel|iterm2|kitty или список через запятую; применяется на
+// ходу. Неизвестное значение - ошибка, политика не меняется.
+func (t *Terminal) SetGraphicsPolicy(policy string) error {
+	mask, ok := vt.ParseGraphicsMask(policy)
+	if !ok {
+		return fmt.Errorf("%w: terminal.graphics: %q", ErrBadConfig, policy)
+	}
+	norm := vt.MaskString(mask)
+	t.mu.Lock()
+	t.cfg.Graphics = norm
+	t.mu.Unlock()
+	if t.term != nil {
+		t.term.SetGraphics(mask)
+	}
+	t.refresh()
+	return nil
+}
+
+// GraphicsPolicy возвращает текущую политику терминальной графики
+// (SPEC IMG).
+func (t *Terminal) GraphicsPolicy() string {
+	t.mu.Lock()
+	p := t.cfg.Graphics
+	t.mu.Unlock()
+	if mask, ok := vt.ParseGraphicsMask(p); ok {
+		return vt.MaskString(mask)
+	}
+	return "all"
 }
 
 // SetAllowOSC52 разрешает или запрещает запись в буфер обмена через OSC 52

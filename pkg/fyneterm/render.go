@@ -175,6 +175,10 @@ func (t *Terminal) composeFrame(w, h int) (*image.RGBA, []image.Rectangle, bool)
 	cells, extras, cols, rows := t.term.VisibleCells(t.scrollOff,
 		t.frameCells, t.frameExtras)
 	t.frameCells, t.frameExtras = cells, extras
+	// Снимок изображений (SPEC IMG): тот же кадр, под тем же замком
+	// эмулятора отдельным вызовом (движок блокирует сам).
+	images := t.term.VisibleImages(t.scrollOff, t.frameImages)
+	t.frameImages = images
 	// Что кадр покрывает: запросы перерисовки до этого места уже учтены
 	// снимком (см. deferredReq/paintStale).
 	t.frameCovered = t.deferredReq.Load()
@@ -212,6 +216,7 @@ func (t *Terminal) composeFrame(w, h int) (*image.RGBA, []image.Rectangle, bool)
 	t.restoreOverlays(img)
 
 	dirty := t.dirtyRows(full, g, cur)
+	dirty = t.imagesDirtyRows(g, full, dirty, images, t.frameImagesPrev)
 	if full {
 		t.drawBackground(img)
 	} else {
@@ -224,6 +229,10 @@ func (t *Terminal) composeFrame(w, h int) (*image.RGBA, []image.Rectangle, bool)
 	for _, y := range dirty {
 		t.paintRow(img, g, y, th, flash, selStart, selEnd, cur)
 	}
+	// Изображения рисуются поверх текста в пределах перерисованных полос:
+	// строки, не затронутые изменениями, сохраняют прошлые пиксели.
+	t.frameBands = t.imageClips(g, full, dirty, t.frameBands)
+	t.paintImages(img, g, images, t.frameBands)
 	if cur.on {
 		t.drawCursor(img, cur)
 	}
@@ -260,6 +269,7 @@ func (t *Terminal) composeFrame(w, h int) (*image.RGBA, []image.Rectangle, bool)
 	t.frameCursorOn, t.frameCursorRow = cur.on, cur.y
 	t.frameCellsPrev = append(t.frameCellsPrev[:0], cells...)
 	t.frameExtrasPrev = append(t.frameExtrasPrev[:0], extras...)
+	t.frameImagesPrev = append(t.frameImagesPrev[:0], images...)
 	if frameCheckOn() {
 		t.checkFrame(img, g, ov, th, flash, selStart, selEnd, cur)
 	}
@@ -330,6 +340,7 @@ func (t *Terminal) paintReferenceFrame(g frameGeom, ov frameOverlays,
 	for y := 0; y < g.rows; y++ {
 		t.paintRow(ref, g, y, th, flash, selStart, selEnd, cur)
 	}
+	t.paintImages(ref, g, t.frameImages, nil)
 	t.drawCursor(ref, cur)
 	if ov.barOn {
 		t.drawScrollbar(ref, ov.bar)

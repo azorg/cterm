@@ -4,6 +4,7 @@ package vt
 
 import (
 	"fmt"
+	"math"
 	"unicode/utf8"
 )
 
@@ -279,9 +280,10 @@ type screen struct {
 	origin    bool
 	insert    bool
 	hist      *history
-	noHist    bool   // не пополнять историю (вставка/удаление строк)
-	scratch   []line // буфер для сдвига части области прокрутки
-	useAltBuf bool   // true для alternate-экрана (история не ведётся)
+	noHist    bool               // не пополнять историю (вставка/удаление строк)
+	scratch   []line             // буфер для сдвига части области прокрутки
+	useAltBuf bool               // true для alternate-экрана (история не ведётся)
+	images    []graphicPlacement // размещения изображений на экране (SPEC IMG)
 }
 
 // newScreen создаёт экран заданного размера. hist может быть nil
@@ -471,6 +473,7 @@ func (s *screen) scrollUp(n int, bg PackedColor) {
 				bottom.reset(bg)
 			}
 		}
+		s.shiftImagesUp(n)
 		return
 	}
 	// Часть экрана: снимаем копию значений строк области, чтобы не
@@ -482,6 +485,7 @@ func (s *screen) scrollUp(n int, bg PackedColor) {
 	for i := h - n; i < h; i++ {
 		*s.lineAt(s.scrollTop + i) = line{bg: bg}
 	}
+	s.shiftImagesUpRegion(n)
 }
 
 // scrollDown прокручивает область вниз на n строк (история не ведётся).
@@ -500,6 +504,7 @@ func (s *screen) scrollDown(n int, bg PackedColor) {
 				l.reset(bg)
 			}
 		}
+		s.shiftImagesDown(n)
 		return
 	}
 	region := s.snapshot(h)
@@ -509,6 +514,7 @@ func (s *screen) scrollDown(n int, bg PackedColor) {
 	for i := n; i < h; i++ {
 		*s.lineAt(s.scrollTop + i) = region[i-n]
 	}
+	s.shiftImagesDownRegion(n)
 }
 
 // snapshot возвращает копию значений строк области прокрутки.
@@ -530,6 +536,75 @@ func (s *screen) snapshot(h int) []line {
 // isFullRegion сообщает, что область прокрутки занимает весь экран.
 func (s *screen) isFullRegion() bool {
 	return s.scrollTop == 0 && s.scrollBottom == s.rows-1
+}
+
+// shiftImagesUp сдвигает размещения изображений вверх на n строк при
+// прокрутке всего экрана (SPEC IMG). Полностью ушедшие удаляются.
+func (s *screen) shiftImagesUp(n int) {
+	if n <= 0 || len(s.images) == 0 {
+		return
+	}
+	keep := s.images[:0]
+	for _, pl := range s.images {
+		pl.row -= n
+		if pl.row+int(math.Ceil(pl.rows)) <= 0 {
+			continue
+		}
+		keep = append(keep, pl)
+	}
+	s.images = keep
+}
+
+// shiftImagesUpRegion сдвигает размещения в области прокрутки (IL/DL).
+func (s *screen) shiftImagesUpRegion(n int) {
+	if n <= 0 || len(s.images) == 0 {
+		return
+	}
+	keep := s.images[:0]
+	for _, pl := range s.images {
+		if pl.row >= s.scrollTop && pl.row <= s.scrollBottom {
+			pl.row -= n
+			if pl.row+int(math.Ceil(pl.rows)) <= s.scrollTop {
+				continue
+			}
+		}
+		keep = append(keep, pl)
+	}
+	s.images = keep
+}
+
+// shiftImagesDown сдвигает размещения вниз на n строк (прокрутка вниз).
+func (s *screen) shiftImagesDown(n int) {
+	if n <= 0 || len(s.images) == 0 {
+		return
+	}
+	keep := s.images[:0]
+	for _, pl := range s.images {
+		pl.row += n
+		if pl.row >= s.rows {
+			continue
+		}
+		keep = append(keep, pl)
+	}
+	s.images = keep
+}
+
+// shiftImagesDownRegion сдвигает размещения внутри области прокрутки.
+func (s *screen) shiftImagesDownRegion(n int) {
+	if n <= 0 || len(s.images) == 0 {
+		return
+	}
+	keep := s.images[:0]
+	for _, pl := range s.images {
+		if pl.row >= s.scrollTop && pl.row <= s.scrollBottom {
+			pl.row += n
+			if pl.row > s.scrollBottom {
+				continue
+			}
+		}
+		keep = append(keep, pl)
+	}
+	s.images = keep
 }
 
 // newline переводит курсор на строку вниз с прокруткой при необходимости.
@@ -737,6 +812,7 @@ func (s *screen) eraseInDisplay(mode int, bg PackedColor) {
 		for y := 0; y < s.rows; y++ {
 			s.eraseLine(y, bg)
 		}
+		s.clearImages()
 		if mode == 3 && s.hist != nil {
 			s.hist.Clear()
 		}
@@ -881,6 +957,13 @@ func (s *screen) resize(cols, rows int, bg PackedColor) {
 	if s.sy >= rows {
 		s.sy = rows - 1
 	}
+	keep := s.images[:0]
+	for _, pl := range s.images {
+		if pl.row >= 0 && pl.row < rows && pl.col >= 0 && pl.col < cols {
+			keep = append(keep, pl)
+		}
+	}
+	s.images = keep
 }
 
 // reset сбрасывает экран в исходное состояние (RIS).
@@ -896,6 +979,7 @@ func (s *screen) reset(bg PackedColor) {
 	s.autoWrap = true
 	s.origin = false
 	s.insert = false
+	s.clearImages()
 	for i := range s.tabs {
 		s.tabs[i] = i%8 == 0
 	}

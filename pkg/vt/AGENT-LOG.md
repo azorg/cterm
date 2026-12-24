@@ -3,6 +3,22 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E).
 
 
+2026.12.24 [Чт] (модель AI-ассистент, opencode) <AI/opencode>
+ * ДОБАВЛЕНО (SPEC IMG, CT-0066, план 0026, D-19): терминальная графика -
+   iTerm2 inline (OSC 1337 `File=`), sixel (DCS `q`), kitty graphics (APC `G`).
+   `const.go` — лимиты (8 МиБ закодированных, 12 МиБ строка, 4096 px,
+   4 Мип/изображение, 64 МиБ/64 изображения, 256 размещений/экран);
+   `graphics.go` — `GraphicsProtocol`/`GraphicsMask`, `ParseGraphicsMask`,
+   `VisibleImages`, `SetGraphics`/`Graphics`, `SetCellSize`, декодирование
+   PNG/JPEG/GIF, raw RGB/RGBA, sixel (палитра RGB/HSL, `!`/`$`/`-`, атрибуты
+   растра, P2-фон), LRU-кэш изображений, размещения на экране, kitty-чанки/
+   ответы/удаление; `parser.go` — состояния APC/APCEsc, отдельный лимит
+   графических строк, `executeDCS`/`executeAPC`/`executeOSC1337`;
+   `screen.go` — `images`, сдвиг при прокрутке/IL/DL, очистка ED 2/3/RIS/
+   alt screen, фильтр при resize; `terminal.go` — поля графики и очистка RIS.
+   `graphics_test.go` — протоколы, разбиение по байтам, лимиты/негативы.
+ * ПРОВЕРЕНО: `go test ./pkg/vt/`, `FuzzWrite` (графика без паник).
+
 2026.12.21 [Пн] (модель AI-ассистент, pi) <AI/pi>
  * ИСПРАВЛЕНО (Audit-2 AUD-2-04/26/27/28/29, баги 0065/0087/0088/0089/0090):
    коалесцирование pending по ключам, ограниченный буфер ответов Reply;

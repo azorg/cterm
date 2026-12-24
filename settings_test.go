@@ -168,10 +168,10 @@ func Test_Settings_WallpaperFile(t *testing.T) {
 // (SPEC U2, S3).
 func Test_Settings_Compatibility(t *testing.T) {
 	rows := SettingsByGroup(GroupCompatibility)
-	require.Equal(t, 4, len(rows),
-		"ожидались backspace, bracketed paste, osc52 и скрытый allow-osc52")
+	require.Equal(t, 5, len(rows),
+		"ожидались backspace, bracketed paste, osc52, graphics и скрытый allow-osc52")
 
-	var bs, osc, paste Setting
+	var bs, osc, paste, graphics Setting
 	for _, s := range rows {
 		switch s.Key {
 		case "terminal.backspace":
@@ -180,6 +180,8 @@ func Test_Settings_Compatibility(t *testing.T) {
 			osc = s
 		case "terminal.bracketed-paste":
 			paste = s
+		case "terminal.graphics":
+			graphics = s
 		}
 	}
 	cfg := DefaultConfig()
@@ -188,6 +190,12 @@ func Test_Settings_Compatibility(t *testing.T) {
 		"OSC 52 по умолчанию запрещён (SPEC S3)")
 	require.Equal(t, "true", paste.Value(&cfg),
 		"bracketed paste включён (как просит программа)")
+	require.Equal(t, "all", graphics.Value(&cfg),
+		"графика включена по умолчанию (SPEC IMG)")
+	require.NoError(t, graphics.Apply(&cfg, "sixel,kitty"))
+	require.Equal(t, "sixel,kitty", graphics.Value(&cfg))
+	require.Error(t, graphics.Apply(&cfg, "bogus"))
+	require.Equal(t, "sixel,kitty", graphics.Value(&cfg))
 
 	require.NoError(t, paste.Apply(&cfg, "false"))
 	require.Equal(t, "false", paste.Value(&cfg))

@@ -41,3 +41,4 @@
 | 0023 | plan-external-audit-2-quality | выполнен 2026.12.21 (Audit-2: 58 баг-отчётов 0062..0119, меры качества) |
 | 0024 | plan-dialog-esc-enter | выполнен 2026.12.21 (SPEC U13: ESC/ENTER во всех диалогах, тесты) |
 | 0025 | plan-markdown-geometry | выполнен 2026.12.22, CT-0065, U6 |
+| 0026 | plan-terminal-graphics | выполнен 2026.12.24 (CT-0066; SPEC IMG, D-19) |

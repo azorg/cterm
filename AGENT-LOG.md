@@ -5,6 +5,17 @@
 
 ## 2026-12-24 [Чт] (модель AI-ассистент) <AI/opencode>
 
+- ДОКУМЕНТИРОВАНО (запрос Автора): расширения OSC в `IDEA.md`
+  (п. 3.3, строка эффективности §4.1) и `FEATURES.md` (раздел
+  «Расширения OSC»): OSC xterm 0/1/2, 7, 8, 10/11/12, 52; iTerm2
+  OSC 1337 `File=`; kitty graphics — APC `G` и sixel — DCS `q` (не
+  OSC); неизвестные OSC и прочие подкоманды 1337 отбрасываются.
+  Производные `IDEA.pdf` и `FEATURES.pdf` пересобраны.
+- ПРОВЕРКИ: `make docs-check`, `make idea-check`, `make process-check`
+  — PASS; отпечатки PDF совпадают с исходниками.
+
+## 2026-12-24 [Чт] (модель AI-ассистент) <AI/opencode>
+
 - ДОБАВЛЕНО (SPEC IMG §4a, CT-0066, план 0026, D-19, CR-0003, CHG-0002):
   терминальная графика — sixel, kitty graphics и iTerm2 inline images в
   потоке pty. Пакеты: `pkg/vt` (`const.go`, `graphics.go`, `parser.go`,

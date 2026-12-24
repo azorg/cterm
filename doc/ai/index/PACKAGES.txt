@@ -1,8 +1,8 @@
 # Карта пакетов cterm (сгенерировано ctermidx, не править руками)
-# commit: d4698f2, built: 2026.12.24 13:04
+# commit: 9793d35, built: 2026.12.25 01:12
 
 PACKAGE                                         FILES  TESTS  LINES
-.                                                  16     31  13631
+.                                                  16     31  13630
 manual                                              1      1    203
 pkg/atomicwrite                                     2      3    336
 pkg/confdoc                                         2      0   1227
@@ -22,7 +22,7 @@ pkg/testify                                         1      0     19
 pkg/testify/assert                                  1      0    221
 pkg/testify/require                                 1      0    141
 pkg/touchscroll                                     4      1    572
-pkg/vt                                             13     25   9531
+pkg/vt                                             13     25   9563
 pkg/yconf                                          19     15   5856
 tools/ctermidx                                      6      2   1070
 tools/yamldocs                                      3      1    886

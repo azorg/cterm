@@ -723,6 +723,17 @@ func (t *Terminal) executeCSI(final byte) {
 	case 'u': // SCORC
 		s.cx, s.cy = s.sx, s.sy
 		t.pen = t.savedPen
+	case 't': // XTWINOPS: запрос геометрии клетки (CSI 16 t)
+		if p.paramRaw(0) == 16 {
+			cw, ch := t.cellW, t.cellH
+			if cw <= 0 {
+				cw = defaultCellW
+			}
+			if ch <= 0 {
+				ch = defaultCellH
+			}
+			t.queueReply([]byte("\x1b[6;" + strconv.Itoa(ch) + ";" + strconv.Itoa(cw) + "t"))
+		}
 	case 'c': // DA
 		t.queueReply([]byte("\x1b[?62;22c"))
 	case 'q': // DECSCUSR (форма курсора) - промежуточный байт ' '

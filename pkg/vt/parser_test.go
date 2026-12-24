@@ -252,6 +252,27 @@ func Test_Parser_DSR(t *testing.T) {
 	require.Equal(t, "\x1b[0n", string(replies[1]))
 }
 
+// Test_Parser_CellSizeQuery проверяет ответ на запрос геометрии клетки
+// CSI 16 t (we масштабирует inline-изображения по ответу CSI 6;h;wt).
+func Test_Parser_CellSizeQuery(t *testing.T) {
+	term := newTest(t)
+	var replies [][]byte
+	term.SetCallbacks(Callbacks{Reply: func(b []byte) { replies = append(replies, b) }})
+
+	// До SetCellSize - метрики клетки по умолчанию.
+	writeStr(t, term, "\x1b[16t")
+	require.Equal(t, "\x1b[6;16;8t", string(replies[0]))
+
+	// После SetCellSize - реальная геометрия виджета.
+	term.SetCellSize(10, 22)
+	writeStr(t, term, "\x1b[16t")
+	require.Equal(t, "\x1b[6;22;10t", string(replies[1]))
+
+	// Другие запросы XTWINOPS и параметр без 16 не отвечают.
+	writeStr(t, term, "\x1b[14t\x1b[18t")
+	require.Equal(t, 2, len(replies))
+}
+
 // Test_Parser_Modes проверяет режимы мыши и bracketed paste.
 func Test_Parser_Modes(t *testing.T) {
 	term := newTest(t)

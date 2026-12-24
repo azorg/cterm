@@ -199,7 +199,10 @@ REQ-IMG-003 (MUST) Политика и совместимость: `terminal.gra
 `a=t/T/p/d/q`, `i`/`p`, `c`/`r`, `X`/`Y`, `x`/`y`/`w`/`h`, `z`, `C`,
 форматы `f=24/32/100`, ответ `i=<id>;OK` и коды ошибок с учётом `q`.
 iTerm2: `width`/`height` в клетках, `px`, `%`, `auto`,
-`preserveAspectRatio`, `inline=1`, `doNotMoveCursor`. AC-IMG-003: тесты
+`preserveAspectRatio`, `inline=1`, `doNotMoveCursor`. Запросы геометрии
+клетки: `CSI 16 t` отвечает `CSI 6 ; height ; width t` по метрикам клетки
+виджета (`SetCellSize`, до него — умолчание 8x16 px), остальные XTWINOPS
+(`14 t`, `18 t` и др.) ответа не дают. AC-IMG-003: тесты
 политики (корень/настройки/виджет) и протоколов; TC-IMG-003.
 
 REQ-IMG-004 (MUST) Безопасность и ресурсы: жёсткие лимиты — 8 МиБ

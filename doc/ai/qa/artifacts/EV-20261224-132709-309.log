@@ -1,0 +1,24 @@
+$ go test -count=1 -run Test_Graphics -v ./pkg/vt/
+exit=0 duration=0.288s
+--- stdout ---
+=== RUN   Test_Graphics_Mask
+--- PASS: Test_Graphics_Mask (0.00s)
+=== RUN   Test_Graphics_ITerm2
+--- PASS: Test_Graphics_ITerm2 (0.00s)
+=== RUN   Test_Graphics_ITerm2_Aspect
+--- PASS: Test_Graphics_ITerm2_Aspect (0.00s)
+=== RUN   Test_Graphics_Kitty
+--- PASS: Test_Graphics_Kitty (0.00s)
+=== RUN   Test_Graphics_Kitty_RawAndDelete
+--- PASS: Test_Graphics_Kitty_RawAndDelete (0.00s)
+=== RUN   Test_Graphics_Sixel
+--- PASS: Test_Graphics_Sixel (0.00s)
+=== RUN   Test_Graphics_ScrollAndClear
+--- PASS: Test_Graphics_ScrollAndClear (0.00s)
+=== RUN   Test_Graphics_SplitAndLimits
+--- PASS: Test_Graphics_SplitAndLimits (0.00s)
+=== RUN   Test_Graphics_CacheLimit
+--- PASS: Test_Graphics_CacheLimit (0.00s)
+PASS
+ok  	github.com/azorg/cterm/pkg/vt	0.011s
+--- stderr ---

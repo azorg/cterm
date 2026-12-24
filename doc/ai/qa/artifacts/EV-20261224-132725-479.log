@@ -1,0 +1,11 @@
+$ go test ./pkg/vt ./pkg/fyneterm ./pkg/yconf ./pkg/fynelog ./pkg/atomicwrite ./pkg/genconf ./tools/ctermidx
+exit=0 duration=32.654s
+--- stdout ---
+ok  	github.com/azorg/cterm/pkg/vt	0.554s
+ok  	github.com/azorg/cterm/pkg/fyneterm	29.591s
+ok  	github.com/azorg/cterm/pkg/yconf	0.339s
+ok  	github.com/azorg/cterm/pkg/fynelog	0.128s
+ok  	github.com/azorg/cterm/pkg/atomicwrite	0.004s
+ok  	github.com/azorg/cterm/pkg/genconf	0.008s
+ok  	github.com/azorg/cterm/tools/ctermidx	(cached)
+--- stderr ---

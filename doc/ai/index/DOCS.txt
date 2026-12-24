@@ -1,17 +1,17 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 9d3f7d8, built: 2026.12.24 11:01
+# commit: d4698f2, built: 2026.12.24 13:04
 
 PATH                                                          LINES  TITLE
 .agents/skills/safe-go/SKILL.md                                  87  ---
 .agents/skills/security-audit/SKILL.md                           78  ---
-AGENT-LOG.md                                                   3289  AGENT-LOG — журнал ИИ-агента (cterm)
+AGENT-LOG.md                                                   3319  AGENT-LOG — журнал ИИ-агента (cterm)
 AGENTS.md                                                       483  AGENTS.md
 CHANGELOG.md                                                     44  CHANGELOG — журнал выпусков (cterm)
-FEATURES.md                                                     277  cterm — эмулятор терминала на Go и Fyne
-IDEA.md                                                         264  cterm — ИДЕЯ (информативный живой артефакт)
+FEATURES.md                                                     301  cterm — эмулятор терминала на Go и Fyne
+IDEA.md                                                         277  cterm — ИДЕЯ (информативный живой артефакт)
 PLAN.md                                                          20  PLAN — направления и этапы (не список задач)
 README.md                                                       208  cterm — эмулятор терминала на Go и Fyne
-TODO.md                                                          49  cterm — ПОРЯДОК РАБОТ
+TODO.md                                                          39  cterm — ПОРЯДОК РАБОТ
 VERSION.txt                                                       2  0.0.7
 agents/HANDOFF.template.md                                       36  ПЕРЕДАЧА СМЕНЫ
 agents/README.md                                                 76  Координация нескольких агентов в одном дереве
@@ -66,7 +66,7 @@ doc/SPEC/SPEC.md                                               1000  cterm — �
 doc/ai/GLOSSARY.md                                               31  ГЛОССАРИЙ — cterm
 doc/ai/PROCESS-0.0.2.md                                         142  Процессы ai-rnd 0.0.2
 doc/ai/README.md                                                 44  cterm — АНАЛИТИЧЕСКАЯ СЕРИЯ
-doc/ai/STATE.md                                                 276  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/STATE.md                                                 285  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
 doc/ai/audit/0001.threat-model.md                                68  cterm — МОДЕЛЬ УГРОЗ
 doc/ai/audit/0002.attack-surface.md                              23  cterm — ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.md                           17  cterm — РЕЕСТР НАХОДОК
@@ -76,7 +76,7 @@ doc/ai/audit/2026-12-external-audit-2.md                        707  Внешн�
 doc/ai/audit/2026-12-external-audit-report-2.md                 140  Внешний аудит: итоговый отчёт Audit-2 и корректирующий план
 doc/ai/audit/2026-12-external-audit-report.md                   173  Внешний аудит: итоговый отчёт и корректирующий план
 doc/ai/audit/2026-12-external-audit.md                          873  Внешний аудит: документ аудита (процесс сессий)
-doc/ai/audit/2026-12-internal-audit-all-errors.md               120  cterm — ВНУТРЕННИЙ АУДИТ ВСЕХ ОШИБОК (2026-12)
+doc/ai/audit/2026-12-internal-audit-all-errors.md               137  cterm — ВНУТРЕННИЙ АУДИТ ВСЕХ ОШИБОК (2026-12)
 doc/ai/audit/README.md                                           67  cterm — АУДИТ
 doc/ai/audit/findings/0001.unsafe-paste.md                       12  Находка 0001: вставка из буфера не подтверждается
 doc/ai/audit/findings/0002.hyperlink-policy.md                   18  Находка 0002: ссылки OSC 8 не открываются и не валидируются
@@ -94,14 +94,14 @@ doc/ai/bugs/0010.flaky-frame-scroll.md                           55  Баг 0010
 doc/ai/bugs/0011.settings-resets-ui-scale.md                     42  Баг 0011. Смена типа звонка сбрасывает масштаб UI и кегль шрифта
 doc/ai/bugs/0012.startup-notify-busy-cursor.md                   78  Баг 0012. Курсор «занято» ~10 с после запуска из меню и WM_CLASS = заголовок
 doc/ai/bugs/0013.aurora-rpm-root.md                             108  cterm — БАГ-ОТЧЁТ 0013
-doc/ai/bugs/0014.wayland-appid-taskbar-icon.md                  101  cterm — БАГ-ОТЧЁТ 0014
-doc/ai/bugs/0015.taskbar-icon-rectangle-x11.md                   93  cterm — БАГ-ОТЧЁТ 0015
-doc/ai/bugs/0016.builtin-theme-name-shadowed.md                  83  cterm — БАГ-ОТЧЁТ 0016
+doc/ai/bugs/0014.wayland-appid-taskbar-icon.md                  109  cterm — БАГ-ОТЧЁТ 0014
+doc/ai/bugs/0015.taskbar-icon-rectangle-x11.md                  100  cterm — БАГ-ОТЧЁТ 0015
+doc/ai/bugs/0016.builtin-theme-name-shadowed.md                  89  cterm — БАГ-ОТЧЁТ 0016
 doc/ai/bugs/0017.astra-fly-wallpaper.md                          74  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0018.no-display-panic.md                             83  Баг 0018. Запуск без дисплея: паника GLFW вместо сообщения об ошибке
 doc/ai/bugs/0019.desktop-icon-hidden.md                          86  Баг 0019. После `sudo make install` пропадает ярлык на рабочем столе
 doc/ai/bugs/0020.classic-palette.md                             103  Баг 0020. Палитра по умолчанию не совпадает с классическими терминалами
-doc/ai/bugs/0021.sessions-killed-on-window-close.md             197  cterm — БАГ-ОТЧЁТ
+doc/ai/bugs/0021.sessions-killed-on-window-close.md             216  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0023.tiles-close-cascade.md                         244  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0024.cterm-new-tab-runs-command.md                  103  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0025.harness-root-path.md                            99  cterm — БАГ-ОТЧЁТ
@@ -109,7 +109,7 @@ doc/ai/bugs/0026.new-tab-no-prompt.md                            87  cterm — �
 doc/ai/bugs/0027.tabbar-scrollbar-over-frame.md                  78  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0028.harness-foreign-display.md                      70  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0029.fullscreen-from-maximized.md                   101  cterm — БАГ-ОТЧЁТ
-doc/ai/bugs/0030.render-index-out-of-range.md                    58  cterm — БАГ-ОТЧЁТ 0030
+doc/ai/bugs/0030.render-index-out-of-range.md                    77  cterm — БАГ-ОТЧЁТ 0030
 doc/ai/bugs/0031.install-desktop-cwd-icon.md                     73  cterm — БАГ-ОТЧЁТ
 doc/ai/bugs/0032.gui-windows-undefined-exitopts.md              115  Баг 0032 — сборка `-tags gui` под Windows: `undefined: exitOptionsDefault`
 doc/ai/bugs/0033.repl-amplification.md                           89  ДЕФЕКТ 0033
@@ -227,9 +227,10 @@ doc/ai/debt/0013.debt.md                                         10  ТЕХНИ�
 doc/ai/debt/0014.debt.md                                         10  ТЕХНИЧЕСКИЙ ДОЛГ TD-014
 doc/ai/debt/0015.debt.md                                         10  ТЕХНИЧЕСКИЙ ДОЛГ TD-015
 doc/ai/debt/0016.debt.md                                         15  ТЕХНИЧЕСКИЙ ДОЛГ TD-016
+doc/ai/debt/0017.debt.md                                         15  ТЕХНИЧЕСКИЙ ДОЛГ TD-017
 doc/ai/debt/README.md                                            29  cterm — ТЕХНИЧЕСКИЙ ДОЛГ
-doc/ai/debt/TECH-DEBT.md                                         58  cterm — РЕЕСТР ТЕХНИЧЕСКОГО ДОЛГА
-doc/ai/index/DOCS.txt                                           370  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/debt/TECH-DEBT.md                                         60  cterm — РЕЕСТР ТЕХНИЧЕСКОГО ДОЛГА
+doc/ai/index/DOCS.txt                                           378  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/index/TRACE.txt                                          268  cterm — матрица трассировки (сгенерировано scripts/trace.sh; DO NOT EDIT)
@@ -282,7 +283,7 @@ doc/ai/quality/BENCH-BASELINE.txt                                40  cterm      
 doc/ai/quality/CHANGE-CONTROL.md                                 31  cterm — УПРАВЛЕНИЕ ИЗМЕНЕНИЯМИ
 doc/ai/quality/CODE-INVARIANTS.md                               165  ИНВАРИАНТЫ РЕАЛИЗАЦИИ — cterm
 doc/ai/quality/COVERAGE-BASELINE.txt                             32  cterm                                        БАЗОВОЕ ПОКРЫТИЕ
-doc/ai/quality/DECISIONS.md                                     186  D-04
+doc/ai/quality/DECISIONS.md                                     211  D-04
 doc/ai/quality/PITFALLS.md                                       54  ЛОВУШКИ ЗАМЕРА И ДИАГНОСТИКИ — cterm
 doc/ai/quality/cr/CR-0001.md                                     41  cterm — ЗАПРОС НА ИЗМЕНЕНИЕ CR-0001
 doc/ai/quality/cr/CR-0002.md                                     14  CR-0002 — перенос и геометрия Markdown
@@ -355,9 +356,9 @@ pkg/testify/require/README.md                                   156  require
 pkg/testify/require/README.txt                                   51  package require // import "github.com/azorg/cterm/pkg/testify/require"
 pkg/touchscroll/README.md                                       128  touchscroll
 pkg/touchscroll/README.txt                                       70  package touchscroll // import "github.com/azorg/cterm/pkg/touchscroll"
-pkg/vt/AGENT-LOG.md                                             254  AGENT-LOG — журнал ИИ-агента (pkg/vt)
-pkg/vt/README.md                                               1490  vt
-pkg/vt/README.txt                                               762  package vt // import "github.com/azorg/cterm/pkg/vt"
+pkg/vt/AGENT-LOG.md                                             261  AGENT-LOG — журнал ИИ-агента (pkg/vt)
+pkg/vt/README.md                                               1495  vt
+pkg/vt/README.txt                                               766  package vt // import "github.com/azorg/cterm/pkg/vt"
 pkg/yconf/AGENT-LOG.md                                          116  AGENT-LOG — журнал ИИ-агента (pkg/yconf)
 pkg/yconf/README.md                                             491  yconf
 pkg/yconf/README.txt                                            278  package yconf // import "github.com/azorg/cterm/pkg/yconf"

@@ -2,8 +2,16 @@
 
 | Поле | Значение |
 |---|---|
-| doc/ai/STATE.md | Дата: 2026.12.24 |
+| doc/ai/STATE.md | Дата: 2026.12.25 |
 | Автор: AI-ассистент (pi) | Статус: действует |
+
+## 2026-12-25 — баг 0243
+
+Найдено `make test-gui`: нет переводов настроек терминальной графики
+(`Terminal graphics`, `Image protocols: ...`). Исправлено: подсказка в
+`settings.go` одним литералом, переводы в `cmd/cterm/translations/ru.json`;
+регресс — `Test_Translations_Complete`. Отчёт:
+[0243](bugs/0243.translations-graphics.md).
 
 ## 2026-12-24 — закрытие остатка
 

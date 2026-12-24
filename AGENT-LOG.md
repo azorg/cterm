@@ -3,6 +3,16 @@
 До 2026-12-13 файл назывался `ChangeLog.ai` (ai-rnd D-09/D-16, playbook E); записи и порядок не менялись.
 
 
+## 2026-12-25 [Пт] (модель AI-ассистент) <AI/pi>
+
+- ИСПРАВЛЕНО (баг 0243): подсказка настройки `terminal.graphics` в
+  `settings.go` — одним строковым литералом (сканер ключей
+  `langKeyRe` не склеивает конкатенацию), переводы подписи и подсказки
+  добавлены в `cmd/cterm/translations/ru.json`. Регресс:
+  `Test_Translations_Complete` (`go test -tags gui -run Test_Translations
+  ./cmd/cterm/`).
+- ДОКУМЕНТИРОВАНО: `doc/ai/bugs/0243.translations-graphics.md`.
+
 ## 2026-12-24 [Чт] (модель AI-ассистент) <transcript-images>
 
 - ДОБАВЛЕНО (запрос Автора, `we` план 0113 / `D-234`): ответ на запрос

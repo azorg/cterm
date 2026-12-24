@@ -1493,8 +1493,7 @@ func compatibilitySettings() []Setting {
 			Key: "terminal.graphics", Group: GroupCompatibility,
 			Label: lang.L("Terminal graphics"), Kind: SettingEnum,
 			Options: []string{"all", "off", "sixel", "iterm2", "kitty"},
-			Help: lang.L("Image protocols: all, off or comma list " +
-				"(sixel, iterm2, kitty)"),
+			Help:    lang.L("Image protocols: all, off or comma list (sixel, iterm2, kitty)"),
 			Get: func(cfg *Config) string {
 				return cfg.Terminal.GraphicsPolicy()
 			},

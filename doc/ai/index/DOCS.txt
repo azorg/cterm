@@ -1,10 +1,10 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: d4698f2, built: 2026.12.24 13:04
+# commit: 9793d35, built: 2026.12.25 01:12
 
 PATH                                                          LINES  TITLE
 .agents/skills/safe-go/SKILL.md                                  87  ---
 .agents/skills/security-audit/SKILL.md                           78  ---
-AGENT-LOG.md                                                   3319  AGENT-LOG — журнал ИИ-агента (cterm)
+AGENT-LOG.md                                                   3342  AGENT-LOG — журнал ИИ-агента (cterm)
 AGENTS.md                                                       483  AGENTS.md
 CHANGELOG.md                                                     44  CHANGELOG — журнал выпусков (cterm)
 FEATURES.md                                                     301  cterm — эмулятор терминала на Go и Fyne
@@ -41,7 +41,7 @@ aurora/doc/ai/plans/roadmap.md                                   66  План р
 checklists/secure-development.md                                109  Чек-лист безопасной разработки (внутренний аудит классов ошибок)
 cmd/cterm-demo/AGENT-LOG.md                                      11  AGENT-LOG — журнал ИИ-агента (cmd/cterm-demo)
 cmd/cterm-demo/README.md                                         18  cterm-demo — демонстрационное приложение-хозяин
-cmd/cterm/AGENT-LOG.md                                          356  AGENT-LOG — журнал ИИ-агента (cmd/cterm)
+cmd/cterm/AGENT-LOG.md                                          363  AGENT-LOG — журнал ИИ-агента (cmd/cterm)
 cmd/cterm/README.md                                             455  cterm
 cmd/cterm/README.txt                                              1  
 deploy/README.md                                                118  cterm/deploy - файлы интеграции cterm в рабочий стол
@@ -62,7 +62,7 @@ doc/SPEC/SPEC-S-certification.md                                 31  cterm — �
 doc/SPEC/SPEC-T-debt.md                                         196  Приложение T — управление техническим долгом
 doc/SPEC/SPEC-TOUCH.md                                           98  Проект cterm — СПЕЦИФИКАЦИЯ
 doc/SPEC/SPEC-U-normative-refs.md                                40  cterm — СПЕЦИФИКАЦИЯ: НОРМАТИВНЫЕ ССЫЛКИ
-doc/SPEC/SPEC.md                                               1000  cterm — СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
+doc/SPEC/SPEC.md                                               1003  cterm — СПЕЦИФИКАЦИЯ ТРЕБОВАНИЙ
 doc/ai/GLOSSARY.md                                               31  ГЛОССАРИЙ — cterm
 doc/ai/PROCESS-0.0.2.md                                         142  Процессы ai-rnd 0.0.2
 doc/ai/README.md                                                 44  cterm — АНАЛИТИЧЕСКАЯ СЕРИЯ
@@ -202,6 +202,7 @@ doc/ai/bugs/0119.aud2-58.md                                      97  ДЕФЕК�
 doc/ai/bugs/0120.block-glyph-row-seam.md                        242  ДЕФЕКТ 0120
 doc/ai/bugs/0121.markdown-geometry.md                            61  ДЕФЕКТ 0121 — геометрия текста и таблиц в руководстве
 doc/ai/bugs/0242.new-sheet-logical-cwd.md                       204  ДЕФЕКТ 0242 — новый лист наследует физический путь вместо логического
+doc/ai/bugs/0243.translations-graphics.md                       190  ДЕФЕКТ 0243 — нет переводов настроек терминальной графики
 doc/ai/bugs/README.md                                            44  cterm — БАГ-ОТЧЁТЫ
 doc/ai/changes/0002-terminal-graphics/proposal.md                74  CHG-0002 — терминальная графика (sixel, kitty graphics, iTerm2)
 doc/ai/changes/0002-terminal-graphics/spec-delta.md              97  SPEC-дельта CHG-0002
@@ -230,7 +231,7 @@ doc/ai/debt/0016.debt.md                                         15  ТЕХНИ�
 doc/ai/debt/0017.debt.md                                         15  ТЕХНИЧЕСКИЙ ДОЛГ TD-017
 doc/ai/debt/README.md                                            29  cterm — ТЕХНИЧЕСКИЙ ДОЛГ
 doc/ai/debt/TECH-DEBT.md                                         60  cterm — РЕЕСТР ТЕХНИЧЕСКОГО ДОЛГА
-doc/ai/index/DOCS.txt                                           378  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           379  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/index/TRACE.txt                                          268  cterm — матрица трассировки (сгенерировано scripts/trace.sh; DO NOT EDIT)
@@ -248,7 +249,7 @@ doc/ai/plans/0010.plan-make-prepare.md                           88  cterm — �
 doc/ai/plans/0011.plan-tab-number.md                             72  cterm — ПЛАН РАБОТ
 doc/ai/plans/0012.plan-super-focus-keys.md                       95  cterm — ПЛАН РАБОТ
 doc/ai/plans/0013.plan-install-desktop-cwd-icon.md               62  cterm — ПЛАН РАБОТ
-doc/ai/plans/0014.plan-md-migration.md                          142  План 0014. Перевод документов проекта на Markdown
+doc/ai/plans/0014.plan-md-migration.md                          146  План 0014. Перевод документов проекта на Markdown
 doc/ai/plans/0015.findings.md                                    29  Находки плана 0015: миграция ai-rnd 0.0.2
 doc/ai/plans/0015.plan-ai-rnd-0.0.2.md                           85  План 0015: миграция на ai-rnd 0.0.2
 doc/ai/plans/0016.findings.md                                    34  Находки плана 0016: закрытие P2 ai-rnd 0.0.2

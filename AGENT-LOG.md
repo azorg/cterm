@@ -12,6 +12,17 @@
   `Test_Translations_Complete` (`go test -tags gui -run Test_Translations
   ./cmd/cterm/`).
 - ДОКУМЕНТИРОВАНО: `doc/ai/bugs/0243.translations-graphics.md`.
+- ДОКУМЕНТИРОВАНО: выпуск версии `0.0.8` (тег `v0.0.8`). Состав выпуска
+  после `v0.0.7`: терминальная графика CT-0066 (sixel, kitty graphics,
+  iTerm2 inline images, политика `terminal.graphics`, D-19/CR-0003/
+  CHG-0002, план 0026), ответ на запрос геометрии клетки `CSI 16 t`
+  (`REQ-IMG-003`), исправление бага 0242 (логический рабочий каталог
+  нового листа), исправление бага 0121/CT-0065 (геометрия Markdown и
+  Unicode-таблиц справки), исправление бага 0243 (переводы настроек
+  графики), документирование расширений OSC в IDEA/FEATURES, закрытие
+  остатка process-документов (статусы багов, TD-017, `pkg/vt/doc.go`).
+- ПРОВЕРКИ: `make check`, `make test-gui`, `make cross` — PASS;
+  `bin/cterm --version` печатает `0.0.8`.
 
 ## 2026-12-24 [Чт] (модель AI-ассистент) <transcript-images>
 

@@ -1,5 +1,5 @@
 # Карта пакетов cterm (сгенерировано ctermidx, не править руками)
-# commit: 9793d35, built: 2026.12.25 01:12
+# commit: 39f49c5, built: 2026.12.25 01:13
 
 PACKAGE                                         FILES  TESTS  LINES
 .                                                  16     31  13630

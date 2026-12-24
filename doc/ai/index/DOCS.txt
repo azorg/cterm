@@ -1,10 +1,10 @@
 # Индекс документов cterm (сгенерировано ctermidx, не править руками)
-# commit: 9793d35, built: 2026.12.25 01:12
+# commit: 39f49c5, built: 2026.12.25 01:13
 
 PATH                                                          LINES  TITLE
 .agents/skills/safe-go/SKILL.md                                  87  ---
 .agents/skills/security-audit/SKILL.md                           78  ---
-AGENT-LOG.md                                                   3342  AGENT-LOG — журнал ИИ-агента (cterm)
+AGENT-LOG.md                                                   3353  AGENT-LOG — журнал ИИ-агента (cterm)
 AGENTS.md                                                       483  AGENTS.md
 CHANGELOG.md                                                     44  CHANGELOG — журнал выпусков (cterm)
 FEATURES.md                                                     301  cterm — эмулятор терминала на Go и Fyne
@@ -12,7 +12,7 @@ IDEA.md                                                         277  cterm — �
 PLAN.md                                                          20  PLAN — направления и этапы (не список задач)
 README.md                                                       208  cterm — эмулятор терминала на Go и Fyne
 TODO.md                                                          39  cterm — ПОРЯДОК РАБОТ
-VERSION.txt                                                       2  0.0.7
+VERSION.txt                                                       2  0.0.8
 agents/HANDOFF.template.md                                       36  ПЕРЕДАЧА СМЕНЫ
 agents/README.md                                                 76  Координация нескольких агентов в одном дереве
 agents/tasks/0021.close-window-sessions.md                       38  Задача отдельного агента: баг 0021 / CT-0049 проекта cterm (репозиторий ~/work/cterm).
@@ -66,7 +66,7 @@ doc/SPEC/SPEC.md                                               1003  cterm — �
 doc/ai/GLOSSARY.md                                               31  ГЛОССАРИЙ — cterm
 doc/ai/PROCESS-0.0.2.md                                         142  Процессы ai-rnd 0.0.2
 doc/ai/README.md                                                 44  cterm — АНАЛИТИЧЕСКАЯ СЕРИЯ
-doc/ai/STATE.md                                                 285  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
+doc/ai/STATE.md                                                 303  cterm — СОСТОЯНИЕ РАЗРАБОТКИ
 doc/ai/audit/0001.threat-model.md                                68  cterm — МОДЕЛЬ УГРОЗ
 doc/ai/audit/0002.attack-surface.md                              23  cterm — ПОВЕРХНОСТЬ АТАКИ
 doc/ai/audit/0003.findings-register.md                           17  cterm — РЕЕСТР НАХОДОК
@@ -231,7 +231,7 @@ doc/ai/debt/0016.debt.md                                         15  ТЕХНИ�
 doc/ai/debt/0017.debt.md                                         15  ТЕХНИЧЕСКИЙ ДОЛГ TD-017
 doc/ai/debt/README.md                                            29  cterm — ТЕХНИЧЕСКИЙ ДОЛГ
 doc/ai/debt/TECH-DEBT.md                                         60  cterm — РЕЕСТР ТЕХНИЧЕСКОГО ДОЛГА
-doc/ai/index/DOCS.txt                                           379  Индекс документов cterm (сгенерировано ctermidx, не править руками)
+doc/ai/index/DOCS.txt                                           380  Индекс документов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/PACKAGES.txt                                        30  Карта пакетов cterm (сгенерировано ctermidx, не править руками)
 doc/ai/index/README.txt                                          15  ctermidx: сгенерированные артефакты (НЕ править руками)
 doc/ai/index/TRACE.txt                                          268  cterm — матрица трассировки (сгенерировано scripts/trace.sh; DO NOT EDIT)

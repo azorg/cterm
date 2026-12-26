@@ -58,25 +58,88 @@ static int launch(BOOL resize)
     return (int)code;
 }
 
+// Наблюдатель работает на переднем плане. Сигнал родителю отправляет
+// только после измерения очередного размера, без чтения stdin.
+static int observe(const char *name)
+{
+    HANDLE ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, name);
+    CHECK(ready);
+    HANDLE screen = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
+                                FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(screen != INVALID_HANDLE_VALUE);
+    COORD targets[] = {{80, 25}, {125, 41}, {72, 20}, {100, 18}};
+    for (size_t i = 0; i < ARRAYSIZE(targets); ++i) {
+        CONSOLE_SCREEN_BUFFER_INFO info;
+        COORD grid;
+        do {
+            Sleep(10);
+            CHECK(GetConsoleScreenBufferInfo(screen, &info));
+            grid.X = info.srWindow.Right - info.srWindow.Left + 1;
+            grid.Y = info.srWindow.Bottom - info.srWindow.Top + 1;
+        } while (grid.X != targets[i].X || grid.Y != targets[i].Y ||
+                 grid.X != info.dwSize.X || grid.Y != info.dwSize.Y);
+        printf("WATCH=%dx%d\n", grid.X, grid.Y);
+        fflush(stdout);
+        CHECK(SetEvent(ready));
+    }
+    CloseHandle(screen);
+    CloseHandle(ready);
+    return 0;
+}
+
+// Родитель подключает короткоживущий процесс к той же ConPTY через
+// тот же список атрибутов. Дескрипторы терминала не перенаправляем.
+static int external_resize(HANDLE writer, WCHAR *exe, STARTUPINFOW *si)
+{
+    char name[64], input[128];
+    snprintf(name, sizeof name, "cterm-grid-%lu", GetCurrentProcessId());
+    HANDLE ready = CreateEventA(NULL, FALSE, FALSE, name);
+    CHECK(ready && GetLastError() != ERROR_ALREADY_EXISTS);
+    snprintf(input, sizeof input, "probe.exe --observe %s\r", name);
+    DWORD n;
+    CHECK(WriteFile(writer, input, strlen(input), &n, NULL) && n == strlen(input));
+    WCHAR commands[][32] = {L"probe.exe --grow", L"probe.exe --shrink", L"probe.exe --mixed"};
+    CHECK(WaitForSingleObject(ready, 3000) == WAIT_OBJECT_0);
+    for (size_t i = 0; i < ARRAYSIZE(commands); ++i) {
+        PROCESS_INFORMATION pi;
+        CHECK(CreateProcessW(exe, commands[i], NULL, NULL, FALSE,
+                             EXTENDED_STARTUPINFO_PRESENT, NULL, NULL, si, &pi));
+        CloseHandle(pi.hThread);
+        CHECK(WaitForSingleObject(pi.hProcess, 2000) == WAIT_OBJECT_0);
+        DWORD code;
+        CHECK(GetExitCodeProcess(pi.hProcess, &code) && code == 0);
+        CloseHandle(pi.hProcess);
+        CHECK(WaitForSingleObject(ready, 2000) == WAIT_OBJECT_0);
+    }
+    CloseHandle(ready);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "--observe")) return observe(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "--child")) return launch(FALSE);
     if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(TRUE);
     BOOL grow = argc == 2 && !strcmp(argv[1], "--grow");
     BOOL shrink = argc == 2 && !strcmp(argv[1], "--shrink");
-    if (grow || shrink || (argc == 2 && !strcmp(argv[1], "--size"))) {
+    BOOL mixed = argc == 2 && !strcmp(argv[1], "--mixed");
+    if (grow || shrink || mixed || (argc == 2 && !strcmp(argv[1], "--size"))) {
         CONSOLE_SCREEN_BUFFER_INFO info;
         HANDLE screen = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
                                     FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
                                     OPEN_EXISTING, 0, NULL);
         CHECK(screen != INVALID_HANDLE_VALUE);
-        if (grow || shrink) {
+        if (grow || shrink || mixed) {
             // При уменьшении сначала сужаем окно, при увеличении расширяем буфер.
-            COORD size = grow ? (COORD){125, 41} : (COORD){72, 20};
+            COORD size = mixed ? (COORD){100, 18} : grow ? (COORD){125, 41} : (COORD){72, 20};
             SMALL_RECT rect = {0, 0, size.X - 1, size.Y - 1};
-            if (grow) CHECK(SetConsoleScreenBufferSize(screen, size));
+            CHECK(GetConsoleScreenBufferInfo(screen, &info));
+            COORD expanded = {max(info.dwSize.X, size.X), max(info.dwSize.Y, size.Y)};
+            if (expanded.X != info.dwSize.X || expanded.Y != info.dwSize.Y)
+                CHECK(SetConsoleScreenBufferSize(screen, expanded));
             CHECK(SetConsoleWindowInfo(screen, TRUE, &rect));
-            if (shrink) CHECK(SetConsoleScreenBufferSize(screen, size));
+            if (expanded.X != size.X || expanded.Y != size.Y)
+                CHECK(SetConsoleScreenBufferSize(screen, size));
         }
         CHECK(GetConsoleScreenBufferInfo(screen, &info));
         CloseHandle(screen);
@@ -84,6 +147,7 @@ int main(int argc, char **argv)
                info.srWindow.Bottom - info.srWindow.Top + 1);
         return 0;
     }
+    BOOL external = argc == 2 && !strcmp(argv[1], "--external");
     setbuf(stdout, NULL);
     HANDLE in, writer, reader, out;
     CHECK(CreatePipe(&in, &writer, NULL, 0));
@@ -120,7 +184,7 @@ int main(int argc, char **argv)
     BOOL live = argc == 2 && !strcmp(argv[1], "--live");
     WCHAR bridge[] = L"probe.exe --child";
     WCHAR resized[] = L"probe.exe --child-resize";
-    if (argc == 2 && (live || !strcmp(argv[1], "--bridge") || !strcmp(argv[1], "--bridge-resize"))) {
+    if (argc == 2 && (external || live || !strcmp(argv[1], "--bridge") || !strcmp(argv[1], "--bridge-resize"))) {
         DWORD count = GetModuleFileNameW(NULL, shell, MAX_PATH);
         CHECK(count && count < MAX_PATH);
         cmd = !strcmp(argv[1], "--bridge-resize") ? resized : bridge;
@@ -172,6 +236,7 @@ int main(int argc, char **argv)
         CloseHandle(si.StartupInfo.hStdOutput);
         FreeConsole();
     }
+    if (external && external_resize(writer, shell, &si.StartupInfo)) return 1;
     DeleteProcThreadAttributeList(si.lpAttributeList);
     HeapFree(GetProcessHeap(), 0, si.lpAttributeList);
     CloseHandle(pi.hThread);
@@ -179,7 +244,7 @@ int main(int argc, char **argv)
     hr = ResizePseudoConsole(pc, (COORD){101, 37});
     fprintf(stderr, "resize=%08lx\n", (unsigned long)hr);
     // Эта же проба в дочернем процессе измеряет окно изнутри.
-    const char *input = live ?
+    const char *input = external ? "set /a 19+23\rexit 23\r" : live ?
         "probe.exe --size\rprobe.exe --grow\rprobe.exe --size\r"
         "probe.exe --shrink\rprobe.exe --size\rset /a 19+23\rexit 23\r" :
         "set /a 19+23\r.\\\\probe.exe --size\rexit 23\r";

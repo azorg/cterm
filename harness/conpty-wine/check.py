@@ -47,7 +47,8 @@ def main():
                                             timeout=45)
                 check_result(work, mode, result.returncode)
             paired(work, env)
-            subprocess.run(['go', 'build', '-o', work / 'tabs.exe', source.with_name('tabs_windows.go')],
+            subprocess.run(['go', 'build', '-o', work / 'tabs.exe', source.with_name('tabs_windows.go'),
+                            source.with_name('resize_windows.go')],
                            env=dict(os.environ, GOOS='windows', GOARCH='amd64', CGO_ENABLED='0'),
                            check=True)
             with (work / 'tabs.log').open('wb') as output:

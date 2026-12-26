@@ -218,6 +218,25 @@ int main(int argc, char **argv)
         return launch(FALSE);
     }
     if (argc == 3 && !strcmp(argv[1], "--observe")) return observe(argv[2]);
+    if (argc == 2 && !strcmp(argv[1], "--flood")) {
+        // Как --hold, но при закрытии вкладки вывод ещё идёт.
+        static const char line[] = "0123456789abcdef0123456789abcd\r\n";
+        char block[128 * (sizeof line - 1)];
+        for (size_t i = 0; i < sizeof block; i += sizeof line - 1)
+            memcpy(block + i, line, sizeof line - 1);
+        HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+        CHECK(out && out != INVALID_HANDLE_VALUE);
+        CHECK(puts("FLOOD_READY") != EOF && fflush(stdout) == 0);
+        ULONGLONG start = GetTickCount64();
+        // 4 КиБ за 16 мс, не более 250 КиБ/с в среднем.
+        while (GetTickCount64() - start < 10000) {
+            DWORD n;
+            CHECK(WriteFile(out, block, sizeof block, &n, NULL) && n == sizeof block);
+            Sleep(16);
+        }
+        fprintf(stderr, "flood: timeout waiting for termination\n");
+        return 1;
+    }
     if (argc == 2 && !strcmp(argv[1], "--hold")) {
         // Дочерний процесс удерживает оболочку до закрытия всей вкладки.
         puts("FOREGROUND_READY");
@@ -243,6 +262,11 @@ int main(int argc, char **argv)
         }
         CHECK(GetConsoleScreenBufferInfo(screen, &info));
         CloseHandle(screen);
+        if (info.dwSize.X != info.srWindow.Right - info.srWindow.Left + 1 ||
+            info.dwSize.Y != info.srWindow.Bottom - info.srWindow.Top + 1) {
+            fprintf(stderr, "buffer/window mismatch\n");
+            return 1;
+        }
         printf("GRID=%dx%d\n", info.srWindow.Right - info.srWindow.Left + 1,
                info.srWindow.Bottom - info.srWindow.Top + 1);
         return 0;

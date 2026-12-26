@@ -457,7 +457,7 @@ distclean: clean
 	rm -f README.txt README.md
 	$(GO) clean -cache -testcache 2>/dev/null || true
 
-MSG ?= chore(auto): автоматические/механические правки
+MSG ?= chore: выполнены механические правки
 
 commit-local:
 	git add -A

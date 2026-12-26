@@ -5,6 +5,9 @@
 
 ## 2026-12-26 [Сб] (AI-ассистент) <AI/we>
 
+- ДОКУМЕНТИРОВАНО: CT-0067, план 0028 — проверка Windows-сеанса
+  только под Wine. В Wine 10.0 cmd.exe выполняет команды через stdin,
+  powershell.exe — заглушка, pwsh.exe отсутствует. ConPTY не проверен.
 - ДОБАВЛЕНО: X3 — в Linux `Test_BuildWindowsGUI/Wine` запускает
   собранный `cmd/cterm` с `--version` в отдельном префиксе Wine.
   Проверено без DISPLAY и под Xvfb; без Wine сборка проходит, запуск

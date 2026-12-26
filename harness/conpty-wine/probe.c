@@ -15,9 +15,73 @@ static DWORD WINAPI drain(void *pipe)
 {
     char buf[1024];
     DWORD n;
-    while (ReadFile(pipe, buf, sizeof buf, &n, NULL) && n)
-        fprintf(stderr, "[PTY %lu] %.*s", n, (int)n, buf);
-    return GetLastError();
+    // В автоматическом режиме только этот поток пишет в файл терминала.
+    FILE *capture = NULL;
+    if (getenv("PROBE_CAPTURE")) {
+        capture = fopen(getenv("PROBE_SECOND") ? "second.pty" : "first.pty", "wb");
+        if (!capture) return ERROR_OPEN_FAILED;
+    }
+    while (ReadFile(pipe, buf, sizeof buf, &n, NULL) && n) {
+        if (capture) {
+            if (fwrite(buf, 1, n, capture) != n) {
+                fclose(capture);
+                return ERROR_WRITE_FAULT;
+            }
+        } else fprintf(stderr, "[PTY %lu] %.*s", n, (int)n, buf);
+    }
+    DWORD end = GetLastError();
+    if (capture && fclose(capture)) return ERROR_WRITE_FAULT;
+    return end;
+}
+
+static int set_grid(HANDLE screen, COORD size)
+{
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    SMALL_RECT rect = {0, 0, size.X - 1, size.Y - 1};
+    CHECK(GetConsoleScreenBufferInfo(screen, &info));
+    COORD expanded = {max(info.dwSize.X, size.X), max(info.dwSize.Y, size.Y)};
+    if (expanded.X != info.dwSize.X || expanded.Y != info.dwSize.Y)
+        CHECK(SetConsoleScreenBufferSize(screen, expanded));
+    CHECK(SetConsoleWindowInfo(screen, TRUE, &rect));
+    if (expanded.X != size.X || expanded.Y != size.Y)
+        CHECK(SetConsoleScreenBufferSize(screen, size));
+    return 0;
+}
+
+// Канал стенда: одна пара координат и событие на сеанс. Следующий запрос
+// родитель посылает только после независимого подтверждения наблюдателя.
+static HANDLE request, mapping;
+static COORD *pending;
+
+static int channel(DWORD pid)
+{
+    char name[64];
+    snprintf(name, sizeof name, "cterm-size-%lu", pid);
+    if (pid == GetCurrentProcessId()) {
+        mapping = CreateFileMappingA(INVALID_HANDLE_VALUE, NULL, PAGE_READWRITE,
+                                     0, sizeof *pending, name);
+        CHECK(mapping && GetLastError() != ERROR_ALREADY_EXISTS);
+        strcat(name, "-request");
+        request = CreateEventA(NULL, FALSE, FALSE, name);
+        CHECK(request && GetLastError() != ERROR_ALREADY_EXISTS);
+    } else {
+        mapping = OpenFileMappingA(FILE_MAP_READ, FALSE, name);
+        CHECK(mapping);
+        strcat(name, "-request");
+        request = OpenEventA(SYNCHRONIZE, FALSE, name);
+        CHECK(request);
+    }
+    pending = MapViewOfFile(mapping, pid == GetCurrentProcessId() ? FILE_MAP_WRITE : FILE_MAP_READ,
+                            0, 0, sizeof *pending);
+    CHECK(pending);
+    return 0;
+}
+
+static void close_channel(void)
+{
+    UnmapViewOfFile(pending);
+    CloseHandle(mapping);
+    CloseHandle(request);
 }
 
 // Внутри уже подключённой ConPTY открываем консольные устройства.
@@ -49,9 +113,16 @@ static int launch(BOOL resize)
     PROCESS_INFORMATION pi;
     CHECK(CreateProcessW(shell, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi));
     CloseHandle(si.hStdInput);
-    CloseHandle(si.hStdOutput);
     CloseHandle(pi.hThread);
-    CHECK(WaitForSingleObject(pi.hProcess, 8000) == WAIT_OBJECT_0);
+    HANDLE handles[] = {pi.hProcess, request};
+    for (;;) {
+        DWORD result = WaitForMultipleObjects(request ? 2 : 1, handles, FALSE, 15000);
+        if (result == WAIT_OBJECT_0) break;
+        CHECK(result == WAIT_OBJECT_0 + 1);
+        if (set_grid(si.hStdOutput, *pending)) return 1;
+    }
+    if (request) close_channel();
+    CloseHandle(si.hStdOutput);
     DWORD code;
     CHECK(GetExitCodeProcess(pi.hProcess, &code));
     CloseHandle(pi.hProcess);
@@ -60,6 +131,11 @@ static int launch(BOOL resize)
 
 // Наблюдатель работает на переднем плане. Сигнал родителю отправляет
 // только после измерения очередного размера, без чтения stdin.
+static const COORD grids[][4] = {
+    {{80, 25}, {125, 41}, {72, 20}, {100, 18}},
+    {{80, 25}, {110, 33}, {68, 22}, {95, 19}},
+};
+
 static int observe(const char *name)
 {
     HANDLE ready = OpenEventA(EVENT_MODIFY_STATE, FALSE, name);
@@ -67,8 +143,8 @@ static int observe(const char *name)
     HANDLE screen = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
                                 FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
     CHECK(screen != INVALID_HANDLE_VALUE);
-    COORD targets[] = {{80, 25}, {125, 41}, {72, 20}, {100, 18}};
-    for (size_t i = 0; i < ARRAYSIZE(targets); ++i) {
+    const COORD *targets = grids[getenv("PROBE_SECOND") != NULL];
+    for (size_t i = 0; i < ARRAYSIZE(grids[0]); ++i) {
         CONSOLE_SCREEN_BUFFER_INFO info;
         COORD grid;
         do {
@@ -101,6 +177,26 @@ static int external_resize(HANDLE writer, WCHAR *exe, STARTUPINFOW *si)
     WCHAR commands[][32] = {L"probe.exe --grow", L"probe.exe --shrink", L"probe.exe --mixed"};
     CHECK(WaitForSingleObject(ready, 3000) == WAIT_OBJECT_0);
     for (size_t i = 0; i < ARRAYSIZE(commands); ++i) {
+        if (request) {
+            // Файлы-барьеры существуют только в каталоге данного прогона.
+            BOOL second = getenv("PROBE_SECOND") != NULL;
+            if (i == 0 || i == 2) {
+                const char *path = !i ? "both.ready" : second ? "first.done" : "second.resized";
+                if (!i || second) {
+                    const char *file = i ? "second.resized" : second ? "second.ready" : "first.ready";
+                    FILE *marker = fopen(file, "w");
+                    CHECK(marker);
+                    fclose(marker);
+                }
+                for (int j = 0; j < 500 && GetFileAttributesA(path) == INVALID_FILE_ATTRIBUTES; ++j)
+                    Sleep(10);
+                CHECK(GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES);
+            }
+            *pending = grids[second][i + 1];
+            CHECK(SetEvent(request));
+            CHECK(WaitForSingleObject(ready, 2000) == WAIT_OBJECT_0);
+            continue;
+        }
         PROCESS_INFORMATION pi;
         CHECK(CreateProcessW(exe, commands[i], NULL, NULL, FALSE,
                              EXTENDED_STARTUPINFO_PRESENT, NULL, NULL, si, &pi));
@@ -117,6 +213,10 @@ static int external_resize(HANDLE writer, WCHAR *exe, STARTUPINFOW *si)
 
 int main(int argc, char **argv)
 {
+    if (argc == 3 && !strcmp(argv[1], "--worker")) {
+        if (channel(strtoul(argv[2], NULL, 10))) return 1;
+        return launch(FALSE);
+    }
     if (argc == 3 && !strcmp(argv[1], "--observe")) return observe(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "--child")) return launch(FALSE);
     if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(TRUE);
@@ -132,14 +232,7 @@ int main(int argc, char **argv)
         if (grow || shrink || mixed) {
             // При уменьшении сначала сужаем окно, при увеличении расширяем буфер.
             COORD size = mixed ? (COORD){100, 18} : grow ? (COORD){125, 41} : (COORD){72, 20};
-            SMALL_RECT rect = {0, 0, size.X - 1, size.Y - 1};
-            CHECK(GetConsoleScreenBufferInfo(screen, &info));
-            COORD expanded = {max(info.dwSize.X, size.X), max(info.dwSize.Y, size.Y)};
-            if (expanded.X != info.dwSize.X || expanded.Y != info.dwSize.Y)
-                CHECK(SetConsoleScreenBufferSize(screen, expanded));
-            CHECK(SetConsoleWindowInfo(screen, TRUE, &rect));
-            if (expanded.X != size.X || expanded.Y != size.Y)
-                CHECK(SetConsoleScreenBufferSize(screen, size));
+            if (set_grid(screen, size)) return 1;
         }
         CHECK(GetConsoleScreenBufferInfo(screen, &info));
         CloseHandle(screen);
@@ -147,7 +240,8 @@ int main(int argc, char **argv)
                info.srWindow.Bottom - info.srWindow.Top + 1);
         return 0;
     }
-    BOOL external = argc == 2 && !strcmp(argv[1], "--external");
+    BOOL paired = argc == 2 && !strcmp(argv[1], "--paired");
+    BOOL external = paired || (argc == 2 && !strcmp(argv[1], "--external"));
     setbuf(stdout, NULL);
     HANDLE in, writer, reader, out;
     CHECK(CreatePipe(&in, &writer, NULL, 0));
@@ -182,7 +276,11 @@ int main(int argc, char **argv)
     CHECK(len && len < MAX_PATH - 9);
     wcscat(shell, L"\\\\cmd.exe");
     BOOL live = argc == 2 && !strcmp(argv[1], "--live");
-    WCHAR bridge[] = L"probe.exe --child";
+    WCHAR bridge[64] = L"probe.exe --child";
+    if (paired) {
+        if (channel(GetCurrentProcessId())) return 1;
+        swprintf(bridge, ARRAYSIZE(bridge), L"probe.exe --worker %lu", GetCurrentProcessId());
+    }
     WCHAR resized[] = L"probe.exe --child-resize";
     if (argc == 2 && (external || live || !strcmp(argv[1], "--bridge") || !strcmp(argv[1], "--bridge-resize"))) {
         DWORD count = GetModuleFileNameW(NULL, shell, MAX_PATH);
@@ -237,6 +335,7 @@ int main(int argc, char **argv)
         FreeConsole();
     }
     if (external && external_resize(writer, shell, &si.StartupInfo)) return 1;
+    if (paired) close_channel();
     DeleteProcThreadAttributeList(si.lpAttributeList);
     HeapFree(GetProcessHeap(), 0, si.lpAttributeList);
     CloseHandle(pi.hThread);
@@ -248,6 +347,8 @@ int main(int argc, char **argv)
         "probe.exe --size\rprobe.exe --grow\rprobe.exe --size\r"
         "probe.exe --shrink\rprobe.exe --size\rset /a 19+23\rexit 23\r" :
         "set /a 19+23\r.\\\\probe.exe --size\rexit 23\r";
+    BOOL second = paired && getenv("PROBE_SECOND") != NULL;
+    if (second) input = "set /a 31+36\rexit 37\r";
     DWORD n, code, eof;
     CHECK(WriteFile(writer, input, strlen(input), &n, NULL) && n == strlen(input));
     DWORD wait = WaitForSingleObject(pi.hProcess, 10000);
@@ -261,7 +362,7 @@ int main(int argc, char **argv)
     CloseHandle(thread);
     CloseHandle(reader);
     fprintf(stderr, "exit=%lu read_end=%lu\n", code, eof);
-    return FAILED(hr) || code != 23 || eof != ERROR_BROKEN_PIPE;
+    return FAILED(hr) || code != (second ? 37 : 23) || eof != ERROR_BROKEN_PIPE;
 }
 
 // EOF: "probe.c"

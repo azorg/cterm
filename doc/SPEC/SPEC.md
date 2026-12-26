@@ -796,6 +796,7 @@ REQ-SEC-005 (MUST) Нормативные приложения: безопасн
 | X | X1..X10 | Linux: build+GUI+тесты; Windows: пакеты без cgo собираются, GUI нужен cgo/mingw и ConPTY; macOS: нужен cgo+SDK (стенд); Aurora - стенд (CT-0017a); X9 - Linux/X11 (баг 0012) и Wayland app_id (баг 0014), xdg_activation - в планах; X10 - Linux (баг 0018), на Windows/macOS окно создаёт ОС - проверка всегда истинна |
 | Q | Q1..Q9 | тесты зелёные; покрытие 74.1 % (корень 86.0 %), CT-0014 |
 | S | S1..S10, REQ-SEC-001..005 | модель угроз, классы C-01..C-12, внутренний аудит ошибок; гейт `make secdev-check` (SPEC-F/J/U) |
+| DOC | REQ-DOC-001..003 | IDEA — живой артефакт (REQ-DOC-002, `make idea-check`); FEATURES — живой артефакт, `FEATURES.pdf` производный, гейт `make features-check` (отпечаток + версия, REQ-DOC-003, 16.25) |
 | M | M1..M9 | выполнено 2026.12.01 (копия + адаптация импортов) |
 
 ## 16. Принятые решения (журнал)
@@ -866,6 +867,24 @@ kitty файлом/общей памятью, сжатие, анимация и 
 Изображения рисуются поверх текста; z-порядок соблюдается среди изображений.
 Тесты: `pkg/vt/graphics_test.go`, `pkg/fyneterm/graphics_test.go`,
 `config_graphics_test.go`, настройки; приёмка — `doc/ai/qa/artifacts/ct0066-*.log`.
+
+16.25. (2026.12.26) FEATURES как артефакт проекта с гейтом свежести
+(REQ-DOC-003, план 0027, CHG-0003). Замечание Автора: в `FEATURES.md`
+раздел «Чего пока нет» ссылался на «версию 0.1» (номера нет в
+`VERSION.txt`), а производный `FEATURES.pdf` остался от сборки 0.0.3 и
+не соответствовал текущему состоянию. Правки: номер версии в тексте
+FEATURES не дублируется (единый источник — `VERSION.txt`, ссылка на
+SPEC §1.4 для границ); добавлен раздел 12 «Сравнение с другими
+эмуляторами терминалов» (список эмуляторов, номинации, матрица баллов
+с методикой — данные по открытым источникам на 2026.12.26). Артефакт
+описан в SPEC как живой (REQ-DOC-003): `FEATURES.pdf` — производный,
+пересборка `make features-pdf`, гейт `make features-check` (отпечаток
+`FEATURES-SHA256` + версия из `VERSION.txt`; `scripts/features-check.py`)
+входит в `make check`; без `FEATURES.md` — SKIP. Гейт проверен: на
+устаревшем PDF — FAIL (отпечаток и версия), после пересборки — PASS.
+Пакеты: корень (`Makefile`, `scripts/features-check.py`), документы
+(`FEATURES.md`, `FEATURES.pdf`, `doc/SPEC/SPEC.md`); Go-пакеты не
+затронуты.
 
 ## 17. Процессы: роли, изменения, дефекты, аудит
 
@@ -969,6 +988,16 @@ Markdown, руками не правится. `make idea-pdf` пересобир
 `make idea-check` (структура, карта, отпечаток PDF) входит в `make
 check`; без IDEA/SPEC — `SKIP`. Проверка: GATE `make idea-check`,
 PROC — ревью IDEA (ai-rnd §2.2, REQ-DOC-014 шаблона SPEC).
+
+REQ-DOC-003 (MUST) FEATURES — живой артефакт: `FEATURES.md` (корень
+проекта, информативный) описывает возможности продукта для пользователя
+и меняется вместе с поведением; номер версии в тексте не дублируется
+(единый источник — `VERSION.txt`). `FEATURES.pdf` (корень) —
+производный артефакт из Markdown, руками не правится. `make
+features-pdf` пересобирает PDF; `make features-check` (отпечаток
+`FEATURES-SHA256` и версия из `VERSION.txt`) входит в `make check`;
+без FEATURES.md — `SKIP`. Проверка: GATE `make features-check`,
+PROC — ревью FEATURES вместе с поведением (образец — REQ-DOC-002).
 
 ## УПРАВЛЕНИЕ ТЕХНИЧЕСКИМ ДОЛГОМ
 

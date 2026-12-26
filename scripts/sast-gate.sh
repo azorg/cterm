@@ -75,7 +75,7 @@ fi
 sast_count=0
 if command -v golangci-lint >/dev/null 2>&1; then
     set +e
-    golangci-lint run --out-format=line-number ./... >"$TMPD/lint.out" 2>"$TMPD/lint.err"
+    golangci-lint run --output.text.colors=false ./... >"$TMPD/lint.out" 2>"$TMPD/lint.err"
     lint_rc=$?
     set -e
     if [ "$lint_rc" -gt 1 ]; then

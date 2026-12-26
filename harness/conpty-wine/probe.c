@@ -73,8 +73,47 @@ int main(int argc, char **argv)
         CHECK(SetStdHandle(STD_OUTPUT_HANDLE, NULL));
         CHECK(SetStdHandle(STD_ERROR_HANDLE, NULL));
     }
-    CHECK(CreateProcessW(shell, cmd, NULL, NULL, FALSE, EXTENDED_STARTUPINFO_PRESENT,
+    DWORD flags = EXTENDED_STARTUPINFO_PRESENT;
+    if (argc == 2 && !strcmp(argv[1], "--null"))
+        si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    if (argc == 2 && !strcmp(argv[1], "--detached")) flags |= DETACHED_PROCESS;
+    if (argc == 2 && !strcmp(argv[1], "--hidden")) flags |= CREATE_NO_WINDOW;
+    if (argc == 2 && !strcmp(argv[1], "--free")) FreeConsole();
+    BOOL direct = argc == 2 && !strcmp(argv[1], "--direct");
+    if (direct) {
+        // Временный процесс удерживает подключение, пока родитель
+        // открывает дескрипторы именно этой консоли, а не своей.
+        WCHAR helper[] = L"cmd.exe /d /c exit";
+        PROCESS_INFORMATION child;
+        CHECK(CreateProcessW(shell, helper, NULL, NULL, FALSE, flags | CREATE_SUSPENDED,
+                             NULL, NULL, &si.StartupInfo, &child));
+        FreeConsole();
+        BOOL attached = AttachConsole(child.dwProcessId);
+        DWORD attachErr = GetLastError();
+        ResumeThread(child.hThread);
+        CloseHandle(child.hThread);
+        CloseHandle(child.hProcess);
+        if (!attached) {
+            fprintf(stderr, "attach error=%lu\n", attachErr);
+            return 1;
+        }
+        SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+        DWORD access = GENERIC_READ | GENERIC_WRITE;
+        DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE;
+        si.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+        si.StartupInfo.hStdInput = CreateFileW(L"CONIN$", access, share, &sa, OPEN_EXISTING, 0, NULL);
+        CHECK(si.StartupInfo.hStdInput != INVALID_HANDLE_VALUE);
+        si.StartupInfo.hStdOutput = CreateFileW(L"CONOUT$", access, share, &sa, OPEN_EXISTING, 0, NULL);
+        CHECK(si.StartupInfo.hStdOutput != INVALID_HANDLE_VALUE);
+        si.StartupInfo.hStdError = si.StartupInfo.hStdOutput;
+    }
+    CHECK(CreateProcessW(shell, cmd, NULL, NULL, direct, flags,
                          NULL, NULL, &si.StartupInfo, &pi));
+    if (direct) {
+        CloseHandle(si.StartupInfo.hStdInput);
+        CloseHandle(si.StartupInfo.hStdOutput);
+        FreeConsole();
+    }
     DeleteProcThreadAttributeList(si.lpAttributeList);
     HeapFree(GetProcessHeap(), 0, si.lpAttributeList);
     CloseHandle(pi.hThread);

@@ -47,6 +47,16 @@ def main():
                                             timeout=45)
                 check_result(work, mode, result.returncode)
             paired(work, env)
+            subprocess.run(['go', 'build', '-o', work / 'tabs.exe', source.with_name('tabs_windows.go')],
+                           env=dict(os.environ, GOOS='windows', GOARCH='amd64', CGO_ENABLED='0'),
+                           check=True)
+            with (work / 'tabs.log').open('wb') as output:
+                result = subprocess.run(['wine', 'tabs.exe'], cwd=work, env=env,
+                                        stdout=output, stderr=subprocess.STDOUT, timeout=45)
+            report = (work / 'tabs.log').read_text(errors='replace')
+            if result.returncode or 'PASS:' not in report:
+                raise SystemExit(f'FAIL: tabs exit={result.returncode}, log={report[-1200:]}')
+            print(report.strip())
         finally:
             subprocess.run(['wineserver', '-k', '-w'], env=env, timeout=15, check=True)
 

@@ -218,6 +218,13 @@ int main(int argc, char **argv)
         return launch(FALSE);
     }
     if (argc == 3 && !strcmp(argv[1], "--observe")) return observe(argv[2]);
+    if (argc == 2 && !strcmp(argv[1], "--hold")) {
+        // Дочерний процесс удерживает оболочку до закрытия всей вкладки.
+        puts("FOREGROUND_READY");
+        fflush(stdout);
+        Sleep(10000);
+        return 1;
+    }
     if (argc == 2 && !strcmp(argv[1], "--child")) return launch(FALSE);
     if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(TRUE);
     BOOL grow = argc == 2 && !strcmp(argv[1], "--grow");

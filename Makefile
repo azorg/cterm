@@ -93,6 +93,8 @@ help:
 	@echo "  make sast-gate     - secrets/SAST gate against doc/ai/quality/SAST-BASELINE.tsv"
 	@echo "  make secdev-check  - secure development artifacts (SPEC-F/J, checklist, audit)"
 	@echo "  make docs-check    - MD-01 lists and anonymization checks (ai-rnd tools)"
+	@echo "  make features-check - FEATURES.pdf freshness (fingerprint + version, REQ-DOC-003)"
+	@echo "  make features-pdf  - rebuild FEATURES.pdf from FEATURES.md (derived artifact)"
 	@echo "  make metrics       - append row to doc/ai/quality/METRICS-HISTORY.tsv"
 	@echo "  make install       - install $(BIN) into $(DESTDIR)$(PREFIX) (build first; sudo only for the install)"
 	@echo "                       + menu entry + desktop icon of the invoking user"
@@ -173,7 +175,7 @@ audit:
 	@"$(AI_RND)/tools/ai-rnd-check.sh" --report dist/audit/report.md --json . > dist/audit/report.json
 	@echo "audit: dist/audit/report.md"
 
-check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check idea-check code-docrefs
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check idea-check features-check code-docrefs
 
 # Реестр внешних модулей (REGULATION §2.10).
 check-external:
@@ -529,9 +531,24 @@ idea-pdf: ## IDEA.md -> IDEA.pdf (производный артефакт)
 	@if [ -f IDEA.md ]; then \
 		if [ -f "$(AI_RND)/tools/build_features.py" ]; then \
 			python3 "$(AI_RND)/tools/build_features.py" --profile idea \
+				--root $(CURDIR) \
 				--src $(CURDIR)/IDEA.md --out $(CURDIR)/IDEA.pdf; \
 		else echo "idea-pdf: FAIL: нет $(AI_RND)/tools/build_features.py"; exit 1; fi; \
 	else echo "idea-pdf: SKIP (no root IDEA.md)"; fi
+
+features-pdf: ## FEATURES.md -> FEATURES.pdf (производный артефакт, REQ-DOC-003)
+	@if [ -f FEATURES.md ]; then \
+		if [ -f "$(AI_RND)/tools/build_features.py" ]; then \
+			python3 "$(AI_RND)/tools/build_features.py" --profile features \
+				--root $(CURDIR) \
+				--src $(CURDIR)/FEATURES.md --out $(CURDIR)/FEATURES.pdf; \
+		else echo "features-pdf: FAIL: нет $(AI_RND)/tools/build_features.py"; exit 1; fi; \
+	else echo "features-pdf: SKIP (no FEATURES.md)"; fi
+
+features-check: ## FEATURES.pdf: свежесть (отпечаток + версия, REQ-DOC-003)
+	@if [ -f FEATURES.md ]; then \
+		python3 scripts/features-check.py --root .; \
+	else echo "features-check: SKIP (no FEATURES.md)"; fi
 
 changelog-check: ## CHANGELOG.md: новые записи сверху (CL-01)
 	@if [ -f CHANGELOG.md ] && [ -f "$(AI_RND)/tools/check_changelog_order.py" ]; then \

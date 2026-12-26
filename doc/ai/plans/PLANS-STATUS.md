@@ -42,3 +42,4 @@
 | 0024 | plan-dialog-esc-enter | выполнен 2026.12.21 (SPEC U13: ESC/ENTER во всех диалогах, тесты) |
 | 0025 | plan-markdown-geometry | выполнен 2026.12.22, CT-0065, U6 |
 | 0026 | plan-terminal-graphics | выполнен 2026.12.24 (CT-0066; SPEC IMG, D-19) |
+| 0027 | plan-features-artifact | выполнен 2026.12.26 (REQ-DOC-003, 16.25; FEATURES раздел 12 + гейт `features-check`; баг 0244; `--root` в build_features.py) |

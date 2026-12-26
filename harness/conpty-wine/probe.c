@@ -20,14 +20,64 @@ static DWORD WINAPI drain(void *pipe)
     return GetLastError();
 }
 
+// Внутри уже подключённой ConPTY открываем консольные устройства.
+// Не меняем стандартные потоки родителя и не передаём команду через /c.
+static int launch(BOOL resize)
+{
+    SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
+    DWORD access = GENERIC_READ | GENERIC_WRITE;
+    DWORD share = FILE_SHARE_READ | FILE_SHARE_WRITE;
+    STARTUPINFOW si = {0};
+    si.cb = sizeof si;
+    si.dwFlags = STARTF_USESTDHANDLES;
+    si.hStdInput = CreateFileW(L"CONIN$", access, share, &sa, OPEN_EXISTING, 0, NULL);
+    CHECK(si.hStdInput != INVALID_HANDLE_VALUE);
+    si.hStdOutput = CreateFileW(L"CONOUT$", access, share, &sa, OPEN_EXISTING, 0, NULL);
+    CHECK(si.hStdOutput != INVALID_HANDLE_VALUE);
+    si.hStdError = si.hStdOutput;
+    if (resize) {
+        COORD size = {101, 37};
+        SMALL_RECT rect = {0, 0, size.X - 1, size.Y - 1};
+        CHECK(SetConsoleScreenBufferSize(si.hStdOutput, size));
+        CHECK(SetConsoleWindowInfo(si.hStdOutput, TRUE, &rect));
+    }
+    WCHAR shell[MAX_PATH];
+    UINT len = GetSystemDirectoryW(shell, MAX_PATH);
+    CHECK(len && len < MAX_PATH - 9);
+    wcscat(shell, L"/cmd.exe");
+    WCHAR command[] = L"cmd.exe /d /q /k";
+    PROCESS_INFORMATION pi;
+    CHECK(CreateProcessW(shell, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi));
+    CloseHandle(si.hStdInput);
+    CloseHandle(si.hStdOutput);
+    CloseHandle(pi.hThread);
+    CHECK(WaitForSingleObject(pi.hProcess, 8000) == WAIT_OBJECT_0);
+    DWORD code;
+    CHECK(GetExitCodeProcess(pi.hProcess, &code));
+    CloseHandle(pi.hProcess);
+    return (int)code;
+}
+
 int main(int argc, char **argv)
 {
-    if (argc == 2 && !strcmp(argv[1], "--size")) {
+    if (argc == 2 && !strcmp(argv[1], "--child")) return launch(FALSE);
+    if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(TRUE);
+    BOOL grow = argc == 2 && !strcmp(argv[1], "--grow");
+    BOOL shrink = argc == 2 && !strcmp(argv[1], "--shrink");
+    if (grow || shrink || (argc == 2 && !strcmp(argv[1], "--size"))) {
         CONSOLE_SCREEN_BUFFER_INFO info;
         HANDLE screen = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
                                     FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
                                     OPEN_EXISTING, 0, NULL);
         CHECK(screen != INVALID_HANDLE_VALUE);
+        if (grow || shrink) {
+            // При уменьшении сначала сужаем окно, при увеличении расширяем буфер.
+            COORD size = grow ? (COORD){125, 41} : (COORD){72, 20};
+            SMALL_RECT rect = {0, 0, size.X - 1, size.Y - 1};
+            if (grow) CHECK(SetConsoleScreenBufferSize(screen, size));
+            CHECK(SetConsoleWindowInfo(screen, TRUE, &rect));
+            if (shrink) CHECK(SetConsoleScreenBufferSize(screen, size));
+        }
         CHECK(GetConsoleScreenBufferInfo(screen, &info));
         CloseHandle(screen);
         printf("GRID=%dx%d\n", info.srWindow.Right - info.srWindow.Left + 1,
@@ -67,6 +117,14 @@ int main(int argc, char **argv)
     UINT len = GetSystemDirectoryW(shell, MAX_PATH);
     CHECK(len && len < MAX_PATH - 9);
     wcscat(shell, L"\\\\cmd.exe");
+    BOOL live = argc == 2 && !strcmp(argv[1], "--live");
+    WCHAR bridge[] = L"probe.exe --child";
+    WCHAR resized[] = L"probe.exe --child-resize";
+    if (argc == 2 && (live || !strcmp(argv[1], "--bridge") || !strcmp(argv[1], "--bridge-resize"))) {
+        DWORD count = GetModuleFileNameW(NULL, shell, MAX_PATH);
+        CHECK(count && count < MAX_PATH);
+        cmd = !strcmp(argv[1], "--bridge-resize") ? resized : bridge;
+    }
     // Вариант без унаследованных стандартных потоков родителя.
     if (getenv("PROBE_CLEAR_STD")) {
         CHECK(SetStdHandle(STD_INPUT_HANDLE, NULL));
@@ -121,9 +179,12 @@ int main(int argc, char **argv)
     hr = ResizePseudoConsole(pc, (COORD){101, 37});
     fprintf(stderr, "resize=%08lx\n", (unsigned long)hr);
     // Эта же проба в дочернем процессе измеряет окно изнутри.
-    const char input[] = "set /a 19+23\r.\\\\probe.exe --size\rexit 23\r";
+    const char *input = live ?
+        "probe.exe --size\rprobe.exe --grow\rprobe.exe --size\r"
+        "probe.exe --shrink\rprobe.exe --size\rset /a 19+23\rexit 23\r" :
+        "set /a 19+23\r.\\\\probe.exe --size\rexit 23\r";
     DWORD n, code, eof;
-    CHECK(WriteFile(writer, input, sizeof input - 1, &n, NULL) && n == sizeof input - 1);
+    CHECK(WriteFile(writer, input, strlen(input), &n, NULL) && n == strlen(input));
     DWORD wait = WaitForSingleObject(pi.hProcess, 10000);
     fprintf(stderr, "wait=%lu\n", wait);
     CHECK(GetExitCodeProcess(pi.hProcess, &code));

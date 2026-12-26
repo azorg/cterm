@@ -47,6 +47,10 @@ var update = windows.NewLazySystemDLL("kernel32.dll").NewProc("UpdateProcThreadA
 var vt = regexp.MustCompile(`\x1b\[[?0-9;]*[A-Za-z]`)
 
 func (t *tab) start(size windows.Coord, program string) error {
+	return t.startWith(size, program, "", "")
+}
+
+func (t *tab) startWith(size windows.Coord, program, command, dir string) error {
 	var err error
 	t.job, err = windows.CreateJobObject(nil, nil)
 	if err != nil {
@@ -114,13 +118,23 @@ func (t *tab) start(size windows.Coord, program string) error {
 	if err != nil {
 		return err
 	}
-	cmd, err := windows.UTF16PtrFromString(t.ctl.command())
+	if command == "" {
+		command = t.ctl.command()
+	}
+	var cwd *uint16
+	if dir != "" {
+		cwd, err = windows.UTF16PtrFromString(dir)
+		if err != nil {
+			return err
+		}
+	}
+	cmd, err := windows.UTF16PtrFromString(command)
 	if err != nil {
 		return err
 	}
 	var pi windows.ProcessInformation
 	err = windows.CreateProcess(exe, cmd, nil, nil, false, windows.EXTENDED_STARTUPINFO_PRESENT|windows.CREATE_SUSPENDED,
-		nil, nil, &si.StartupInfo, &pi)
+		nil, cwd, &si.StartupInfo, &pi)
 	runtime.KeepAlive(attrs)
 	if err != nil {
 		return err
@@ -266,6 +280,70 @@ func missing() error {
 	return t.close()
 }
 
+func probeModes() error {
+	const (
+		key          = "CTERM_PROBE_VALUE"
+		missingShell = 73
+		badEnv       = 74
+		badCWD       = 75
+		badArgs      = 76
+		value        = "Значение Ω"
+		argsOK       = "ARGS_OK"
+		lastPath     = `last path\`
+	)
+	exe, err := filepath.Abs("probe.exe")
+	if err != nil {
+		return err
+	}
+	dir := filepath.Join(filepath.Dir(exe), "Путь с пробелом")
+	if err := os.Mkdir(dir, 0700); err != nil {
+		return err
+	}
+	defer os.Remove(dir)
+	if old, ok := os.LookupEnv(key); ok {
+		defer os.Setenv(key, old)
+	} else {
+		defer os.Unsetenv(key)
+	}
+	for _, test := range []struct {
+		mode, value, cwd, last, marker string
+		code                           uint32
+	}{
+		{"--args", value, dir, lastPath, argsOK, 0},
+		{"--args", "Другое", dir, lastPath, "ENV_MISMATCH", badEnv},
+		{"--args", value, filepath.Dir(exe), lastPath, "CWD_MISMATCH", badCWD},
+		{"--args", value, dir, "last path", "ARGS_MISMATCH", badArgs},
+		{"--missing-shell", value, dir, "", "SHELL_NOT_FOUND", missingShell},
+	} {
+		if err := os.Setenv(key, test.value); err != nil {
+			return err
+		}
+		var t tab
+		args := []string{exe, test.mode}
+		if test.mode == "--args" {
+			child := windows.ComposeCommandLine([]string{exe, "--inspect", "two words", "Кириллица", "", `a"b`, test.last})
+			args = append(args, child)
+		}
+		cmd := windows.ComposeCommandLine(args)
+		if err := t.startWith(windows.Coord{X: 80, Y: 25}, exe, cmd, test.cwd); err != nil {
+			return errors.Join(fmt.Errorf("start probe %s: %w", test.marker, err), t.close())
+		}
+		// Сначала проверяем пустое задание, затем EOF и полный вывод PTY.
+		if err := errors.Join(t.exited(test.code), t.close()); err != nil {
+			return fmt.Errorf("probe %s: %w", test.marker, err)
+		}
+		text := vt.ReplaceAll(t.log.Bytes(), nil)
+		if !bytes.Contains(text, []byte(test.marker)) {
+			return fmt.Errorf("probe exit %d: missing %s", test.code, test.marker)
+		}
+		if test.code != 0 && bytes.Contains(text, []byte(argsOK)) {
+			return fmt.Errorf("probe exit %d: unexpected %s", test.code, argsOK)
+		}
+	}
+	fmt.Println("Probe modes OK: args, environment mismatch, cwd mismatch, args mismatch, missing shell")
+	return nil
+}
+
 func run(flood bool) error {
 	var a, b tab
 	defer func() {
@@ -360,6 +438,10 @@ func run(flood bool) error {
 }
 
 func main() {
+	if err := probeModes(); err != nil {
+		fmt.Fprintln(os.Stderr, "probe modes", err)
+		os.Exit(1)
+	}
 	for i := 1; i <= cycles; i++ {
 		if err := missing(); err != nil {
 			fmt.Fprintln(os.Stderr, "missing", err)

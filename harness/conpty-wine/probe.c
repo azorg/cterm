@@ -3,6 +3,7 @@
 // Автономная проба ConPTY. Запускать в отдельном WINEPREFIX с тайм-аутом.
 #define _WIN32_WINNT 0x0a00
 #include <windows.h>
+#include <shellapi.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -84,9 +85,44 @@ static void close_channel(void)
     CloseHandle(request);
 }
 
+enum launch_mode { NORMAL, RESIZE, ARGS, MISSING_SHELL };
+
+static int inspect(void)
+{
+    static const WCHAR *const expected[] = {
+        L"--inspect", L"two words", L"Кириллица", L"", L"a\"b", L"last path\\"
+    };
+    int count;
+    WCHAR **args = CommandLineToArgvW(GetCommandLineW(), &count);
+    BOOL match = args && count == (int)ARRAYSIZE(expected) + 1;
+    for (size_t i = 0; match && i < ARRAYSIZE(expected); ++i)
+        match = !wcscmp(args[i + 1], expected[i]);
+    LocalFree(args);
+    if (!match) {
+        if (puts("ARGS_MISMATCH") == EOF || fflush(stdout) == EOF) return 1;
+        return 76;
+    }
+    WCHAR cwd[32768];
+    static const WCHAR suffix[] = L"\\Путь с пробелом";
+    DWORD len = GetCurrentDirectoryW(ARRAYSIZE(cwd), cwd);
+    if (len >= ARRAYSIZE(cwd) || len < ARRAYSIZE(suffix) - 1 ||
+        wcscmp(cwd + (len - (ARRAYSIZE(suffix) - 1)), suffix)) {
+        if (puts("CWD_MISMATCH") == EOF || fflush(stdout) == EOF) return 1;
+        return 75;
+    }
+    static const WCHAR expected_value[] = L"Значение Ω";
+    WCHAR value[ARRAYSIZE(expected_value)];
+    len = GetEnvironmentVariableW(L"CTERM_PROBE_VALUE", value, ARRAYSIZE(value));
+    if (len != ARRAYSIZE(value) - 1 || wcscmp(value, expected_value)) {
+        if (puts("ENV_MISMATCH") == EOF || fflush(stdout) == EOF) return 1;
+        return 74;
+    }
+    return puts("ARGS_OK") == EOF || fflush(stdout) == EOF;
+}
+
 // Внутри уже подключённой ConPTY открываем консольные устройства.
 // Не меняем стандартные потоки родителя и не передаём команду через /c.
-static int launch(BOOL resize)
+static int launch(enum launch_mode mode)
 {
     SECURITY_ATTRIBUTES sa = {sizeof sa, NULL, TRUE};
     DWORD access = GENERIC_READ | GENERIC_WRITE;
@@ -99,19 +135,46 @@ static int launch(BOOL resize)
     si.hStdOutput = CreateFileW(L"CONOUT$", access, share, &sa, OPEN_EXISTING, 0, NULL);
     CHECK(si.hStdOutput != INVALID_HANDLE_VALUE);
     si.hStdError = si.hStdOutput;
-    if (resize) {
+    if (mode == RESIZE) {
         COORD size = {101, 37};
         SMALL_RECT rect = {0, 0, size.X - 1, size.Y - 1};
         CHECK(SetConsoleScreenBufferSize(si.hStdOutput, size));
         CHECK(SetConsoleWindowInfo(si.hStdOutput, TRUE, &rect));
     }
     WCHAR shell[MAX_PATH];
-    UINT len = GetSystemDirectoryW(shell, MAX_PATH);
-    CHECK(len && len < MAX_PATH - 9);
-    wcscat(shell, L"/cmd.exe");
-    WCHAR command[] = L"cmd.exe /d /q /k";
+    WCHAR command[MAX_PATH + 128] = L"cmd.exe /d /q /k";
+    if (mode == ARGS) {
+        DWORD len = GetModuleFileNameW(NULL, shell, ARRAYSIZE(shell));
+        CHECK(len && len < ARRAYSIZE(shell));
+        int count;
+        WCHAR **args = CommandLineToArgvW(GetCommandLineW(), &count);
+        CHECK(args);
+        if (count != 3 || wcslen(args[2]) >= ARRAYSIZE(command)) {
+            LocalFree(args);
+            return 1;
+        }
+        wcscpy(command, args[2]);
+        LocalFree(args);
+    } else {
+        const WCHAR *name = mode == MISSING_SHELL ? L"\\cterm-probe-missing-shell.exe" : L"\\cmd.exe";
+        UINT len = GetSystemDirectoryW(shell, ARRAYSIZE(shell));
+        CHECK(len && len + wcslen(name) < ARRAYSIZE(shell));
+        wcscat(shell, name);
+    }
     PROCESS_INFORMATION pi;
-    CHECK(CreateProcessW(shell, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi));
+    if (!CreateProcessW(shell, command, NULL, NULL, TRUE, 0, NULL, NULL, &si, &pi)) {
+        DWORD err = GetLastError();
+        int result = 1;
+        if (mode == MISSING_SHELL && err == ERROR_FILE_NOT_FOUND) {
+            static const char message[] = "SHELL_NOT_FOUND\r\n";
+            DWORD n;
+            if (WriteFile(si.hStdOutput, message, sizeof message - 1, &n, NULL) && n == sizeof message - 1)
+                result = 73;
+        } else fprintf(stderr, "CreateProcessW failed\n");
+        CloseHandle(si.hStdInput);
+        CloseHandle(si.hStdOutput);
+        return result;
+    }
     CloseHandle(si.hStdInput);
     CloseHandle(pi.hThread);
     HANDLE handles[] = {pi.hProcess, request};
@@ -126,6 +189,7 @@ static int launch(BOOL resize)
     DWORD code;
     CHECK(GetExitCodeProcess(pi.hProcess, &code));
     CloseHandle(pi.hProcess);
+    if (mode == MISSING_SHELL) return 1;
     return (int)code;
 }
 
@@ -213,9 +277,12 @@ static int external_resize(HANDLE writer, WCHAR *exe, STARTUPINFOW *si)
 
 int main(int argc, char **argv)
 {
+    if (argc >= 2 && !strcmp(argv[1], "--inspect")) return inspect();
+    if (argc >= 2 && !strcmp(argv[1], "--args")) return launch(ARGS);
+    if (argc == 2 && !strcmp(argv[1], "--missing-shell")) return launch(MISSING_SHELL);
     if (argc == 3 && !strcmp(argv[1], "--worker")) {
         if (channel(strtoul(argv[2], NULL, 10))) return 1;
-        return launch(FALSE);
+        return launch(NORMAL);
     }
     if (argc == 3 && !strcmp(argv[1], "--observe")) return observe(argv[2]);
     if (argc == 2 && !strcmp(argv[1], "--flood")) {
@@ -244,8 +311,8 @@ int main(int argc, char **argv)
         Sleep(10000);
         return 1;
     }
-    if (argc == 2 && !strcmp(argv[1], "--child")) return launch(FALSE);
-    if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(TRUE);
+    if (argc == 2 && !strcmp(argv[1], "--child")) return launch(NORMAL);
+    if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(RESIZE);
     BOOL grow = argc == 2 && !strcmp(argv[1], "--grow");
     BOOL shrink = argc == 2 && !strcmp(argv[1], "--shrink");
     BOOL mixed = argc == 2 && !strcmp(argv[1], "--mixed");

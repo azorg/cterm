@@ -5,6 +5,9 @@
 
 ## 2026-12-26 [Сб] (AI-ассистент) <AI/we>
 
+- ДОБАВЛЕНО: CT-0067, исследование 08 и проба `harness/conpty-wine/probe.c`.
+  Wine 10.0: обмен с cmd через CONIN$/CONOUT$ подтверждён, начальный
+  размер задаётся, ResizePseudoConsole возвращает E_NOTIMPL.
 - ДОКУМЕНТИРОВАНО: CT-0067, план 0028 — проверка Windows-сеанса
   только под Wine. В Wine 10.0 cmd.exe выполняет команды через stdin,
   powershell.exe — заглушка, pwsh.exe отсутствует. ConPTY не проверен.

@@ -32,7 +32,8 @@ ai-rnd §5.14b.
 
 [ ] CT-0067  Сеанс Windows: сборка в Linux, проверка ConPTY и cmd.exe в Wine
 
-Статус: В ПЛАНАХ. PowerShell 7 — при наличии рабочего Windows `pwsh.exe`.
+Статус: В РАБОТЕ. [Исследование 08](doc/ai/research/08-windows-wine.md):
+Wine 10.0 — обмен с cmd подтверждён с перенаправлением, resize не реализован.
 План: [0028](doc/ai/plans/0028.plan-windows-wine.md), SPEC X3.
 
 Новые задачи добавляются сюда по мере поступления; закрытые и отменённые

@@ -167,7 +167,10 @@ make install        # bin/cterm, пункт меню, иконки, man1/man5 в
                     # (без сборки: сначала make build, затем sudo make install;
                     #  без root - make install PREFIX=$HOME/.local)
 make aurora         # сборка для Aurora OS (нужен стенд, см. aurora/env.sh)
-make windows-gui    # GUI под Windows (cgo + mingw; ConPTY пока не реализован)
+make windows-gui    # Linux → bin/cterm.exe (Windows amd64, cgo + mingw-w64; без ConPTY)
+# Тест заново собирает приложение во временном каталоге и запускает
+# cterm.exe --version под Wine. Без Wine пропускается только запуск.
+go test -v -count=1 -run '^Test_BuildWindowsGUI$' .
 
 # Проверено на планшете NS220 (Aurora 4.0.2, armv7): сборка в самой Aurora
 # (Go 1.27 из <home>/opt/go127, теги "gui wayland gles egl", патченные

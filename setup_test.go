@@ -29,6 +29,35 @@ func setupEnv(t *testing.T) {
 	t.Setenv("CTERM_CONFIG", "")
 }
 
+// Test_Setup_ConfigFilePriority — регресс 0251: имя из CLI важнее
+// полного пути из окружения. Не вызываем Reset на системных каталогах.
+func Test_Setup_ConfigFilePriority(t *testing.T) {
+	setupEnv(t)
+	dir := t.TempDir()
+	other := filepath.Join(dir, "env.yaml")
+	chosen := filepath.Join(dir, "cli.yaml")
+	t.Setenv("CTERM_CONFIG", other)
+	t.Setenv("CTERM_CONFIG_FILE", "other.yaml")
+	t.Setenv("CTERM_CONFIG_DIRS", dir)
+	const original = "window: {width: 91}\n"
+	require.NoError(t, os.WriteFile(other, []byte(original), 0600))
+	for _, args := range [][]string{{"--config-file", "cli.yaml"}, {"--config-file", "cli.yaml", "--config-dir", dir}, {"-c", chosen}} {
+		app, err := Setup(args)
+		require.NoError(t, err)
+		require.Equal(t, chosen, app.ConfigPath)
+		_, err = Setup(append(args, "--mkconf"))
+		require.NoError(t, err)
+		data, err := os.ReadFile(other)
+		require.NoError(t, err)
+		require.Equal(t, original, string(data))
+		_, err = os.Stat(chosen)
+		require.NoError(t, err)
+	}
+	app, err := Setup(nil)
+	require.NoError(t, err)
+	require.Equal(t, other, app.ConfigPath)
+}
+
 // stubDesktop подменяет снимок экрана (--wallpaper screen).
 func stubDesktop(t *testing.T, img image.Image, err error) {
 	t.Helper()

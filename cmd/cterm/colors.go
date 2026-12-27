@@ -21,8 +21,8 @@ fyne.io/fyne/v2/dialog нельзя: он тянет зависимость fanc
 package main
 
 import (
-	"fmt"
 	"image/color"
+	"path/filepath"
 	"strconv"
 	"strings"
 
@@ -271,7 +271,7 @@ func showThemePath(win fyne.Window, title, initialPath string,
 	}
 	entry := newKeyedEntry(nil, false)
 	entry.SetText(initialPath)
-	entry.SetPlaceHolder("~/.config/cterm/themes/my-theme.yaml")
+	entry.SetPlaceHolder(themeExportPath(""))
 
 	var pop *widget.PopUp
 	hide := func() {
@@ -319,7 +319,7 @@ func themeExportPath(name string) string {
 	if name == "" {
 		name = "theme"
 	}
-	return fmt.Sprintf("~/.config/cterm/themes/%s.yaml", name)
+	return filepath.Join(cterm.ThemeDir(), name+".yaml")
 }
 
 // sameTheme сравнивает темы по всем цветовым слотам.

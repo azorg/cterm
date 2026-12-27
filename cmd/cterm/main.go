@@ -48,9 +48,6 @@ func main() {
 	// Окружение EGL — ДО инициализации GLFW/Fyne: на Aurora без
 	// EGL_PLATFORM=wayland libhybris падает в eglCreateWindowSurface и
 	// приложение не запускается из меню ОС (баг 0115).
-	// Профилирование по требованию (баг 0162): включается только
-	// переменной CTERM_CPUPROFILE, в обычном запуске ничего не делает.
-	startCPUProfile()
 	ensureEGLPlatform()
 	// Переводы интерфейса (SPEC Q9) загружаются ДО Setup: подписи действий
 	// строятся в cterm.DefaultConfig (реестр действий), и без этого они
@@ -86,6 +83,8 @@ func run(args []string) error {
 	if err := checkDisplay(); err != nil {
 		return err
 	}
+	// Справка и другие CLI-действия не создают файл профиля.
+	startCPUProfile()
 	return runGUI(appState)
 }
 

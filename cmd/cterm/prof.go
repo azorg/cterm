@@ -9,6 +9,8 @@ import (
 	"runtime/pprof"
 	"strconv"
 	"time"
+
+	"github.com/azorg/cterm/pkg/expandhome"
 )
 
 // startCPUProfile включает снятие CPU-профиля по переменным окружения.
@@ -25,7 +27,7 @@ import (
 // дописывается и процесс завершается - чтобы профиль не «разбавлялся»
 // простоем работы с окном.
 func startCPUProfile() {
-	path := os.Getenv("CTERM_CPUPROFILE")
+	path := expandhome.MustExpandHome(os.Getenv("CTERM_CPUPROFILE"))
 	if path == "" {
 		return
 	}

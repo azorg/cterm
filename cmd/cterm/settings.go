@@ -28,6 +28,7 @@ import (
 	"image/color"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -1425,6 +1426,35 @@ func (sw *settingsWindow) fontFileRow(field fyne.CanvasObject) fyne.CanvasObject
 	return container.NewBorder(nil, nil, nil, browse, field)
 }
 
+// fontStartDir выбирает каталог шрифтов для первого открытия диалога.
+func fontStartDir(file, goos string) string {
+	if file != "" {
+		return pickerStartDirFor(file)
+	}
+	if goos == "windows" {
+		if local := os.Getenv("LOCALAPPDATA"); filepath.IsAbs(local) {
+			if dir := filepath.Join(local, "Microsoft", "Windows", "Fonts"); pickerIsDir(dir) {
+				return dir
+			}
+		}
+		for _, key := range []string{"WINDIR", "SystemRoot"} {
+			root := os.Getenv(key)
+			if dir := filepath.Join(root, "Fonts"); filepath.IsAbs(root) && pickerIsDir(dir) {
+				return dir
+			}
+		}
+	} else {
+		if home, err := os.UserHomeDir(); err == nil {
+			if dir := filepath.Join(home, ".fonts"); pickerIsDir(dir) {
+				return dir
+			} else if pickerIsDir("/usr/share/fonts") {
+				return "/usr/share/fonts"
+			}
+		}
+	}
+	return pickerStartDirFor(file)
+}
+
 // chooseFontFile открывает диалог выбора файла шрифта (*.ttf/*.otf/*.ttc).
 //
 // Выбранный путь попадает в поле строки (его OnChanged запишет значение в
@@ -1433,17 +1463,7 @@ func (sw *settingsWindow) chooseFontFile() {
 	if sw.win == nil {
 		return
 	}
-	start := pickerStartDirFor(sw.cfg.Font.File)
-	if sw.cfg.Font.File == "" {
-		// Шрифт ещё не выбран: начинаем с пользовательских шрифтов.
-		if home, err := os.UserHomeDir(); err == nil {
-			if dir := filepath.Join(home, ".fonts"); pickerIsDir(dir) {
-				start = dir
-			} else if pickerIsDir("/usr/share/fonts") {
-				start = "/usr/share/fonts"
-			}
-		}
-	}
+	start := fontStartDir(sw.cfg.Font.File, runtime.GOOS)
 	openFontFilePicker(sw.win, start, func(path string) {
 		if row, ok := sw.rows["font.file"]; ok {
 			if e, ok := row.obj.(*widget.Entry); ok {

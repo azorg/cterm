@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"image"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -122,9 +123,23 @@ func Setup(args []string) (*App, error) {
 
 	// Специальные опции разбираются ДО flag.Parse: пакет flag иначе
 	// считает справкой и -h, и --help, и печатает оба вида сразу (баг 0003).
-	switch specialHelp(splitDashes(args)) {
+	options := splitDashes(args)
+	switch specialHelp(options) {
 	case helpUsage:
-		Usage(os.Stdout)
+		// Учитываем распознанные флаги, но ошибка разбора не должна
+		// мешать справке или вызывать повторную печать через fs.Usage.
+		options, _, _, _ = extractCommand(options)
+		var filtered []string
+		for _, arg := range options {
+			if specialHelp([]string{arg}) == helpNone {
+				filtered = append(filtered, arg)
+			}
+		}
+		fs.SetOutput(io.Discard)
+		fs.Usage = func() {}
+		_ = flagoptional.Parse(fs, filtered)
+		fl.markSet(fs)
+		fl.usage(os.Stdout)
 		return nil, flag.ErrHelp
 	case helpFlags:
 		FlagsHelp(fs, os.Stdout)
@@ -134,8 +149,7 @@ func Setup(args []string) (*App, error) {
 	// "-e"/--command/-x - всё после него является командой (как в xterm:
 	// `cterm -e sh -c 'mc -u'`), а не одним аргументом. Иначе `-c` после
 	// -e разбирался как --config (баг 0011).
-	cmdArgs := splitDashes(args)
-	cmdArgs, cmd, hasCmd, err := extractCommand(cmdArgs)
+	cmdArgs, cmd, hasCmd, err := extractCommand(options)
 	if err != nil {
 		return nil, err
 	}
@@ -623,16 +637,18 @@ func trailingCommand(args []string) ([]string, bool) {
 	return args, true
 }
 
+// configSearchDirs возвращает каталоги в порядке поиска файла по имени.
+func (f *Flags) configSearchDirs() []string {
+	return append(splitCSV(f.ConfigDirs), ConfigDirs()...)
+}
+
 // ResolveConfigPath выбирает путь файла конфигурации по флагам.
 func (f *Flags) ResolveConfigPath() string {
 	if f.Config != "" {
 		return expandHome(f.Config)
 	}
 	if f.ConfigFile != "" {
-		dirs := ConfigDirs()
-		if f.ConfigDirs != "" {
-			dirs = append(splitCSV(f.ConfigDirs), dirs...)
-		}
+		dirs := f.configSearchDirs()
 		for _, dir := range dirs {
 			p := filepath.Join(expandHome(dir), f.ConfigFile)
 			if _, err := os.Stat(p); err == nil {

@@ -228,7 +228,7 @@ func (f *Flags) Init(fs *flag.FlagSet) {
 		"OSK layouts by id, comma-separated (default: from locale, English always)")
 	fs.StringVar(&f.Theme, "theme", "", "color theme name or YAML file")
 	fs.StringVar(&f.ThemeDir, "theme-dir", "",
-		"theme directory for --theme <name> (default ~/.config/cterm/themes)")
+		"theme directory for --theme <name> (default "+defaultThemeDir()+")")
 	fs.IntVar(&f.Scrollback, "scrollback", -1,
 		"scrollback lines (0 - none, -1 - unlimited)")
 	fs.StringVar(&f.Mouse, "mouse", "", "mouse reporting: auto|on|off")

@@ -1010,6 +1010,26 @@ func fontFamilyRowBG(t *testing.T, row fyne.CanvasObject) *canvas.Rectangle {
 	return row.(*fyne.Container).Objects[0].(*canvas.Rectangle)
 }
 
+// Test_Settings_FontStartDir проверяет приоритет каталогов шрифтов (баг 0250).
+func Test_Settings_FontStartDir(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	t.Setenv("LOCALAPPDATA", home)
+	t.Setenv("WINDIR", home)
+	linux := filepath.Join(home, ".fonts")
+	system := filepath.Join(home, "Fonts")
+	user := filepath.Join(home, "Microsoft", "Windows", "Fonts")
+	for _, dir := range []string{linux, system, user} {
+		require.NoError(t, os.MkdirAll(dir, 0o700))
+	}
+	require.Equal(t, linux, fontStartDir("", "linux"))
+	require.Equal(t, user, fontStartDir("", "windows"))
+	require.NoError(t, os.Remove(user))
+	require.Equal(t, system, fontStartDir("", "windows"))
+	require.Equal(t, home, fontStartDir(filepath.Join(home, "file.ttf"), "windows"))
+}
+
 // Test_Settings_FontFileRow - новая функция SPEC W2a: путь к файлу шрифта
 // можно набрать руками И выбрать файловым диалогом (кнопка «Choose…»),
 // путь фильтруется по расширениям cterm.FontFileExtensions.

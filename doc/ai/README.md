@@ -20,6 +20,7 @@
     audit/  - модель угроз, поверхность атаки, реестр находок
               (audit/README.md);
     backlog/ - бэклог (BL-NNNN): намечено до решения, не долг;
+    lessons/ - уроки (LESSON-NNNN): отмеченный факт -> правило -> мера -> проверка;
     DOC-IDS.tsv - реестр префиксов ID документов doc/ai.
 ```
 
@@ -39,11 +40,14 @@
 
 3.6. История не сокращается: выполненные документы остаются.
 3.7. Ссылки на документы doc/ai — строго с префиксом класса и номером
-(PLAN-NNNN, BUG-NNNN, RS-NNNN, DEPT-NNNN, BL-NNNN, QA-NNNN, AUDIT-NNNN,
-ADR-NNNN); гейт make doc-ids-check.
+(PLAN-NNNN, BUG-NNNN, RS-NNNN, DEPT-NNNN, BL-NNNN, LESSON-NNNN, QA-NNNN,
+AUDIT-NNNN, ADR-NNNN); гейт make doc-ids-check.
 3.8. Бэклог (backlog/, BL-NNNN) — живой реестр намеченного до решения:
 статусы-степени внедрения, документы не удаляются; гейт make
 backlog-check; make brief показывает активные карточки.
+3.9. Уроки (lessons/, LESSON-NNNN) — не дефект, а запрос на изменение
+по отмеченному факту; карточки NNNN.<slug>.md + реестр README.md;
+статусы ОТКРЫТ/В РАБОТЕ/ВНЕСЁН/ОТКЛОНЁН/УСТАРЕЛ; гейт make lessons-check.
 
 
 ## Процессы ai-rnd 0.0.2

@@ -175,7 +175,7 @@ audit:
 	@"$(AI_RND)/tools/ai-rnd-check.sh" --report dist/audit/report.md --json . > dist/audit/report.json
 	@echo "audit: dist/audit/report.md"
 
-check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check backlog-check doc-ids-check idea-check features-check code-docrefs
+check: fmt simplify vet arch index-test confdocs-check readme-check api-check trace-check check-external sast-gate docs-check process-check backlog-check lessons-check doc-ids-check idea-check features-check code-docrefs
 
 # Реестр внешних модулей (REGULATION §2.10).
 check-external:
@@ -468,7 +468,7 @@ commit: commit-local
 
 # Справка для первой реплики агента (ai-rnd §5.1): TODO, долг, планы,
 # аудиты, ADR; порядок работ — §5.14b.
-.PHONY: brief backlog-check doc-ids-check doc-ids-fix doc-ids-suggest
+.PHONY: brief backlog-check lessons-check doc-ids-check doc-ids-fix doc-ids-suggest
 brief:
 	@bash scripts/brief.sh .
 
@@ -476,7 +476,7 @@ brief:
 AI_RND ?= $(HOME)/work/ai-rnd
 PLAN_SINCE ?= 15
 
-process-check: change-check plan-check decisions evidence-check debt-check debt-selftest backlog-check doc-ids-check changelog-check qa-check idea-check audit-check secdev-check safe-go-scan
+process-check: change-check plan-check decisions evidence-check debt-check debt-selftest backlog-check lessons-check doc-ids-check changelog-check qa-check idea-check audit-check secdev-check safe-go-scan
 
 safe-go-scan: ## детекторы безопасного Go (research 0018)
 	@python3 scripts/safe-go-scan.py --root . --gate --baseline=doc/ai/quality/SAFE-GO-BASELINE.tsv
@@ -523,6 +523,10 @@ debt-selftest: ## негативная фикстура гейта техдол�
 
 backlog-check: ## реестр backlog: поля, статусы, сводка, индекс
 	@python3 scripts/backlog_check.py --check --root .
+
+lessons-check: ## реестр уроков doc/ai/lessons: поля, статусы, сводка, индекс
+	@python3 scripts/lessons_check.py --check --root .
+	@python3 scripts/lessons_check.py --self-test
 
 doc-ids-check: ## строгие ID документов doc/ai (PREFIX-NNNN)
 	@python3 scripts/doc_ids.py --check --root . --baseline doc/ai/quality/DOC-IDS.tsv

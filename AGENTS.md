@@ -485,7 +485,9 @@
   `doc/ai/PROCESS-0.0.2.md` §8; `PLAN-0017`; шаблоны — ai-rnd `templates/`.
 - Ссылки на документы `doc/ai` — строго с префиксом класса и номером
   (`PLAN-NNNN`, `BUG-NNNN`, `RS-NNNN`, `DEPT-NNNN`, `BL-NNNN`,
-  `QA-NNNN`, `AUDIT-NNNN`, `ADR-NNNN`; `doc/ai/DOC-IDS.tsv`,
-  `make doc-ids-check`); бэклог — `doc/ai/backlog/` (`make backlog-check`).
+  `LESSON-NNNN`, `QA-NNNN`, `AUDIT-NNNN`, `ADR-NNNN`;
+  `doc/ai/DOC-IDS.tsv`, `make doc-ids-check`); бэклог —
+  `doc/ai/backlog/` (`make backlog-check`); уроки — `doc/ai/lessons/`
+  (`make lessons-check`).
 - При конфликте локального правила и ai-rnd действует ai-rnd; риск
   потери/необратимости — остановка и вопрос владельцу.

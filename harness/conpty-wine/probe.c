@@ -287,8 +287,26 @@ static int external_resize(HANDLE writer, WCHAR *exe, STARTUPINFOW *si)
     return 0;
 }
 
+static HANDLE interrupted;
+
+static BOOL WINAPI interrupt(DWORD event)
+{
+    return event == CTRL_C_EVENT && SetEvent(interrupted);
+}
+
 int main(int argc, char **argv)
 {
+    if (argc == 2 && !strcmp(argv[1], "--ctrl")) {
+        interrupted = CreateEventW(NULL, TRUE, FALSE, NULL);
+        CHECK(interrupted && SetConsoleCtrlHandler(interrupt, TRUE));
+        puts("CTRL_READY");
+        fflush(stdout);
+        CHECK(WaitForSingleObject(interrupted, 15000) == WAIT_OBJECT_0);
+        puts("CTRL_RECEIVED");
+        fflush(stdout);
+        Sleep(3000);
+        return 0;
+    }
     if (argc >= 2 && !strcmp(argv[1], "--inspect")) return inspect();
     if (argc >= 2 && !strcmp(argv[1], "--args")) return launch(ARGS);
     if (argc == 2 && !strcmp(argv[1], "--missing-shell")) return launch(MISSING_SHELL);
@@ -330,7 +348,8 @@ int main(int argc, char **argv)
     BOOL grow = argc == 2 && !strcmp(argv[1], "--grow");
     BOOL shrink = argc == 2 && !strcmp(argv[1], "--shrink");
     BOOL mixed = argc == 2 && !strcmp(argv[1], "--mixed");
-    if (grow || shrink || mixed || (argc == 2 && !strcmp(argv[1], "--size"))) {
+    BOOL gui = argc == 2 && !strcmp(argv[1], "--gui-size");
+    if (gui || grow || shrink || mixed || (argc == 2 && !strcmp(argv[1], "--size"))) {
         CONSOLE_SCREEN_BUFFER_INFO info;
         HANDLE screen = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
                                     FILE_SHARE_READ | FILE_SHARE_WRITE, NULL,
@@ -348,7 +367,7 @@ int main(int argc, char **argv)
             fprintf(stderr, "buffer/window mismatch\n");
             return 1;
         }
-        printf("GRID=%dx%d\n", info.srWindow.Right - info.srWindow.Left + 1,
+        printf(gui ? "GRID=%dx%d;\n" : "GRID=%dx%d\n", info.srWindow.Right - info.srWindow.Left + 1,
                info.srWindow.Bottom - info.srWindow.Top + 1);
         return 0;
     }

@@ -167,10 +167,7 @@ make install        # bin/cterm, пункт меню, иконки, man1/man5 в
                     # (без сборки: сначала make build, затем sudo make install;
                     #  без root - make install PREFIX=$HOME/.local)
 make aurora         # сборка для Aurora OS (нужен стенд, см. aurora/env.sh)
-make windows-gui    # Linux → bin/cterm.exe (Windows amd64, cgo + mingw-w64; без ConPTY)
-# Тест заново собирает приложение во временном каталоге и запускает
-# cterm.exe --version под Wine. Без Wine пропускается только запуск.
-go test -v -count=1 -run '^Test_BuildWindowsGUI$' .
+make windows-gui    # Linux → bin/cterm.exe (Windows amd64, cgo + mingw-w64)
 
 # Проверено на планшете NS220 (Aurora 4.0.2, armv7): сборка в самой Aurora
 # (Go 1.27 из <home>/opt/go127, теги "gui wayland gles egl", патченные
@@ -179,6 +176,58 @@ go test -v -count=1 -run '^Test_BuildWindowsGUI$' .
 ```
 
 Бинарники собираются только в `bin/`. Полный список целей — `make help`.
+
+### Windows amd64: экспериментальная поддержка ConPTY
+
+Для сеанса нужна Windows 10 версии 1809 или новее. На машине с Windows
+работа терминала пока не проверена. Проверки под Wine её не заменяют.
+
+По умолчанию cterm берёт оболочку из `COMSPEC`, а если переменная пуста
+или не задана — запускает `cmd.exe`. После `-e` укажите программу и её
+аргументы: cterm передаст их без промежуточной оболочки. Например,
+`cterm.exe -e pwsh.exe -NoLogo` запускает PowerShell 7, если он установлен
+отдельно и `pwsh.exe` доступен в `PATH`.
+
+Запуск в графической сессии Linux после `make windows-gui` (Wine 10):
+
+```sh
+export WINEPREFIX="$HOME/.wine-cterm"
+wine bin/cterm.exe -e cmd.exe /d
+
+# Распакуйте Windows ZIP PowerShell 7 x64 отдельно. Укажите путь к pwsh.exe.
+export CTERM_PWSH_EXE="$PWD/bin/PowerShell-7.4.22-win-x64/pwsh.exe"
+wine bin/cterm.exe -e "$(winepath -w "$CTERM_PWSH_EXE")" -NoLogo -NoProfile -NoExit \
+  -Command 'Remove-Module PSReadLine -ErrorAction SilentlyContinue'
+```
+
+В Wine 10 PSReadLine оставлял на экране фрагменты раскраски приглашения.
+Команда выше отключает модуль только в открытом сеансе. Для кириллицы в
+`cmd.exe` выполните `chcp 65001`.
+
+Проверки в Linux:
+
+```sh
+# Сборка во временном каталоге и проверка cterm.exe --version под Wine.
+# Без Wine пропускается только запуск. Сеанс ConPTY этот тест не открывает.
+go test -v -count=1 -run '^Test_BuildWindowsGUI$' .
+
+# Приёмка обеих оболочек: нужны CTERM_PWSH_EXE, Xvfb, fvwm, xdotool, xclip, ImageMagick.
+xvfb-run -a python3 harness/conpty-wine/gui.py
+```
+
+GUI-тест проверяет ввод, вывод, изменение размера и независимое закрытие
+вкладок с `cmd.exe` и Windows PowerShell 7. Для приёмки обязательно задайте
+в `CTERM_PWSH_EXE` путь в Linux к Windows-файлу `pwsh.exe`.
+
+При встраивании терминала для работы под Wine 10 зарегистрируйте обработчик
+в начале `main` Windows-сборки, до разбора аргументов и запуска GUI.
+В `cterm` этот вызов уже есть:
+
+```go
+if code, handled := fyneterm.WinePTYMain(); handled {
+    os.Exit(code)
+}
+```
 
 ## Документация
 

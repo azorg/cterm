@@ -1,12 +1,13 @@
 // File: "stress_test.go"
 
+//go:build !windows
+
 package fyneterm
 
 import (
 	"errors"
 	"os"
 	"os/exec"
-	"runtime"
 	"sync"
 	"testing"
 	"time"
@@ -41,9 +42,6 @@ func stressEnabled(t *testing.T) {
 	t.Helper()
 	if os.Getenv("CTERM_STRESS") == "" {
 		t.Skip("stress test: set CTERM_STRESS=1 to run")
-	}
-	if runtime.GOOS == "windows" {
-		t.Skip("pty недоступен: ConPTY не реализован (SPEC X3)")
 	}
 }
 
@@ -228,9 +226,6 @@ func startPTY(cmd *exec.Cmd) (*os.File, error) { return pty.Start(cmd) }
 // блокировки, и os.File.Fd() обращался к уже закрытому файлу. Тест не
 // требует CTERM_STRESS: он быстрый и проверяется обычным `-race`.
 func Test_PTY_CloseDuringResize(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("pty недоступен: ConPTY не реализован (SPEC X3)")
-	}
 	cmd := exec.Command("sleep", "30")
 	f, err := startPTY(cmd)
 	if err != nil {
@@ -273,9 +268,6 @@ func Test_PTY_CloseDuringResize(t *testing.T) {
 // и контейнер вкладок (watch). Повторный cmd.Wait() давал
 // «waitid: no child processes» и ломал код возврата (SPEC C4).
 func Test_PTY_WaitIdempotent(t *testing.T) {
-	if runtime.GOOS == "windows" {
-		t.Skip("pty недоступен: ConPTY не реализован (SPEC X3)")
-	}
 	cmd := exec.Command("true")
 	f, err := startPTY(cmd)
 	if err != nil {

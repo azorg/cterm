@@ -44,6 +44,7 @@ import (
 )
 
 func main() {
+	runWineWorker()
 	// Окружение EGL — ДО инициализации GLFW/Fyne: на Aurora без
 	// EGL_PLATFORM=wayland libhybris падает в eglCreateWindowSurface и
 	// приложение не запускается из меню ОС (баг 0115).

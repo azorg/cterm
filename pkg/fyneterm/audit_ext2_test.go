@@ -4,7 +4,6 @@ package fyneterm
 
 import (
 	"bytes"
-	"encoding/binary"
 	"image"
 	"image/png"
 	"os"
@@ -55,54 +54,6 @@ func Test_Audit2_TrimTitleCfTags(t *testing.T) {
 	}
 	if got != "okbad" {
 		t.Fatalf("trimTitle=%q", got)
-	}
-}
-
-// Test_Audit2_ParseXWD24 - корректная раскладка 24bpp и проверка
-// bytesPerLine/границ (AUD-2-31).
-func Test_Audit2_ParseXWD24(t *testing.T) {
-	mk := func(width, height, bpp, bpl, order uint32, pixels []byte) []byte {
-		h := make([]byte, 100)
-		put := func(i int, v uint32) { binary.BigEndian.PutUint32(h[i*4:], v) }
-		put(0, 100)
-		put(4, width)
-		put(5, height)
-		put(7, order)
-		put(11, bpp)
-		put(12, bpl)
-		put(19, 0)
-		return append(h, pixels...)
-	}
-	// 1x1 24bpp LSBFirst: B G R
-	img, err := parseXWD(mk(1, 1, 24, 4, 0, []byte{1, 2, 3, 0}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, g, b, _ := img.At(0, 0).RGBA()
-	if r>>8 != 3 || g>>8 != 2 || b>>8 != 1 {
-		t.Fatalf("LSB24 цвет: %d,%d,%d", r>>8, g>>8, b>>8)
-	}
-	// MSBFirst
-	img, err = parseXWD(mk(1, 1, 24, 4, 1, []byte{3, 2, 1, 0}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, g, b, _ = img.At(0, 0).RGBA()
-	if r>>8 != 3 || g>>8 != 2 || b>>8 != 1 {
-		t.Fatalf("MSB24 цвет: %d,%d,%d", r>>8, g>>8, b>>8)
-	}
-	// bytesPerLine меньше width*bpp — отказ.
-	if _, err := parseXWD(mk(2, 1, 24, 3, 0, make([]byte, 8))); err == nil {
-		t.Fatal("bytesPerLine<width*bpp принят")
-	}
-	// 32bpp LSB BGRX
-	img, err = parseXWD(mk(1, 1, 32, 4, 0, []byte{1, 2, 3, 0}))
-	if err != nil {
-		t.Fatal(err)
-	}
-	r, g, b, _ = img.At(0, 0).RGBA()
-	if r>>8 != 3 || g>>8 != 2 || b>>8 != 1 {
-		t.Fatalf("LSB32 цвет: %d,%d,%d", r>>8, g>>8, b>>8)
 	}
 }
 

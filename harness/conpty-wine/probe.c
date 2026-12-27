@@ -6,6 +6,7 @@
 #include <shellapi.h>
 #include <stdio.h>
 #include <string.h>
+#include <wctype.h>
 
 #define CHECK(call) do { if (!(call)) { \
     fprintf(stderr, "%s: error %lu\n", #call, GetLastError()); return 1; \
@@ -85,7 +86,7 @@ static void close_channel(void)
     CloseHandle(request);
 }
 
-enum launch_mode { NORMAL, RESIZE, ARGS, MISSING_SHELL };
+enum launch_mode { NORMAL, RESIZE, ARGS, MISSING_SHELL, PWSH, PWSH_INTERACTIVE };
 
 static int inspect(void)
 {
@@ -143,7 +144,18 @@ static int launch(enum launch_mode mode)
     }
     WCHAR shell[MAX_PATH];
     WCHAR command[MAX_PATH + 128] = L"cmd.exe /d /q /k";
-    if (mode == ARGS) {
+    if (mode == PWSH || mode == PWSH_INTERACTIVE) {
+        DWORD len = GetEnvironmentVariableW(L"CTERM_PWSH_WIN", shell, ARRAYSIZE(shell));
+        CHECK(len && len < ARRAYSIZE(shell));
+        if (!((iswalpha(shell[0]) && shell[1] == L':' && shell[2] == L'\\') ||
+              (shell[0] == L'\\' && shell[1] == L'\\'))) {
+            fprintf(stderr, "CTERM_PWSH_WIN must be an absolute Windows path\n");
+            return 1;
+        }
+        wcscpy(command, mode == PWSH ?
+               L"pwsh.exe -NoLogo -NoProfile -NonInteractive -File test.ps1" :
+               L"pwsh.exe -NoLogo -NoProfile -NoExit");
+    } else if (mode == ARGS) {
         DWORD len = GetModuleFileNameW(NULL, shell, ARRAYSIZE(shell));
         CHECK(len && len < ARRAYSIZE(shell));
         int count;
@@ -313,6 +325,8 @@ int main(int argc, char **argv)
     }
     if (argc == 2 && !strcmp(argv[1], "--child")) return launch(NORMAL);
     if (argc == 2 && !strcmp(argv[1], "--child-resize")) return launch(RESIZE);
+    if (argc == 2 && !strcmp(argv[1], "--child-pwsh")) return launch(PWSH);
+    if (argc == 2 && !strcmp(argv[1], "--child-pwsh-interactive")) return launch(PWSH_INTERACTIVE);
     BOOL grow = argc == 2 && !strcmp(argv[1], "--grow");
     BOOL shrink = argc == 2 && !strcmp(argv[1], "--shrink");
     BOOL mixed = argc == 2 && !strcmp(argv[1], "--mixed");
@@ -374,13 +388,17 @@ int main(int argc, char **argv)
     CHECK(len && len < MAX_PATH - 9);
     wcscat(shell, L"\\\\cmd.exe");
     BOOL live = argc == 2 && !strcmp(argv[1], "--live");
+    BOOL pwshInteractive = argc == 2 && !strcmp(argv[1], "--pwsh-interactive");
+    BOOL pwsh = pwshInteractive || (argc == 2 && !strcmp(argv[1], "--pwsh"));
     WCHAR bridge[64] = L"probe.exe --child";
-    if (paired) {
+    if (pwsh) {
+        wcscpy(bridge, pwshInteractive ? L"probe.exe --child-pwsh-interactive" : L"probe.exe --child-pwsh");
+    } else if (paired) {
         if (channel(GetCurrentProcessId())) return 1;
         swprintf(bridge, ARRAYSIZE(bridge), L"probe.exe --worker %lu", GetCurrentProcessId());
     }
     WCHAR resized[] = L"probe.exe --child-resize";
-    if (argc == 2 && (external || live || !strcmp(argv[1], "--bridge") || !strcmp(argv[1], "--bridge-resize"))) {
+    if (argc == 2 && (pwsh || external || live || !strcmp(argv[1], "--bridge") || !strcmp(argv[1], "--bridge-resize"))) {
         DWORD count = GetModuleFileNameW(NULL, shell, MAX_PATH);
         CHECK(count && count < MAX_PATH);
         cmd = !strcmp(argv[1], "--bridge-resize") ? resized : bridge;
@@ -437,18 +455,23 @@ int main(int argc, char **argv)
     DeleteProcThreadAttributeList(si.lpAttributeList);
     HeapFree(GetProcessHeap(), 0, si.lpAttributeList);
     CloseHandle(pi.hThread);
-    if (argc == 2 && !strcmp(argv[1], "--delay")) Sleep(1500);
-    hr = ResizePseudoConsole(pc, (COORD){101, 37});
-    fprintf(stderr, "resize=%08lx\n", (unsigned long)hr);
-    // Эта же проба в дочернем процессе измеряет окно изнутри.
-    const char *input = external ? "set /a 19+23\rexit 23\r" : live ?
-        "probe.exe --size\rprobe.exe --grow\rprobe.exe --size\r"
-        "probe.exe --shrink\rprobe.exe --size\rset /a 19+23\rexit 23\r" :
-        "set /a 19+23\r.\\\\probe.exe --size\rexit 23\r";
     BOOL second = paired && getenv("PROBE_SECOND") != NULL;
-    if (second) input = "set /a 31+36\rexit 37\r";
+    const char *input = NULL;
+    if (pwsh) {
+        if (pwshInteractive) input = ".\\test.ps1\rexit 23\r";
+    } else {
+        if (argc == 2 && !strcmp(argv[1], "--delay")) Sleep(1500);
+        hr = ResizePseudoConsole(pc, (COORD){101, 37});
+        fprintf(stderr, "resize=%08lx\n", (unsigned long)hr);
+        // Эта же проба в дочернем процессе измеряет окно изнутри.
+        input = external ? "set /a 19+23\rexit 23\r" : live ?
+            "probe.exe --size\rprobe.exe --grow\rprobe.exe --size\r"
+            "probe.exe --shrink\rprobe.exe --size\rset /a 19+23\rexit 23\r" :
+            "set /a 19+23\r.\\\\probe.exe --size\rexit 23\r";
+        if (second) input = "set /a 31+36\rexit 37\r";
+    }
     DWORD n, code, eof;
-    CHECK(WriteFile(writer, input, strlen(input), &n, NULL) && n == strlen(input));
+    if (input) CHECK(WriteFile(writer, input, strlen(input), &n, NULL) && n == strlen(input));
     DWORD wait = WaitForSingleObject(pi.hProcess, 10000);
     fprintf(stderr, "wait=%lu\n", wait);
     CHECK(GetExitCodeProcess(pi.hProcess, &code));

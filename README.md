@@ -204,6 +204,22 @@ wine bin/cterm.exe -e "$(winepath -w "$CTERM_PWSH_EXE")" -NoLogo -NoProfile -NoE
 Команда выше отключает модуль только в открытом сеансе. Для кириллицы в
 `cmd.exe` выполните `chcp 65001`.
 
+Псевдопрозрачность в Wine: если в реестре Wine нет обоев Linux, передайте
+путь к тому же файлу, который использует ваш рабочий стол. Например:
+
+```sh
+export CTERM_WINE_WALLPAPER="$(winepath -w "$HOME/Pictures/wallpaper.jpg")"
+wine bin/cterm.exe --wallpaper desktop --opacity 0.5 -e cmd.exe /d
+```
+
+Для `desktop` и `auto` переменная приоритетнее реестра Wine. Фон
+масштабируется с заполнением виртуального экрана (zoom), а окно показывает
+участок под собой. Для совпадения с рабочим столом нужна такая же раскладка
+обоев в Linux. `--wallpaper FILE` без переменной по-прежнему заполняет
+само окно. Видны обои, а не другие приложения. Пиксельная проверка
+(Xvfb, fvwm, xdotool, xwininfo, Pillow):
+`xvfb-run -a python3 harness/conpty-wine/wallpaper.py`.
+
 Проверки в Linux:
 
 ```sh

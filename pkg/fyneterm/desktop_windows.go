@@ -6,6 +6,7 @@ package fyneterm
 
 import (
 	"fmt"
+	"os"
 	"strings"
 
 	"golang.org/x/sys/windows/registry"
@@ -39,11 +40,22 @@ var winRegistryRead = func(key, name string) (string, error) {
 	return val, err
 }
 
+// wineWallpaper задаёт файл обоев хоста, не меняя реестр Wine.
+func wineWallpaper() string {
+	if wineVersion.Find() != nil {
+		return ""
+	}
+	return strings.TrimSpace(os.Getenv("CTERM_WINE_WALLPAPER"))
+}
+
 // DesktopWallpaper возвращает путь к файлу обоев рабочего стола Windows.
 //
 // Пустое значение параметра (фон залит цветом) и нечитаемый реестр
 // означают «обои не найдены».
 func DesktopWallpaper() (string, error) {
+	if file := wineWallpaper(); file != "" {
+		return file, nil
+	}
 	value, err := winRegistryRead(winDesktopKey, winValueWallpaper)
 	if err != nil {
 		return "", fmt.Errorf("%w: %v", ErrNoDesktopWallpaper, err)
@@ -60,6 +72,9 @@ func DesktopWallpaper() (string, error) {
 // Неизвестное или отсутствующее значение - DesktopZoomed (заполнить
 // экран безопаснее, чем оставить поля).
 func DesktopWallpaperStyle() (DesktopStyle, error) {
+	if wineWallpaper() != "" {
+		return DesktopZoomed, nil
+	}
 	if tile, err := winRegistryRead(winDesktopKey, winValueTile); err == nil &&
 		strings.TrimSpace(tile) == winTileOn {
 		return DesktopTiled, nil

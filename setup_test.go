@@ -166,6 +166,28 @@ func Test_Setup_ScreenWallpaperWarns(t *testing.T) {
 	require.True(t, warned, "должно быть предупреждение о чужих окнах в снимке")
 }
 
+// Test_Setup_OpacityZero - явный ноль из флага или окружения не равен
+// отсутствию настройки и не должен отключать подложку (баг 0249).
+func Test_Setup_OpacityZero(t *testing.T) {
+	for _, tc := range []struct {
+		name, env string
+		args      []string
+	}{
+		{"CLI", "1", []string{"--opacity", "0", "--wallpaper", "desktop"}},
+		{"env", "0", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			setupEnv(t)
+			t.Setenv("CTERM_OPACITY", tc.env)
+			t.Setenv("CTERM_WALLPAPER", "desktop")
+			app, err := Setup(tc.args)
+			require.NoError(t, err)
+			require.Equal(t, 0.0, app.Config.Window.Opacity)
+			require.Equal(t, "desktop", app.Config.Window.Wallpaper)
+		})
+	}
+}
+
 // Test_Setup_OpacityDefaultOpaque - без --opacity подложка не грузится,
 // поведение прежнее (ни снимков экрана, ни поиска обоев).
 func Test_Setup_OpacityDefaultOpaque(t *testing.T) {
@@ -186,6 +208,7 @@ func Test_Setup_OpacityDefaultOpaque(t *testing.T) {
 
 	app, err := Setup(nil)
 	require.NoError(t, err)
+	require.Equal(t, 1.0, app.Config.Window.Opacity)
 	require.False(t, captured, "без прозрачности снимок рабочего стола не нужен")
 	require.False(t, found, "без прозрачности обои не ищутся")
 	require.Nil(t, app.Wallpaper)

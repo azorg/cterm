@@ -805,6 +805,8 @@ func runGUI(state *cterm.App) error {
 	// иначе окно дёргается под курсором, а очередь отложенных Resize
 	// выполняет устаревшие размеры (баг 0016).
 
+	var wallpaperWindow wallpaperGeometry
+
 	// setupWidget собирает конфигурацию виджета (общую для всех вкладок):
 	// подложка, положение окна, прозрачность, полный экран, действия.
 	setupWidget := func(term *vt.Terminal) fyneterm.Config {
@@ -815,7 +817,7 @@ func runGUI(state *cterm.App) error {
 		// Положение окна на экране: по нему подложка псевдопрозрачности
 		// выравнивается с фоном рабочего стола (в окне видна та часть фона,
 		// которая под ним, а не весь wallpaper).
-		wc.WindowRect = fyneterm.WindowScreenRect
+		wc.WindowRect = wallpaperWindow.rect
 		// Прозрачность включили горячими клавишами, а подложки нет: без неё
 		// прозрачность не видна - подхватываем обои рабочего стола.
 		wc.OnOpacityChange = func(v float64) { ensureWallpaperOnOpacity(v) }
@@ -3160,6 +3162,7 @@ func runGUI(state *cterm.App) error {
 		}()
 	}
 	win.Show()
+	wallpaperWindow.bind(win)
 	// Окно на экране - сообщаем WM о завершении запуска: иначе курсор
 	// "занято" от startup notification лаунчера висит до его таймаута
 	// (~10 с на xfwm4), хотя терминал уже готов (баг 0012, SPEC X9).

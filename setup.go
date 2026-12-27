@@ -193,7 +193,7 @@ func Setup(args []string) (*App, error) {
 	if err := fl.UpdateConfig(&cfg); err != nil {
 		return nil, err
 	}
-	cfg.SetDefaults()
+	cfg.setDefaults(fl.given("opacity"))
 
 	// Логгер проекта (SPEC Q8): умолчания xlog, затем секция log: из
 	// файла, -q/--verbose, окружение CTERM_LOG_*, и только потом штатные

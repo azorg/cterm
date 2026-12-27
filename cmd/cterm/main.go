@@ -2817,7 +2817,9 @@ func runGUI(state *cterm.App) error {
 			return
 		}
 		ws, wsErr := fyneterm.WindowStateOf()
-		if wsErr != nil {
+		// Shutdown выставляет windowClosed ещё до Save и Close. Потерю
+		// окна отличаем от штатного выхода по отдельному признаку.
+		if useFallbackState(wsErr, wclose.WindowLost()) {
 			// Окно уже уничтожено (выход после закрытия окна): состояние
 			// записано в обработчике закрытия - не затираем его.
 			if savedOnce {
@@ -3381,6 +3383,13 @@ func withTitle(cb vt.Callbacks, fn func(string)) vt.Callbacks {
 		fn(s)
 	}
 	return cb
+}
+
+// useFallbackState выбирает сохранение по трекеру вместо канвы окна.
+// На Windows запрос состояния WM недоступен и у живого окна. При штатном
+// выходе сохраняем размер канвы, а не только целые клетки (баг 0252).
+func useFallbackState(err error, lost bool) bool {
+	return err != nil && (lost || !errors.Is(err, fyneterm.ErrUnsupportedPlatform))
 }
 
 // fallbackState собирает состояние, когда окно уже уничтожено.

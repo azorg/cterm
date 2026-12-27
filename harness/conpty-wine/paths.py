@@ -88,6 +88,11 @@ def main():
             check('export home', any(Path(f).name == 'export-home.yaml' for f in files))
             check('read back width', bool(re.search(r'width:\s*91\b', shown)))
             check('first/second state', 'state_used=false' in first and 'state_used=true' in repeat)
+            for label, pattern in [('canvas', r'canvas_w=([\d.]+) canvas_h=([\d.]+)'),
+                                   ('saved grid', r'window state saved .*cols=(\d+) rows=(\d+)')]:
+                before = re.findall(pattern, first)
+                after = re.findall(pattern, repeat)
+                check('mobile ' + label, bool(before) and before == after)
             check('backup contents', (root / 'русский.yaml.bak').read_text().strip() == 'window: {width: 91}')
             for name in ('export.json', 'export.yaml', 'журнал.log', 'chosen.yaml'):
                 check(name, (root / name).is_file())

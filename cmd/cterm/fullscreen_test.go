@@ -5,6 +5,8 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"testing"
 
 	"fyne.io/fyne/v2/test"
@@ -13,6 +15,17 @@ import (
 	"github.com/azorg/cterm/pkg/testify/require"
 	"github.com/azorg/cterm/pkg/vt"
 )
+
+// Test_WindowSave_UnsupportedWM — баг 0252: на Windows запрос состояния
+// WM недоступен даже у живого окна. Ветка трекера теряет размер канвы,
+// и при перезапуске окно строится по усечённой сетке и высоте OSK.
+func Test_WindowSave_UnsupportedWM(t *testing.T) {
+	err := fmt.Errorf("%w: window state", fyneterm.ErrUnsupportedPlatform)
+	require.False(t, useFallbackState(err, false), "Windows must save canvas pixels")
+	require.True(t, useFallbackState(err, true))
+	require.False(t, useFallbackState(nil, false))
+	require.True(t, useFallbackState(errors.New("window destroyed"), false))
+}
 
 // Test_StateWithNormal_FullScreen - регресс бага 0057: в полноэкранном
 // режиме в файл состояния идёт ОТДЕЛЬНЫЙ признак fullscreen, а размер и

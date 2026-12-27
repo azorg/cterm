@@ -228,7 +228,7 @@ func (f *Flags) Init(fs *flag.FlagSet) {
 		"OSK layouts by id, comma-separated (default: from locale, English always)")
 	fs.StringVar(&f.Theme, "theme", "", "color theme name or YAML file")
 	fs.StringVar(&f.ThemeDir, "theme-dir", "",
-		"theme directory for --theme <name> (default ~/.config/cterm/themes)")
+		"theme directory for --theme <name> (default "+defaultThemeDir()+")")
 	fs.IntVar(&f.Scrollback, "scrollback", -1,
 		"scrollback lines (0 - none, -1 - unlimited)")
 	fs.StringVar(&f.Mouse, "mouse", "", "mouse reporting: auto|on|off")
@@ -303,7 +303,9 @@ func (f *Flags) Getenv() {
 		v, ok := os.LookupEnv("CTERM_" + name)
 		return v, ok && v != ""
 	}
-	if v, ok := get("CONFIG"); ok && !f.given("c", "config") {
+	// --config-file тоже выбирает файл: CTERM_CONFIG не должен подменить
+	// цель чтения, записи или сброса (0251).
+	if v, ok := get("CONFIG"); ok && !f.given("c", "config", "config-file") {
 		f.Config = v
 	}
 	if v, ok := get("CONFIG_FILE"); ok && !f.given("config-file") {

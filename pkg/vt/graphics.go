@@ -318,7 +318,7 @@ func (t *Terminal) nextImageIDLocked(hint uint32) uint32 {
 	if hint != 0 && t.images[hint] == nil {
 		return hint
 	}
-	for i := 0; i < kittyMaxIDs; i++ {
+	for i := 0; i <= len(t.images); i++ {
 		t.imageSeq++
 		if t.imageSeq == 0 {
 			t.imageSeq = 1
@@ -1048,6 +1048,18 @@ func parseKittyControl(s string) kittyControl {
 		if !ok {
 			continue
 		}
+		if k == "i" || k == "p" {
+			id, err := strconv.ParseUint(v, kittyIDBase, kittyIDBits)
+			if err != nil {
+				return kittyControl{}
+			}
+			if k == "i" {
+				c.imageID = uint32(id)
+			} else {
+				c.placeID = uint32(id)
+			}
+			continue
+		}
 		n, _ := strconv.Atoi(v)
 		switch k {
 		case "a":
@@ -1058,10 +1070,6 @@ func parseKittyControl(s string) kittyControl {
 			c.medium = v
 		case "o":
 			c.compress = v
-		case "i":
-			c.imageID = uint32(clampPositive(n, kittyMaxIDs))
-		case "p":
-			c.placeID = uint32(clampPositive(n, kittyMaxIDs))
 		case "d":
 			c.del = v
 		case "s":
@@ -1116,6 +1124,10 @@ func (t *Terminal) kittyReply(id uint32, msg string, quiet int) {
 func (t *Terminal) executeKittyGraphics(body string) {
 	ctrlStr, payload, hasPayload := strings.Cut(body, ";")
 	c := parseKittyControl(ctrlStr)
+	if c.action == "" {
+		t.kitty = kittyPending{}
+		return
+	}
 	if c.action == "q" {
 		t.kittyReply(c.imageID, "OK", c.quiet)
 		return

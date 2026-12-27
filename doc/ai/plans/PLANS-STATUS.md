@@ -43,3 +43,4 @@
 | 0025 | plan-markdown-geometry | выполнен 2026.12.22, CT-0065, U6 |
 | 0026 | plan-terminal-graphics | выполнен 2026.12.24 (CT-0066; SPEC IMG, D-19) |
 | 0027 | plan-features-artifact | выполнен 2026.12.26 (REQ-DOC-003, 16.25; FEATURES раздел 12 + гейт `features-check`; BUG-0244; `--root` в build_features.py) |
+| 0028 | plan-windows-wine | выполнен 2026.12.27, CT-0067, X3, cmd и PowerShell 7 под Wine: [RS-0008](../research/08-windows-wine.md) |

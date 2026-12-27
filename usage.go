@@ -21,6 +21,14 @@ import (
 // файл конфигурации, каталоги поиска, файл состояния окна и каталог тем -
 // чтобы пользователь знал, где это хранится.
 func Usage(w io.Writer) {
+	var fl Flags
+	fl.usage(w)
+}
+
+// usage показывает пути без чтения содержимого конфигурации.
+func (fl *Flags) usage(w io.Writer) {
+	fl.Getenv()
+	themeDir := defaultThemeDir()
 	fmt.Fprint(w, `cterm - terminal emulator based on fyne.io
 
 Usage:
@@ -85,7 +93,7 @@ Terminal:
   --zoom <factor>           - font zoom (1.0 = as configured)
   --theme <name|FILE>       - color theme (built-in name or YAML file)
   --theme-dir <dir>         - theme directory for --theme <name>
-                              (default ~/.config/cterm/themes)
+                              (default `, themeDir, `)
   --scrollback <N>          - scrollback lines (0 - no history)
   --mouse <auto|on|off>     - mouse reporting for programs
   --scrollbar <off|auto|always> - history scrollbar (auto hides itself)
@@ -144,9 +152,10 @@ Themes: `)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "Files:")
-	fmt.Fprintf(w, "  config        %s\n", DefaultConfigPath())
+	fmt.Fprintf(w, "  config        %s\n", fl.ResolveConfigPath())
 	seen := make(map[string]bool)
-	for _, dir := range ConfigDirs() {
+	for _, dir := range fl.configSearchDirs() {
+		dir = expandHome(dir)
 		if seen[dir] {
 			continue
 		}
@@ -155,7 +164,10 @@ Themes: `)
 	}
 	fmt.Fprintf(w, "  window state  %s\n", StatePath())
 	fmt.Fprintf(w, "  osk state     %s\n", OSKStatePath())
-	fmt.Fprintf(w, "  themes        %s\n", defaultThemeDir())
+	if fl.ThemeDir != "" {
+		themeDir = expandHome(fl.ThemeDir)
+	}
+	fmt.Fprintf(w, "  themes        %s\n", themeDir)
 	fmt.Fprintln(w)
 	fmt.Fprintln(w, "  -h|--h                - short help: list of flags (Go style)")
 	fmt.Fprintln(w, "  -help|--help|help|-?  - this help")

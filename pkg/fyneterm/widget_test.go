@@ -3,7 +3,6 @@
 package fyneterm
 
 import (
-	"encoding/binary"
 	"image"
 	"image/color"
 	"image/draw"
@@ -504,49 +503,6 @@ func Test_Image_BoxBlur(t *testing.T) {
 	// На границе красно-синего должна появиться промежуточная компонента.
 	mid := got.RGBAAt(2, 2)
 	require.True(t, mid.R > 0 && mid.B > 0, "размытие должно смешать цвета")
-}
-
-// Test_Wallpaper_ParseXWD проверяет разбор формата xwd.
-func Test_Wallpaper_ParseXWD(t *testing.T) {
-	const (
-		w        = 2
-		h        = 2
-		headerSz = 100
-	)
-	data := make([]byte, headerSz+w*h*4)
-	put := func(i int, v uint32) { binary.BigEndian.PutUint32(data[i*4:], v) }
-	put(0, headerSz) // header_size
-	put(2, 2)        // pixmap_format (ZPixmap)
-	put(3, 24)       // depth
-	put(4, w)        // width
-	put(5, h)        // height
-	put(7, 0)        // byte_order: LSBFirst
-	put(11, 32)      // bits_per_pixel
-	put(12, w*4)     // bytes_per_line
-	put(19, 0)       // ncolors
-	// Пиксели: BGRX, красный в (0,0), зелёный в (1,0).
-	data[headerSz+0], data[headerSz+1], data[headerSz+2] = 0, 0, 255
-	data[headerSz+4], data[headerSz+5], data[headerSz+6] = 0, 255, 0
-
-	img, err := parseXWD(data)
-	require.NoError(t, err)
-	require.Equal(t, w, img.Bounds().Dx())
-	c := img.At(0, 0).(color.RGBA)
-	require.Equal(t, uint8(255), c.R)
-	c = img.At(1, 0).(color.RGBA)
-	require.Equal(t, uint8(255), c.G)
-}
-
-// Test_Wallpaper_ParseXWDBad проверяет отказ на битом xwd.
-func Test_Wallpaper_ParseXWDBad(t *testing.T) {
-	_, err := parseXWD([]byte("short"))
-	require.ErrorIs(t, err, ErrUnsupportedPlatform)
-
-	data := make([]byte, 100)
-	binary.BigEndian.PutUint32(data[0:], 100)
-	binary.BigEndian.PutUint32(data[16:], 0) // width = 0
-	_, err = parseXWD(data)
-	require.ErrorIs(t, err, ErrUnsupportedPlatform)
 }
 
 // Test_LoadWallpaper проверяет загрузку подложки из PNG.

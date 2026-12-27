@@ -109,13 +109,13 @@ func Test_ThemePathDialog(t *testing.T) {
 	pop := showThemePath(win, "Export theme to file",
 		themeExportPath("cyberpunk"), func(string) {})
 	require.NotNil(t, pop)
+	entry := win.Canvas().Focused().(*keyedEntry)
+	require.Equal(t, filepath.Join(cterm.ThemeDir(), "cyberpunk.yaml"), entry.Text)
+	fallback := filepath.Join(cterm.ThemeDir(), "theme.yaml")
+	require.Equal(t, fallback, entry.PlaceHolder)
+	require.Equal(t, fallback, themeExportPath("  "))
 	pop.Hide()
 	require.Nil(t, showThemePath(nil, "x", "", nil))
-
-	require.Equal(t, "~/.config/cterm/themes/cyberpunk.yaml",
-		themeExportPath("cyberpunk"))
-	require.Equal(t, "~/.config/cterm/themes/theme.yaml",
-		themeExportPath("  "), "пустое имя - запасное")
 }
 
 // Test_SettingsWindow_ThemeImportExport - вкладка «Цвета» содержит кнопки

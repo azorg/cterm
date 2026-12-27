@@ -70,7 +70,7 @@ help:
 	@echo "  make build         - bin/cterm (go build, tag $(TAGS))"
 	@echo "  make ci            - build + vet + arch + test + test-gui (как в CI)"
 	@echo "  make cross         - кросс-сборка: windows (nocgo), darwin/linux-armv7 (без Fyne)"
-	@echo "  make windows-gui   - GUI под Windows (cgo + mingw; ConPTY пока нет)"
+	@echo "  make windows-gui   - Linux → bin/cterm.exe (Windows amd64, экспериментальная поддержка ConPTY)"
 	@echo "  make check         - fmt + simplify + vet + arch + doc + sast + docs-check"
 	@echo "  make build-patched - build with patched Fyne (focusless on-screen keyboard)"
 	@echo "  make run           - build and run"
@@ -124,15 +124,14 @@ arch:
 
 # cross - кросс-сборка (SPEC X): Windows без cgo собирается целиком;
 # darwin без cgo - только пакеты без Fyne (GUI на macOS требует cgo+SDK).
-# Полноценная GUI-сборка под Windows требует cgo/mingw (+ConPTY), под
-# macOS - SDK; это проверяется на стендах (CT-0013).
+# Для GUI под Windows нужна отдельная цель windows-gui, под macOS - SDK.
 CROSS_NOCGO_PKGS = ./pkg/vt ./version ./pkg/confdoc ./pkg/genconf \
 	./pkg/yconf ./pkg/duration ./pkg/atomicwrite ./pkg/expandhome \
 	./pkg/flagoptional ./pkg/proc ./pkg/tabtitle ./manual
 
-# windows-gui - GUI-сборка под Windows кросс-компиляцией (cgo + mingw).
-# ConPTY пока не реализован (SPEC X3): приложение собирается, но сеанс
-# терминала на Windows не открывается - проверка на стенде.
+# windows-gui - кросс-сборка в Linux для Windows amd64 (cgo + mingw-w64).
+# ConPTY (SPEC X3) требует Windows 10 1809+. Поддержка экспериментальная:
+# проверка под Wine 10 не заменяет испытаний на Windows.
 windows-gui:
 	@command -v x86_64-w64-mingw32-gcc >/dev/null 2>&1 || { \
 		echo "error: need x86_64-w64-mingw32-gcc (mingw-w64)" >&2; exit 1; }
@@ -457,7 +456,7 @@ distclean: clean
 	rm -f README.txt README.md
 	$(GO) clean -cache -testcache 2>/dev/null || true
 
-MSG ?= chore(auto): автоматические/механические правки
+MSG ?= chore: выполнены механические правки
 
 commit-local:
 	git add -A

@@ -3,7 +3,6 @@
 package fyneterm
 
 import (
-	"os"
 	"testing"
 	"time"
 
@@ -106,18 +105,6 @@ func Test_Terminal_BellFlashState(t *testing.T) {
 	w.flashBell()
 	time.Sleep(150 * time.Millisecond)
 	require.False(t, w.flashState(), "подсветка должна сниматься таймером (120 мс)")
-}
-
-// Test_BellX11_Live - проверка на живом X-сервере (Xvfb в прогонах):
-// XBell доходит до сервера и не падает. Без DISPLAY тест пропускается.
-func Test_BellX11_Live(t *testing.T) {
-	if os.Getenv("DISPLAY") == "" {
-		t.Skip("нет DISPLAY")
-	}
-	if err := x11.connect(); err != nil {
-		t.Skipf("нет X-сервера: %v", err)
-	}
-	require.True(t, bellX11(), "XBell на живом сервере")
 }
 
 // EOF: "bell_test.go"

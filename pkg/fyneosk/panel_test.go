@@ -602,6 +602,28 @@ func TestKey_NoRepeat(t *testing.T) {
 	}
 }
 
+// Test_HideLabel_Narrow — надпись не должна заходить на соседнюю
+// клавишу, а после расширения должна вернуться полностью (0254).
+func Test_HideLabel_Narrow(t *testing.T) {
+	p := New(Sink{})
+	k := p.key("Скрыть", func() {})
+	r := k.CreateRenderer().(*keyRenderer)
+	defer r.Destroy()
+	for _, width := range []float32{80, 30, 38, 80} {
+		r.Layout(fyne.NewSize(width, 60))
+		if width == 80 {
+			if r.txt.Hidden || !r.icon.Hidden || r.txt.Text != "Скрыть" {
+				t.Fatal("full label not restored")
+			}
+		} else if !r.txt.Hidden || r.icon.Hidden || r.icon.Size().Width > width {
+			t.Fatal("missing compact icon")
+		}
+		if r.txt.Text == "" || k.label != "Скрыть" {
+			t.Fatal("missing or mutated label")
+		}
+	}
+}
+
 // TestKeyLabel_Fits - крупная надпись подгоняется под ширину клавиши,
 // иначе «Скрыть»/«Enter» обрезаются.
 func TestKeyLabel_Fits(t *testing.T) {

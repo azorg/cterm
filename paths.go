@@ -23,11 +23,19 @@ os.UserConfigDir/os.UserCacheDir дают правильный каталог д
 приоритетом - скрипты и тесты работают как раньше.
 */
 
+// xdgHome на Windows отбрасывает пути без тома (например, от Linux-хоста)
+// и пути относительно текущего каталога диска.
+func xdgHome(name string) string {
+	dir := os.Getenv(name)
+	if runtime.GOOS == "windows" && !filepath.IsAbs(dir) {
+		return ""
+	}
+	return dir
+}
+
 // configDir возвращает каталог конфигурации приложения.
 func configDir() string {
-	// XDG_CONFIG_HOME уважается на всех платформах, если задан явно:
-	// так тесты и переносимые сборки ведут себя одинаково.
-	if dir := os.Getenv("XDG_CONFIG_HOME"); dir != "" {
+	if dir := xdgHome("XDG_CONFIG_HOME"); dir != "" {
 		return filepath.Join(dir, AppName)
 	}
 	dir, err := os.UserConfigDir()
@@ -43,7 +51,7 @@ func configDir() string {
 // Windows: %LOCALAPPDATA% (os.UserCacheDir) - машинно-локальное состояние.
 // macOS: ~/Library/Application Support (os.UserConfigDir).
 func stateDir() string {
-	if dir := os.Getenv("XDG_STATE_HOME"); dir != "" {
+	if dir := xdgHome("XDG_STATE_HOME"); dir != "" {
 		return filepath.Join(dir, AppName)
 	}
 	if runtime.GOOS == "windows" {

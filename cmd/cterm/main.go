@@ -44,12 +44,10 @@ import (
 )
 
 func main() {
+	runWineWorker()
 	// Окружение EGL — ДО инициализации GLFW/Fyne: на Aurora без
 	// EGL_PLATFORM=wayland libhybris падает в eglCreateWindowSurface и
 	// приложение не запускается из меню ОС (баг 0115).
-	// Профилирование по требованию (баг 0162): включается только
-	// переменной CTERM_CPUPROFILE, в обычном запуске ничего не делает.
-	startCPUProfile()
 	ensureEGLPlatform()
 	// Переводы интерфейса (SPEC Q9) загружаются ДО Setup: подписи действий
 	// строятся в cterm.DefaultConfig (реестр действий), и без этого они
@@ -85,6 +83,8 @@ func run(args []string) error {
 	if err := checkDisplay(); err != nil {
 		return err
 	}
+	// Справка и другие CLI-действия не создают файл профиля.
+	startCPUProfile()
 	return runGUI(appState)
 }
 
@@ -804,6 +804,8 @@ func runGUI(state *cterm.App) error {
 	// иначе окно дёргается под курсором, а очередь отложенных Resize
 	// выполняет устаревшие размеры (баг 0016).
 
+	var wallpaperWindow wallpaperGeometry
+
 	// setupWidget собирает конфигурацию виджета (общую для всех вкладок):
 	// подложка, положение окна, прозрачность, полный экран, действия.
 	setupWidget := func(term *vt.Terminal) fyneterm.Config {
@@ -814,7 +816,7 @@ func runGUI(state *cterm.App) error {
 		// Положение окна на экране: по нему подложка псевдопрозрачности
 		// выравнивается с фоном рабочего стола (в окне видна та часть фона,
 		// которая под ним, а не весь wallpaper).
-		wc.WindowRect = fyneterm.WindowScreenRect
+		wc.WindowRect = wallpaperWindow.rect
 		// Прозрачность включили горячими клавишами, а подложки нет: без неё
 		// прозрачность не видна - подхватываем обои рабочего стола.
 		wc.OnOpacityChange = func(v float64) { ensureWallpaperOnOpacity(v) }
@@ -2815,7 +2817,9 @@ func runGUI(state *cterm.App) error {
 			return
 		}
 		ws, wsErr := fyneterm.WindowStateOf()
-		if wsErr != nil {
+		// Shutdown выставляет windowClosed ещё до Save и Close. Потерю
+		// окна отличаем от штатного выхода по отдельному признаку.
+		if useFallbackState(wsErr, wclose.WindowLost()) {
 			// Окно уже уничтожено (выход после закрытия окна): состояние
 			// записано в обработчике закрытия - не затираем его.
 			if savedOnce {
@@ -3159,6 +3163,7 @@ func runGUI(state *cterm.App) error {
 		}()
 	}
 	win.Show()
+	wallpaperWindow.bind(win)
 	// Окно на экране - сообщаем WM о завершении запуска: иначе курсор
 	// "занято" от startup notification лаунчера висит до его таймаута
 	// (~10 с на xfwm4), хотя терминал уже готов (баг 0012, SPEC X9).
@@ -3378,6 +3383,13 @@ func withTitle(cb vt.Callbacks, fn func(string)) vt.Callbacks {
 		fn(s)
 	}
 	return cb
+}
+
+// useFallbackState выбирает сохранение по трекеру вместо канвы окна.
+// На Windows запрос состояния WM недоступен и у живого окна. При штатном
+// выходе сохраняем размер канвы, а не только целые клетки (баг 0252).
+func useFallbackState(err error, lost bool) bool {
+	return err != nil && (lost || !errors.Is(err, fyneterm.ErrUnsupportedPlatform))
 }
 
 // fallbackState собирает состояние, когда окно уже уничтожено.

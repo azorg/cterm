@@ -583,7 +583,13 @@ func (k *key) CreateRenderer() fyne.WidgetRenderer {
 	txt := canvas.NewText(k.label, k.colorFG())
 	txt.Alignment = fyne.TextAlignCenter
 	txt.TextSize = keyLabelSize(k.label, 0, rowH)
-	iconR := canvas.NewRaster(func(w, h int) image.Image { return drawBackspaceIcon(w, h, k.colorFG()) })
+	iconR := canvas.NewRaster(func(w, h int) image.Image {
+		if k.icon == "backspace" {
+			return drawBackspaceIcon(w, h, k.colorFG())
+		}
+		return drawFoldIcon(w, h, k.colorFG(), k.label == "▴")
+	})
+	iconR.Hidden = k.icon == "" && k.label != "▴"
 	iconR.ScaleMode = canvas.ImageScaleFastest
 	hint := canvas.NewText("", k.colorFG())
 	hint.TextSize = hintTextSize()
@@ -628,6 +634,13 @@ func (r *keyRenderer) Layout(size fyne.Size) {
 	// клавиши: иначе «Скрыть»/«Enter» на узких клавишах обрезаются.
 	r.txt.TextSize = keyLabelScale(r.k.label, size.Width, size.Height,
 		r.k.labelScaleOr())
+	// При предельном кегле слово всё ещё может быть шире клавиши
+	// (0254). Меняем только отображение, не подпись действия/раскладки.
+	label := r.k.label
+	fold := label == "▴" || ((label == "Скрыть" || label == "Hide") && size.Width > 0 &&
+		fyne.MeasureText(label, r.txt.TextSize, fyne.TextStyle{}).Width > size.Width-8)
+	r.icon.Hidden = !fold && r.k.icon == ""
+	r.txt.Hidden = fold
 	th := r.txt.MinSize().Height
 	r.flash.Resize(size)
 	r.flash.Move(fyne.NewPos(0, 0))
@@ -635,7 +648,7 @@ func (r *keyRenderer) Layout(size fyne.Size) {
 	r.txt.Move(fyne.NewPos(0, (size.Height-th)/2))
 	r.hint.Resize(fyne.NewSize(size.Width/2, r.hint.TextSize+4))
 	r.hint.Move(fyne.NewPos(5, 2))
-	if r.k.icon != "" {
+	if !r.icon.Hidden {
 		ih := size.Height * 0.55
 		iw := ih * 1.6
 		if iw > size.Width*0.8 {
@@ -2933,6 +2946,23 @@ func envBool(name string, def bool) bool {
 // colorKB/colorFG - цвета клавиши с учётом палитры панели.
 func (k *key) colorKB() color.Color { return paletteOr(k.pal).KeyBG }
 func (k *key) colorFG() color.Color { return paletteOr(k.pal).KeyFG }
+
+// drawFoldIcon не зависит от наличия треугольников в шрифте Wine.
+func drawFoldIcon(w, h int, fg color.Color, up bool) image.Image {
+	img := image.NewRGBA(image.Rect(0, 0, w, h))
+	const divisor = 3
+	half := min(w/divisor, h/2)
+	for i := 0; i < half; i++ {
+		y := (h-half)/2 + i
+		if !up {
+			y = h - 1 - y
+		}
+		for x := w/2 - i; x <= w/2+i; x++ {
+			img.Set(x, y, fg)
+		}
+	}
+	return img
+}
 
 // drawBackspaceIcon рисует иконку backspace (как в Android): пятиугольник
 // со стрелкой влево и крестиком внутри. Векторно — чтобы не зависеть от

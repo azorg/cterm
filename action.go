@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/azorg/cterm/pkg/confdoc"
+	"github.com/azorg/cterm/pkg/expandhome"
 	"github.com/azorg/cterm/pkg/genconf"
 	"github.com/azorg/cterm/pkg/vt"
 	"github.com/azorg/cterm/pkg/yconf"
@@ -122,7 +123,11 @@ func emitConfig(format genconf.Format, target string, cfg Config) error {
 // yconf.NoComments() - без комментариев (--no-comments).
 func emitConfigDocs(format genconf.Format, target string, cfg Config,
 	docs yconf.DocComments) error {
-	w, err := genconf.Open(target, true)
+	path, err := expandhome.ExpandHome(target)
+	if err != nil {
+		return err
+	}
+	w, err := genconf.Open(path, true)
 	if err != nil {
 		return err
 	}

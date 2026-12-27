@@ -1196,6 +1196,11 @@ func DefaultConfig() Config {
 
 // SetDefaults заполняет нулевые поля значениями по умолчанию.
 func (c *Config) SetDefaults() {
+	c.setDefaults(false)
+}
+
+// setDefaults отличает явный ноль из CLI или окружения от пустого поля.
+func (c *Config) setDefaults(opacitySet bool) {
 	def := DefaultConfig()
 	if c.Window.Width <= 0 {
 		c.Window.Width = def.Window.Width
@@ -1212,8 +1217,8 @@ func (c *Config) SetDefaults() {
 	if c.Window.TitleMode == "" {
 		c.Window.TitleMode = def.Window.TitleMode
 	}
-	if c.Window.Opacity <= 0 || c.Window.Opacity > 1 {
-		c.Window.Opacity = 1
+	if c.Window.Opacity < 0 || c.Window.Opacity > 1 || (!opacitySet && c.Window.Opacity == 0) {
+		c.Window.Opacity = def.Window.Opacity
 	}
 	if c.Log.Level == "" {
 		c.Log.Level = def.Log.Level

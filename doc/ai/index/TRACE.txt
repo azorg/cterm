@@ -123,6 +123,7 @@ REQ-DEBT-008 | debt_process_test.go:Test_Process_DebtRules | -
 REQ-DEF-001 | audit_process_test.go:Test_Process_AuditBugTemplateUpstream | -
 REQ-IMG-001 | pkg/vt/graphics_test.go:Test_Graphics_ITerm2 | -
 REQ-IMG-001 | pkg/vt/graphics_test.go:Test_Graphics_Kitty | -
+REQ-IMG-001 | pkg/vt/graphics_test.go:Test_Graphics_KittyIDs | -
 REQ-IMG-001 | pkg/vt/graphics_test.go:Test_Graphics_Sixel | -
 REQ-IMG-001 | pkg/vt/graphics_test.go:Test_Graphics_SplitAndLimits | -
 REQ-IMG-002 | pkg/fyneterm/graphics_test.go:Test_Graphics_AltScreenAndClip | -
@@ -264,4 +265,4 @@ U6 | pkg/fynemd/geometry_test.go:Test_Render_UnicodeCells | 0121
 U6 | pkg/fynemd/geometry_test.go:Test_Render_WordBudget | -
 W2 | pkg/fyneterm/fonts_test.go:Test_Render_BoxGlyphNoSeamOnFractionalCell | bugs/0120
 W2 | pkg/fyneterm/fonts_test.go:Test_Render_BoxLineNoSeamOnFractionalCell | bugs/0120
-X2 | windows_build_test.go:Test_BuildWindowsGUI | -
+X3 | windows_build_test.go:Test_BuildWindowsGUI | -

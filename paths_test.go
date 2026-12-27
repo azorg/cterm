@@ -26,6 +26,11 @@ func Test_Paths_Platform(t *testing.T) {
 	require.Equal(t, filepath.FromSlash("/tmp/explicit/window.yaml"), StatePath())
 	t.Setenv("CTERM_STATE", "")
 
+	// На Windows здесь проверяем штатные каталоги, не окружение хоста.
+	if runtime.GOOS == "windows" {
+		t.Setenv("XDG_CONFIG_HOME", "")
+		t.Setenv("XDG_STATE_HOME", "")
+	}
 	cfg := configDir()
 	require.True(t, cfg != "", "каталог конфигурации определён")
 	require.True(t, strings.HasSuffix(cfg, AppName),
@@ -65,6 +70,28 @@ func Test_Paths_Platform(t *testing.T) {
 			require.Contains(t, st, filepath.Join(".local", "state"))
 		}
 	}
+}
+
+// Test_Paths_WindowsXDG проверяет выбор каталогов при наследовании XDG от хоста (0250).
+// spec: C1
+func Test_Paths_WindowsXDG(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("Windows paths only")
+	}
+	const roaming, local = `C:\Roaming`, `C:\Local`
+	t.Setenv("APPDATA", roaming)
+	t.Setenv("LOCALAPPDATA", local)
+	for _, dir := range []string{`/home/host`, `\host`, `D:relative`, `relative`, ``} {
+		t.Setenv("XDG_CONFIG_HOME", dir)
+		t.Setenv("XDG_STATE_HOME", dir)
+		require.Equal(t, filepath.Join(roaming, AppName), configDir(), "XDG_CONFIG_HOME=%q", dir)
+		require.Equal(t, filepath.Join(local, AppName), stateDir(), "XDG_STATE_HOME=%q", dir)
+	}
+	const cfg, state = `D:\config`, `\\server\share\state`
+	t.Setenv("XDG_CONFIG_HOME", cfg)
+	t.Setenv("XDG_STATE_HOME", state)
+	require.Equal(t, filepath.Join(cfg, AppName), configDir())
+	require.Equal(t, filepath.Join(state, AppName), stateDir())
 }
 
 // EOF: "paths_test.go"

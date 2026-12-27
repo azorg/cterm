@@ -30,8 +30,9 @@ const (
 	defaultCellH = 16
 	// kittyDefaultReplyID - id ответа, если программа его не задала.
 	kittyDefaultReplyID = 31
-	// kittyMaxIDs - верхняя граница идентификаторов изображений/размещений.
-	kittyMaxIDs = 1 << 30
+	// Параметры идентификаторов Kitty: десятичная запись uint32.
+	kittyIDBase = 10
+	kittyIDBits = 32
 	// sixelBandBits - высота полосы sixel (6 пикселей).
 	sixelBandBits = 6
 	// sixelMaxColors - число регистров палитры sixel.

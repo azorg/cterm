@@ -146,6 +146,32 @@ func kittyPNGSeq(control string, png []byte) string {
 		base64.StdEncoding.EncodeToString(png) + "\x1b\\"
 }
 
+// Test_Graphics_KittyIDs проверяет независимость изображений и размещений (0253).
+// spec: REQ-IMG-001
+func Test_Graphics_KittyIDs(t *testing.T) {
+	term := MustNew(80, 24)
+	first := pngBytes(t, 1, 1, color.RGBA{R: 255, A: 255})
+	second := pngBytes(t, 1, 1, color.RGBA{B: 255, A: 255})
+	term.Write([]byte(kittyPNGSeq("a=T,f=100,i=1968813525,p=4294967295", first)))
+	term.Write([]byte(kittyPNGSeq("a=T,f=100,i=1881953628,p=2147483648", second)))
+	imgs := term.VisibleImages(0, nil)
+	if len(imgs) != 2 || imgs[0].ID != 1968813525 || imgs[1].ID != 1881953628 ||
+		imgs[0].Pix[0] != 255 || imgs[1].Pix[2] != 255 {
+		t.Fatalf("images not independent: %+v", imgs)
+	}
+	term.Write([]byte(kittyPNGSeq("a=d,d=p,p=4294967295", nil)))
+	imgs = term.VisibleImages(0, nil)
+	if len(imgs) != 1 || imgs[0].ID != 1881953628 {
+		t.Fatalf("wrong placement deleted: %+v", imgs)
+	}
+	for _, field := range []string{"i=4294967296", "p=-1", "i=bad"} {
+		term.Write([]byte(kittyPNGSeq("a=T,f=100,"+field, first)))
+		if len(term.VisibleImages(0, nil)) != 1 {
+			t.Fatalf("accepted invalid ID: %s", field)
+		}
+	}
+}
+
 // Test_Graphics_Kitty - передача/показ PNG, чанки, запрос, ответы.
 // spec: REQ-IMG-001, REQ-IMG-005
 func Test_Graphics_Kitty(t *testing.T) {

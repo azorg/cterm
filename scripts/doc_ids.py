@@ -322,7 +322,8 @@ def check_headers(root, doc_index):
     return findings, 0
 
 
-def replace_fix(text, rel, doc_index, prefix_dir):
+def replace_fix(text, rel, doc_index, prefix_dir, fix_suspects=False,
+                reserved=None):
     """Безопасные замены по строкам; fenced-блоки не трогаются."""
     out = []
     fence = False
@@ -380,12 +381,32 @@ def replace_fix(text, rel, doc_index, prefix_dir):
             changes += 1
             return f"[{pref}-{num}]({target})"
         line = LINK_RE.sub(link_sub, line)
+        if fix_suspects:
+            def bare_sub(m):
+                nonlocal changes
+                tok = m.group(1)
+                if tok in ("2026", "2025", "2024", "2027", "1000"):
+                    return tok
+                seg = line[max(0, m.start() - 3):m.end() + 3]
+                if re.search(r"(?:U\+|[\\xX]0|#|=|\"|')" + re.escape(tok),
+                             seg):
+                    return tok
+                dirs = doc_index.get(int(tok), set())
+                if len(dirs) != 1:
+                    return tok
+                cat = next(iter(dirs))
+                pref = prefix_dir.get(cat) or CAT_PREFIX.get(cat)
+                if not pref:
+                    return tok
+                changes += 1
+                return f"{pref}-{tok}"
+            line = BARE_RE.sub(bare_sub, line)
         out.append(line)
     return "".join(out), changes
 
 
 def run_check(root, baseline=None, write_baseline=None, fix=False,
-              dry_run=False, suggest=False):
+              dry_run=False, suggest=False, fix_suspects=False):
     rows = load_registry(root)
     problems = validate_registry(rows)
     doc_prefix, prefix_dir, legacy, reserved = registry_maps(rows)
@@ -403,7 +424,8 @@ def run_check(root, baseline=None, write_baseline=None, fix=False,
         except OSError:
             continue
         if fix:
-            new_text, n = replace_fix(text, rel, doc_index, prefix_dir)
+            new_text, n = replace_fix(text, rel, doc_index, prefix_dir,
+                                      fix_suspects=fix_suspects)
             if n and not dry_run:
                 with open(path, "w", encoding="utf-8") as fh:
                     fh.write(new_text)
@@ -514,6 +536,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Strict doc ID gate")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--fix", action="store_true")
+    ap.add_argument("--fix-suspects", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--suggest", action="store_true")
     ap.add_argument("--baseline", default="")
@@ -533,7 +556,8 @@ def main(argv=None):
     rc, _found = run_check(args.root, baseline=args.baseline or None,
                            write_baseline=args.write_baseline or None,
                            fix=args.fix, dry_run=args.dry_run,
-                           suggest=args.suggest)
+                           suggest=args.suggest,
+                           fix_suspects=args.fix_suspects)
     return rc
 
 

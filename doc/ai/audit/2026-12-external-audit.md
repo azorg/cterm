@@ -42,12 +42,12 @@
 
 ## 3. Рабочая установка и критерий закрытия
 
-Работы ведутся по ai-rnd REGULATION §5.16 и `SPEC.md` `REQ-AUD-003..006`:
+Работы ведутся по ai-rnd REGULATION §5.16 и `SPEC.md` `REQ-AUDIT-0003..006`:
 
 1. находки перенесены из отчёта аудитора без потерь (ID, критичность,
    CWE, граница доверия, код, механизм, исправление);
 2. по каждой находке даны **предварительная первопричина** и явный
-   **upstream-ответ** (`REQ-AUD-004`);
+   **upstream-ответ** (`REQ-AUDIT-0004`);
 3. исправления — через баг-отчёты `doc/ai/bugs/NNNN.*.md` по
    `templates/bug.md` с регресс-тестом и ссылкой на находку; аудит сам
    код не меняет;
@@ -76,43 +76,43 @@
 
 | ID | № | Sev | CWE | Кратко | Баг |
 |---|---|---|---|---|---|
-| AUD-1-01 | 1 | High | CWE-400, CWE-770 | неограниченный REP (CSI b), переполнение `t.pending` (OOM/зависание) | `doc/ai/bugs/0033.repl-amplification.md` |
-| AUD-1-02 | 2 | High | CWE-400, CWE-770 | квадратичный рост памяти на комбинируемых символах `l.extra[x]` | `doc/ai/bugs/0034.combining-blowup.md` |
-| AUD-1-03 | 3 | High | CWE-362, CWE-820 | несинхронизированный доступ к Xlib `Display*` без `XInitThreads()` | `doc/ai/bugs/0035.xlib-threads.md` |
-| AUD-1-04 | 4 | High | CWE-125, CWE-843, CWE-681 | Xlib ABI на 32-битном Linux (ARMv7) — чтение за границей C-буфера | `doc/ai/bugs/0036.xlib-abi32.md` |
-| AUD-1-05 | 5 | High | CWE-362, CWE-662 | `setClipboard`/`OSC52Ask` вне главного UI-потока Fyne/GLFW | `doc/ai/bugs/0037.clipboard-ui-thread.md` |
-| AUD-1-06 | 6 | High | CWE-59, CWE-362, CWE-400 | `pkg/yconf`: обход симлинков через родительский каталог, `.lock` без `O_NOFOLLOW`, чтение FIFO | `doc/ai/bugs/0038.yconf-path-bypass.md` |
-| AUD-1-07 | 7 | Medium | CWE-125, CWE-190, CWE-176 | паника `(*vt.Terminal).Find` (UTF-8 lower, переполнение `math.MaxInt`) | `doc/ai/bugs/0039.find-utf8-panic.md` |
-| AUD-1-08 | 8 | Medium | CWE-400, CWE-834 | `tabBackward` без выхода по `x <= 0` — зацикливание под `t.mu` | `doc/ai/bugs/0040.tabbackward-loop.md` |
-| AUD-1-09 | 9 | Medium | CWE-184, CWE-77 | обход `PasteRisks` через `\r`, C1, U+2028/U+2029 | `doc/ai/bugs/0041.paste-risks-bypass.md` |
-| AUD-1-10 | 10 | Medium | CWE-74, CWE-150 | выход из bracketed paste в `pasteRaw` (`\x1b[201~`) | `doc/ai/bugs/0042.bracketed-paste-escape.md` |
-| AUD-1-11 | 11 | Medium | CWE-863, CWE-451, CWE-284 | обход подтверждения OSC 8 на первой вкладке (`winRef == nil`), `file://` | `doc/ai/bugs/0043.link-confirm-bypass.md` |
-| AUD-1-12 | 12 | Medium | CWE-59, CWE-400 | `state.go`: симлинки под root и чтение FIFO/устройств в `LoadState` | `doc/ai/bugs/0044.state-symlink-fifo.md` |
-| AUD-1-13 | 13 | Medium | CWE-416 | Use-After-Free `_glfw.wl.touchFocus` в патчах GLFW Wayland | `doc/ai/bugs/0045.glfw-touch-uaf.md` |
-| AUD-1-14 | 14 | Medium | CWE-798, CWE-214, CWE-269, CWE-732 | `debian-chroot`: пароль `1234`, `DEB_SU_PASS`, повышение привилегий | `doc/ai/bugs/0046.debian-chroot-password.md` |
-| AUD-1-15 | 15 | Medium | CWE-295, CWE-214, CWE-377, CWE-345 | `aurora-rpm.sh`: `StrictHostKeyChecking=no`, `sshpass`, `/tmp`, обход валидации RPM | `doc/ai/bugs/0047.aurora-rpm-ssh.md` |
-| AUD-1-16 | 16 | Medium | CWE-377, CWE-426, CWE-94 | `mtkrun.sh`: исполнение кода из `/tmp`, предсказуемые `/tmp/bridge.*` | `doc/ai/bugs/0048.mtk-tmp.md` |
-| AUD-1-17 | 17 | Medium | CWE-59, CWE-362, CWE-377 | `install-desktop-icon.sh`: перезапись по симлинку, гонка `chown`, доверие `xdg-user-dir` | `doc/ai/bugs/0049.desktop-icon-priv.md` |
-| AUD-1-18 | 18 | Medium | CWE-494, CWE-377 | `cterm-prepare.sh`: распаковка Go из `/tmp` без проверки SHA-256 | `doc/ai/bugs/0050.prepare-sha256.md` |
-| AUD-1-19 | 19 | Low | CWE-20 | нефильтрованные строки OSC внешним потребителям `pkg/vt` | `doc/ai/bugs/0051.vt-osc-contract.md` |
-| AUD-1-20 | 20 | Low | CWE-401, CWE-400, CWE-789 | утечка `XFree` при `n == 0`, неограниченное декодирование изображений | `doc/ai/bugs/0052.xfree-image-dos.md` |
-| AUD-1-21 | 21 | Low | CWE-451, CWE-1007, CWE-117 | Bidi в `trimTitle`; неэкранированный вывод в `pkg/fynelog` | `doc/ai/bugs/0053.bidi-log-injection.md` |
-| AUD-1-22 | 22 | Low | CWE-451 | подмена содержимого диалогов (`shortLink`, Bidi, нет предпросмотра/фокуса «Отмена») | `doc/ai/bugs/0054.dialog-spoofing.md` |
-| AUD-1-23 | 23 | Low | CWE-670, CWE-400 | незакрываемое модальное окно при `unsafe-paste=block` | `doc/ai/bugs/0055.paste-block-modal.md` |
-| AUD-1-24 | 24 | Low | CWE-276, CWE-732, CWE-59 | `atomicwrite`/`oskstate`: `preserveOwner` после `Close()`, `os.Stat`, права 0755/0644 | `doc/ai/bugs/0056.atomicwrite-owner.md` |
-| AUD-1-25 | 25 | Low | CWE-377, CWE-59 | `prof.go`: `os.Create` следованием симлинку | `doc/ai/bugs/0057.prof-symlink.md` |
-| AUD-1-26 | 26 | Low | CWE-377, CWE-59 | предсказуемые пути журналов в `/tmp` (`aurora/`) | `doc/ai/bugs/0058.aurora-tmp-logs.md` |
-| AUD-1-27 | 27 | Low | CWE-377 | предсказуемые временные файлы/каталоги `/tmp` (`scripts/`, `harness/`) | `doc/ai/bugs/0059.scripts-tmp.md` |
-| AUD-1-28 | 28 | Low | CWE-1357, CWE-693, CWE-392 | закоммиченный ELF64 `tools/ctermidx/ctermidx`; фиктивный зелёный `sast-gate.sh` | `doc/ai/bugs/0060.ctermidx-sast-ci.md` |
+| AUDIT-0001-01 | 1 | High | CWE-400, CWE-770 | неограниченный REP (CSI b), переполнение `t.pending` (OOM/зависание) | `doc/ai/bugs/0033.repl-amplification.md` |
+| AUDIT-0001-02 | 2 | High | CWE-400, CWE-770 | квадратичный рост памяти на комбинируемых символах `l.extra[x]` | `doc/ai/bugs/0034.combining-blowup.md` |
+| AUDIT-0001-03 | 3 | High | CWE-362, CWE-820 | несинхронизированный доступ к Xlib `Display*` без `XInitThreads()` | `doc/ai/bugs/0035.xlib-threads.md` |
+| AUDIT-0001-04 | 4 | High | CWE-125, CWE-843, CWE-681 | Xlib ABI на 32-битном Linux (ARMv7) — чтение за границей C-буфера | `doc/ai/bugs/0036.xlib-abi32.md` |
+| AUDIT-0001-05 | 5 | High | CWE-362, CWE-662 | `setClipboard`/`OSC52Ask` вне главного UI-потока Fyne/GLFW | `doc/ai/bugs/0037.clipboard-ui-thread.md` |
+| AUDIT-0001-06 | 6 | High | CWE-59, CWE-362, CWE-400 | `pkg/yconf`: обход симлинков через родительский каталог, `.lock` без `O_NOFOLLOW`, чтение FIFO | `doc/ai/bugs/0038.yconf-path-bypass.md` |
+| AUDIT-0001-07 | 7 | Medium | CWE-125, CWE-190, CWE-176 | паника `(*vt.Terminal).Find` (UTF-8 lower, переполнение `math.MaxInt`) | `doc/ai/bugs/0039.find-utf8-panic.md` |
+| AUDIT-0001-08 | 8 | Medium | CWE-400, CWE-834 | `tabBackward` без выхода по `x <= 0` — зацикливание под `t.mu` | `doc/ai/bugs/0040.tabbackward-loop.md` |
+| AUDIT-0001-09 | 9 | Medium | CWE-184, CWE-77 | обход `PasteRisks` через `\r`, C1, U+2028/U+2029 | `doc/ai/bugs/0041.paste-risks-bypass.md` |
+| AUDIT-0001-10 | 10 | Medium | CWE-74, CWE-150 | выход из bracketed paste в `pasteRaw` (`\x1b[201~`) | `doc/ai/bugs/0042.bracketed-paste-escape.md` |
+| AUDIT-0001-11 | 11 | Medium | CWE-863, CWE-451, CWE-284 | обход подтверждения OSC 8 на первой вкладке (`winRef == nil`), `file://` | `doc/ai/bugs/0043.link-confirm-bypass.md` |
+| AUDIT-0001-12 | 12 | Medium | CWE-59, CWE-400 | `state.go`: симлинки под root и чтение FIFO/устройств в `LoadState` | `doc/ai/bugs/0044.state-symlink-fifo.md` |
+| AUDIT-0001-13 | 13 | Medium | CWE-416 | Use-After-Free `_glfw.wl.touchFocus` в патчах GLFW Wayland | `doc/ai/bugs/0045.glfw-touch-uaf.md` |
+| AUDIT-0001-14 | 14 | Medium | CWE-798, CWE-214, CWE-269, CWE-732 | `debian-chroot`: пароль `1234`, `DEB_SU_PASS`, повышение привилегий | `doc/ai/bugs/0046.debian-chroot-password.md` |
+| AUDIT-0001-15 | 15 | Medium | CWE-295, CWE-214, CWE-377, CWE-345 | `aurora-rpm.sh`: `StrictHostKeyChecking=no`, `sshpass`, `/tmp`, обход валидации RPM | `doc/ai/bugs/0047.aurora-rpm-ssh.md` |
+| AUDIT-0001-16 | 16 | Medium | CWE-377, CWE-426, CWE-94 | `mtkrun.sh`: исполнение кода из `/tmp`, предсказуемые `/tmp/bridge.*` | `doc/ai/bugs/0048.mtk-tmp.md` |
+| AUDIT-0001-17 | 17 | Medium | CWE-59, CWE-362, CWE-377 | `install-desktop-icon.sh`: перезапись по симлинку, гонка `chown`, доверие `xdg-user-dir` | `doc/ai/bugs/0049.desktop-icon-priv.md` |
+| AUDIT-0001-18 | 18 | Medium | CWE-494, CWE-377 | `cterm-prepare.sh`: распаковка Go из `/tmp` без проверки SHA-256 | `doc/ai/bugs/0050.prepare-sha256.md` |
+| AUDIT-0001-19 | 19 | Low | CWE-20 | нефильтрованные строки OSC внешним потребителям `pkg/vt` | `doc/ai/bugs/0051.vt-osc-contract.md` |
+| AUDIT-0001-20 | 20 | Low | CWE-401, CWE-400, CWE-789 | утечка `XFree` при `n == 0`, неограниченное декодирование изображений | `doc/ai/bugs/0052.xfree-image-dos.md` |
+| AUDIT-0001-21 | 21 | Low | CWE-451, CWE-1007, CWE-117 | Bidi в `trimTitle`; неэкранированный вывод в `pkg/fynelog` | `doc/ai/bugs/0053.bidi-log-injection.md` |
+| AUDIT-0001-22 | 22 | Low | CWE-451 | подмена содержимого диалогов (`shortLink`, Bidi, нет предпросмотра/фокуса «Отмена») | `doc/ai/bugs/0054.dialog-spoofing.md` |
+| AUDIT-0001-23 | 23 | Low | CWE-670, CWE-400 | незакрываемое модальное окно при `unsafe-paste=block` | `doc/ai/bugs/0055.paste-block-modal.md` |
+| AUDIT-0001-24 | 24 | Low | CWE-276, CWE-732, CWE-59 | `atomicwrite`/`oskstate`: `preserveOwner` после `Close()`, `os.Stat`, права 0755/0644 | `doc/ai/bugs/0056.atomicwrite-owner.md` |
+| AUDIT-0001-25 | 25 | Low | CWE-377, CWE-59 | `prof.go`: `os.Create` следованием симлинку | `doc/ai/bugs/0057.prof-symlink.md` |
+| AUDIT-0001-26 | 26 | Low | CWE-377, CWE-59 | предсказуемые пути журналов в `/tmp` (`aurora/`) | `doc/ai/bugs/0058.aurora-tmp-logs.md` |
+| AUDIT-0001-27 | 27 | Low | CWE-377 | предсказуемые временные файлы/каталоги `/tmp` (`scripts/`, `harness/`) | `doc/ai/bugs/0059.scripts-tmp.md` |
+| AUDIT-0001-28 | 28 | Low | CWE-1357, CWE-693, CWE-392 | закоммиченный ELF64 `tools/ctermidx/ctermidx`; фиктивный зелёный `sast-gate.sh` | `doc/ai/bugs/0060.ctermidx-sast-ci.md` |
 
 ### 5.2. Детализация находок
 
 Все находки — в собственном коде; для них предварительный upstream-ответ:
-**НЕ ПРИМЕНИМО — код не заимствован**. Исключение — AUD-1-13 (нативный
+**НЕ ПРИМЕНИМО — код не заимствован**. Исключение — AUDIT-0001-13 (нативный
 патч GLFW, модификация `aurora/patches/`), классификация MIXED, ответ
 приведён в карточке находки.
 
-#### AUD-1-01. `pkg/vt`: неограниченное усиление REP (CSI b) и переполнение очереди `t.pending`
+#### AUDIT-0001-01. `pkg/vt`: неограниченное усиление REP (CSI b) и переполнение очереди `t.pending`
 
 - **Критичность:** High.
 - **CWE:** CWE-400, CWE-770.
@@ -137,7 +137,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0033.repl-amplification.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-02. `pkg/vt`: квадратичная сложность O(N²) и неограниченный рост памяти на комбинируемых символах `l.extra[x]`
+#### AUDIT-0001-02. `pkg/vt`: квадратичная сложность O(N²) и неограниченный рост памяти на комбинируемых символах `l.extra[x]`
 
 - **Критичность:** High.
 - **CWE:** CWE-400, CWE-770.
@@ -159,7 +159,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0034.combining-blowup.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-03. `pkg/fyneterm`: несинхронизированный многопоточный доступ к Xlib `Display*` (`primaryOwner`) без `XInitThreads()`
+#### AUDIT-0001-03. `pkg/fyneterm`: несинхронизированный многопоточный доступ к Xlib `Display*` (`primaryOwner`) без `XInitThreads()`
 
 - **Критичность:** High.
 - **CWE:** CWE-362, CWE-820.
@@ -184,7 +184,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0035.xlib-threads.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-04. `pkg/fyneterm`: несовместимость Xlib ABI на 32-битном Linux (ARMv7) — чтение за границами кучи C и порча аргументов/событий
+#### AUDIT-0001-04. `pkg/fyneterm`: несовместимость Xlib ABI на 32-битном Linux (ARMv7) — чтение за границами кучи C и порча аргументов/событий
 
 - **Критичность:** High.
 - **CWE:** CWE-125, CWE-843, CWE-681.
@@ -211,7 +211,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0036.xlib-abi32.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-05. `pkg/fyneterm` и `cmd/cterm`: вызов `setClipboard` и `OSC52Ask` вне главного UI-потока Fyne/GLFW
+#### AUDIT-0001-05. `pkg/fyneterm` и `cmd/cterm`: вызов `setClipboard` и `OSC52Ask` вне главного UI-потока Fyne/GLFW
 
 - **Критичность:** High.
 - **CWE:** CWE-362, CWE-662.
@@ -234,7 +234,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0037.clipboard-ui-thread.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-06. `pkg/yconf`: обход проверки симлинков через родительский каталог, `.lock` без `O_NOFOLLOW` и чтение FIFO/устройств (`AUD-CT-02` — неполное исправление)
+#### AUDIT-0001-06. `pkg/yconf`: обход проверки симлинков через родительский каталог, `.lock` без `O_NOFOLLOW` и чтение FIFO/устройств (`AUD-CT-02` — неполное исправление)
 
 - **Критичность:** High.
 - **CWE:** CWE-59, CWE-362, CWE-400.
@@ -272,7 +272,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0038.yconf-path-bypass.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-07. `pkg/vt` (`Find`): паника при регистронезависимом расширении UTF-8, переполнении `math.MaxInt` и индексации байтами
+#### AUDIT-0001-07. `pkg/vt` (`Find`): паника при регистронезависимом расширении UTF-8, переполнении `math.MaxInt` и индексации байтами
 
 - **Критичность:** Medium.
 - **CWE:** CWE-125, CWE-190, CWE-176.
@@ -297,7 +297,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0039.find-utf8-panic.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-08. `pkg/vt`: неограниченный цикл CPU при обратном табуляторе CSI Z (`tabBackward`)
+#### AUDIT-0001-08. `pkg/vt`: неограниченный цикл CPU при обратном табуляторе CSI Z (`tabBackward`)
 
 - **Критичность:** Medium.
 - **CWE:** CWE-400, CWE-834.
@@ -315,7 +315,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0040.tabbackward-loop.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-09. `pkg/fyneterm`: обход проверки опасной вставки `PasteRisks` через `\r`, коды C1 и разделители U+2028/U+2029
+#### AUDIT-0001-09. `pkg/fyneterm`: обход проверки опасной вставки `PasteRisks` через `\r`, коды C1 и разделители U+2028/U+2029
 
 - **Критичность:** Medium.
 - **CWE:** CWE-184, CWE-77.
@@ -325,20 +325,20 @@
   `pkg/fyneterm/widget.go:1427-1438`.
 - **Механизм:** `PasteRisks` заменяет только `\r\n` на `\n`, разбивает
   строки по `\n`, проверяет лишь завершающий `\r` и явно пропускает
-  `\r`, символы C1 (`\x80..\x9f`, включая U+0085 NEL и U+009B CSI) и
+  `\r`, символы C1 (`\x80..\x9f`, включая U+0085 NEL и U+009B CSI) и <!-- doc-ids:ignore -->
   разделители U+2028/U+2029 в цикле проверки управляющих символов.
   Строка со встроенным `\r` (`echo ok\rsudo id\recho`) не даёт ни одного
   риска (`PasteRisks` возвращает nil) и записывается в PTY без
   предупреждения даже в режиме `unsafe-paste=block`, выполняя команды при
   выключенном bracketed paste.
-- **Исправление:** нормализовать одиночный `\r`, U+0085, U+2028 и U+2029
+- **Исправление:** нормализовать одиночный `\r`, U+0085, U+2028 и U+2029 <!-- doc-ids:ignore -->
   к `\n` до анализа строк, а также отмечать встроенный `\r` и коды C1 в
   `PasteRisks`.
 - **Предварительная первопричина:** собственный код.
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0041.paste-risks-bypass.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-10. `pkg/fyneterm`: выход из режима bracketed paste (`\x1b[201~`/`\x9b201~`) в `Terminal.pasteRaw`
+#### AUDIT-0001-10. `pkg/fyneterm`: выход из режима bracketed paste (`\x1b[201~`/`\x9b201~`) в `Terminal.pasteRaw`
 
 - **Критичность:** Medium.
 - **CWE:** CWE-74, CWE-150.
@@ -359,7 +359,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0042.bracketed-paste-escape.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-11. `cmd/cterm`: обход подтверждения гиперссылок OSC 8 на первой вкладке (`winRef == nil`) и разрешение схемы `file://`
+#### AUDIT-0001-11. `cmd/cterm`: обход подтверждения гиперссылок OSC 8 на первой вкладке (`winRef == nil`) и разрешение схемы `file://`
 
 - **Критичность:** Medium.
 - **CWE:** CWE-863, CWE-451, CWE-284.
@@ -386,7 +386,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0043.link-confirm-bypass.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-12. `state.go`: безусловное разыменование симлинков под root и чтение FIFO/устройств в `LoadState`
+#### AUDIT-0001-12. `state.go`: безусловное разыменование симлинков под root и чтение FIFO/устройств в `LoadState`
 
 - **Критичность:** Medium.
 - **CWE:** CWE-59, CWE-400.
@@ -407,7 +407,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0044.state-symlink-fifo.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-13. `aurora/patches`: Use-After-Free указателя `_glfw.wl.touchFocus` в нативных патчах Wayland GLFW
+#### AUDIT-0001-13. `aurora/patches`: Use-After-Free указателя `_glfw.wl.touchFocus` в нативных патчах Wayland GLFW
 
 - **Критичность:** Medium.
 - **CWE:** CWE-416.
@@ -437,7 +437,7 @@
   `aurora/patches/` (не в `forked/`).
 - **Закрыто:** `doc/ai/bugs/0045.glfw-touch-uaf.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-14. `aurora/scripts/debian-chroot` и `deploy/cterm-debian.desktop`: захардкоженный пароль `1234`, `DEB_SU_PASS` и повышение привилегий в chroot
+#### AUDIT-0001-14. `aurora/scripts/debian-chroot` и `deploy/cterm-debian.desktop`: захардкоженный пароль `1234`, `DEB_SU_PASS` и повышение привилегий в chroot
 
 - **Критичность:** Medium.
 - **CWE:** CWE-798, CWE-214, CWE-269, CWE-732.
@@ -463,7 +463,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0046.debian-chroot-password.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-15. `aurora/rpm/aurora-rpm.sh`: отключённая проверка ключей SSH, утечка `sshpass`, `/tmp` для RPM и обход валидации транзакций
+#### AUDIT-0001-15. `aurora/rpm/aurora-rpm.sh`: отключённая проверка ключей SSH, утечка `sshpass`, `/tmp` для RPM и обход валидации транзакций
 
 - **Критичность:** Medium.
 - **CWE:** CWE-295, CWE-214, CWE-377, CWE-345.
@@ -488,7 +488,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0047.aurora-rpm-ssh.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-16. `aurora/scripts/mtkrun.sh` и `mtk_bridge7.py`: запуск исполняемого кода из `/tmp` и предсказуемые `/tmp/bridge.*`, `/tmp/ttyMTK`
+#### AUDIT-0001-16. `aurora/scripts/mtkrun.sh` и `mtk_bridge7.py`: запуск исполняемого кода из `/tmp` и предсказуемые `/tmp/bridge.*`, `/tmp/ttyMTK`
 
 - **Критичность:** Medium.
 - **CWE:** CWE-377, CWE-426, CWE-94.
@@ -509,7 +509,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0048.mtk-tmp.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-17. `scripts/install-desktop-icon.sh` (`Makefile`): перезапись по симлинку, гонка `chown` и доверие `xdg-user-dir` при `sudo make install`
+#### AUDIT-0001-17. `scripts/install-desktop-icon.sh` (`Makefile`): перезапись по симлинку, гонка `chown` и доверие `xdg-user-dir` при `sudo make install`
 
 - **Критичность:** Medium.
 - **CWE:** CWE-59, CWE-362, CWE-377.
@@ -533,7 +533,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0049.desktop-icon-priv.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-18. `scripts/cterm-prepare.sh` (`Makefile`): распаковка архива Go из предсказуемого `/tmp/$tarball` без проверки SHA-256 от root
+#### AUDIT-0001-18. `scripts/cterm-prepare.sh` (`Makefile`): распаковка архива Go из предсказуемого `/tmp/$tarball` без проверки SHA-256 от root
 
 - **Критичность:** Medium.
 - **CWE:** CWE-494, CWE-377.
@@ -553,7 +553,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0050.prepare-sha256.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-19. `pkg/vt`: передача нефильтрованных строк OSC внешним потребителям библиотеки
+#### AUDIT-0001-19. `pkg/vt`: передача нефильтрованных строк OSC внешним потребителям библиотеки
 
 - **Критичность:** Low.
 - **CWE:** CWE-20.
@@ -572,7 +572,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0051.vt-osc-contract.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-20. `pkg/fyneterm`: утечка `XFree` при `n == 0` и неограниченное декодирование изображений и PNG-иконок
+#### AUDIT-0001-20. `pkg/fyneterm`: утечка `XFree` при `n == 0` и неограниченное декодирование изображений и PNG-иконок
 
 - **Критичность:** Low.
 - **CWE:** CWE-401, CWE-400, CWE-789.
@@ -595,7 +595,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0052.xfree-image-dos.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-21. `pkg/fyneterm` и `pkg/fynelog`: пропуск Bidi в `trimTitle` (`AUD-CT-01`) и неэкранированный вывод в текстовом журнале
+#### AUDIT-0001-21. `pkg/fyneterm` и `pkg/fynelog`: пропуск Bidi в `trimTitle` (`AUD-CT-01`) и неэкранированный вывод в текстовом журнале
 
 - **Критичность:** Low.
 - **CWE:** CWE-451, CWE-1007, CWE-117.
@@ -617,7 +617,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0053.bidi-log-injection.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-22. `cmd/cterm`: подмена содержимого диалогов подтверждения (`shortLink`, Bidi/управляющие символы, отсутствие предпросмотра и фокуса «Отмена»)
+#### AUDIT-0001-22. `cmd/cterm`: подмена содержимого диалогов подтверждения (`shortLink`, Bidi/управляющие символы, отсутствие предпросмотра и фокуса «Отмена»)
 
 - **Критичность:** Low.
 - **CWE:** CWE-451.
@@ -641,7 +641,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0054.dialog-spoofing.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-23. `cmd/cterm`: незакрываемое модальное окно блокировки при `terminal.unsafe-paste=block`
+#### AUDIT-0001-23. `cmd/cterm`: незакрываемое модальное окно блокировки при `terminal.unsafe-paste=block`
 
 - **Критичность:** Low.
 - **CWE:** CWE-670, CWE-400.
@@ -658,7 +658,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0055.paste-block-modal.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-24. `pkg/atomicwrite` и `cmd/cterm/oskstate.go`: неработающий `preserveOwner` после `Close()` (`AUD-CT-03`), `os.Stat` и права 0755/0644
+#### AUDIT-0001-24. `pkg/atomicwrite` и `cmd/cterm/oskstate.go`: неработающий `preserveOwner` после `Close()` (`AUD-CT-03`), `os.Stat` и права 0755/0644
 
 - **Критичность:** Low.
 - **CWE:** CWE-276, CWE-732, CWE-59.
@@ -682,7 +682,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0056.atomicwrite-owner.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-25. `cmd/cterm/prof.go`: создание профиля `CTERM_CPUPROFILE` через `os.Create` со следованием симлинкам
+#### AUDIT-0001-25. `cmd/cterm/prof.go`: создание профиля `CTERM_CPUPROFILE` через `os.Create` со следованием симлинкам
 
 - **Критичность:** Low.
 - **CWE:** CWE-377, CWE-59.
@@ -701,7 +701,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0057.prof-symlink.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-26. `aurora/`: предсказуемые пути журналов в `/tmp` (`cterm-launcher.log`, `cterm.log`, `fyne.out`)
+#### AUDIT-0001-26. `aurora/`: предсказуемые пути журналов в `/tmp` (`cterm-launcher.log`, `cterm.log`, `fyne.out`)
 
 - **Критичность:** Low.
 - **CWE:** CWE-377, CWE-59.
@@ -723,7 +723,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0058.aurora-tmp-logs.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-27. `scripts/` и `harness/`: предсказуемые временные файлы и каталоги в `/tmp`
+#### AUDIT-0001-27. `scripts/` и `harness/`: предсказуемые временные файлы и каталоги в `/tmp`
 
 - **Критичность:** Low.
 - **CWE:** CWE-377.
@@ -742,7 +742,7 @@
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован.
 - **Закрыто:** `doc/ai/bugs/0059.scripts-tmp.md` (коммит 4405e2f, регресс-тест, 2026-12-18).
 
-#### AUD-1-28. Инструментарий и CI: закоммиченный ELF64-бинарник `tools/ctermidx/ctermidx` и фиктивный зелёный статус `sast-gate.sh`
+#### AUDIT-0001-28. Инструментарий и CI: закоммиченный ELF64-бинарник `tools/ctermidx/ctermidx` и фиктивный зелёный статус `sast-gate.sh`
 
 - **Критичность:** Low.
 - **CWE:** CWE-1357, CWE-693, CWE-392.
@@ -815,52 +815,52 @@
 - `AUD-CT-04` (`lookTool` не ищет по `$PATH`) — исключил вектор;
 - `AUD-CT-05` (`history.SetMaxLines`) — кольцо корректно;
 - finding 0003 (OSC 52): политика по умолчанию `deny` и лимит строки OSC
-  8192 соблюдаются (остаточные дефекты — фоновая горутина в AUD-1-05 и
-  маскировка/фокус диалога в AUD-1-22).
+  8192 соблюдаются (остаточные дефекты — фоновая горутина в AUDIT-0001-05 и
+  маскировка/фокус диалога в AUDIT-0001-22).
 
 Опровергнутые или неполные пункты реестра:
 
 - утверждение 0004 о достаточности лимитов в `pkg/vt/parser.go` не
   подтвердилось: REP (CSI b), CSI Z и накопление `l.extra[x]` допускают
-  тяжёлое исчерпание памяти и CPU (AUD-1-01, -02, -08);
+  тяжёлое исчерпание памяти и CPU (AUDIT-0001-01, -02, -08);
 - исправление 0001 (`unsafe-paste`) обходится через `\r`/C1 и выход из
-  bracketed paste (AUD-1-09, -10), а режим `block` блокирует UI
-  (AUD-1-23);
+  bracketed paste (AUDIT-0001-09, -10), а режим `block` блокирует UI
+  (AUDIT-0001-23);
 - исправление 0002 (`hyperlink-policy`) не действует на первой вкладке
-  из-за захвата `winRef == nil` (AUD-1-11);
+  из-за захвата `winRef == nil` (AUDIT-0001-11);
 - исправления `AUD-CT-01` (`trimTitle` пропускает Bidi), `AUD-CT-02`
   (`yconf` пропускает родительские симлинки и `.lock` без `O_NOFOLLOW`) и
   `AUD-CT-03` (`atomicwrite.preserveOwner` вызывается после
-  `tmpFile.Close()`) оказались неполными (AUD-1-06, -21, -24);
+  `tmpFile.Close()`) оказались неполными (AUDIT-0001-06, -21, -24);
 - утверждение `0004.precommit-audit.md:38` об отсутствии бинарников и
   файлов крупнее 2 МБ опровергнуто наличием ELF64
-  `tools/ctermidx/ctermidx` (AUD-1-28).
+  `tools/ctermidx/ctermidx` (AUDIT-0001-28).
 
 ## 7. Приоритетный план и текущее состояние
 
 Состояние всех 28 находок на 2026-12-18: **ЗАКРЫТО** — баг-отчёты
 0033..0060 (`doc/ai/bugs/`), исправления и регресс-тесты в коммите
 `4405e2f`; ложных находок не выявлено. Остаток — стендовая проверка ARMv7/Aurora (TD-016) — закрыт 2026-12-19
-на NS220 (`doc/ai/qa/artifacts/TD-016-ns220-20261219.log`). Меры повышения качества — план 0021,
+на NS220 (`doc/ai/qa/artifacts/TD-016-ns220-20261219.log`). Меры повышения качества — PLAN-0021,
 `SPEC-F-security.md` §6.5–6.8/9.4–9.5/11, чек-лист, INV-R-04/05, PIT-002.
 
 1. **Волна 1 (немедленно — поток PTY, FFI/память и привилегированная
-   запись):** AUD-1-01 (лимит REP + коалесцирование Damage), AUD-1-02
-   (лимит комбинируемых рун), AUD-1-03 (сериализация `Display*`),
-   AUD-1-04 (32-битный ABI Xlib), AUD-1-05 (`fyne.Do` для буфера обмена и
-   OSC 52), AUD-1-06 (родительские симлинки, `O_NOFOLLOW`, FIFO в
+   запись):** AUDIT-0001-01 (лимит REP + коалесцирование Damage), AUDIT-0001-02
+   (лимит комбинируемых рун), AUDIT-0001-03 (сериализация `Display*`),
+   AUDIT-0001-04 (32-битный ABI Xlib), AUDIT-0001-05 (`fyne.Do` для буфера обмена и
+   OSC 52), AUDIT-0001-06 (родительские симлинки, `O_NOFOLLOW`, FIFO в
    `pkg/yconf`/`pkg/genconf`).
 2. **Волна 2 (высокий приоритет — вставка, ссылки, Aurora и скрипты
-   установки):** AUD-1-07 (паника `Find`), AUD-1-08 (`tabBackward`),
-   AUD-1-09/-10 (обход `PasteRisks` и выход из bracketed paste),
-   AUD-1-11 (`winRef`, fail-closed, `file://`), AUD-1-12 (`state.go`),
-   AUD-1-13 (UAF `_glfw.wl.touchFocus`), AUD-1-14..-18 (Aurora:
+   установки):** AUDIT-0001-07 (паника `Find`), AUDIT-0001-08 (`tabBackward`),
+   AUDIT-0001-09/-10 (обход `PasteRisks` и выход из bracketed paste),
+   AUDIT-0001-11 (`winRef`, fail-closed, `file://`), AUDIT-0001-12 (`state.go`),
+   AUDIT-0001-13 (UAF `_glfw.wl.touchFocus`), AUDIT-0001-14..-18 (Aurora:
    пароли/sshpасс/`/tmp`/SHA-256).
 3. **Волна 3 (плановая доработка — диалоги UI, гигиена ФС и CI):**
-   AUD-1-19 (контракт фильтрации OSC), AUD-1-20 (`XFree`, `DecodeConfig`),
-   AUD-1-21/-22 (Bidi, `fynelog`, диалоги), AUD-1-23 (закрытие
-   `pasteBlock`), AUD-1-24/-25 (`preserveOwner`, права, `prof.go`),
-   AUD-1-26/-27 (предсказуемые `/tmp`), AUD-1-28 (бинарник `ctermidx` и
+   AUDIT-0001-19 (контракт фильтрации OSC), AUDIT-0001-20 (`XFree`, `DecodeConfig`),
+   AUDIT-0001-21/-22 (Bidi, `fynelog`, диалоги), AUDIT-0001-23 (закрытие
+   `pasteBlock`), AUDIT-0001-24/-25 (`preserveOwner`, права, `prof.go`),
+   AUDIT-0001-26/-27 (предсказуемые `/tmp`), AUDIT-0001-28 (бинарник `ctermidx` и
    обязательная проверка сканеров в CI).
 
 ## 8. Журнал
@@ -868,5 +868,5 @@
 | Дата | Сессия/шаг | Результат | Коммит |
 |---|---|---|---|
 | 2026-12-18 | сессия 1: разбор `Audit-1.pdf`, перенос находок, классификация первопричин и upstream-ответов | документ сессий оформлен; 28 находок (0/6/12/10), план волн 1–3 | — |
-| 2026-12-18 | сессия 2: проверка находок по коду и закрытие | ложных находок нет; 28 баг-отчётов 0033..0060, регресс-тесты, исправления всех 28 находок; меры качества (план 0021); остаток TD-016 | `4405e2f` + коммит документов |
+| 2026-12-18 | сессия 2: проверка находок по коду и закрытие | ложных находок нет; 28 баг-отчётов 0033..0060, регресс-тесты, исправления всех 28 находок; меры качества (PLAN-0021); остаток TD-016 | `4405e2f` + коммит документов |
 | 2026-12-19 | сессия 3: стендовая проверка NS220 (ARMv7/Aurora) | статические ARMv7-тесты и скрипты PASS, ptr=4/xevent24=96; TD-016 закрыт | артефакт `doc/ai/qa/artifacts/TD-016-ns220-20261219.log` |

@@ -11,4 +11,4 @@ pkg/fynemd и cmd/cterm — геометрия и тесты U6.
 
 | Проверка | Результат |
 |---|---|
-| TC-MD-001 | Тесты pkg/fynemd и cmd/cterm под Xvfb прошли, отчёт 0121 |
+| TC-MD-001 | Тесты pkg/fynemd и cmd/cterm под Xvfb прошли, отчёт BUG-0121 |

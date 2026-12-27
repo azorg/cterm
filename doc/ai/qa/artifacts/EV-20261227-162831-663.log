@@ -1,0 +1,8 @@
+$ make audit-check secdev-check plan-check
+exit=2 duration=0.378s
+--- stdout ---
+audit-check: FAIL
+  - doc/ai/audit/2026-12-external-audit-report-2.md: отпечаток PDF не совпадает
+  - doc/ai/audit/2026-12-external-audit-report.md: отпечаток PDF не совпадает
+--- stderr ---
+make: *** [Makefile:537: audit-check] Ошибка 1

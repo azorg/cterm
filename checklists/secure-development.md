@@ -86,7 +86,7 @@
 Проверка артефактов: `make secdev-check` (входит в `process-check`).
 
 
-## Safety, security, Go-профиль, валидация и RG (research 0018)
+## Safety, security, Go-профиль, валидация и RG (RS-0018)
 
 - [ ] Находки/требования помечены осью safety/security/both; общие
       нормы отделены от Go-профиля (`doc/SPEC/SPEC-F-security.md`).

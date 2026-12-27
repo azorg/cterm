@@ -8,12 +8,12 @@
 | 4 | Makefile: `features-check`, `features-pdf`, вход в `check` и help | агент | `make features-check` | ВЫПОЛНЕНО |
 | 5 | FEATURES.md: номер версии без дублирования; раздел 12 (сравнение) | агент | `make docs-check` | ВЫПОЛНЕНО |
 | 6 | Пересборка FEATURES.pdf | агент | `make features-check` PASS | ВЫПОЛНЕНО |
-| 7 | План 0027, PLANS-STATUS, AGENT-LOG | агент | `make plan-check` | ВЫПОЛНЕНО |
+| 7 | PLAN-0027, PLANS-STATUS, AGENT-LOG | агент | `make plan-check` | ВЫПОЛНЕНО |
 
 ## Пакеты
 
 Корень — `Makefile`, `scripts/features-check.py`, `FEATURES.md`,
-`FEATURES.pdf`, `doc/SPEC/SPEC.md`, план 0027. Go-пакеты не
+`FEATURES.pdf`, `doc/SPEC/SPEC.md`, PLAN-0027. Go-пакеты не
 затрагиваются.
 
 ## Приёмка

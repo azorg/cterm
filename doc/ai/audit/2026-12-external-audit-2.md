@@ -23,7 +23,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 
 ## 3. Рабочая установка и критерий закрытия
 
-Работы велись по ai-rnd REGULATION §5.16 и `SPEC.md` REQ-AUD-003..006:
+Работы велись по ai-rnd REGULATION §5.16 и `SPEC.md` REQ-AUDIT-0003..006:
 находки перенесены без потерь, по каждой даны первопричина и upstream-ответ,
 исправления — через баг-отчёты `doc/ai/bugs/0062..0119` с регресс-тестами.
 Критерий закрытия: все 58 находок закрыты исправлением+тестом; итоговый
@@ -31,7 +31,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 
 ## 4. План мероприятий
 
-Аудит → документ сессий → баг-отчёты 0062..0119 → план 0023 (меры
+Аудит → документ сессий → баг-отчёты 0062..0119 → PLAN-0023 (меры
 качества) → исправления волнами → отчёт и PDF.
 
 ## 5. Находки (перенос без потерь)
@@ -40,68 +40,68 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 
 | ID | № | Sev | CWE | Суть | Первопричина | Баг |
 |---|---|---|---|---|---|---|
-| AUD-2-01 | 1 | High | CWE-78, CWE-88, CWE-459 | aurora-rpm.sh: инъекция команд в SSH root-шелл, непроверяемый remdir/rm -rf, нет trap, нет -- | собственный/патч | [0062](doc/ai/bugs/0062.aud2-01.md) |
-| AUD-2-02 | 2 | High | CWE-78, CWE-269 | install-desktop-icon.sh: инъекция в su -c, обход сброса прав через CTERM_DESKTOP_AS_USER | собственный/патч | [0063](doc/ai/bugs/0063.aud2-02.md) |
-| AUD-2-03 | 3 | High | CWE-829, CWE-494 | ci.yml: Actions по тегам, curl|sh и распаковка gitleaks без SHA-256 | собственный/патч | [0064](doc/ai/bugs/0064.aud2-03.md) |
-| AUD-2-04 | 4 | Medium | CWE-400, CWE-833 | pkg/vt: неограниченная очередь t.pending и блокировка в cb.Reply | собственный/патч | [0065](doc/ai/bugs/0065.aud2-04.md) |
-| AUD-2-05 | 5 | Medium | CWE-150, CWE-77 | pasteRaw: однопроходный обход фильтра bracketed paste | собственный/патч | [0066](doc/ai/bugs/0066.aud2-05.md) |
-| AUD-2-06 | 6 | Medium | CWE-362, CWE-833 | primary_x11: поздний XInitThreads и несинхронизированный Display* | собственный/патч | [0067](doc/ai/bugs/0067.aud2-06.md) |
-| AUD-2-07 | 7 | Medium | CWE-150, CWE-755 | input.go: утечка Ctrl+V при отложенной/заблокированной вставке | собственный/патч | [0068](doc/ai/bugs/0068.aud2-07.md) |
-| AUD-2-08 | 8 | Medium | CWE-184, CWE-77, CWE-150 | PasteRisks: обход сырыми C1, пропуск U+009B201~, Bidi/теги | собственный/патч | [0069](doc/ai/bugs/0069.aud2-08.md) |
-| AUD-2-09 | 9 | Medium | CWE-59, CWE-706 | yconf/state.go: обход родительских симлинков через filepath.Abs и игнор ошибок Lstat | собственный/патч | [0070](doc/ai/bugs/0070.aud2-09.md) |
-| AUD-2-10 | 10 | Medium | CWE-367, CWE-59 | yconf/genconf/state: TOCTOU Lstat -> open/read/rename | собственный/патч | [0071](doc/ai/bugs/0071.aud2-10.md) |
-| AUD-2-11 | 11 | Medium | CWE-20, CWE-284, CWE-451, CWE-601 | link.go: обход u.Host=='' через u.Opaque и file:////; сокрытие назначения | собственный/патч | [0072](doc/ai/bugs/0072.aud2-11.md) |
-| AUD-2-12 | 12 | Medium | CWE-400, CWE-770 | Неограниченные os.ReadFile и пропущенные IsRegular в cmd/cterm/genconf/yconf/state/config/themes | собственный/патч | [0073](doc/ai/bugs/0073.aud2-12.md) |
-| AUD-2-13 | 13 | Medium | CWE-362, CWE-400 | pkg/yconf/lock_unix.go: .lock без O_NONBLOCK и IsRegular | собственный/патч | [0074](doc/ai/bugs/0074.aud2-13.md) |
-| AUD-2-14 | 14 | Medium | CWE-1236, CWE-117, CWE-150 | pkg/fynelog: формульная инъекция CSV и неэкранированные C1/Bidi/Cf | собственный/патч | [0075](doc/ai/bugs/0075.aud2-14.md) |
-| AUD-2-15 | 15 | Medium | CWE-377, CWE-59 | mtk_bridge7.py и mtkrun.sh: откат к /tmp, непроверенный mktemp -d | собственный/патч | [0076](doc/ai/bugs/0076.aud2-15.md) |
-| AUD-2-16 | 16 | Medium | CWE-250, CWE-732 | RPM: Sandboxing=Disabled в cterm-debian.desktop; остаточный remount,exec /home | собственный/патч | [0077](doc/ai/bugs/0077.aud2-16.md) |
-| AUD-2-17 | 17 | Medium | CWE-416, CWE-693 | GLFW-патчи: повреждённые hunk-счётчики и тихий пропуск фикса touchFocus | собственный/патч | [0078](doc/ai/bugs/0078.aud2-17.md) |
-| AUD-2-18 | 18 | Medium | CWE-59 | debian-chroot: обход по симлинкам от root | собственный/патч | [0079](doc/ai/bugs/0079.aud2-18.md) |
-| AUD-2-19 | 19 | Medium | CWE-1395, CWE-755 | CI: golangci-lint v1.62.2 несовместим с go 1.27, ошибки сканеров подавлялись | собственный/патч | [0080](doc/ai/bugs/0080.aud2-19.md) |
-| AUD-2-20 | 20 | Medium | CWE-755, CWE-95 | sast-gate.sh: SAST_REQUIRE не проверял golangci-lint, скрывал ошибки, eval SAST_CMD | собственный/патч | [0081](doc/ai/bugs/0081.aud2-20.md) |
-| AUD-2-21 | 21 | Medium | CWE-840 | install-desktop-icon.sh: потеря --remove при повторном запуске | собственный/патч | [0082](doc/ai/bugs/0082.aud2-21.md) |
-| AUD-2-22 | 22 | Medium | CWE-59, CWE-362, CWE-269 | install-desktop-icon.sh: xdg-user-dir от root, grep по симлинку, нет trap, chown после mv | собственный/патч | [0083](doc/ai/bugs/0083.aud2-22.md) |
-| AUD-2-23 | 23 | Medium | CWE-78, CWE-494, CWE-755 | cterm-prepare.sh: инъекция в trap, нет очистки idx, https не задан, хрупкий JSON, rm /usr/local/go раньше распаковки | собственный/патч | [0084](doc/ai/bugs/0084.aud2-23.md) |
-| AUD-2-24 | 24 | Medium | CWE-494, CWE-327, CWE-59 | boot-mode: прошивка boot/recovery без проверки целостности, md5, usloviya lin | собственный/патч | [0085](doc/ai/bugs/0085.aud2-24.md) |
-| AUD-2-25 | 25 | Medium | CWE-94, CWE-78, CWE-459 | build-rpm.sh/Makefile: инъекция RPM-макросов через --define ver, незакавыченные переменные, trap без INT/TERM | собственный/патч | [0086](doc/ai/bugs/0086.aud2-25.md) |
-| AUD-2-26 | 26 | Low | CWE-407 | vt.Find: квадратичная регрессия O(L^2) в обратном поиске | собственный/патч | [0087](doc/ai/bugs/0087.aud2-26.md) |
-| AUD-2-27 | 27 | Low | CWE-682, CWE-451 | vt: превышение maxExtraBytes и устаревшие extra/links при редактировании | собственный/патч | [0088](doc/ai/bugs/0088.aud2-27.md) |
-| AUD-2-28 | 28 | Low | CWE-150, CWE-451, CWE-176 | vt/fyneterm: невидимые C1/Bidi/теги в extra, пропуск 061C/2066-2069 в zeroWidth, нет предупреждений геттеров | собственный/патч | [0089](doc/ai/bugs/0089.aud2-28.md) |
-| AUD-2-29 | 29 | Low | CWE-20, CWE-682 | parser: исполнение усечённых OSC при p.truncStr | собственный/патч | [0090](doc/ai/bugs/0090.aud2-29.md) |
-| AUD-2-30 | 30 | Low | CWE-367, CWE-770 | LoadWallpaper: TOCTOU Lstat -> ReadFile и чтение без лимита | собственный/патч | [0091](doc/ai/bugs/0091.aud2-30.md) |
-| AUD-2-31 | 31 | Low | CWE-190, CWE-125, CWE-789 | parseXWD: нет проверки bytesPerLine, переполнение int и выход за границу 24bpp | собственный/патч | [0092](doc/ai/bugs/0092.aud2-31.md) |
-| AUD-2-32 | 32 | Low | CWE-362 | fyneterm: гонка BellMode/BracketedPasteOff и потоки cb.Bell/Title | собственный/патч | [0093](doc/ai/bugs/0093.aud2-32.md) |
-| AUD-2-33 | 33 | Low | CWE-59, CWE-363 | atomicwrite: замена симлинков/спецфайлов вместо отказа | собственный/патч | [0094](doc/ai/bugs/0094.aud2-33.md) |
-| AUD-2-34 | 34 | Low | CWE-451 | showLinkConfirm: потеря user/query/fragment/Opaque и обход maxLinkLen | собственный/патч | [0095](doc/ai/bugs/0095.aud2-34.md) |
-| AUD-2-35 | 35 | Low | CWE-775 | prof.go: утечка файла при ошибке StartCPUProfile | собственный/патч | [0096](doc/ai/bugs/0096.aud2-35.md) |
-| AUD-2-36 | 36 | Low | CWE-88, CWE-476 | fonts.go: fc-match без -- и гонка Process.Kill | собственный/патч | [0097](doc/ai/bugs/0097.aud2-36.md) |
-| AUD-2-37 | 37 | Low | CWE-59 | themes/state: writeThemeFile без проверки симлинков, ResetState без checkStateParents | собственный/патч | [0098](doc/ai/bugs/0098.aud2-37.md) |
-| AUD-2-38 | 38 | Low | CWE-59, CWE-400 | lock_windows: нет проверки reparse-point и залипающая .held-блокировка | собственный/патч | [0099](doc/ai/bugs/0099.aud2-38.md) |
-| AUD-2-39 | 39 | Low | CWE-377 | run-cterm-hw.sh: откат к /tmp при пустых XDG_STATE_HOME/HOME | собственный/патч | [0100](doc/ai/bugs/0100.aud2-39.md) |
-| AUD-2-40 | 40 | Low | CWE-476, CWE-416 | GLFW-патчи wl_touch: нет проверки NULL wl_seat_get_touch, touchId не сбрасывался, повторный вход/мультитач | собственный/патч | [0101](doc/ai/bugs/0101.aud2-40.md) |
-| AUD-2-41 | 41 | Low | CWE-561 | GLFW-патчи wl_shell: мёртвая ветка else и ошибка генераторов | собственный/патч | [0102](doc/ai/bugs/0102.aud2-41.md) |
-| AUD-2-42 | 42 | Low | CWE-693 | safe-go-scan.py: слепые зоны CI yml, SKIP_DIRS, D-014, echo-пропуск, ignore без срока | собственный/патч | [0103](doc/ai/bugs/0103.aud2-42.md) |
-| AUD-2-43 | 43 | Low | CWE-22, CWE-59, CWE-400 | ctermidx: обход каталога кэша в cmdRefs, неатомарная запись, неограниченные os.ReadFile | собственный/патч | [0104](doc/ai/bugs/0104.aud2-43.md) |
-| AUD-2-44 | 44 | Low | CWE-377, CWE-459 | scripts/harness: предсказуемые временные пути, утечки, удаление снимков сбоев | собственный/патч | [0105](doc/ai/bugs/0105.aud2-44.md) |
-| AUD-2-45 | 45 | Low | CWE-693 | sast-gate.sh: усечение находок head -20 и неанкорированные исключения | собственный/патч | [0106](doc/ai/bugs/0106.aud2-45.md) |
-| AUD-2-46 | 46 | Low | CWE-78, CWE-377 | сборочные скрипты/Makefile: незакавыченные переменные, предсказуемые temp, нет trap/set -e | собственный/патч | [0107](doc/ai/bugs/0107.aud2-46.md) |
-| AUD-2-47 | 47 | Low | CWE-693 | root_audit_ext1_test.go: поверхностные строковые проверки | собственный/патч | [0108](doc/ai/bugs/0108.aud2-47.md) |
-| AUD-2-48 | 48 | Low | CWE-451, CWE-117 | proc comm/cwd без очистки в подписях вкладок/плиток/окна | собственный/патч | [0109](doc/ai/bugs/0109.aud2-48.md) |
-| AUD-2-49 | 49 | Low | CWE-117, CWE-150 | Неэкранированные ошибки/предупреждения в os.Stderr | собственный/патч | [0110](doc/ai/bugs/0110.aud2-49.md) |
-| AUD-2-50 | 50 | Low | CWE-401 | primary_x11: утечка Display* при отказе xCreateSimpleWindow | собственный/патч | [0111](doc/ai/bugs/0111.aud2-50.md) |
-| AUD-2-51 | 51 | Low | CWE-401, CWE-400 | fyneterm: утечка замыканий cb.Title при tabs<->tiles и лишний updateBar | собственный/патч | [0112](doc/ai/bugs/0112.aud2-51.md) |
-| AUD-2-52 | 52 | Low | CWE-22 | resolveTheme: обход каталога тем через поле name | собственный/патч | [0113](doc/ai/bugs/0113.aud2-52.md) |
-| AUD-2-53 | 53 | Low | CWE-451, CWE-1007 | Неполная фильтрация unicode.Cf, нулевых и теговых символов в cleanDisplay/trimTitle/escapeLogString | собственный/патч | [0114](doc/ai/bugs/0114.aud2-53.md) |
-| AUD-2-54 | 54 | Low | CWE-59 | reset.go: отсутствие проверки родительских симлинков под root | собственный/патч | [0115](doc/ai/bugs/0115.aud2-54.md) |
-| AUD-2-55 | 55 | Low | CWE-1395 | go.mod: устаревшая косвенная golang.org/x/net v0.35.0 | собственный/патч | [0116](doc/ai/bugs/0116.aud2-55.md) |
-| AUD-2-56 | 56 | Low | CWE-494, CWE-732, CWE-59 | runmesa.sh: распаковка без SHA-256, слепой rm -rf и широкий pkill -f | собственный/патч | [0117](doc/ai/bugs/0117.aud2-56.md) |
-| AUD-2-57 | 57 | Low | CWE-20, CWE-88, CWE-78 | install-desktop-icon.sh: незакавыченный Exec=, su -c, неинициализированный $1 | собственный/патч | [0118](doc/ai/bugs/0118.aud2-57.md) |
-| AUD-2-58 | 58 | Low | CWE-426, CWE-532 | cterm-launcher.sh: LD_LIBRARY_PATH из AURORA_SYS_HOME, сырые args в журнал, права/симлинки | собственный/патч | [0119](doc/ai/bugs/0119.aud2-58.md) |
+| AUDIT-0002-01 | 1 | High | CWE-78, CWE-88, CWE-459 | aurora-rpm.sh: инъекция команд в SSH root-шелл, непроверяемый remdir/rm -rf, нет trap, нет -- | собственный/патч | [BUG-0062](doc/ai/bugs/0062.aud2-01.md) |
+| AUDIT-0002-02 | 2 | High | CWE-78, CWE-269 | install-desktop-icon.sh: инъекция в su -c, обход сброса прав через CTERM_DESKTOP_AS_USER | собственный/патч | [BUG-0063](doc/ai/bugs/0063.aud2-02.md) |
+| AUDIT-0002-03 | 3 | High | CWE-829, CWE-494 | ci.yml: Actions по тегам, curl|sh и распаковка gitleaks без SHA-256 | собственный/патч | [BUG-0064](doc/ai/bugs/0064.aud2-03.md) |
+| AUDIT-0002-04 | 4 | Medium | CWE-400, CWE-833 | pkg/vt: неограниченная очередь t.pending и блокировка в cb.Reply | собственный/патч | [BUG-0065](doc/ai/bugs/0065.aud2-04.md) |
+| AUDIT-0002-05 | 5 | Medium | CWE-150, CWE-77 | pasteRaw: однопроходный обход фильтра bracketed paste | собственный/патч | [BUG-0066](doc/ai/bugs/0066.aud2-05.md) |
+| AUDIT-0002-06 | 6 | Medium | CWE-362, CWE-833 | primary_x11: поздний XInitThreads и несинхронизированный Display* | собственный/патч | [BUG-0067](doc/ai/bugs/0067.aud2-06.md) |
+| AUDIT-0002-07 | 7 | Medium | CWE-150, CWE-755 | input.go: утечка Ctrl+V при отложенной/заблокированной вставке | собственный/патч | [BUG-0068](doc/ai/bugs/0068.aud2-07.md) |
+| AUDIT-0002-08 | 8 | Medium | CWE-184, CWE-77, CWE-150 | PasteRisks: обход сырыми C1, пропуск U+009B201~, Bidi/теги | собственный/патч | [BUG-0069](doc/ai/bugs/0069.aud2-08.md) |
+| AUDIT-0002-09 | 9 | Medium | CWE-59, CWE-706 | yconf/state.go: обход родительских симлинков через filepath.Abs и игнор ошибок Lstat | собственный/патч | [BUG-0070](doc/ai/bugs/0070.aud2-09.md) |
+| AUDIT-0002-10 | 10 | Medium | CWE-367, CWE-59 | yconf/genconf/state: TOCTOU Lstat -> open/read/rename | собственный/патч | [BUG-0071](doc/ai/bugs/0071.aud2-10.md) |
+| AUDIT-0002-11 | 11 | Medium | CWE-20, CWE-284, CWE-451, CWE-601 | link.go: обход u.Host=='' через u.Opaque и file:////; сокрытие назначения | собственный/патч | [BUG-0072](doc/ai/bugs/0072.aud2-11.md) |
+| AUDIT-0002-12 | 12 | Medium | CWE-400, CWE-770 | Неограниченные os.ReadFile и пропущенные IsRegular в cmd/cterm/genconf/yconf/state/config/themes | собственный/патч | [BUG-0073](doc/ai/bugs/0073.aud2-12.md) |
+| AUDIT-0002-13 | 13 | Medium | CWE-362, CWE-400 | pkg/yconf/lock_unix.go: .lock без O_NONBLOCK и IsRegular | собственный/патч | [BUG-0074](doc/ai/bugs/0074.aud2-13.md) |
+| AUDIT-0002-14 | 14 | Medium | CWE-1236, CWE-117, CWE-150 | pkg/fynelog: формульная инъекция CSV и неэкранированные C1/Bidi/Cf | собственный/патч | [BUG-0075](doc/ai/bugs/0075.aud2-14.md) |
+| AUDIT-0002-15 | 15 | Medium | CWE-377, CWE-59 | mtk_bridge7.py и mtkrun.sh: откат к /tmp, непроверенный mktemp -d | собственный/патч | [BUG-0076](doc/ai/bugs/0076.aud2-15.md) |
+| AUDIT-0002-16 | 16 | Medium | CWE-250, CWE-732 | RPM: Sandboxing=Disabled в cterm-debian.desktop; остаточный remount,exec /home | собственный/патч | [BUG-0077](doc/ai/bugs/0077.aud2-16.md) |
+| AUDIT-0002-17 | 17 | Medium | CWE-416, CWE-693 | GLFW-патчи: повреждённые hunk-счётчики и тихий пропуск фикса touchFocus | собственный/патч | [BUG-0078](doc/ai/bugs/0078.aud2-17.md) |
+| AUDIT-0002-18 | 18 | Medium | CWE-59 | debian-chroot: обход по симлинкам от root | собственный/патч | [BUG-0079](doc/ai/bugs/0079.aud2-18.md) |
+| AUDIT-0002-19 | 19 | Medium | CWE-1395, CWE-755 | CI: golangci-lint v1.62.2 несовместим с go 1.27, ошибки сканеров подавлялись | собственный/патч | [BUG-0080](doc/ai/bugs/0080.aud2-19.md) |
+| AUDIT-0002-20 | 20 | Medium | CWE-755, CWE-95 | sast-gate.sh: SAST_REQUIRE не проверял golangci-lint, скрывал ошибки, eval SAST_CMD | собственный/патч | [BUG-0081](doc/ai/bugs/0081.aud2-20.md) |
+| AUDIT-0002-21 | 21 | Medium | CWE-840 | install-desktop-icon.sh: потеря --remove при повторном запуске | собственный/патч | [BUG-0082](doc/ai/bugs/0082.aud2-21.md) |
+| AUDIT-0002-22 | 22 | Medium | CWE-59, CWE-362, CWE-269 | install-desktop-icon.sh: xdg-user-dir от root, grep по симлинку, нет trap, chown после mv | собственный/патч | [BUG-0083](doc/ai/bugs/0083.aud2-22.md) |
+| AUDIT-0002-23 | 23 | Medium | CWE-78, CWE-494, CWE-755 | cterm-prepare.sh: инъекция в trap, нет очистки idx, https не задан, хрупкий JSON, rm /usr/local/go раньше распаковки | собственный/патч | [BUG-0084](doc/ai/bugs/0084.aud2-23.md) |
+| AUDIT-0002-24 | 24 | Medium | CWE-494, CWE-327, CWE-59 | boot-mode: прошивка boot/recovery без проверки целостности, md5, usloviya lin | собственный/патч | [BUG-0085](doc/ai/bugs/0085.aud2-24.md) |
+| AUDIT-0002-25 | 25 | Medium | CWE-94, CWE-78, CWE-459 | build-rpm.sh/Makefile: инъекция RPM-макросов через --define ver, незакавыченные переменные, trap без INT/TERM | собственный/патч | [BUG-0086](doc/ai/bugs/0086.aud2-25.md) |
+| AUDIT-0002-26 | 26 | Low | CWE-407 | vt.Find: квадратичная регрессия O(L^2) в обратном поиске | собственный/патч | [BUG-0087](doc/ai/bugs/0087.aud2-26.md) |
+| AUDIT-0002-27 | 27 | Low | CWE-682, CWE-451 | vt: превышение maxExtraBytes и устаревшие extra/links при редактировании | собственный/патч | [BUG-0088](doc/ai/bugs/0088.aud2-27.md) |
+| AUDIT-0002-28 | 28 | Low | CWE-150, CWE-451, CWE-176 | vt/fyneterm: невидимые C1/Bidi/теги в extra, пропуск 061C/2066-2069 в zeroWidth, нет предупреждений геттеров | собственный/патч | [BUG-0089](doc/ai/bugs/0089.aud2-28.md) |
+| AUDIT-0002-29 | 29 | Low | CWE-20, CWE-682 | parser: исполнение усечённых OSC при p.truncStr | собственный/патч | [BUG-0090](doc/ai/bugs/0090.aud2-29.md) |
+| AUDIT-0002-30 | 30 | Low | CWE-367, CWE-770 | LoadWallpaper: TOCTOU Lstat -> ReadFile и чтение без лимита | собственный/патч | [BUG-0091](doc/ai/bugs/0091.aud2-30.md) |
+| AUDIT-0002-31 | 31 | Low | CWE-190, CWE-125, CWE-789 | parseXWD: нет проверки bytesPerLine, переполнение int и выход за границу 24bpp | собственный/патч | [BUG-0092](doc/ai/bugs/0092.aud2-31.md) |
+| AUDIT-0002-32 | 32 | Low | CWE-362 | fyneterm: гонка BellMode/BracketedPasteOff и потоки cb.Bell/Title | собственный/патч | [BUG-0093](doc/ai/bugs/0093.aud2-32.md) |
+| AUDIT-0002-33 | 33 | Low | CWE-59, CWE-363 | atomicwrite: замена симлинков/спецфайлов вместо отказа | собственный/патч | [BUG-0094](doc/ai/bugs/0094.aud2-33.md) |
+| AUDIT-0002-34 | 34 | Low | CWE-451 | showLinkConfirm: потеря user/query/fragment/Opaque и обход maxLinkLen | собственный/патч | [BUG-0095](doc/ai/bugs/0095.aud2-34.md) |
+| AUDIT-0002-35 | 35 | Low | CWE-775 | prof.go: утечка файла при ошибке StartCPUProfile | собственный/патч | [BUG-0096](doc/ai/bugs/0096.aud2-35.md) |
+| AUDIT-0002-36 | 36 | Low | CWE-88, CWE-476 | fonts.go: fc-match без -- и гонка Process.Kill | собственный/патч | [BUG-0097](doc/ai/bugs/0097.aud2-36.md) |
+| AUDIT-0002-37 | 37 | Low | CWE-59 | themes/state: writeThemeFile без проверки симлинков, ResetState без checkStateParents | собственный/патч | [BUG-0098](doc/ai/bugs/0098.aud2-37.md) |
+| AUDIT-0002-38 | 38 | Low | CWE-59, CWE-400 | lock_windows: нет проверки reparse-point и залипающая .held-блокировка | собственный/патч | [BUG-0099](doc/ai/bugs/0099.aud2-38.md) |
+| AUDIT-0002-39 | 39 | Low | CWE-377 | run-cterm-hw.sh: откат к /tmp при пустых XDG_STATE_HOME/HOME | собственный/патч | [BUG-0100](doc/ai/bugs/0100.aud2-39.md) |
+| AUDIT-0002-40 | 40 | Low | CWE-476, CWE-416 | GLFW-патчи wl_touch: нет проверки NULL wl_seat_get_touch, touchId не сбрасывался, повторный вход/мультитач | собственный/патч | [BUG-0101](doc/ai/bugs/0101.aud2-40.md) |
+| AUDIT-0002-41 | 41 | Low | CWE-561 | GLFW-патчи wl_shell: мёртвая ветка else и ошибка генераторов | собственный/патч | [BUG-0102](doc/ai/bugs/0102.aud2-41.md) |
+| AUDIT-0002-42 | 42 | Low | CWE-693 | safe-go-scan.py: слепые зоны CI yml, SKIP_DIRS, D-014, echo-пропуск, ignore без срока | собственный/патч | [BUG-0103](doc/ai/bugs/0103.aud2-42.md) |
+| AUDIT-0002-43 | 43 | Low | CWE-22, CWE-59, CWE-400 | ctermidx: обход каталога кэша в cmdRefs, неатомарная запись, неограниченные os.ReadFile | собственный/патч | [BUG-0104](doc/ai/bugs/0104.aud2-43.md) |
+| AUDIT-0002-44 | 44 | Low | CWE-377, CWE-459 | scripts/harness: предсказуемые временные пути, утечки, удаление снимков сбоев | собственный/патч | [BUG-0105](doc/ai/bugs/0105.aud2-44.md) |
+| AUDIT-0002-45 | 45 | Low | CWE-693 | sast-gate.sh: усечение находок head -20 и неанкорированные исключения | собственный/патч | [BUG-0106](doc/ai/bugs/0106.aud2-45.md) |
+| AUDIT-0002-46 | 46 | Low | CWE-78, CWE-377 | сборочные скрипты/Makefile: незакавыченные переменные, предсказуемые temp, нет trap/set -e | собственный/патч | [BUG-0107](doc/ai/bugs/0107.aud2-46.md) |
+| AUDIT-0002-47 | 47 | Low | CWE-693 | root_audit_ext1_test.go: поверхностные строковые проверки | собственный/патч | [BUG-0108](doc/ai/bugs/0108.aud2-47.md) |
+| AUDIT-0002-48 | 48 | Low | CWE-451, CWE-117 | proc comm/cwd без очистки в подписях вкладок/плиток/окна | собственный/патч | [BUG-0109](doc/ai/bugs/0109.aud2-48.md) |
+| AUDIT-0002-49 | 49 | Low | CWE-117, CWE-150 | Неэкранированные ошибки/предупреждения в os.Stderr | собственный/патч | [BUG-0110](doc/ai/bugs/0110.aud2-49.md) |
+| AUDIT-0002-50 | 50 | Low | CWE-401 | primary_x11: утечка Display* при отказе xCreateSimpleWindow | собственный/патч | [BUG-0111](doc/ai/bugs/0111.aud2-50.md) |
+| AUDIT-0002-51 | 51 | Low | CWE-401, CWE-400 | fyneterm: утечка замыканий cb.Title при tabs<->tiles и лишний updateBar | собственный/патч | [BUG-0112](doc/ai/bugs/0112.aud2-51.md) |
+| AUDIT-0002-52 | 52 | Low | CWE-22 | resolveTheme: обход каталога тем через поле name | собственный/патч | [BUG-0113](doc/ai/bugs/0113.aud2-52.md) |
+| AUDIT-0002-53 | 53 | Low | CWE-451, CWE-1007 | Неполная фильтрация unicode.Cf, нулевых и теговых символов в cleanDisplay/trimTitle/escapeLogString | собственный/патч | [BUG-0114](doc/ai/bugs/0114.aud2-53.md) |
+| AUDIT-0002-54 | 54 | Low | CWE-59 | reset.go: отсутствие проверки родительских симлинков под root | собственный/патч | [BUG-0115](doc/ai/bugs/0115.aud2-54.md) |
+| AUDIT-0002-55 | 55 | Low | CWE-1395 | go.mod: устаревшая косвенная golang.org/x/net v0.35.0 | собственный/патч | [BUG-0116](doc/ai/bugs/0116.aud2-55.md) |
+| AUDIT-0002-56 | 56 | Low | CWE-494, CWE-732, CWE-59 | runmesa.sh: распаковка без SHA-256, слепой rm -rf и широкий pkill -f | собственный/патч | [BUG-0117](doc/ai/bugs/0117.aud2-56.md) |
+| AUDIT-0002-57 | 57 | Low | CWE-20, CWE-88, CWE-78 | install-desktop-icon.sh: незакавыченный Exec=, su -c, неинициализированный $1 | собственный/патч | [BUG-0118](doc/ai/bugs/0118.aud2-57.md) |
+| AUDIT-0002-58 | 58 | Low | CWE-426, CWE-532 | cterm-launcher.sh: LD_LIBRARY_PATH из AURORA_SYS_HOME, сырые args в журнал, права/симлинки | собственный/патч | [BUG-0119](doc/ai/bugs/0119.aud2-58.md) |
 
 ### 5.2. Детализация находок
 
-#### AUD-2-01. aurora-rpm.sh: инъекция команд в SSH root-шелл, непроверяемый remdir/rm -rf, нет trap, нет --
+#### AUDIT-0002-01. aurora-rpm.sh: инъекция команд в SSH root-шелл, непроверяемый remdir/rm -rf, нет trap, нет --
 
 - **Критичность:** High.
 - **CWE:** CWE-78, CWE-88, CWE-459.
@@ -111,7 +111,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0062.aud2-01.md` (регресс `Test_Audit_AuroraContract`).
-#### AUD-2-02. install-desktop-icon.sh: инъекция в su -c, обход сброса прав через CTERM_DESKTOP_AS_USER
+#### AUDIT-0002-02. install-desktop-icon.sh: инъекция в su -c, обход сброса прав через CTERM_DESKTOP_AS_USER
 
 - **Критичность:** High.
 - **CWE:** CWE-78, CWE-269.
@@ -121,7 +121,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0063.aud2-02.md` (регресс `Test_Audit_InstallDesktopIconBehavior`).
-#### AUD-2-03. ci.yml: Actions по тегам, curl|sh и распаковка gitleaks без SHA-256
+#### AUDIT-0002-03. ci.yml: Actions по тегам, curl|sh и распаковка gitleaks без SHA-256
 
 - **Критичность:** High.
 - **CWE:** CWE-829, CWE-494.
@@ -131,7 +131,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0064.aud2-03.md` (регресс `Test_Audit_SastGateFailClosed`).
-#### AUD-2-04. pkg/vt: неограниченная очередь t.pending и блокировка в cb.Reply
+#### AUDIT-0002-04. pkg/vt: неограниченная очередь t.pending и блокировка в cb.Reply
 
 - **Критичность:** Medium.
 - **CWE:** CWE-400, CWE-833.
@@ -141,7 +141,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0065.aud2-04.md` (регресс `Test_Audit2_PendingCoalesced`).
-#### AUD-2-05. pasteRaw: однопроходный обход фильтра bracketed paste
+#### AUDIT-0002-05. pasteRaw: однопроходный обход фильтра bracketed paste
 
 - **Критичность:** Medium.
 - **CWE:** CWE-150, CWE-77.
@@ -151,7 +151,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0066.aud2-05.md` (регресс `Test_Audit2_PasteRawNested`).
-#### AUD-2-06. primary_x11: поздний XInitThreads и несинхронизированный Display*
+#### AUDIT-0002-06. primary_x11: поздний XInitThreads и несинхронизированный Display*
 
 - **Критичность:** Medium.
 - **CWE:** CWE-362, CWE-833.
@@ -161,7 +161,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0067.aud2-06.md` (регресс `Test_Audit_XEventLayout`).
-#### AUD-2-07. input.go: утечка Ctrl+V при отложенной/заблокированной вставке
+#### AUDIT-0002-07. input.go: утечка Ctrl+V при отложенной/заблокированной вставке
 
 - **Критичность:** Medium.
 - **CWE:** CWE-150, CWE-755.
@@ -171,7 +171,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0068.aud2-07.md` (регресс `Test_Audit2_PasteRawNested`).
-#### AUD-2-08. PasteRisks: обход сырыми C1, пропуск U+009B201~, Bidi/теги
+#### AUDIT-0002-08. PasteRisks: обход сырыми C1, пропуск U+009B201~, Bidi/теги
 
 - **Критичность:** Medium.
 - **CWE:** CWE-184, CWE-77, CWE-150.
@@ -181,7 +181,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0069.aud2-08.md` (регресс `Test_Audit2_PasteRisksRawC1`).
-#### AUD-2-09. yconf/state.go: обход родительских симлинков через filepath.Abs и игнор ошибок Lstat
+#### AUDIT-0002-09. yconf/state.go: обход родительских симлинков через filepath.Abs и игнор ошибок Lstat
 
 - **Критичность:** Medium.
 - **CWE:** CWE-59, CWE-706.
@@ -191,7 +191,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0070.aud2-09.md` (регресс `Test_Audit2_ParentSymlinkNoAbs`).
-#### AUD-2-10. yconf/genconf/state: TOCTOU Lstat -> open/read/rename
+#### AUDIT-0002-10. yconf/genconf/state: TOCTOU Lstat -> open/read/rename
 
 - **Критичность:** Medium.
 - **CWE:** CWE-367, CWE-59.
@@ -201,7 +201,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0071.aud2-10.md` (регресс `Test_Audit2_ReadRegularLimited`).
-#### AUD-2-11. link.go: обход u.Host=='' через u.Opaque и file:////; сокрытие назначения
+#### AUDIT-0002-11. link.go: обход u.Host=='' через u.Opaque и file:////; сокрытие назначения
 
 - **Критичность:** Medium.
 - **CWE:** CWE-20, CWE-284, CWE-451, CWE-601.
@@ -211,7 +211,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0072.aud2-11.md` (регресс `Test_Audit2_LinkOpaqueBackslash`).
-#### AUD-2-12. Неограниченные os.ReadFile и пропущенные IsRegular в cmd/cterm/genconf/yconf/state/config/themes
+#### AUDIT-0002-12. Неограниченные os.ReadFile и пропущенные IsRegular в cmd/cterm/genconf/yconf/state/config/themes
 
 - **Критичность:** Medium.
 - **CWE:** CWE-400, CWE-770.
@@ -221,7 +221,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0073.aud2-12.md` (регресс `Test_Audit2_ReadRegularLimited`).
-#### AUD-2-13. pkg/yconf/lock_unix.go: .lock без O_NONBLOCK и IsRegular
+#### AUDIT-0002-13. pkg/yconf/lock_unix.go: .lock без O_NONBLOCK и IsRegular
 
 - **Критичность:** Medium.
 - **CWE:** CWE-362, CWE-400.
@@ -231,7 +231,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0074.aud2-13.md` (регресс `Test_Audit2_LockFIFO`).
-#### AUD-2-14. pkg/fynelog: формульная инъекция CSV и неэкранированные C1/Bidi/Cf
+#### AUDIT-0002-14. pkg/fynelog: формульная инъекция CSV и неэкранированные C1/Bidi/Cf
 
 - **Критичность:** Medium.
 - **CWE:** CWE-1236, CWE-117, CWE-150.
@@ -241,7 +241,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0075.aud2-14.md` (регресс `Test_Audit2_ExportEscapesCSVAndJSON`).
-#### AUD-2-15. mtk_bridge7.py и mtkrun.sh: откат к /tmp, непроверенный mktemp -d
+#### AUDIT-0002-15. mtk_bridge7.py и mtkrun.sh: откат к /tmp, непроверенный mktemp -d
 
 - **Критичность:** Medium.
 - **CWE:** CWE-377, CWE-59.
@@ -251,7 +251,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0076.aud2-15.md` (регресс `Test_Audit_ScriptsHardening`).
-#### AUD-2-16. RPM: Sandboxing=Disabled в cterm-debian.desktop; остаточный remount,exec /home
+#### AUDIT-0002-16. RPM: Sandboxing=Disabled в cterm-debian.desktop; остаточный remount,exec /home
 
 - **Критичность:** Medium.
 - **CWE:** CWE-250, CWE-732.
@@ -261,7 +261,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0077.aud2-16.md` (регресс `Test_Audit_AuroraContract`).
-#### AUD-2-17. GLFW-патчи: повреждённые hunk-счётчики и тихий пропуск фикса touchFocus
+#### AUDIT-0002-17. GLFW-патчи: повреждённые hunk-счётчики и тихий пропуск фикса touchFocus
 
 - **Критичность:** Medium.
 - **CWE:** CWE-416, CWE-693.
@@ -271,7 +271,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0078.aud2-17.md` (регресс `Test_Audit_GlfwPatchHunks`).
-#### AUD-2-18. debian-chroot: обход по симлинкам от root
+#### AUDIT-0002-18. debian-chroot: обход по симлинкам от root
 
 - **Критичность:** Medium.
 - **CWE:** CWE-59.
@@ -281,7 +281,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0079.aud2-18.md` (регресс `Test_Audit_ScriptsHardening`).
-#### AUD-2-19. CI: golangci-lint v1.62.2 несовместим с go 1.27, ошибки сканеров подавлялись
+#### AUDIT-0002-19. CI: golangci-lint v1.62.2 несовместим с go 1.27, ошибки сканеров подавлялись
 
 - **Критичность:** Medium.
 - **CWE:** CWE-1395, CWE-755.
@@ -291,7 +291,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0080.aud2-19.md` (регресс `Test_Audit_SastGateFailClosed`).
-#### AUD-2-20. sast-gate.sh: SAST_REQUIRE не проверял golangci-lint, скрывал ошибки, eval SAST_CMD
+#### AUDIT-0002-20. sast-gate.sh: SAST_REQUIRE не проверял golangci-lint, скрывал ошибки, eval SAST_CMD
 
 - **Критичность:** Medium.
 - **CWE:** CWE-755, CWE-95.
@@ -301,7 +301,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0081.aud2-20.md` (регресс `Test_Audit_SastGateFailClosed`).
-#### AUD-2-21. install-desktop-icon.sh: потеря --remove при повторном запуске
+#### AUDIT-0002-21. install-desktop-icon.sh: потеря --remove при повторном запуске
 
 - **Критичность:** Medium.
 - **CWE:** CWE-840.
@@ -311,7 +311,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0082.aud2-21.md` (регресс `Test_Audit_InstallDesktopIconBehavior`).
-#### AUD-2-22. install-desktop-icon.sh: xdg-user-dir от root, grep по симлинку, нет trap, chown после mv
+#### AUDIT-0002-22. install-desktop-icon.sh: xdg-user-dir от root, grep по симлинку, нет trap, chown после mv
 
 - **Критичность:** Medium.
 - **CWE:** CWE-59, CWE-362, CWE-269.
@@ -321,7 +321,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0083.aud2-22.md` (регресс `Test_Audit_InstallDesktopIconBehavior`).
-#### AUD-2-23. cterm-prepare.sh: инъекция в trap, нет очистки idx, https не задан, хрупкий JSON, rm /usr/local/go раньше распаковки
+#### AUDIT-0002-23. cterm-prepare.sh: инъекция в trap, нет очистки idx, https не задан, хрупкий JSON, rm /usr/local/go раньше распаковки
 
 - **Критичность:** Medium.
 - **CWE:** CWE-78, CWE-494, CWE-755.
@@ -331,7 +331,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0084.aud2-23.md` (регресс `Test_Prepare_DryRun`).
-#### AUD-2-24. boot-mode: прошивка boot/recovery без проверки целостности, md5, usloviya lin
+#### AUDIT-0002-24. boot-mode: прошивка boot/recovery без проверки целостности, md5, usloviya lin
 
 - **Критичность:** Medium.
 - **CWE:** CWE-494, CWE-327, CWE-59.
@@ -341,7 +341,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0085.aud2-24.md` (регресс `Test_Audit_ScriptsHardening`).
-#### AUD-2-25. build-rpm.sh/Makefile: инъекция RPM-макросов через --define ver, незакавыченные переменные, trap без INT/TERM
+#### AUDIT-0002-25. build-rpm.sh/Makefile: инъекция RPM-макросов через --define ver, незакавыченные переменные, trap без INT/TERM
 
 - **Критичность:** Medium.
 - **CWE:** CWE-94, CWE-78, CWE-459.
@@ -351,7 +351,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0086.aud2-25.md` (регресс `Test_Audit_AuroraContract`).
-#### AUD-2-26. vt.Find: квадратичная регрессия O(L^2) в обратном поиске
+#### AUDIT-0002-26. vt.Find: квадратичная регрессия O(L^2) в обратном поиске
 
 - **Критичность:** Low.
 - **CWE:** CWE-407.
@@ -361,7 +361,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0087.aud2-26.md` (регресс `Test_Audit_FindUnicodeExpand`).
-#### AUD-2-27. vt: превышение maxExtraBytes и устаревшие extra/links при редактировании
+#### AUDIT-0002-27. vt: превышение maxExtraBytes и устаревшие extra/links при редактировании
 
 - **Критичность:** Low.
 - **CWE:** CWE-682, CWE-451.
@@ -371,7 +371,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0088.aud2-27.md` (регресс `Test_Audit2_ExtraBoundClear`).
-#### AUD-2-28. vt/fyneterm: невидимые C1/Bidi/теги в extra, пропуск 061C/2066-2069 в zeroWidth, нет предупреждений геттеров
+#### AUDIT-0002-28. vt/fyneterm: невидимые C1/Bidi/теги в extra, пропуск 061C/2066-2069 в zeroWidth, нет предупреждений геттеров
 
 - **Критичность:** Low.
 - **CWE:** CWE-150, CWE-451, CWE-176.
@@ -381,7 +381,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0089.aud2-28.md` (регресс `Test_Audit2_ExtraBoundClear`).
-#### AUD-2-29. parser: исполнение усечённых OSC при p.truncStr
+#### AUDIT-0002-29. parser: исполнение усечённых OSC при p.truncStr
 
 - **Критичность:** Low.
 - **CWE:** CWE-20, CWE-682.
@@ -391,7 +391,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0090.aud2-29.md` (регресс `Test_Audit2_OSCTruncatedIgnored`).
-#### AUD-2-30. LoadWallpaper: TOCTOU Lstat -> ReadFile и чтение без лимита
+#### AUDIT-0002-30. LoadWallpaper: TOCTOU Lstat -> ReadFile и чтение без лимита
 
 - **Критичность:** Low.
 - **CWE:** CWE-367, CWE-770.
@@ -401,7 +401,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0091.aud2-30.md` (регресс `Test_Audit2_LoadWallpaperSymlinkRejected`).
-#### AUD-2-31. parseXWD: нет проверки bytesPerLine, переполнение int и выход за границу 24bpp
+#### AUDIT-0002-31. parseXWD: нет проверки bytesPerLine, переполнение int и выход за границу 24bpp
 
 - **Критичность:** Low.
 - **CWE:** CWE-190, CWE-125, CWE-789.
@@ -411,7 +411,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0092.aud2-31.md` (регресс `Test_Audit2_ParseXWD24`).
-#### AUD-2-32. fyneterm: гонка BellMode/BracketedPasteOff и потоки cb.Bell/Title
+#### AUDIT-0002-32. fyneterm: гонка BellMode/BracketedPasteOff и потоки cb.Bell/Title
 
 - **Критичность:** Low.
 - **CWE:** CWE-362.
@@ -421,7 +421,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0093.aud2-32.md` (регресс `Test_Audit2_TitleHookSingle`).
-#### AUD-2-33. atomicwrite: замена симлинков/спецфайлов вместо отказа
+#### AUDIT-0002-33. atomicwrite: замена симлинков/спецфайлов вместо отказа
 
 - **Критичность:** Low.
 - **CWE:** CWE-59, CWE-363.
@@ -431,7 +431,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0094.aud2-33.md` (регресс `Test_Audit2_RejectSymlinkAndNonRegular`).
-#### AUD-2-34. showLinkConfirm: потеря user/query/fragment/Opaque и обход maxLinkLen
+#### AUDIT-0002-34. showLinkConfirm: потеря user/query/fragment/Opaque и обход maxLinkLen
 
 - **Критичность:** Low.
 - **CWE:** CWE-451.
@@ -441,7 +441,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0095.aud2-34.md` (регресс `Test_Audit2_LinkOpaqueBackslash`).
-#### AUD-2-35. prof.go: утечка файла при ошибке StartCPUProfile
+#### AUDIT-0002-35. prof.go: утечка файла при ошибке StartCPUProfile
 
 - **Критичность:** Low.
 - **CWE:** CWE-775.
@@ -451,7 +451,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0096.aud2-35.md` (регресс `Test_BuildWindowsGUI`).
-#### AUD-2-36. fonts.go: fc-match без -- и гонка Process.Kill
+#### AUDIT-0002-36. fonts.go: fc-match без -- и гонка Process.Kill
 
 - **Критичность:** Low.
 - **CWE:** CWE-88, CWE-476.
@@ -461,7 +461,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0097.aud2-36.md` (регресс `Test_Fonts_*`).
-#### AUD-2-37. themes/state: writeThemeFile без проверки симлинков, ResetState без checkStateParents
+#### AUDIT-0002-37. themes/state: writeThemeFile без проверки симлинков, ResetState без checkStateParents
 
 - **Критичность:** Low.
 - **CWE:** CWE-59.
@@ -471,7 +471,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0098.aud2-37.md` (регресс `Test_Audit2_ValidThemeName`).
-#### AUD-2-38. lock_windows: нет проверки reparse-point и залипающая .held-блокировка
+#### AUDIT-0002-38. lock_windows: нет проверки reparse-point и залипающая .held-блокировка
 
 - **Критичность:** Low.
 - **CWE:** CWE-59, CWE-400.
@@ -481,7 +481,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0099.aud2-38.md` (регресс `Test_Audit2_LockFIFO`).
-#### AUD-2-39. run-cterm-hw.sh: откат к /tmp при пустых XDG_STATE_HOME/HOME
+#### AUDIT-0002-39. run-cterm-hw.sh: откат к /tmp при пустых XDG_STATE_HOME/HOME
 
 - **Критичность:** Low.
 - **CWE:** CWE-377.
@@ -491,7 +491,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0100.aud2-39.md` (регресс `Test_Audit_XEventLayout`).
-#### AUD-2-40. GLFW-патчи wl_touch: нет проверки NULL wl_seat_get_touch, touchId не сбрасывался, повторный вход/мультитач
+#### AUDIT-0002-40. GLFW-патчи wl_touch: нет проверки NULL wl_seat_get_touch, touchId не сбрасывался, повторный вход/мультитач
 
 - **Критичность:** Low.
 - **CWE:** CWE-476, CWE-416.
@@ -501,7 +501,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0101.aud2-40.md` (регресс `Test_Audit_GlfwPatchHunks`).
-#### AUD-2-41. GLFW-патчи wl_shell: мёртвая ветка else и ошибка генераторов
+#### AUDIT-0002-41. GLFW-патчи wl_shell: мёртвая ветка else и ошибка генераторов
 
 - **Критичность:** Low.
 - **CWE:** CWE-561.
@@ -511,7 +511,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0102.aud2-41.md` (регресс `Test_Audit_GlfwPatchHunks`).
-#### AUD-2-42. safe-go-scan.py: слепые зоны CI yml, SKIP_DIRS, D-014, echo-пропуск, ignore без срока
+#### AUDIT-0002-42. safe-go-scan.py: слепые зоны CI yml, SKIP_DIRS, D-014, echo-пропуск, ignore без срока
 
 - **Критичность:** Low.
 - **CWE:** CWE-693.
@@ -521,7 +521,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0103.aud2-42.md` (регресс `python3 scripts/safe-go-scan.py --self-test`).
-#### AUD-2-43. ctermidx: обход каталога кэша в cmdRefs, неатомарная запись, неограниченные os.ReadFile
+#### AUDIT-0002-43. ctermidx: обход каталога кэша в cmdRefs, неатомарная запись, неограниченные os.ReadFile
 
 - **Критичность:** Low.
 - **CWE:** CWE-22, CWE-59, CWE-400.
@@ -531,7 +531,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0104.aud2-43.md` (регресс `go test ./tools/ctermidx`).
-#### AUD-2-44. scripts/harness: предсказуемые временные пути, утечки, удаление снимков сбоев
+#### AUDIT-0002-44. scripts/harness: предсказуемые временные пути, утечки, удаление снимков сбоев
 
 - **Критичность:** Low.
 - **CWE:** CWE-377, CWE-459.
@@ -541,7 +541,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0105.aud2-44.md` (регресс `bash -n, make harness-list`).
-#### AUD-2-45. sast-gate.sh: усечение находок head -20 и неанкорированные исключения
+#### AUDIT-0002-45. sast-gate.sh: усечение находок head -20 и неанкорированные исключения
 
 - **Критичность:** Low.
 - **CWE:** CWE-693.
@@ -551,7 +551,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0106.aud2-45.md` (регресс `Test_Audit_SastGateFailClosed`).
-#### AUD-2-46. сборочные скрипты/Makefile: незакавыченные переменные, предсказуемые temp, нет trap/set -e
+#### AUDIT-0002-46. сборочные скрипты/Makefile: незакавыченные переменные, предсказуемые temp, нет trap/set -e
 
 - **Критичность:** Low.
 - **CWE:** CWE-78, CWE-377.
@@ -561,7 +561,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0107.aud2-46.md` (регресс `bash -n, make check`).
-#### AUD-2-47. root_audit_ext1_test.go: поверхностные строковые проверки
+#### AUDIT-0002-47. root_audit_ext1_test.go: поверхностные строковые проверки
 
 - **Критичность:** Low.
 - **CWE:** CWE-693.
@@ -571,7 +571,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0108.aud2-47.md` (регресс `Test_Audit_AuroraContract`).
-#### AUD-2-48. proc comm/cwd без очистки в подписях вкладок/плиток/окна
+#### AUDIT-0002-48. proc comm/cwd без очистки в подписях вкладок/плиток/окна
 
 - **Критичность:** Low.
 - **CWE:** CWE-451, CWE-117.
@@ -581,7 +581,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0109.aud2-48.md` (регресс `Test_Audit2_TrimTitleCfTags`).
-#### AUD-2-49. Неэкранированные ошибки/предупреждения в os.Stderr
+#### AUDIT-0002-49. Неэкранированные ошибки/предупреждения в os.Stderr
 
 - **Критичность:** Low.
 - **CWE:** CWE-117, CWE-150.
@@ -591,7 +591,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0110.aud2-49.md` (регресс `Test_Audit2_CleanText`).
-#### AUD-2-50. primary_x11: утечка Display* при отказе xCreateSimpleWindow
+#### AUDIT-0002-50. primary_x11: утечка Display* при отказе xCreateSimpleWindow
 
 - **Критичность:** Low.
 - **CWE:** CWE-401.
@@ -601,7 +601,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0111.aud2-50.md` (регресс `Test_Audit2_PendingCoalesced`).
-#### AUD-2-51. fyneterm: утечка замыканий cb.Title при tabs<->tiles и лишний updateBar
+#### AUDIT-0002-51. fyneterm: утечка замыканий cb.Title при tabs<->tiles и лишний updateBar
 
 - **Критичность:** Low.
 - **CWE:** CWE-401, CWE-400.
@@ -611,7 +611,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0112.aud2-51.md` (регресс `Test_Audit2_TitleHookSingle`).
-#### AUD-2-52. resolveTheme: обход каталога тем через поле name
+#### AUDIT-0002-52. resolveTheme: обход каталога тем через поле name
 
 - **Критичность:** Low.
 - **CWE:** CWE-22.
@@ -621,7 +621,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0113.aud2-52.md` (регресс `Test_Audit2_ValidThemeName`).
-#### AUD-2-53. Неполная фильтрация unicode.Cf, нулевых и теговых символов в cleanDisplay/trimTitle/escapeLogString
+#### AUDIT-0002-53. Неполная фильтрация unicode.Cf, нулевых и теговых символов в cleanDisplay/trimTitle/escapeLogString
 
 - **Критичность:** Low.
 - **CWE:** CWE-451, CWE-1007.
@@ -631,7 +631,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0114.aud2-53.md` (регресс `Test_Audit2_ExportEscapesCSVAndJSON`).
-#### AUD-2-54. reset.go: отсутствие проверки родительских симлинков под root
+#### AUDIT-0002-54. reset.go: отсутствие проверки родительских симлинков под root
 
 - **Критичность:** Low.
 - **CWE:** CWE-59.
@@ -641,7 +641,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0115.aud2-54.md` (регресс `Test_Audit2_ParentSymlinkNoAbs`).
-#### AUD-2-55. go.mod: устаревшая косвенная golang.org/x/net v0.35.0
+#### AUDIT-0002-55. go.mod: устаревшая косвенная golang.org/x/net v0.35.0
 
 - **Критичность:** Low.
 - **CWE:** CWE-1395.
@@ -651,7 +651,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0116.aud2-55.md` (регресс `go test ./..., govulncheck`).
-#### AUD-2-56. runmesa.sh: распаковка без SHA-256, слепой rm -rf и широкий pkill -f
+#### AUDIT-0002-56. runmesa.sh: распаковка без SHA-256, слепой rm -rf и широкий pkill -f
 
 - **Критичность:** Low.
 - **CWE:** CWE-494, CWE-732, CWE-59.
@@ -661,7 +661,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0117.aud2-56.md` (регресс `bash -n aurora/scripts/runmesa.sh`).
-#### AUD-2-57. install-desktop-icon.sh: незакавыченный Exec=, su -c, неинициализированный $1
+#### AUDIT-0002-57. install-desktop-icon.sh: незакавыченный Exec=, su -c, неинициализированный $1
 
 - **Критичность:** Low.
 - **CWE:** CWE-20, CWE-88, CWE-78.
@@ -671,7 +671,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 - **Предварительная первопричина:** собственный код/наша модификация патча (см. карточку).
 - **Upstream-ответ:** НЕ ПРИМЕНИМО — код не заимствован (кроме GLFW-патчей: наша модификация; внешний модуль x/net — обновление).
 - **Закрыто:** `doc/ai/bugs/0118.aud2-57.md` (регресс `Test_Audit_InstallDesktopIconBehavior`).
-#### AUD-2-58. cterm-launcher.sh: LD_LIBRARY_PATH из AURORA_SYS_HOME, сырые args в журнал, права/симлинки
+#### AUDIT-0002-58. cterm-launcher.sh: LD_LIBRARY_PATH из AURORA_SYS_HOME, сырые args в журнал, права/симлинки
 
 - **Критичность:** Low.
 - **CWE:** CWE-426, CWE-532.
@@ -689,7 +689,7 @@ Audit-1 и 15 новых/уточнённых. Границы доверия TB1
 recalcAllLocked как безопасность, буквальная инъекция через sed, CVE
 gitleaks при текущих флагах, права log.file-mode, функциональные ошибки
 Find, duration NaN, format=8 TARGETS, избыточный || в PasteRisks, утечка
-второго tmp tabs-window, баг 0061) сверены: подтверждены как не-уязвимости
+второго tmp tabs-window, BUG-0061) сверены: подтверждены как не-уязвимости
 либо функциональные дефекты. Регрессии Audit-1 (glfw-aurora.patch,
 потеря --remove, O(L^2) Find, снимки сбоев в удаляемом tmp) устранены.
 

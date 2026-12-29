@@ -29,25 +29,22 @@ func Test_ClampUIScale(t *testing.T) {
 	inDelta(t, 1, clampUIScale(math.NaN()), 1e-9)
 }
 
-// Test_UIScaleNext - шаг ЛОГАРИФМИЧЕСКИЙ: 10 нажатий = декада (×10),
-// сброс (dir=0) = 1.0, пределы соблюдаются (SPEC W2c).
+// Test_UIScaleNext проверяет шаг в 1/20 декады, сброс и пределы (SPEC W2a).
 func Test_UIScaleNext(t *testing.T) {
-	step := math.Pow(10, 1/uiScaleStep)
+	const stepsPerDecade = 20
+	step := math.Pow(10, 1.0/stepsPerDecade)
 	inDelta(t, step, uiScaleNext(1, +1), 1e-9)
 	inDelta(t, 1/step, uiScaleNext(1, -1), 1e-9)
 	inDelta(t, 1, uiScaleNext(2.5, 0), 1e-9)
+	inDelta(t, 2.5, uiScaleNext(uiScaleNext(2.5, +1), -1), 1e-9)
 
-	// Десять шагов вверх = ×10, десять вниз = ×0.1 (назад к 1).
-	up := 1.0
-	for i := 0; i < 10; i++ {
+	// Двадцать шагов от 1 в каждом направлении достигают границы.
+	up, down := 1.0, 1.0
+	for i := 0; i < stepsPerDecade; i++ {
 		up = uiScaleNext(up, +1)
-	}
-	inDelta(t, 10, up, 1e-6)
-
-	down := 1.0
-	for i := 0; i < 10; i++ {
 		down = uiScaleNext(down, -1)
 	}
+	inDelta(t, 10, up, 1e-6)
 	inDelta(t, 0.1, down, 1e-6)
 
 	// Дальше пределов не уходим; ноль/мусор - от умолчания.

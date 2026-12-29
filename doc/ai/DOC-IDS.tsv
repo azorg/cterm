@@ -9,6 +9,7 @@
 ADR	doc	adr/	архитектурное решение	NNNN	canon
 AUDIT	doc	audit/	находка/отчёт аудита	NNNN	canon
 BL	doc	backlog/	карточка бэклога	NNNN	planned
+LESSON	doc	lessons/	урок (отмеченный факт → мера)	NNNN	canon
 BUG	doc	bugs/	дефект	NNNN	canon
 CHG	doc	changes/	пакет изменения SPEC	NNNN	canon
 DEPT	doc	debt/	технический долг	NNNN	canon

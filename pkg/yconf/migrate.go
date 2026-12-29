@@ -127,7 +127,8 @@ func updateExisting(cfg any, fileName string, backup bool,
 		return err
 	}
 	if changed == 0 {
-		slog.Debug("update config file: nothing changed",
+		slog.Debug(
+			"update config file: nothing changed",
 			"fileName", fileName)
 		return nil
 	}
@@ -135,17 +136,20 @@ func updateExisting(cfg any, fileName string, backup bool,
 		uid, gid, hasOwner := fileOwner(info)
 		if err = writeAtomicAs(fileName+".bak", data,
 			info.Mode().Perm(), uid, gid, hasOwner); err != nil {
-			slog.Error("backup config file fail", "err", err,
+			slog.Error(
+				"backup config file fail", "err", err,
 				"fileName", fileName)
 			return err
 		}
 	}
 	if err = writeAtomic(fileName, out, info.Mode().Perm()); err != nil {
-		slog.Error("write config file fail", "err", err,
+		slog.Error(
+			"write config file fail", "err", err,
 			"fileName", fileName)
 		return err
 	}
-	slog.Info("config file updated", "fileName", fileName,
+	slog.Debug(
+		"config file updated", "fileName", fileName,
 		"changed", changed, "bytes", len(out))
 	return nil
 }

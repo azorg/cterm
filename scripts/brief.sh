@@ -148,5 +148,13 @@ if [ "$debt_flag" = "ДА" ]; then
 	echo "КРАСНЫЙ ФЛАГ ДОЛГА: новые функции не брать до решения владельца (SPEC-T §6)."
 fi
 [ -n "$backlog_line" ] && echo "$backlog_line"
+lessons_line=""
+for tool in "$ROOT/scripts/lessons_check.py" "${AI_RND:-$HOME/work/ai-rnd}/tools/lessons_check.py"; do
+	if [ -f "$tool" ] && command -v python3 >/dev/null 2>&1; then
+		line=$(python3 "$tool" --brief --root "$ROOT" 2>/dev/null || true)
+		if [ -n "$line" ]; then lessons_line=$line; break; fi
+	fi
+done
+[ -n "$lessons_line" ] && echo "$lessons_line"
 echo "Порядок: класс I (без решений) → II (§5.14b): TODO, долг, аудит, планы, остатки."
 # EOF: "brief.sh"
